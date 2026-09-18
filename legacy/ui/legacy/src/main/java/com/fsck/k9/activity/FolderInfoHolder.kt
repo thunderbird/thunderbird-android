@@ -3,6 +3,7 @@ package com.fsck.k9.activity
 import app.k9mail.legacy.ui.folder.FolderNameFormatter
 import com.fsck.k9.mailstore.LocalFolder
 import net.thunderbird.core.android.account.LegacyAccount
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
@@ -28,7 +29,7 @@ class FolderInfoHolder(
     private fun getDisplayName(account: LegacyAccount, localFolder: LocalFolder): String {
         val folderId = localFolder.databaseId
         val folder = Folder(
-            id = folderId,
+            id = LegacyFolderIdFactory.of(folderId),
             name = localFolder.name,
             type = getFolderType(outboxFolderManager, account, folderId),
             isLocalOnly = localFolder.isLocalOnly,

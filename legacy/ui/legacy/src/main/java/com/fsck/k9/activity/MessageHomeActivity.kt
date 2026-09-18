@@ -73,6 +73,7 @@ import net.thunderbird.feature.funding.api.FundingManager
 import net.thunderbird.feature.funding.api.FundingType
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawer
 import net.thunderbird.feature.navigation.drawer.dropdown.DropDownDrawer
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -707,7 +708,7 @@ open class MessageHomeActivity :
             parent = this,
             openAccount = { accountId -> openRealAccount(accountId) },
             openAddAccount = { launchAddAccountScreen() },
-            openFolder = { accountId, folderId -> openFolder(accountId, folderId) },
+            openFolder = { accountId, folderId -> openFolder(accountId, LegacyFolderIdFactory.toLegacyId(folderId)) },
             openUnifiedFolder = { role -> openUnifiedFolder(role) },
             openSettings = { SettingsActivity.launch(this) },
             createDrawerListener = { createDrawerListener() },
@@ -1495,7 +1496,7 @@ open class MessageHomeActivity :
                 singleFolderMode -> search.getFolderIdAtIndexOrNull(0)?.let { folderId ->
                     drawer.selectFolder(
                         accountId = search.getFirstAccountId(),
-                        folderId = folderId,
+                        folderId = LegacyFolderIdFactory.of(folderId),
                     )
                 }
 

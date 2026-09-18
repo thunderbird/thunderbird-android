@@ -15,6 +15,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.UnifiedAccountId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchAccount
@@ -108,7 +109,7 @@ class UnreadWidgetDataProvider(
     }
 
     private suspend fun getFolderDisplayName(account: LegacyAccount, folderId: Long): String {
-        val folder = folderQueryRepository.findById(account.id, folderId)
+        val folder = folderQueryRepository.findById(account.id, LegacyFolderIdFactory.of(folderId))
             .fold(
                 onSuccess = { it },
                 onFailure = { error ->

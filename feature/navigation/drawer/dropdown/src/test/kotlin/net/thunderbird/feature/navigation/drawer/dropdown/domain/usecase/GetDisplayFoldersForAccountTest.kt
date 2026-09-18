@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID
 import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.UnifiedDisplayFolder
@@ -135,7 +136,7 @@ internal class GetDisplayFoldersForAccountTest {
             ),
             LegacyDisplayFolder(
                 folder = FakeData.FOLDER.copy(
-                    id = 2,
+                    id = LegacyFolderIdFactory.of(2),
                     name = "Folder 2",
                 ),
                 isInTopGroup = false,
@@ -147,7 +148,7 @@ internal class GetDisplayFoldersForAccountTest {
 
         val LEGACY_DISPLAY_FOLDERS_2 = LEGACY_DISPLAY_FOLDERS + LegacyDisplayFolder(
             folder = FakeData.FOLDER.copy(
-                id = 3,
+                id = LegacyFolderIdFactory.of(3),
                 name = "Folder 3",
             ),
             isInTopGroup = false,
@@ -168,7 +169,7 @@ internal class GetDisplayFoldersForAccountTest {
             MailDisplayFolder(
                 accountId = ACCOUNT_ID,
                 folder = FakeData.FOLDER.copy(
-                    id = 2,
+                    id = LegacyFolderIdFactory.of(2),
                     name = "Folder 2",
                 ),
                 isInTopGroup = false,
@@ -181,7 +182,7 @@ internal class GetDisplayFoldersForAccountTest {
         val DISPLAY_ACCOUNT_FOLDERS_2 = DISPLAY_ACCOUNT_FOLDERS + MailDisplayFolder(
             accountId = ACCOUNT_ID,
             folder = FakeData.FOLDER.copy(
-                id = 3,
+                id = LegacyFolderIdFactory.of(3),
                 name = "Folder 3",
             ),
             isInTopGroup = false,

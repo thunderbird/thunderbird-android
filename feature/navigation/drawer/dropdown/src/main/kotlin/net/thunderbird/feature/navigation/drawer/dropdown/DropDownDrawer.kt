@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.update
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.UnifiedAccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawer
 import net.thunderbird.feature.navigation.drawer.api.R
@@ -31,7 +32,7 @@ internal data class FolderDrawerState(
 class DropDownDrawer(
     override val parent: AppCompatActivity,
     private val openAccount: (accountId: AccountId) -> Unit,
-    private val openFolder: (accountId: AccountId, folderId: Long) -> Unit,
+    private val openFolder: (accountId: AccountId, folderId: FolderId) -> Unit,
     private val openUnifiedFolder: (role: FolderRole) -> Unit,
     private val openSettings: () -> Unit,
     private val openAddAccount: () -> Unit,
@@ -79,7 +80,7 @@ class DropDownDrawer(
         }
     }
 
-    override fun selectFolder(accountId: AccountId, folderId: Long) {
+    override fun selectFolder(accountId: AccountId, folderId: FolderId) {
         drawerState.update {
             it.copy(
                 selectedAccountId = accountId,

@@ -21,7 +21,9 @@ import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.api.data.FolderError
@@ -183,22 +185,22 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
     }
 
     private fun createFolderQueryRepository(): FolderQueryRepository = object : FolderQueryRepository {
-        override suspend fun findById(accountId: AccountId, folderId: Long): Outcome<Folder?, FolderError> {
-            val folder = FOLDER.takeIf { accountId == account.id && folderId == FOLDER_ID }
+        override suspend fun findById(accountId: AccountId, folderId: FolderId): Outcome<Folder?, FolderError> {
+            val folder = FOLDER.takeIf { accountId == account.id && folderId == FOLDER_DOMAIN_ID }
             return Outcome.success(folder)
         }
 
         override suspend fun findFolderServerIdById(
             accountId: AccountId,
-            folderId: Long,
+            folderId: FolderId,
         ): Outcome<FolderServerId?, FolderError> = Outcome.success(null)
 
         override suspend fun findIdByServerId(
             accountId: AccountId,
             folderServerId: FolderServerId,
-        ): Outcome<Long?, FolderError> = Outcome.success(null)
+        ): Outcome<FolderId?, FolderError> = Outcome.success(null)
 
-        override suspend fun isPresent(accountId: AccountId, folderId: Long): Boolean = false
+        override suspend fun isPresent(accountId: AccountId, folderId: FolderId): Boolean = false
     }
 
     private fun createFolderNameFormatter(): FolderNameFormatter = mock {
@@ -214,6 +216,7 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
         val ACCOUNT_ID = AccountIdFactory.create()
         const val ACCOUNT_NAME = "Test account"
         const val FOLDER_ID = 23L
+        val FOLDER_DOMAIN_ID = LegacyFolderIdFactory.of(FOLDER_ID)
         const val SEARCH_ACCOUNT_UNREAD_COUNT = 1
         const val ACCOUNT_UNREAD_COUNT = 2
         const val FOLDER_UNREAD_COUNT = 3
@@ -221,7 +224,7 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
         const val UNIFIED_INBOX_TITLE = "Unified Inbox"
         const val UNIFIED_INBOX_DETAIL = "Messages in the inbox of every account"
         val FOLDER = Folder(
-            id = FOLDER_ID,
+            id = FOLDER_DOMAIN_ID,
             name = "INBOX",
             type = FolderType.INBOX,
             isLocalOnly = false,
