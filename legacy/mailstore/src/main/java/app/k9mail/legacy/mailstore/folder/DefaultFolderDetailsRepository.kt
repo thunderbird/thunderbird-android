@@ -11,6 +11,8 @@ import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
@@ -29,7 +31,7 @@ class DefaultFolderDetailsRepository(
     private val messageStoreManager: MessageStoreManager,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : FolderDetailsRepository {
-    override suspend fun findById(accountId: AccountId, folderId: Long): Outcome<FolderDetails?, FolderError> =
+    override suspend fun findById(accountId: AccountId, folderId: FolderId): Outcome<FolderDetails?, FolderError> =
         withContext(ioDispatcher) {
             logger.verbose(TAG) {
                 "$LOG_ID finding folder details for account '$accountId' and folder '$folderId'"
@@ -44,10 +46,10 @@ class DefaultFolderDetailsRepository(
             logger.verbose(TAG) {
                 "$LOG_ID found outbox folder with id '$outboxFolderId' and account id '$accountId'"
             }
-            val folderDetails = messageStore.getFolder(folderId) { folder ->
+            val folderDetails = messageStore.getFolder(folderId.toLegacyId()) { folder ->
                 FolderDetails(
                     folder = Folder(
-                        id = folder.id,
+                        id = folderId,
                         name = folder.name,
                         type = folder.getFolderType(account, outboxFolderId),
                         isLocalOnly = folder.isLocalOnly,
@@ -122,7 +124,7 @@ class DefaultFolderDetailsRepository(
         }
 
     private fun partialUpdate(messageStore: MessageStore, folderDetails: PartialUpdatableFolderDetails) {
-        val folderId = folderDetails.folderId
+        val folderId = folderDetails.folderId.toLegacyId()
         logger.verbose(TAG) { "$LOG_ID executing partial update of folder '$folderId'" }
         messageStore.apply {
             val syncEnabled = folderDetails.syncEnabled
@@ -150,5 +152,10 @@ class DefaultFolderDetailsRepository(
                 setPushEnabled(folderId = folderId, enable = pushEnabled)
             }
         }
+    }
+
+    private fun FolderId.toLegacyId(): Long {
+        require(LegacyFolderIdFactory.isLegacy(this)) { "Folder ID is not backed by legacy storage" }
+        return LegacyFolderIdFactory.toLegacyId(this)
     }
 }

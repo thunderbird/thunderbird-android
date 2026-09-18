@@ -4,6 +4,7 @@ import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
 
@@ -40,7 +41,7 @@ class AutoExpandFolderBackendFoldersRefreshListener(
             } else {
                 val folderId = folderQueryRepository.findIdByServerId(accountId, FolderServerId(folderName))
                     .fold(
-                        onSuccess = { it },
+                        onSuccess = { folderId -> folderId?.let(LegacyFolderIdFactory::toLegacyId) },
                         onFailure = { error ->
                             when (val throwable = error.throwable) {
                                 null -> null
@@ -54,7 +55,7 @@ class AutoExpandFolderBackendFoldersRefreshListener(
         }
 
         updated.autoExpandFolderId?.let { autoExpandFolderId ->
-            if (!folderQueryRepository.isPresent(accountId, autoExpandFolderId)) {
+            if (!folderQueryRepository.isPresent(accountId, LegacyFolderIdFactory.of(autoExpandFolderId))) {
                 updated = updated.copy(autoExpandFolderId = null)
             }
         }

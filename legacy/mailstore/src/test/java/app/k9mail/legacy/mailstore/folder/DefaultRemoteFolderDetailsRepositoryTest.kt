@@ -19,6 +19,7 @@ import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.folder.api.RemoteFolderDetails
 import net.thunderbird.feature.mail.folder.api.data.FolderError
@@ -78,7 +79,7 @@ class DefaultRemoteFolderDetailsRepositoryTest {
                 listOf(
                     RemoteFolderDetails(
                         folder = RemoteFolder(
-                            id = INBOX_FOLDER_ID,
+                            id = LegacyFolderIdFactory.of(INBOX_FOLDER_ID),
                             serverId = "serverId",
                             name = "Inbox",
                             type = FolderType.REGULAR,
@@ -91,7 +92,7 @@ class DefaultRemoteFolderDetailsRepositoryTest {
                     ),
                     RemoteFolderDetails(
                         folder = RemoteFolder(
-                            id = ARCHIVE_FOLDER_ID,
+                            id = LegacyFolderIdFactory.of(ARCHIVE_FOLDER_ID),
                             serverId = "serverId",
                             name = "Archive",
                             type = FolderType.REGULAR,

@@ -1,8 +1,10 @@
 package com.fsck.k9.mailstore
 
+import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
+import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import com.fsck.k9.mail.AuthType
 import com.fsck.k9.mail.ConnectionSecurity
@@ -26,8 +28,11 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
-import net.thunderbird.feature.mail.folder.api.FolderDetails
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.mail.folder.api.data.FolderError
@@ -205,13 +210,24 @@ class DefaultSpecialFolderUpdaterTest {
         }
 
         // Act
-        subject.setSpecialFolder(FolderType.ARCHIVE, 10L, SpecialFolderSelection.MANUAL)
+        subject.setSpecialFolder(FolderType.ARCHIVE, LegacyFolderIdFactory.of(10L), SpecialFolderSelection.MANUAL)
 
         // Assert
         val updatedAccount = accountManager.findById(accountId)!!
         assertThat(updatedAccount.archiveFolderId).isEqualTo(10L)
         assertThat(updatedAccount.draftsFolderId).isEqualTo(20L)
         assertThat(updatedAccount.draftsFolderSelection).isEqualTo(SpecialFolderSelection.MANUAL)
+    }
+
+    @Test
+    fun `setSpecialFolder should reject a folder id not backed by legacy storage`() = runTest {
+        // Arrange
+        val folderId = FolderIdFactory.create()
+
+        // Act & Assert
+        assertFailure {
+            subject.setSpecialFolder(FolderType.ARCHIVE, folderId, SpecialFolderSelection.MANUAL)
+        }.isInstanceOf<IllegalArgumentException>()
     }
 
     @Test
@@ -258,7 +274,7 @@ class DefaultSpecialFolderUpdaterTest {
             // Assert
             assertThat(folderDetailsRepository.partialUpdates).containsExactly(
                 PartialUpdatableFolderDetails(
-                    folderId = 1L,
+                    folderId = LegacyFolderIdFactory.of(1L),
                     visible = true,
                     syncEnabled = true,
                     notificationsEnabled = true,
@@ -311,7 +327,7 @@ class DefaultSpecialFolderUpdaterTest {
     }
 
     private fun createRemoteFolder(id: Long, type: FolderType, serverId: String): RemoteFolder {
-        return RemoteFolder(id, serverId, "Folder $serverId", type)
+        return RemoteFolder(LegacyFolderIdFactory.of(id), serverId, "Folder $serverId", type)
     }
 
     private class FakeRemoteFolderQueryRepository : RemoteFolderQueryRepository {
@@ -327,7 +343,7 @@ class DefaultSpecialFolderUpdaterTest {
     private class FakeFolderDetailsRepository : FolderDetailsRepository {
         val partialUpdates = mutableListOf<PartialUpdatableFolderDetails>()
 
-        override suspend fun findById(accountId: AccountId, folderId: Long): Outcome<FolderDetails?, FolderError> =
+        override suspend fun findById(accountId: AccountId, folderId: FolderId): Outcome<FolderDetails?, FolderError> =
             Outcome.success(null)
 
         override suspend fun update(accountId: AccountId, folderDetails: FolderDetails): Outcome<Unit, FolderError> =

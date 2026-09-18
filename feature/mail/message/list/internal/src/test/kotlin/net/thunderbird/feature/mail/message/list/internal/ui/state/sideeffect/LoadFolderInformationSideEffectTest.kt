@@ -29,6 +29,7 @@ import net.thunderbird.feature.account.avatar.Avatar
 import net.thunderbird.feature.account.profile.AccountProfile
 import net.thunderbird.feature.account.profile.AccountProfileRepository
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
 import net.thunderbird.feature.mail.folder.api.data.repository.RemoteFolderQueryRepository
@@ -237,7 +238,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
         val folderId = 9L
         val folder = createMailFolder(id = folderId, name = "Remote", isLocalOnly = false)
         val remoteFolder = RemoteFolder(
-            id = folderId,
+            id = LegacyFolderIdFactory.of(folderId),
             serverId = "server-id",
             name = "Remote",
             type = FolderType.INBOX,
@@ -373,7 +374,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
             val folderId = 11L
             val folder = createMailFolder(id = folderId, name = "Remote", isLocalOnly = false)
             val remoteFolder = RemoteFolder(
-                id = 999L,
+                id = LegacyFolderIdFactory.of(999L),
                 serverId = "other",
                 name = "Other",
                 type = FolderType.INBOX,
@@ -462,7 +463,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
         folderId: Long,
         folder: MailFolder?,
     ): FolderQueryRepository = FakeFolderQueryRepository(
-        localFolders = mapOf(accountId to listOfNotNull(folder?.copy(id = folderId))),
+        localFolders = mapOf(accountId to listOfNotNull(folder?.copy(id = LegacyFolderIdFactory.of(folderId)))),
     )
 
     private fun createRemoteFolderQueryRepository(
@@ -478,7 +479,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
         isLocalOnly: Boolean,
         type: FolderType = FolderType.INBOX,
     ) = MailFolder(
-        id = id,
+        id = LegacyFolderIdFactory.of(id),
         name = name,
         type = type,
         isLocalOnly = isLocalOnly,

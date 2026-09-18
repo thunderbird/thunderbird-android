@@ -5,6 +5,7 @@ import app.k9mail.legacy.mailstore.MoreMessages
 import com.fsck.k9.mail.FolderType
 import com.fsck.k9.mailstore.LockableDatabase
 import com.fsck.k9.mailstore.toDatabaseFolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 
 internal class UpdateFolderOperations(private val lockableDatabase: LockableDatabase) {
@@ -29,7 +30,10 @@ internal class UpdateFolderOperations(private val lockableDatabase: LockableData
                 put("push_enabled", folderDetails.isPushEnabled)
             }
 
-            db.update("folders", contentValues, "id = ?", arrayOf(folderDetails.folder.id.toString()))
+            val folderId = folderDetails.folder.id
+            require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
+            val legacyFolderId = LegacyFolderIdFactory.toLegacyId(folderId)
+            db.update("folders", contentValues, "id = ?", arrayOf(legacyFolderId.toString()))
         }
     }
 

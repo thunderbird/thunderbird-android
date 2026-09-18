@@ -8,6 +8,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.account.profile.AccountProfileRepository
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
 import net.thunderbird.feature.mail.folder.api.data.repository.RemoteFolderQueryRepository
 import net.thunderbird.feature.mail.message.list.ui.event.FolderEvent
@@ -62,7 +63,7 @@ internal class LoadFolderInformationSideEffect(
     private suspend fun consumeSingleAccountFolder(folderId: Long): ConsumeResult {
         val accountId = accountIds.first()
         val folder = folderQueryRepository
-            .findById(accountId, folderId)
+            .findById(accountId, LegacyFolderIdFactory.of(folderId))
             .fold(
                 onSuccess = { it },
                 onFailure = { error ->
@@ -77,7 +78,7 @@ internal class LoadFolderInformationSideEffect(
                 remoteFolderQueryRepository
                     .getAllByAccountId(accountId)
                     .fold(onSuccess = { it }, onFailure = { emptyList() })
-                    .first { it.id == folderId }
+                    .first { it.id == LegacyFolderIdFactory.of(folderId) }
             } else {
                 null
             }
