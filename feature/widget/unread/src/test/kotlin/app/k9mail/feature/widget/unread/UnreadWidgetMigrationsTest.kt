@@ -11,6 +11,8 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.UnifiedAccountId
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.api.data.FolderError
@@ -31,20 +33,20 @@ class UnreadWidgetMigrationsTest {
         on { findById(accountId) } doReturn account
     }
     private val folderQueryRepository = object : FolderQueryRepository {
-        override suspend fun findById(accountId: AccountId, folderId: Long): Outcome<Folder?, FolderError> =
+        override suspend fun findById(accountId: AccountId, folderId: FolderId): Outcome<Folder?, FolderError> =
             Outcome.success(null)
 
         override suspend fun findFolderServerIdById(
             accountId: AccountId,
-            folderId: Long,
+            folderId: FolderId,
         ): Outcome<FolderServerId?, FolderError> = Outcome.success(null)
 
         override suspend fun findIdByServerId(
             accountId: AccountId,
             folderServerId: FolderServerId,
-        ): Outcome<Long?, FolderError> = Outcome.success(42L)
+        ): Outcome<FolderId?, FolderError> = Outcome.success(LegacyFolderIdFactory.of(42L))
 
-        override suspend fun isPresent(accountId: AccountId, folderId: Long): Boolean = false
+        override suspend fun isPresent(accountId: AccountId, folderId: FolderId): Boolean = false
     }
     private val testSubject = UnreadWidgetMigrations(accountManager, folderQueryRepository)
 

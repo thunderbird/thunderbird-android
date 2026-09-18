@@ -14,6 +14,7 @@ import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderDetailsRepository
@@ -75,7 +76,7 @@ class FolderSettingsViewModel(
         accountId: AccountId,
         folderId: Long,
     ): FolderDetails? = withContext(ioDispatcher) {
-        findById(accountId, folderId).fold(onSuccess = { it }, onFailure = { null })
+        findById(accountId, LegacyFolderIdFactory.of(folderId)).fold(onSuccess = { it }, onFailure = { null })
     }
 
     fun showClearFolderConfirmationDialog() {

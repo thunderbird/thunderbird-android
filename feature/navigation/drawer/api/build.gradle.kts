@@ -7,6 +7,10 @@ android {
     resourcePrefix = "navigation_drawer_"
 }
 
+dependencies {
+    implementation(projects.feature.mail.folder.api)
+}
+
 codeCoverage {
     lineCoverage = 0
 }

@@ -29,6 +29,7 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.common.contact.CachingRepository
 import net.thunderbird.core.android.common.contact.ContactPermissionResolver
 import net.thunderbird.core.android.common.contact.ContactRepository
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.core.common.mail.toEmailAddressOrNull
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
@@ -80,7 +81,10 @@ internal class MessageDetailsViewModel(
                 val account = accountManager.findById(messageReference.accountId) ?: error("Account not found")
                 val messageDetails = messageRepository.getMessageDetails(messageReference)
 
-                val folder = folderQueryRepository.findById(account.id, folderId = messageReference.folderId)
+                val folder = folderQueryRepository.findById(
+                    accountId = account.id,
+                    folderId = LegacyFolderIdFactory.of(messageReference.folderId),
+                )
                     .fold(
                         onSuccess = { it },
                         onFailure = { error ->

@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import net.thunderbird.core.ui.contract.mvi.observe
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.navigation.drawer.dropdown.FolderDrawerState
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Effect
@@ -16,7 +17,7 @@ import org.koin.compose.viewmodel.koinViewModel
 internal fun DrawerView(
     drawerState: FolderDrawerState,
     openAccount: (accountId: AccountId) -> Unit,
-    openFolder: (accountId: AccountId, folderId: Long) -> Unit,
+    openFolder: (accountId: AccountId, folderId: FolderId) -> Unit,
     openUnifiedFolder: (role: FolderRole) -> Unit,
     openSettings: () -> Unit,
     openAddAccount: () -> Unit,

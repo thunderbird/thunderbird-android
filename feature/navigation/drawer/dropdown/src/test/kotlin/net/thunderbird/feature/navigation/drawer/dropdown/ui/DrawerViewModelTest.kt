@@ -26,6 +26,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawerExternalContract.DrawerConfig
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
@@ -543,7 +544,7 @@ internal class DrawerViewModelTest {
         starredCount: Int = 0,
     ): MailDisplayFolder {
         val folder = Folder(
-            id = id,
+            id = LegacyFolderIdFactory.of(id),
             name = name,
             type = type,
             isLocalOnly = false,

@@ -4,6 +4,8 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.FOLDER_DEFAULT_PATH_DELIMITER
 import net.thunderbird.feature.mail.folder.api.Folder
@@ -18,9 +20,8 @@ private const val TAG = "GetDisplayTreeFolder"
 
 internal class GetDisplayTreeFolder(
     private val logger: Logger,
+    private val createFolderId: () -> FolderId = FolderIdFactory::create,
 ) : UseCase.GetDisplayTreeFolder {
-    private var placeholderCounter = 0L
-
     override fun invoke(folders: List<DisplayFolder>, maxDepth: Int): DisplayTreeFolder {
         val unifiedFolderTreeList = folders.filterIsInstance<UnifiedDisplayFolder>().map {
             DisplayTreeFolder(
@@ -111,11 +112,10 @@ internal class GetDisplayTreeFolder(
         pathDelimiter: FolderPathDelimiter,
         accountId: AccountId,
     ): MailDisplayFolder {
-        placeholderCounter += 1
         return MailDisplayFolder(
             accountId = accountId,
             folder = Folder(
-                id = -placeholderCounter,
+                id = createFolderId(),
                 name = name,
                 type = FolderType.REGULAR,
                 isLocalOnly = false,

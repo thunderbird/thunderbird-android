@@ -12,6 +12,7 @@ import assertk.assertions.isEmpty
 import kotlin.test.Test
 import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayFolder
@@ -53,7 +54,12 @@ internal class FolderListItemTest : ComposeTest() {
 
     private fun createFolder(isPlaceholder: Boolean) = MailDisplayFolder(
         accountId = ACCOUNT_ID,
-        folder = Folder(id = 1, name = FOLDER_NAME, type = FolderType.REGULAR, isLocalOnly = false),
+        folder = Folder(
+            id = LegacyFolderIdFactory.of(1),
+            name = FOLDER_NAME,
+            type = FolderType.REGULAR,
+            isLocalOnly = false,
+        ),
         isInTopGroup = false,
         unreadMessageCount = 0,
         starredMessageCount = 0,

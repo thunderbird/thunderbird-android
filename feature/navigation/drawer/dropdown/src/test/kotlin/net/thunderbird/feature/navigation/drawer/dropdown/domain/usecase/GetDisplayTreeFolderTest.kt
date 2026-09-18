@@ -10,6 +10,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayTreeFolder
@@ -157,7 +158,11 @@ class GetDisplayTreeFolderTest {
             starredMessageCount = 3,
         )
         val folders = listOf(flatFolder, noNameFolder, weirdFolder, nestedWeird)
-        val testSubject = GetDisplayTreeFolder(logger = TestLogger())
+        var nextPlaceholderId = 0L
+        val testSubject = GetDisplayTreeFolder(
+            logger = TestLogger(),
+            createFolderId = { LegacyFolderIdFactory.of(++nextPlaceholderId) },
+        )
 
         // act
         val result = testSubject(folders, maxDepth = 2)
@@ -178,7 +183,12 @@ class GetDisplayTreeFolderTest {
                 DisplayTreeFolder(
                     displayFolder = MailDisplayFolder(
                         accountId = ACCOUNT_ID,
-                        folder = Folder(id = 1, name = "Inbox", type = FolderType.REGULAR, isLocalOnly = false),
+                        folder = Folder(
+                            id = LegacyFolderIdFactory.of(1),
+                            name = "Inbox",
+                            type = FolderType.REGULAR,
+                            isLocalOnly = false,
+                        ),
                         isInTopGroup = true,
                         unreadMessageCount = 2,
                         starredMessageCount = 1,
@@ -192,7 +202,12 @@ class GetDisplayTreeFolderTest {
                 DisplayTreeFolder(
                     displayFolder = MailDisplayFolder(
                         accountId = ACCOUNT_ID,
-                        folder = Folder(id = 2, name = "", type = FolderType.REGULAR, isLocalOnly = false),
+                        folder = Folder(
+                            id = LegacyFolderIdFactory.of(2),
+                            name = "",
+                            type = FolderType.REGULAR,
+                            isLocalOnly = false,
+                        ),
                         isInTopGroup = true,
                         unreadMessageCount = 4,
                         starredMessageCount = 2,
@@ -206,7 +221,7 @@ class GetDisplayTreeFolderTest {
                             displayFolder = MailDisplayFolder(
                                 accountId = ACCOUNT_ID,
                                 folder = Folder(
-                                    id = -1L,
+                                    id = LegacyFolderIdFactory.of(1),
                                     name = "(Unnamed)/(Unnamed)",
                                     type = FolderType.REGULAR,
                                     isLocalOnly = false,
@@ -225,7 +240,7 @@ class GetDisplayTreeFolderTest {
                                     displayFolder = MailDisplayFolder(
                                         accountId = ACCOUNT_ID,
                                         folder = Folder(
-                                            id = 3,
+                                            id = LegacyFolderIdFactory.of(3),
                                             name = "///",
                                             type = FolderType.REGULAR,
                                             isLocalOnly = false,
@@ -247,7 +262,12 @@ class GetDisplayTreeFolderTest {
                 DisplayTreeFolder(
                     displayFolder = MailDisplayFolder(
                         accountId = ACCOUNT_ID,
-                        folder = Folder(id = -2, name = "valid1", type = FolderType.REGULAR, isLocalOnly = false),
+                        folder = Folder(
+                            id = LegacyFolderIdFactory.of(2),
+                            name = "valid1",
+                            type = FolderType.REGULAR,
+                            isLocalOnly = false,
+                        ),
                         isInTopGroup = true,
                         unreadMessageCount = 0,
                         starredMessageCount = 0,
@@ -262,7 +282,7 @@ class GetDisplayTreeFolderTest {
                             displayFolder = MailDisplayFolder(
                                 accountId = ACCOUNT_ID,
                                 folder = Folder(
-                                    id = -3L,
+                                    id = LegacyFolderIdFactory.of(3),
                                     name = "valid1/(Unnamed)",
                                     type = FolderType.REGULAR,
                                     isLocalOnly = false,
@@ -281,7 +301,7 @@ class GetDisplayTreeFolderTest {
                                     displayFolder = MailDisplayFolder(
                                         accountId = ACCOUNT_ID,
                                         folder = Folder(
-                                            id = 4,
+                                            id = LegacyFolderIdFactory.of(4),
                                             name = "valid1///valid2",
                                             type = FolderType.REGULAR,
                                             isLocalOnly = false,
@@ -322,7 +342,11 @@ class GetDisplayTreeFolderTest {
             starredMessageCount = 1,
         )
         val folders = listOf(folder1, folder2)
-        val testSubject = GetDisplayTreeFolder(logger = TestLogger())
+        var nextPlaceholderId = 0L
+        val testSubject = GetDisplayTreeFolder(
+            logger = TestLogger(),
+            createFolderId = { LegacyFolderIdFactory.of(++nextPlaceholderId) },
+        )
 
         // act
         val result = testSubject(folders, maxDepth = 3)
@@ -335,7 +359,7 @@ class GetDisplayTreeFolderTest {
                 createDisplayTreeFolder(
                     displayFolder = createDisplayAccountFolder(
                         accountId = ACCOUNT_ID,
-                        folderId = -1L,
+                        folderId = 1L,
                         folderName = "folderLevel1",
                         unreadMessageCount = 0,
                         starredMessageCount = 0,
@@ -382,7 +406,11 @@ class GetDisplayTreeFolderTest {
             starredMessageCount = 1,
         )
         val folders = listOf(deepFolder, deeperFolder)
-        val testSubject = GetDisplayTreeFolder(logger = TestLogger())
+        var nextPlaceholderId = 0L
+        val testSubject = GetDisplayTreeFolder(
+            logger = TestLogger(),
+            createFolderId = { LegacyFolderIdFactory.of(++nextPlaceholderId) },
+        )
 
         // act
         val result = testSubject(folders, maxDepth = 2)
@@ -395,7 +423,7 @@ class GetDisplayTreeFolderTest {
                 createDisplayTreeFolder(
                     displayFolder = createDisplayAccountFolder(
                         accountId = ACCOUNT_ID,
-                        folderId = -1L,
+                        folderId = 1L,
                         folderName = "level1",
                         unreadMessageCount = 0,
                         starredMessageCount = 0,
@@ -408,7 +436,7 @@ class GetDisplayTreeFolderTest {
                         createDisplayTreeFolder(
                             displayFolder = createDisplayAccountFolder(
                                 accountId = ACCOUNT_ID,
-                                folderId = -2L,
+                                folderId = 2L,
                                 folderName = "level1/level2",
                                 unreadMessageCount = 0,
                                 starredMessageCount = 0,
@@ -454,7 +482,7 @@ class GetDisplayTreeFolderTest {
             return MailDisplayFolder(
                 accountId = accountId,
                 folder = Folder(
-                    id = folderId,
+                    id = LegacyFolderIdFactory.of(folderId),
                     name = folderName,
                     type = FolderType.REGULAR,
                     isLocalOnly = false,
