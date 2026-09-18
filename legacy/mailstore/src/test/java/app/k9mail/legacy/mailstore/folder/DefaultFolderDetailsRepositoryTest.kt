@@ -34,6 +34,8 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.FolderType
@@ -48,9 +50,12 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
-private const val OUTBOX_FOLDER_ID = 100L
-private const val INBOX_FOLDER_ID = 1L
-private const val REGULAR_FOLDER_ID = 42L
+private const val OUTBOX_FOLDER_ID_RAW = 100L
+private const val INBOX_FOLDER_ID_RAW = 1L
+private const val REGULAR_FOLDER_ID_RAW = 42L
+private val OUTBOX_FOLDER_ID = LegacyFolderIdFactory.of(OUTBOX_FOLDER_ID_RAW)
+private val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(INBOX_FOLDER_ID_RAW)
+private val REGULAR_FOLDER_ID = LegacyFolderIdFactory.of(REGULAR_FOLDER_ID_RAW)
 
 @Suppress("MaxLineLength")
 class DefaultFolderDetailsRepositoryTest {
@@ -63,7 +68,7 @@ class DefaultFolderDetailsRepositoryTest {
             messageStoresById = mapOf(accountId to messageStore),
         ),
     )
-    private val outboxFolderManager = FakeOutboxFolderManager(outboxFolderId = OUTBOX_FOLDER_ID)
+    private val outboxFolderManager = FakeOutboxFolderManager(outboxFolderId = OUTBOX_FOLDER_ID_RAW)
     private val testSubject = DefaultFolderDetailsRepository(
         logger = TestLogger(),
         accountManager = accountManager,
@@ -88,7 +93,7 @@ class DefaultFolderDetailsRepositoryTest {
     @Test
     fun `findById should return Success with null when folder does not exist`() = runTest {
         // Arrange
-        whenever(messageStore.getFolder<FolderDetails?>(eq(REGULAR_FOLDER_ID), any())).thenReturn(null)
+        whenever(messageStore.getFolder<FolderDetails?>(eq(REGULAR_FOLDER_ID_RAW), any())).thenReturn(null)
 
         // Act
         val result = testSubject.findById(accountId, REGULAR_FOLDER_ID)
@@ -102,7 +107,7 @@ class DefaultFolderDetailsRepositoryTest {
     fun `findById should return Success with mapped folder details for a regular folder`() = runTest {
         // Arrange
         val accessor = FakeFolderDetailsAccessor(
-            id = REGULAR_FOLDER_ID,
+            id = REGULAR_FOLDER_ID_RAW,
             name = "Regular",
             isInTopGroup = true,
             isSyncEnabled = true,
@@ -131,7 +136,7 @@ class DefaultFolderDetailsRepositoryTest {
     @Test
     fun `findById should map folder type to INBOX when folder id matches account inbox folder id`() = runTest {
         // Arrange
-        stubGetFolder(INBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = INBOX_FOLDER_ID))
+        stubGetFolder(INBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = INBOX_FOLDER_ID_RAW))
 
         // Act
         val result = testSubject.findById(accountId, INBOX_FOLDER_ID)
@@ -144,7 +149,7 @@ class DefaultFolderDetailsRepositoryTest {
     @Test
     fun `findById should map folder type to OUTBOX when folder id matches the outbox folder id`() = runTest {
         // Arrange
-        stubGetFolder(OUTBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = OUTBOX_FOLDER_ID))
+        stubGetFolder(OUTBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = OUTBOX_FOLDER_ID_RAW))
 
         // Act
         val result = testSubject.findById(accountId, OUTBOX_FOLDER_ID)
@@ -205,7 +210,7 @@ class DefaultFolderDetailsRepositoryTest {
         val result = testSubject.update(accountId, partialUpdate)
 
         // Assert
-        verify(messageStore).setSyncEnabled(REGULAR_FOLDER_ID, true)
+        verify(messageStore).setSyncEnabled(REGULAR_FOLDER_ID_RAW, true)
         verify(messageStore, never()).setVisible(any(), any())
         verify(messageStore, never()).setNotificationsEnabled(any(), any())
         verify(messageStore, never()).setPushEnabled(any(), any())
@@ -227,10 +232,10 @@ class DefaultFolderDetailsRepositoryTest {
         val result = testSubject.update(accountId, partialUpdate)
 
         // Assert
-        verify(messageStore).setSyncEnabled(REGULAR_FOLDER_ID, false)
-        verify(messageStore).setVisible(REGULAR_FOLDER_ID, true)
-        verify(messageStore).setNotificationsEnabled(REGULAR_FOLDER_ID, false)
-        verify(messageStore).setPushEnabled(REGULAR_FOLDER_ID, true)
+        verify(messageStore).setSyncEnabled(REGULAR_FOLDER_ID_RAW, false)
+        verify(messageStore).setVisible(REGULAR_FOLDER_ID_RAW, true)
+        verify(messageStore).setNotificationsEnabled(REGULAR_FOLDER_ID_RAW, false)
+        verify(messageStore).setPushEnabled(REGULAR_FOLDER_ID_RAW, true)
         assertThat(result).isEqualTo(Outcome.success(Unit))
     }
 
@@ -268,12 +273,12 @@ class DefaultFolderDetailsRepositoryTest {
     fun `SetPushForFolderUseCase should call setPushEnabled`() = runTest {
         // Setup fakes
         var folderAccessor = FakeFolderDetailsAccessor(
-            id = INBOX_FOLDER_ID,
+            id = INBOX_FOLDER_ID_RAW,
             isPushEnabled = false,
         )
-        whenever(messageStore.setPushEnabled(folderId = INBOX_FOLDER_ID, enable = true)).then {
+        whenever(messageStore.setPushEnabled(folderId = INBOX_FOLDER_ID_RAW, enable = true)).then {
             folderAccessor = FakeFolderDetailsAccessor(
-                id = INBOX_FOLDER_ID,
+                id = INBOX_FOLDER_ID_RAW,
                 isPushEnabled = true,
             )
         }
@@ -291,7 +296,7 @@ class DefaultFolderDetailsRepositoryTest {
             messageStoreManager,
         ).invoke(
             accountUuid = accountId,
-            folderId = inboxFolderDetails?.folder?.id ?: 0L,
+            folderId = inboxFolderDetails?.folder?.id?.let(LegacyFolderIdFactory::toLegacyId) ?: 0L,
             enabled = true,
         )
 
@@ -308,7 +313,7 @@ class DefaultFolderDetailsRepositoryTest {
     fun `GetFolderIdsForTypeUseCase should return relevant message ids`() = runTest {
         // Setup
         val accessor = FakeFolderDetailsAccessor(
-            id = REGULAR_FOLDER_ID,
+            id = REGULAR_FOLDER_ID_RAW,
             name = "Regular",
             type = K9FolderType.REGULAR,
             isInTopGroup = true,
@@ -326,14 +331,14 @@ class DefaultFolderDetailsRepositoryTest {
             folderType = K9FolderType.REGULAR
         )
         assertThat(folderList).isNotEmpty()
-        assertThat(folderList.first()).isEqualTo(REGULAR_FOLDER_ID)
+        assertThat(folderList.first()).isEqualTo(REGULAR_FOLDER_ID_RAW)
     }
 
     @Test
     fun `GetFolderIdsForTypeUseCase should return no message ids if type does not match`() = runTest {
         // Setup
         val accessor = FakeFolderDetailsAccessor(
-            id = INBOX_FOLDER_ID,
+            id = INBOX_FOLDER_ID_RAW,
             name = "Inbox",
             type = K9FolderType.INBOX,
             isInTopGroup = true,
@@ -354,12 +359,15 @@ class DefaultFolderDetailsRepositoryTest {
         assertThat(folderList.first()).isNull()
     }
 
-    private fun stubGetFolder(folderId: Long, accessor: FolderDetailsAccessor) {
-        whenever(messageStore.getFolder<FolderDetails?>(eq(folderId), any())).thenAnswer { invocation ->
+    private fun stubGetFolder(folderId: FolderId, accessor: FolderDetailsAccessor) {
+        whenever(
+            messageStore.getFolder<FolderDetails?>(eq(LegacyFolderIdFactory.toLegacyId(folderId)), any()),
+        ).thenAnswer { invocation ->
             val mapper = invocation.getArgument<FolderMapper<FolderDetails?>>(1)
             mapper.map(accessor)
         }
     }
+
     private fun stubGetFolders(accessor: FolderDetailsAccessor) {
         whenever(messageStore.getFolders<FolderDetails>(eq(true), any())).thenAnswer { invocation ->
             val mapper = invocation.getArgument<FolderMapper<FolderDetails?>>(1)
@@ -368,7 +376,7 @@ class DefaultFolderDetailsRepositoryTest {
     }
 }
 
-private fun createFolderDetails(id: Long): FolderDetails {
+private fun createFolderDetails(id: FolderId): FolderDetails {
     return FolderDetails(
         folder = Folder(
             id = id,
@@ -422,7 +430,7 @@ private fun createLegacyAccount(id: AccountId): LegacyAccount {
             clientCertificateAlias = null,
         ),
         identities = listOf(Identity(name = "Account", email = "user@example.com")),
-        inboxFolderId = INBOX_FOLDER_ID,
+        inboxFolderId = INBOX_FOLDER_ID_RAW,
     )
 }
 

@@ -12,6 +12,8 @@ import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.api.data.FolderError
@@ -92,25 +94,25 @@ class AutoExpandFolderBackendFoldersRefreshListenerTest {
     ) : FolderQueryRepository {
         var onQuery: () -> Unit = {}
 
-        override suspend fun findById(accountId: AccountId, folderId: Long): Outcome<Folder?, FolderError> =
+        override suspend fun findById(accountId: AccountId, folderId: FolderId): Outcome<Folder?, FolderError> =
             error("Not used in this test")
 
         override suspend fun findFolderServerIdById(
             accountId: AccountId,
-            folderId: Long,
+            folderId: FolderId,
         ): Outcome<FolderServerId?, FolderError> = error("Not used in this test")
 
         override suspend fun findIdByServerId(
             accountId: AccountId,
             folderServerId: FolderServerId,
-        ): Outcome<Long?, FolderError> {
+        ): Outcome<FolderId?, FolderError> {
             onQuery()
-            return Outcome.success(folderIdsByServerId[folderServerId.serverId])
+            return Outcome.success(folderIdsByServerId[folderServerId.serverId]?.let(LegacyFolderIdFactory::of))
         }
 
-        override suspend fun isPresent(accountId: AccountId, folderId: Long): Boolean {
+        override suspend fun isPresent(accountId: AccountId, folderId: FolderId): Boolean {
             onQuery()
-            return folderId in presentFolderIds
+            return LegacyFolderIdFactory.toLegacyId(folderId) in presentFolderIds
         }
     }
 

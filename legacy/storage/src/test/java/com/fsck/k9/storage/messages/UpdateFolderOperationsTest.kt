@@ -7,9 +7,10 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.none
 import assertk.assertions.prop
 import com.fsck.k9.storage.RobolectricTest
+import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
-import net.thunderbird.feature.mail.folder.FolderType
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -56,7 +57,7 @@ class UpdateFolderOperationsTest : RobolectricTest() {
         updateFolderOperations.updateFolderSettings(
             FolderDetails(
                 folder = Folder(
-                    id = folderId,
+                    id = LegacyFolderIdFactory.of(folderId),
                     name = "irrelevant",
                     type = FolderType.REGULAR,
                     isLocalOnly = false,

@@ -25,6 +25,8 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.FolderType
@@ -34,9 +36,12 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
-private const val OUTBOX_FOLDER_ID = 100L
-private const val INBOX_FOLDER_ID = 1L
-private const val REGULAR_FOLDER_ID = 42L
+private const val OUTBOX_FOLDER_ID_RAW = 100L
+private const val INBOX_FOLDER_ID_RAW = 1L
+private const val REGULAR_FOLDER_ID_RAW = 42L
+private val OUTBOX_FOLDER_ID = LegacyFolderIdFactory.of(OUTBOX_FOLDER_ID_RAW)
+private val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(INBOX_FOLDER_ID_RAW)
+private val REGULAR_FOLDER_ID = LegacyFolderIdFactory.of(REGULAR_FOLDER_ID_RAW)
 
 @Suppress("MaxLineLength")
 class DefaultFolderQueryRepositoryTest {
@@ -44,7 +49,7 @@ class DefaultFolderQueryRepositoryTest {
     private val account = createLegacyAccount(accountId)
     private val messageStore = mock<ListenableMessageStore>()
     private val accountManager = FakeLegacyAccountManager(initialAccounts = listOf(account))
-    private val outboxFolderManager = FakeOutboxFolderManager(outboxFolderId = OUTBOX_FOLDER_ID)
+    private val outboxFolderManager = FakeOutboxFolderManager(outboxFolderId = OUTBOX_FOLDER_ID_RAW)
     private var messageStoreManager = createMessageStoreManager(accountId)
     private val testSubject = DefaultFolderQueryRepository(
         logger = TestLogger(),
@@ -93,7 +98,10 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `findById should return Success with mapped folder for a regular folder`() = runTest {
         // Arrange
-        stubGetFolder<Folder?>(REGULAR_FOLDER_ID, FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID, name = "Regular"))
+        stubGetFolder<Folder?>(
+            REGULAR_FOLDER_ID,
+            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID_RAW, name = "Regular"),
+        )
 
         // Act
         val result = testSubject.findById(accountId, REGULAR_FOLDER_ID)
@@ -114,7 +122,7 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `findById should map folder type to INBOX when folder id matches account inbox folder id`() = runTest {
         // Arrange
-        stubGetFolder<Folder?>(INBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = INBOX_FOLDER_ID, name = "Inbox"))
+        stubGetFolder<Folder?>(INBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = INBOX_FOLDER_ID_RAW, name = "Inbox"))
 
         // Act
         val result = testSubject.findById(accountId, INBOX_FOLDER_ID)
@@ -127,7 +135,7 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `findById should map folder type to OUTBOX when folder id matches the outbox folder id`() = runTest {
         // Arrange
-        stubGetFolder<Folder?>(OUTBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = OUTBOX_FOLDER_ID, name = "Outbox"))
+        stubGetFolder<Folder?>(OUTBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = OUTBOX_FOLDER_ID_RAW, name = "Outbox"))
 
         // Act
         val result = testSubject.findById(accountId, OUTBOX_FOLDER_ID)
@@ -176,7 +184,7 @@ class DefaultFolderQueryRepositoryTest {
         // Arrange
         stubGetFolder<FolderServerId?>(
             REGULAR_FOLDER_ID,
-            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID, serverId = "serverId"),
+            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID_RAW, serverId = "serverId"),
         )
 
         // Act
@@ -191,7 +199,7 @@ class DefaultFolderQueryRepositoryTest {
         // Arrange
         stubGetFolder<FolderServerId?>(
             REGULAR_FOLDER_ID,
-            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID, serverId = null),
+            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID_RAW, serverId = null),
         )
 
         // Act
@@ -225,7 +233,7 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `findIdByServerId should return Success with the folder id`() = runTest {
         // Arrange
-        whenever(messageStore.getFolderId("serverId")).thenReturn(REGULAR_FOLDER_ID)
+        whenever(messageStore.getFolderId("serverId")).thenReturn(REGULAR_FOLDER_ID_RAW)
 
         // Act
         val result = testSubject.findIdByServerId(accountId, FolderServerId("serverId"))
@@ -249,7 +257,7 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `isPresent should return true when the folder is present`() = runTest {
         // Arrange
-        whenever(messageStore.getFolder<Boolean>(eq(REGULAR_FOLDER_ID), any())).thenReturn(true)
+        whenever(messageStore.getFolder<Boolean>(eq(REGULAR_FOLDER_ID_RAW), any())).thenReturn(true)
 
         // Act
         val result = testSubject.isPresent(accountId, REGULAR_FOLDER_ID)
@@ -261,7 +269,7 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `isPresent should return false when the folder is not present`() = runTest {
         // Arrange
-        whenever(messageStore.getFolder<Boolean>(eq(REGULAR_FOLDER_ID), any())).thenReturn(null)
+        whenever(messageStore.getFolder<Boolean>(eq(REGULAR_FOLDER_ID_RAW), any())).thenReturn(null)
 
         // Act
         val result = testSubject.isPresent(accountId, REGULAR_FOLDER_ID)
@@ -299,8 +307,8 @@ class DefaultFolderQueryRepositoryTest {
         )
     }
 
-    private fun <T> stubGetFolder(folderId: Long, accessor: FolderDetailsAccessor?) {
-        whenever(messageStore.getFolder<T>(eq(folderId), any())).thenAnswer { invocation ->
+    private fun <T> stubGetFolder(folderId: FolderId, accessor: FolderDetailsAccessor?) {
+        whenever(messageStore.getFolder<T>(eq(LegacyFolderIdFactory.toLegacyId(folderId)), any())).thenAnswer { invocation ->
             val mapper = invocation.getArgument<FolderMapper<T>>(1)
             accessor?.let { mapper.map(it) }
         }
@@ -339,7 +347,7 @@ private fun createLegacyAccount(id: AccountId): LegacyAccount {
             clientCertificateAlias = null,
         ),
         identities = listOf(Identity(name = "Account", email = "user@example.com")),
-        inboxFolderId = INBOX_FOLDER_ID,
+        inboxFolderId = INBOX_FOLDER_ID_RAW,
     )
 }
 

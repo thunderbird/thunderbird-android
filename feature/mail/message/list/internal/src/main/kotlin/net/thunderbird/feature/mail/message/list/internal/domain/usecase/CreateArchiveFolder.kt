@@ -18,6 +18,7 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.mail.folder.api.SpecialFolderUpdater
 import net.thunderbird.feature.mail.message.list.domain.CreateArchiveFolderOutcome
@@ -107,7 +108,7 @@ internal class CreateArchiveFolder(
         withContext(ioDispatcher) {
             specialFolderUpdater.setSpecialFolder(
                 type = FolderType.ARCHIVE,
-                folderId = localFolderId,
+                folderId = LegacyFolderIdFactory.of(localFolderId),
                 selection = SpecialFolderSelection.MANUAL,
             )
             // The special folder updater saves the account; saving the copy read earlier would undo that
