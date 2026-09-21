@@ -6,6 +6,7 @@ plugins {
 dependencies {
     implementation(projects.backend.api)
     implementation(projects.core.common)
+    implementation(projects.feature.mail.folder.api)
 
     implementation(libs.okio)
     implementation(libs.assertk)
