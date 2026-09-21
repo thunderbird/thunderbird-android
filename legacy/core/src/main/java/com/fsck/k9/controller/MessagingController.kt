@@ -82,6 +82,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.folder.api.hasPendingMessagesSync
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
@@ -251,14 +252,16 @@ class MessagingController internal constructor(
 
     private fun getFolderServerId(accountId: AccountId, folderId: Long): String {
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        return checkNotNull(messageStore.getFolderServerId(folderId)) { "Folder not found (ID: $folderId)" }
+        return checkNotNull(messageStore.getFolderServerId(LegacyFolderIdFactory.of(folderId))) {
+            "Folder not found (ID: $folderId)"
+        }
     }
 
     private fun getFolderId(accountId: AccountId, folderServerId: String): Long {
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val folderId = messageStore.getFolderId(folderServerId)
         checkNotNull(folderId) { "Folder not found (server ID: $folderServerId)" }
-        return folderId
+        return LegacyFolderIdFactory.toLegacyId(folderId)
     }
 
     override fun addListener(listener: MessagingListener) {
@@ -496,7 +499,10 @@ class MessagingController internal constructor(
         val account = accountManager.findById(accountId) ?: return
 
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        val visibleLimit = messageStore.getFolder(folderId, FolderDetailsAccessor::visibleLimit)
+        val visibleLimit = messageStore.getFolder(
+            LegacyFolderIdFactory.of(folderId),
+            FolderDetailsAccessor::visibleLimit,
+        )
         if (visibleLimit == null) {
             logger.verbose(TAG) { "loadMoreMessages($accountId, $folderId): Folder not found" }
             return
@@ -504,7 +510,7 @@ class MessagingController internal constructor(
 
         if (visibleLimit > 0) {
             val newVisibleLimit = visibleLimit + account.displayCount
-            messageStore.setVisibleLimit(folderId, newVisibleLimit)
+            messageStore.setVisibleLimit(LegacyFolderIdFactory.of(folderId), newVisibleLimit)
         }
 
         synchronizeMailboxSynchronous(accountId, folderId, false, null, NotificationState())
@@ -590,7 +596,10 @@ class MessagingController internal constructor(
         val suppressNotifications: Boolean
         if (notify) {
             val messageStore = messageStoreManager.getMessageStore(accountId)
-            val lastChecked = messageStore.getFolder(folderId, FolderDetailsAccessor::lastChecked)
+            val lastChecked = messageStore.getFolder(
+                LegacyFolderIdFactory.of(folderId),
+                FolderDetailsAccessor::lastChecked,
+            )
             suppressNotifications = lastChecked == null
         } else {
             suppressNotifications = true
@@ -646,7 +655,7 @@ class MessagingController internal constructor(
 
     private fun updateFolderStatus(accountId: AccountId, folderId: Long, status: String?) {
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        messageStore.setStatus(folderId, status)
+        messageStore.setStatus(LegacyFolderIdFactory.of(folderId), status)
     }
 
     fun handleAuthenticationFailure(accountId: AccountId, incoming: Boolean) {
@@ -1377,7 +1386,7 @@ class MessagingController internal constructor(
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val folderId = message.folder.databaseId
         val messageServerId = message.uid
-        messageStore.setNewMessageState(folderId, messageServerId, false)
+        messageStore.setNewMessageState(LegacyFolderIdFactory.of(folderId), messageServerId, false)
     }
 
     fun clearNewMessages(accountId: AccountId) {
@@ -1448,7 +1457,7 @@ class MessagingController internal constructor(
             val messageData = saveMessageDataCreator.createSaveMessageData(
                 message, MessageDownloadState.FULL, plaintextSubject,
             )
-            val messageId = messageStore.saveLocalMessage(outboxFolderId, messageData, null)
+            val messageId = messageStore.saveLocalMessage(LegacyFolderIdFactory.of(outboxFolderId), messageData, null)
 
             val localStore = localStoreProvider.getInstance(accountId)
             val outboxStateRepository = localStore.outboxStateRepository
@@ -1512,7 +1521,7 @@ class MessagingController internal constructor(
         }
 
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        return messageStore.getMessageCount(outboxFolderId) > 0
+        return messageStore.getMessageCount(LegacyFolderIdFactory.of(outboxFolderId)) > 0
     }
 
     /**
@@ -1718,7 +1727,10 @@ class MessagingController internal constructor(
             logger.info(TAG) { "Moving sent message to folder '$sentFolderServerId' ($sentFolderId)" }
 
             val messageStore = messageStoreManager.getMessageStore(accountId)
-            val destinationMessageId = messageStore.moveMessage(message.databaseId, sentFolderId)
+            val destinationMessageId = messageStore.moveMessage(
+                message.databaseId,
+                LegacyFolderIdFactory.of(sentFolderId),
+            )
 
             logger.info(TAG) { "Moved sent message to folder '$sentFolderServerId' ($sentFolderId)" }
 
@@ -1974,7 +1986,7 @@ class MessagingController internal constructor(
 
         val resultIdMapping: Map<Long, Long>?
         if (operation == MoveOrCopyFlavor.COPY) {
-            resultIdMapping = messageStore.copyMessages(messageIds, destFolderId)
+            resultIdMapping = messageStore.copyMessages(messageIds, LegacyFolderIdFactory.of(destFolderId))
 
             if (unreadCountAffected) {
                 // If this copy operation changes the unread count in the destination
@@ -1984,7 +1996,7 @@ class MessagingController internal constructor(
                 }
             }
         } else {
-            resultIdMapping = messageStore.moveMessages(messageIds, destFolderId)
+            resultIdMapping = messageStore.moveMessages(messageIds, LegacyFolderIdFactory.of(destFolderId))
 
             unsuppressMessages(accountId, messages)
 
@@ -2242,7 +2254,7 @@ class MessagingController internal constructor(
         }
 
         val moveMessageIdMapping: Map<Long, Long> =
-            messageStore.moveMessages(messageIds, trashFolderId)
+            messageStore.moveMessages(messageIds, LegacyFolderIdFactory.of(trashFolderId))
 
         val destinationMapping: Map<Long, String> =
             messageStore.getMessageServerIds(moveMessageIdMapping.values)

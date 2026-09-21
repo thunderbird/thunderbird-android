@@ -1,5 +1,6 @@
 package com.fsck.k9.controller
 
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import app.k9mail.legacy.mailstore.MessageStoreManager
 import app.k9mail.legacy.message.controller.MessageCounts
 import app.k9mail.legacy.message.controller.MessageCountsProvider
@@ -79,9 +80,9 @@ internal class DefaultMessageCountsProvider(
             val messageStore = messageStoreManager.getMessageStore(accountId)
             val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
             return if (folderId == outboxFolderId) {
-                messageStore.getMessageCount(folderId)
+                messageStore.getMessageCount(LegacyFolderIdFactory.of(folderId))
             } else {
-                messageStore.getUnreadMessageCount(folderId)
+                messageStore.getUnreadMessageCount(LegacyFolderIdFactory.of(folderId))
             }
         } catch (e: Exception) {
             logger.error(tag = TAG, throwable = e) {
