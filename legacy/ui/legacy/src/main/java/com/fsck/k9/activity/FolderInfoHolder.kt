@@ -46,7 +46,9 @@ class FolderInfoHolder(
         ): FolderType {
             return when (folderId) {
                 account.inboxFolderId -> FolderType.INBOX
-                outboxFolderManager.getOutboxFolderIdSync(account.id) -> FolderType.OUTBOX
+                LegacyFolderIdFactory.toLegacyId(
+                    outboxFolderManager.getOutboxFolderIdSync(account.id),
+                ) -> FolderType.OUTBOX
                 account.archiveFolderId -> FolderType.ARCHIVE
                 account.draftsFolderId -> FolderType.DRAFTS
                 account.sentFolderId -> FolderType.SENT

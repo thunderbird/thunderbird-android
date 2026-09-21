@@ -7,7 +7,6 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
-import kotlin.random.Random
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.test.runTest
@@ -15,8 +14,9 @@ import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.mail.message.list.domain.SetAccountFolderOutcome
@@ -160,11 +160,11 @@ class SetArchiveFolderTest {
     }
 
     private fun createRemoteFolder(
-        id: Long = Random.nextLong(from = 1, until = Long.MAX_VALUE),
+        id: FolderId = FolderIdFactory.create(),
         serverId: String = "remote_folder_$id",
         name: String = serverId,
     ): RemoteFolder = RemoteFolder(
-        id = LegacyFolderIdFactory.of(id),
+        id = id,
         serverId = serverId,
         name = name,
         type = FolderType.ARCHIVE,

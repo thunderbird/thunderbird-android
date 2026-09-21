@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
@@ -1986,7 +1987,9 @@ class LegacyMessageListFragment :
     }
 
     val isOutbox: Boolean
-        get() = isSpecialFolder(account?.id?.let(outboxFolderManager::getOutboxFolderIdSync))
+        get() = isSpecialFolder(account?.id?.let(
+            outboxFolderManager::getOutboxFolderIdSync
+        )?.let(LegacyFolderIdFactory::toLegacyId))
 
     private val isInbox: Boolean
         get() = isSpecialFolder(account?.inboxFolderId)

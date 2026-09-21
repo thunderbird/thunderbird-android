@@ -28,6 +28,8 @@ import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.account.avatar.Avatar
 import net.thunderbird.feature.account.profile.AccountProfile
 import net.thunderbird.feature.account.profile.AccountProfileRepository
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
@@ -50,7 +52,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
         runTest {
             // Arrange
             val accountId = AccountIdFactory.create()
-            val folderId = 1L
+            val folderId = LegacyFolderIdFactory.of(1L)
             val folder = createMailFolder(id = folderId, name = "Inbox", isLocalOnly = true)
             val testSubject = createTestSubject(
                 accountIds = setOf(accountId),
@@ -78,7 +80,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
         // Arrange
         val testSubject = createTestSubject(
             accountIds = setOf(AccountIdFactory.create()),
-            folderId = 1L,
+            folderId = LegacyFolderIdFactory.of(1L),
         )
 
         // Act
@@ -146,7 +148,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
         // Arrange
         val firstAccountId = AccountIdFactory.create()
         val secondAccountId = AccountIdFactory.create()
-        val folderId = 1L
+        val folderId = LegacyFolderIdFactory.of(1L)
         val folder = createMailFolder(id = folderId, name = "Inbox", isLocalOnly = true)
         val expectedColor = Color.DarkGray
         val dispatch = RecordingSuspendFunction<MessageListEvent>()
@@ -192,7 +194,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
     fun `handle() should dispatch FolderLoaded for local only folder`() = runTest {
         // Arrange
         val accountId = AccountIdFactory.create()
-        val folderId = 7L
+        val folderId = LegacyFolderIdFactory.of(7L)
         val folder = createMailFolder(id = folderId, name = "Local", isLocalOnly = true)
         val dispatch = RecordingSuspendFunction<MessageListEvent>()
         val folderQueryRepository = createFolderQueryRepository(
@@ -235,10 +237,10 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
     fun `handle() should dispatch FolderLoaded for remote folder`() = runTest {
         // Arrange
         val accountId = AccountIdFactory.create()
-        val folderId = 9L
+        val folderId = LegacyFolderIdFactory.of(9L)
         val folder = createMailFolder(id = folderId, name = "Remote", isLocalOnly = false)
         val remoteFolder = RemoteFolder(
-            id = LegacyFolderIdFactory.of(folderId),
+            id = folderId,
             serverId = "server-id",
             name = "Remote",
             type = FolderType.INBOX,
@@ -289,7 +291,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
     fun `handle() should dispatch FolderLoaded with account color from profile`() = runTest {
         // Arrange
         val accountId = AccountIdFactory.create()
-        val folderId = 5L
+        val folderId = LegacyFolderIdFactory.of(5L)
         val folder = createMailFolder(id = folderId, name = "Inbox", isLocalOnly = true)
         val expectedColor = 0xFF0000FF.toInt()
         val dispatch = RecordingSuspendFunction<MessageListEvent>()
@@ -341,7 +343,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
     fun `handle() should not dispatch when folder is null`() = runTest {
         // Arrange
         val accountId = AccountIdFactory.create()
-        val folderId = 10L
+        val folderId = LegacyFolderIdFactory.of(10L)
         val dispatch = RecordingSuspendFunction<MessageListEvent>()
         val folderQueryRepository = createFolderQueryRepository(
             accountId = accountId,
@@ -371,7 +373,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
         runTest {
             // Arrange
             val accountId = AccountIdFactory.create()
-            val folderId = 11L
+            val folderId = LegacyFolderIdFactory.of(11L)
             val folder = createMailFolder(id = folderId, name = "Remote", isLocalOnly = false)
             val remoteFolder = RemoteFolder(
                 id = LegacyFolderIdFactory.of(999L),
@@ -420,7 +422,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
             logger = TestLogger(),
             folderQueryRepository = createFolderQueryRepository(
                 accountId = AccountIdFactory.create(),
-                folderId = 1L,
+                folderId = LegacyFolderIdFactory.of(1L),
                 folder = null,
             ),
             remoteFolderQueryRepository = FakeRemoteFolderQueryRepository(),
@@ -440,7 +442,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
 
     private fun createTestSubject(
         accountIds: Set<AccountId> = setOf(AccountIdFactory.create()),
-        folderId: Long? = 1L,
+        folderId: FolderId? = LegacyFolderIdFactory.of(1L),
         dispatch: suspend (MessageListEvent) -> Unit = {},
         logger: Logger = TestLogger(),
         folderQueryRepository: FolderQueryRepository = FakeFolderQueryRepository(),
@@ -450,7 +452,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
         ),
     ) = LoadFolderInformationSideEffect(
         accountIds = accountIds,
-        folderId = folderId,
+        folderId = folderId?.let { LegacyFolderIdFactory.toLegacyId(folderId) },
         dispatch = dispatch,
         logger = logger,
         folderQueryRepository = folderQueryRepository,
@@ -460,10 +462,10 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
 
     private fun createFolderQueryRepository(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
         folder: MailFolder?,
     ): FolderQueryRepository = FakeFolderQueryRepository(
-        localFolders = mapOf(accountId to listOfNotNull(folder?.copy(id = LegacyFolderIdFactory.of(folderId)))),
+        localFolders = mapOf(accountId to listOfNotNull(folder?.copy(id = folderId))),
     )
 
     private fun createRemoteFolderQueryRepository(
@@ -474,12 +476,12 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
     )
 
     private fun createMailFolder(
-        id: Long,
+        id: FolderId?,
         name: String,
         isLocalOnly: Boolean,
         type: FolderType = FolderType.INBOX,
     ) = MailFolder(
-        id = LegacyFolderIdFactory.of(id),
+        id = id ?: FolderIdFactory.create(),
         name = name,
         type = type,
         isLocalOnly = isLocalOnly,

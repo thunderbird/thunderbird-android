@@ -8,6 +8,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.common.provider.NotificationIconResourceProvider
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 
 internal class SyncNotificationController(
@@ -26,11 +27,11 @@ internal class SyncNotificationController(
         val tickerText = resourceProvider.sendingMailBody(accountName)
 
         val notificationId = getNotificationId(accountId)
-        val outboxFolderId = outboxFolderManager
-            .getOutboxFolderIdSync(accountId)
-            .takeIf { it != -1L }
-            ?: error("Outbox folder not configured")
-        val showMessageListPendingIntent = actionBuilder.createViewFolderPendingIntent(accountId, outboxFolderId)
+        val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
+        val showMessageListPendingIntent = actionBuilder.createViewFolderPendingIntent(
+            accountId,
+            LegacyFolderIdFactory.toLegacyId(outboxFolderId),
+        )
 
         val notificationBuilder = notificationHelper
             .createNotificationBuilder(

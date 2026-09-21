@@ -22,6 +22,7 @@ import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.notification.api.NotificationId
+import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -88,9 +89,7 @@ class SendFailedNotificationControllerTest : RobolectricTest() {
                 platformConfigProvider = FakePlatformConfigProvider(),
             )
         },
-        outboxFolderManager = mock {
-            on { getOutboxFolderIdSync(accountId) } doReturn -1L
-        },
+        outboxFolderManager = FakeOutboxFolderManager(),
         accountManager = accountManager,
         notificationIdRegistry = notificationIdRegistry,
     )
@@ -167,7 +166,6 @@ class SendFailedNotificationControllerTest : RobolectricTest() {
 
     private fun createActionBuilder(contentIntent: PendingIntent): NotificationActionCreator {
         return mock {
-            on { createViewFolderListPendingIntent(accountId) } doReturn contentIntent
             on { createViewFolderPendingIntent(eq(accountId), any()) } doReturn contentIntent
         }
     }

@@ -2,6 +2,7 @@ package com.fsck.k9.ui.messagelist
 
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 
 /**
@@ -17,7 +18,6 @@ class DefaultFolderProvider(
         // which should always exist.
         return account.autoExpandFolderId
             ?: account.inboxFolderId
-            ?: outboxFolderManager.getOutboxFolderIdSync(accountId).takeIf { it != -1L }
-            ?: error("Outbox missing")
+            ?: LegacyFolderIdFactory.toLegacyId(outboxFolderManager.getOutboxFolderIdSync(accountId))
     }
 }

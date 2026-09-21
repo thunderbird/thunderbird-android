@@ -457,8 +457,10 @@ private class FakeFolderDetailsAccessor(
 private class FakeOutboxFolderManager(
     private val outboxFolderId: Long,
 ) : OutboxFolderManager {
-    override suspend fun getOutboxFolderId(accountId: AccountId, createIfMissing: Boolean): Long = outboxFolderId
-    override suspend fun createOutboxFolder(accountId: AccountId): Outcome<Long, Exception> =
+    override suspend fun getOutboxFolderId(accountId: AccountId): FolderId =
+        LegacyFolderIdFactory.of(outboxFolderId)
+
+    override suspend fun createOutboxFolder(accountId: AccountId): Outcome<FolderId, Exception> =
         error("Not implemented")
 
     override suspend fun hasPendingMessages(accountId: AccountId): Boolean = error("Not implemented")

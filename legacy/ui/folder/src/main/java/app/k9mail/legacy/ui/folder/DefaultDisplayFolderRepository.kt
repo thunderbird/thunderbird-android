@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
@@ -46,20 +47,20 @@ class DefaultDisplayFolderRepository(
 
     private fun getDisplayFolders(
         accountId: AccountId,
-        outboxFolderId: Long,
+        outboxFolderId: FolderId,
         includeHiddenFolders: Boolean,
     ): List<DisplayFolder> {
         val account = accountManager.findById(accountId)?: error("Account not found $accountId")
         val messageStore = messageStoreManager.getMessageStore(accountId)
         return messageStore.getDisplayFolders(
             includeHiddenFolders = includeHiddenFolders,
-            outboxFolderId = LegacyFolderIdFactory.of(outboxFolderId),
+            outboxFolderId = outboxFolderId,
         ) { folder ->
             DisplayFolder(
                 folder = Folder(
                     id = LegacyFolderIdFactory.of(folder.id),
                     name = folder.name,
-                    type = folder.takeIf { it.id == outboxFolderId }?.type?.toFolderType()
+                    type = folder.takeIf { LegacyFolderIdFactory.of(it.id) == outboxFolderId }?.type?.toFolderType()
                         ?: FolderTypeMapper.folderTypeOf(account, folder.id),
                     isLocalOnly = folder.isLocalOnly,
                 ),
