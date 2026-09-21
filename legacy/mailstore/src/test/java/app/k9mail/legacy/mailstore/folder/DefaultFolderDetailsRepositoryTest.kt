@@ -93,7 +93,7 @@ class DefaultFolderDetailsRepositoryTest {
     @Test
     fun `findById should return Success with null when folder does not exist`() = runTest {
         // Arrange
-        whenever(messageStore.getFolder<FolderDetails?>(eq(REGULAR_FOLDER_ID_RAW), any())).thenReturn(null)
+        whenever(messageStore.getFolder<FolderDetails?>(eq(REGULAR_FOLDER_ID), any())).thenReturn(null)
 
         // Act
         val result = testSubject.findById(accountId, REGULAR_FOLDER_ID)
@@ -210,7 +210,7 @@ class DefaultFolderDetailsRepositoryTest {
         val result = testSubject.update(accountId, partialUpdate)
 
         // Assert
-        verify(messageStore).setSyncEnabled(REGULAR_FOLDER_ID_RAW, true)
+        verify(messageStore).setSyncEnabled(REGULAR_FOLDER_ID, true)
         verify(messageStore, never()).setVisible(any(), any())
         verify(messageStore, never()).setNotificationsEnabled(any(), any())
         verify(messageStore, never()).setPushEnabled(any(), any())
@@ -232,10 +232,10 @@ class DefaultFolderDetailsRepositoryTest {
         val result = testSubject.update(accountId, partialUpdate)
 
         // Assert
-        verify(messageStore).setSyncEnabled(REGULAR_FOLDER_ID_RAW, false)
-        verify(messageStore).setVisible(REGULAR_FOLDER_ID_RAW, true)
-        verify(messageStore).setNotificationsEnabled(REGULAR_FOLDER_ID_RAW, false)
-        verify(messageStore).setPushEnabled(REGULAR_FOLDER_ID_RAW, true)
+        verify(messageStore).setSyncEnabled(REGULAR_FOLDER_ID, false)
+        verify(messageStore).setVisible(REGULAR_FOLDER_ID, true)
+        verify(messageStore).setNotificationsEnabled(REGULAR_FOLDER_ID, false)
+        verify(messageStore).setPushEnabled(REGULAR_FOLDER_ID, true)
         assertThat(result).isEqualTo(Outcome.success(Unit))
     }
 
@@ -276,7 +276,7 @@ class DefaultFolderDetailsRepositoryTest {
             id = INBOX_FOLDER_ID_RAW,
             isPushEnabled = false,
         )
-        whenever(messageStore.setPushEnabled(folderId = INBOX_FOLDER_ID_RAW, enable = true)).then {
+        whenever(messageStore.setPushEnabled(folderId = INBOX_FOLDER_ID, enable = true)).then {
             folderAccessor = FakeFolderDetailsAccessor(
                 id = INBOX_FOLDER_ID_RAW,
                 isPushEnabled = true,
@@ -296,7 +296,7 @@ class DefaultFolderDetailsRepositoryTest {
             messageStoreManager,
         ).invoke(
             accountUuid = accountId,
-            folderId = inboxFolderDetails?.folder?.id?.let(LegacyFolderIdFactory::toLegacyId) ?: 0L,
+            folderId = checkNotNull(inboxFolderDetails).folder.id,
             enabled = true,
         )
 
@@ -331,7 +331,7 @@ class DefaultFolderDetailsRepositoryTest {
             folderType = K9FolderType.REGULAR
         )
         assertThat(folderList).isNotEmpty()
-        assertThat(folderList.first()).isEqualTo(REGULAR_FOLDER_ID_RAW)
+        assertThat(folderList.first()).isEqualTo(REGULAR_FOLDER_ID)
     }
 
     @Test
@@ -361,7 +361,7 @@ class DefaultFolderDetailsRepositoryTest {
 
     private fun stubGetFolder(folderId: FolderId, accessor: FolderDetailsAccessor) {
         whenever(
-            messageStore.getFolder<FolderDetails?>(eq(LegacyFolderIdFactory.toLegacyId(folderId)), any()),
+            messageStore.getFolder<FolderDetails?>(eq(folderId), any()),
         ).thenAnswer { invocation ->
             val mapper = invocation.getArgument<FolderMapper<FolderDetails?>>(1)
             mapper.map(accessor)

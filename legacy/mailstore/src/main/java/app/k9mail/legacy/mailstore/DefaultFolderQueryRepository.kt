@@ -42,7 +42,7 @@ class DefaultFolderQueryRepository(
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val outboxFolderId = outboxFolderManager.getOutboxFolderId(accountId)
         logger.verbose(TAG) { "$LOG_ID found outbox folder id '$outboxFolderId' for account '$accountId'" }
-        val folder = messageStore.getFolder(folderId.toLegacyId()) { folder ->
+        val folder = messageStore.getFolder(folderId) { folder ->
             Folder(
                 id = folderId,
                 name = folder.name,
@@ -61,7 +61,7 @@ class DefaultFolderQueryRepository(
     ): Outcome<FolderServerId?, FolderError> = withContext(ioDispatcher) {
         logger.verbose(TAG) { "$LOG_ID getting folder server_id by id '$folderId' from account '$accountId'" }
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        val serverId = messageStore.getFolder(folderId.toLegacyId()) { folder ->
+        val serverId = messageStore.getFolder(folderId) { folder ->
             folder.serverId?.let(::FolderServerId)
         }
         logger.verbose(TAG) { "$LOG_ID found folder server_id: '${serverId?.serverId}'" }
@@ -75,7 +75,7 @@ class DefaultFolderQueryRepository(
     ): Outcome<FolderId?, FolderError> = withContext(ioDispatcher) {
         logger.verbose(TAG) { "$LOG_ID getting folder id by server_id '$folderServerId' from account '$accountId'" }
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        val folderId = messageStore.getFolderId(folderServerId.serverId)?.let(LegacyFolderIdFactory::of)
+        val folderId = messageStore.getFolderId(folderServerId.serverId)
         logger.verbose(TAG) { "$LOG_ID found folder id: '${folderId}'" }
 
         Outcome.success(folderId)
@@ -86,7 +86,7 @@ class DefaultFolderQueryRepository(
         folderId: FolderId,
     ): Boolean = withContext(ioDispatcher) {
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        messageStore.getFolder(folderId.toLegacyId()) { true } ?: false
+        messageStore.getFolder(folderId) { true } ?: false
     }
 
     private fun FolderId.toLegacyId(): Long {

@@ -46,7 +46,7 @@ class DefaultFolderDetailsRepository(
             logger.verbose(TAG) {
                 "$LOG_ID found outbox folder with id '$outboxFolderId' and account id '$accountId'"
             }
-            val folderDetails = messageStore.getFolder(folderId.toLegacyId()) { folder ->
+            val folderDetails = messageStore.getFolder(folderId) { folder ->
                 FolderDetails(
                     folder = Folder(
                         id = folderId,
@@ -124,8 +124,8 @@ class DefaultFolderDetailsRepository(
         }
 
     private fun partialUpdate(messageStore: MessageStore, folderDetails: PartialUpdatableFolderDetails) {
-        val folderId = folderDetails.folderId.toLegacyId()
-        logger.verbose(TAG) { "$LOG_ID executing partial update of folder '$folderId'" }
+        val folderId = folderDetails.folderId
+        logger.verbose(TAG) { "$LOG_ID executing partial update of folder '${folderId.toLegacyId()}'" }
         messageStore.apply {
             val syncEnabled = folderDetails.syncEnabled
             val visible = folderDetails.visible

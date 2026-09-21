@@ -1,5 +1,6 @@
 package com.fsck.k9.controller
 
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import app.k9mail.legacy.mailstore.MessageStoreManager
 import app.k9mail.legacy.mailstore.SaveMessageData
 import com.fsck.k9.backend.api.Backend
@@ -64,7 +65,10 @@ internal class DraftOperations(
     ): Long {
         val messageStore = messageStoreManager.getMessageStore(accountId)
 
-        val messageId = messageStore.saveLocalMessage(folderId, message.toSaveMessageData(subject))
+        val messageId = messageStore.saveLocalMessage(
+            folderId = LegacyFolderIdFactory.of(folderId),
+            messageData = message.toSaveMessageData(subject),
+        )
 
         val previousDraftMessage = existingDraftId?.let {
             val localStore = messagingController.getLocalStoreOrThrow(accountId)
@@ -103,7 +107,7 @@ internal class DraftOperations(
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val messageData = message.toSaveMessageData(plaintextSubject)
 
-        return messageStore.saveLocalMessage(folderId, messageData, existingDraftId)
+        return messageStore.saveLocalMessage(LegacyFolderIdFactory.of(folderId), messageData, existingDraftId)
     }
 
     fun processPendingReplace(command: PendingReplace, accountId: AccountId) {

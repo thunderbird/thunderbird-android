@@ -53,7 +53,7 @@ class DefaultDisplayFolderRepository(
         val messageStore = messageStoreManager.getMessageStore(accountId)
         return messageStore.getDisplayFolders(
             includeHiddenFolders = includeHiddenFolders,
-            outboxFolderId = outboxFolderId,
+            outboxFolderId = LegacyFolderIdFactory.of(outboxFolderId),
         ) { folder ->
             DisplayFolder(
                 folder = Folder(

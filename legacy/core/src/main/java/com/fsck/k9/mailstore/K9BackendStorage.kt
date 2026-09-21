@@ -1,5 +1,6 @@
 package com.fsck.k9.mailstore
 
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import app.k9mail.legacy.mailstore.CreateFolderInfo
 import app.k9mail.legacy.mailstore.MessageStore
 import com.fsck.k9.backend.api.BackendFolder
@@ -59,7 +60,7 @@ class K9BackendStorage(
                     settings = folderSettingsProvider.getFolderSettings(folderInfo.serverId),
                 )
             }
-            return messageStore.createFolders(createFolderInfo)
+            return messageStore.createFolders(createFolderInfo).mapTo(mutableSetOf(), LegacyFolderIdFactory::toLegacyId)
         }
 
         override fun deleteFolders(folderServerIds: List<String>) {

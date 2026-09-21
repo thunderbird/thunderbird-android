@@ -233,7 +233,7 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `findIdByServerId should return Success with the folder id`() = runTest {
         // Arrange
-        whenever(messageStore.getFolderId("serverId")).thenReturn(REGULAR_FOLDER_ID_RAW)
+        whenever(messageStore.getFolderId("serverId")).thenReturn(REGULAR_FOLDER_ID)
 
         // Act
         val result = testSubject.findIdByServerId(accountId, FolderServerId("serverId"))
@@ -257,7 +257,7 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `isPresent should return true when the folder is present`() = runTest {
         // Arrange
-        whenever(messageStore.getFolder<Boolean>(eq(REGULAR_FOLDER_ID_RAW), any())).thenReturn(true)
+        whenever(messageStore.getFolder<Boolean>(eq(REGULAR_FOLDER_ID), any())).thenReturn(true)
 
         // Act
         val result = testSubject.isPresent(accountId, REGULAR_FOLDER_ID)
@@ -269,7 +269,7 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `isPresent should return false when the folder is not present`() = runTest {
         // Arrange
-        whenever(messageStore.getFolder<Boolean>(eq(REGULAR_FOLDER_ID_RAW), any())).thenReturn(null)
+        whenever(messageStore.getFolder<Boolean>(eq(REGULAR_FOLDER_ID), any())).thenReturn(null)
 
         // Act
         val result = testSubject.isPresent(accountId, REGULAR_FOLDER_ID)
@@ -308,7 +308,7 @@ class DefaultFolderQueryRepositoryTest {
     }
 
     private fun <T> stubGetFolder(folderId: FolderId, accessor: FolderDetailsAccessor?) {
-        whenever(messageStore.getFolder<T>(eq(LegacyFolderIdFactory.toLegacyId(folderId)), any())).thenAnswer { invocation ->
+        whenever(messageStore.getFolder<T>(eq(folderId), any())).thenAnswer { invocation ->
             val mapper = invocation.getArgument<FolderMapper<T>>(1)
             accessor?.let { mapper.map(it) }
         }
