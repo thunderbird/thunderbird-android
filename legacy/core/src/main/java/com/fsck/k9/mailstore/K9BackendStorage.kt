@@ -1,6 +1,5 @@
 package com.fsck.k9.mailstore
 
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import app.k9mail.legacy.mailstore.CreateFolderInfo
 import app.k9mail.legacy.mailstore.MessageStore
 import com.fsck.k9.backend.api.BackendFolder
@@ -8,6 +7,7 @@ import com.fsck.k9.backend.api.BackendFolderUpdater
 import com.fsck.k9.backend.api.BackendStorage
 import com.fsck.k9.backend.api.FolderInfo
 import kotlinx.coroutines.runBlocking
+import net.thunderbird.feature.mail.folder.FolderId
 import com.fsck.k9.mail.FolderType as RemoteFolderType
 
 class K9BackendStorage(
@@ -49,7 +49,7 @@ class K9BackendStorage(
             listeners.forEach { it.onBeforeFolderListRefresh() }
         }
 
-        override fun createFolders(folders: List<FolderInfo>): Set<Long> {
+        override fun createFolders(folders: List<FolderInfo>): Set<FolderId> {
             if (folders.isEmpty()) return emptySet()
 
             val createFolderInfo = folders.map { folderInfo ->
@@ -60,7 +60,7 @@ class K9BackendStorage(
                     settings = folderSettingsProvider.getFolderSettings(folderInfo.serverId),
                 )
             }
-            return messageStore.createFolders(createFolderInfo).mapTo(mutableSetOf(), LegacyFolderIdFactory::toLegacyId)
+            return messageStore.createFolders(createFolderInfo)
         }
 
         override fun deleteFolders(folderServerIds: List<String>) {
