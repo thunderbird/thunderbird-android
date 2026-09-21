@@ -25,7 +25,7 @@ class SpecialLocalFoldersCreator(
         var account = accountManager.findById(accountId) ?: return
         val localStore = localStoreProvider.getInstance(accountId)
 
-        outboxFolderManager.getOutboxFolderId(accountId = accountId, createIfMissing = true)
+        outboxFolderManager.getOutboxFolderId(accountId = accountId)
 
         if (account.isPop3()) {
             if (account.draftsFolderId == null) {

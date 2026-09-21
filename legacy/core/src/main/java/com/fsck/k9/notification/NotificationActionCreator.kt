@@ -15,8 +15,6 @@ interface NotificationActionCreator {
         messageReferences: List<MessageReference>,
     ): PendingIntent
 
-    fun createViewFolderListPendingIntent(accountId: AccountId): PendingIntent
-
     fun createDismissAllMessagesPendingIntent(accountId: AccountId): PendingIntent
 
     fun createDismissMessagePendingIntent(messageReference: MessageReference): PendingIntent

@@ -84,7 +84,6 @@ import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
-import net.thunderbird.feature.mail.folder.api.hasPendingMessagesSync
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.notification.api.NotificationManager
@@ -1446,10 +1445,8 @@ class MessagingController internal constructor(
     ) {
         try {
             val outboxFolderId = outboxFolderManager
-                .getOutboxFolderIdSync(
-                    accountId,
-                    true,
-                )
+                .getOutboxFolderIdSync(accountId)
+                .let(LegacyFolderIdFactory::toLegacyId)
 
             message.setFlag(Flag.SEEN, true)
 
@@ -1483,7 +1480,10 @@ class MessagingController internal constructor(
         listener: MessagingListener?,
     ) {
         putBackground("sendPendingMessages", listener) {
-            if (outboxFolderManager.hasPendingMessagesSync(accountId)) {
+            val hasPendingMessages = runBlocking {
+                outboxFolderManager.hasPendingMessages(accountId)
+            }
+            if (hasPendingMessages) {
                 showSendingNotificationIfNecessary(accountId)
 
                 try {
@@ -1511,14 +1511,8 @@ class MessagingController internal constructor(
 
     private fun messagesPendingSend(accountId: AccountId): Boolean {
         val outboxFolderId = outboxFolderManager
-            .getOutboxFolderIdSync(
-                accountId,
-                true,
-            )
-        if (outboxFolderId == -1L) {
-            logger.warn(TAG) { "Could not get Outbox folder ID from Account" }
-            return false
-        }
+            .getOutboxFolderIdSync(accountId)
+            .let(LegacyFolderIdFactory::toLegacyId)
 
         val messageStore = messageStoreManager.getMessageStore(accountId)
         return messageStore.getMessageCount(LegacyFolderIdFactory.of(outboxFolderId)) > 0
@@ -1539,10 +1533,8 @@ class MessagingController internal constructor(
 
             val localStore = localStoreProvider.getInstance(accountId)
             val outboxFolderId = outboxFolderManager
-                .getOutboxFolderIdSync(
-                    accountId,
-                    true,
-                )
+                .getOutboxFolderIdSync(accountId)
+                .let(LegacyFolderIdFactory::toLegacyId)
             val localFolder = localStore.getFolder(outboxFolderId)
             if (!localFolder.exists()) {
                 logger.warn(TAG) { "Outbox does not exist" }
@@ -1745,10 +1737,8 @@ class MessagingController internal constructor(
         }
 
         val outboxFolderId = outboxFolderManager
-            .getOutboxFolderIdSync(
-                accountId,
-                true,
-            )
+            .getOutboxFolderIdSync(accountId)
+            .let(LegacyFolderIdFactory::toLegacyId)
         for (listener in listeners) {
             listener.folderStatusChanged(accountId, outboxFolderId)
         }
@@ -2281,12 +2271,10 @@ class MessagingController internal constructor(
     ) {
         val folderId = localFolder.databaseId
         val outboxFolderId = outboxFolderManager
-            .getOutboxFolderIdSync(
-                accountId,
-                true,
-            )
+            .getOutboxFolderIdSync(accountId)
+            .let(LegacyFolderIdFactory::toLegacyId)
 
-        if (outboxFolderId != -1L && folderId == outboxFolderId && supportsUpload(accountId)) {
+        if (folderId == outboxFolderId && supportsUpload(accountId)) {
             for (destinationUid in uidMap!!.values) {
                 // If the message was in the Outbox, then it has been copied to local Trash, and has
                 // to be copied to remote trash

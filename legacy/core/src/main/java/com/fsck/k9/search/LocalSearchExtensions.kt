@@ -6,6 +6,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.LocalMessageSearchType
@@ -48,7 +49,7 @@ fun LocalMessageSearch.conditionsFor(
 fun LegacyAccount.folderIdFor(role: FolderRole, outboxFolderManager: OutboxFolderManager): Long? {
     return when (role) {
         FolderRole.INBOX -> inboxFolderId
-        FolderRole.OUTBOX -> outboxFolderManager.getOutboxFolderIdSync(id).takeIf { it != -1L }
+        FolderRole.OUTBOX -> LegacyFolderIdFactory.toLegacyId(outboxFolderManager.getOutboxFolderIdSync(id))
         FolderRole.SENT -> sentFolderId
         FolderRole.TRASH -> trashFolderId
         FolderRole.DRAFTS -> draftsFolderId

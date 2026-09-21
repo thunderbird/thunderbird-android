@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.messageview
 
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import android.content.Context
@@ -1062,7 +1063,9 @@ class MessageViewFragment :
     override fun dialogCancelled(dialogId: Int) = Unit
 
     private val isOutbox: Boolean
-        get() = messageReference.folderId == outboxFolderManager.getOutboxFolderIdSync(account.id)
+        get() = messageReference.folderId == LegacyFolderIdFactory.toLegacyId(
+            outboxFolderManager.getOutboxFolderIdSync(account.id),
+        )
 
     private val isMessageRead: Boolean
         get() = message?.isSet(Flag.SEEN) == true

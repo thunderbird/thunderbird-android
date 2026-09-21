@@ -13,7 +13,6 @@ import app.k9mail.legacy.message.controller.MessageReference
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.activity.compose.MessageActions
-import com.fsck.k9.ui.messagelist.DefaultFolderProvider
 import com.fsck.k9.ui.notification.DeleteConfirmationActivity
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -35,7 +34,6 @@ import net.thunderbird.feature.search.legacy.LocalMessageSearch
  */
 internal class K9NotificationActionCreator(
     private val context: Context,
-    private val defaultFolderProvider: DefaultFolderProvider,
     private val accountManager: LegacyAccountManager,
     private val generalSettingsManager: GeneralSettingsManager,
 ) : NotificationActionCreator {
@@ -73,11 +71,6 @@ internal class K9NotificationActionCreator(
         } else {
             createNewMessagesIntent(accountId)
         }
-        return createActivityPendingIntent(intent)
-    }
-
-    override fun createViewFolderListPendingIntent(accountId: AccountId): PendingIntent {
-        val intent = createMessageListIntent(accountId)
         return createActivityPendingIntent(intent)
     }
 
@@ -238,24 +231,6 @@ internal class K9NotificationActionCreator(
         // Only returns null when using FLAG_NO_CREATE
         return checkNotNull(PendingIntentCompat.getService(context, 0, intent, FLAG_UPDATE_CURRENT, false)) {
             "Failed to create service PendingIntent"
-        }
-    }
-
-    private fun createMessageListIntent(accountId: AccountId): Intent {
-        val folderId = defaultFolderProvider.getDefaultFolder(accountId)
-        val search = LocalMessageSearch().apply {
-            addAllowedFolder(folderId)
-            addAccountId(accountId)
-        }
-
-        return MessageHomeActivity.intentDisplaySearch(
-            context = context,
-            search = search,
-            noThreading = false,
-            newTask = true,
-            clearTop = true,
-        ).apply {
-            data = Uri.parse("data:,messageList/${accountId}/$folderId")
         }
     }
 
