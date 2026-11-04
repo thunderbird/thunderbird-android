@@ -1,9 +1,9 @@
 package net.thunderbird.app.common.feature.funding.configstore
 
+import assertk.assertThat
+import assertk.assertions.isEqualTo
 import kotlin.apply
-import kotlin.test.DefaultAsserter.assertEquals
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
