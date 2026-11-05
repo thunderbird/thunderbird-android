@@ -30,6 +30,7 @@ internal val backendsDiModule = module {
             context = get(),
             clientInfoAppName = get(named("ClientInfoAppName")),
             clientInfoAppVersion = get(named("ClientInfoAppVersion")),
+            logger = get(),
         )
     }
     single<SystemAlarmManager> { AndroidAlarmManager(context = get(), alarmManager = get()) }
@@ -39,6 +40,7 @@ internal val backendsDiModule = module {
             accountManager = get(),
             backendStorageFactory = get(),
             trustedSocketFactory = get(),
+            logger = get(),
         )
     }
     single<OAuth2TokenProviderFactory> { RealOAuth2TokenProviderFactory(context = get()) }
