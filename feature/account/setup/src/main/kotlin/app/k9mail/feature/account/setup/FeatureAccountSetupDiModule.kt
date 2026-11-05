@@ -54,6 +54,7 @@ val featureAccountSetupDiModule: Module = module {
         RealAutoDiscoveryRegistry(
             autoDiscoveries = RealAutoDiscoveryRegistry.createDefaultAutoDiscoveries(
                 okHttpClient = get(),
+                logger = get(),
             ) + extraAutoDiscoveries,
         )
     }

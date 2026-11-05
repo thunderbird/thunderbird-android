@@ -13,6 +13,7 @@ import app.k9mail.feature.account.setup.ui.options.display.DisplayOptionsContrac
 import app.k9mail.feature.account.setup.ui.options.sync.SyncOptionsContract
 import app.k9mail.feature.account.setup.ui.specialfolders.SpecialFoldersContract
 import com.fsck.k9.mail.oauth.AuthStateStorage
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.server.settings.ui.incoming.IncomingServerSettingsContract
 import net.thunderbird.feature.account.server.settings.ui.outgoing.OutgoingServerSettingsContract
 import org.junit.Test
@@ -43,6 +44,7 @@ class FeatureAccountSetupDiModuleTest : KoinTest {
                 Class.forName("net.openid.appauth.AppAuthConfiguration").kotlin,
                 InteractionMode::class,
                 SpecialFoldersContract.State::class,
+                Logger::class,
                 CreateAccountContract.State::class,
                 AccountSetupExternalContract.AccountOwnerNameProvider::class,
             ),
