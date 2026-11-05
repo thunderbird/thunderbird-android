@@ -18,6 +18,7 @@ val featureWidgetMessageListDiModule = module {
             messageHelper = get(),
             messageListPreferencesManager = get(),
             outboxFolderManager = get(),
+            logger = get(),
         )
     }
 }
