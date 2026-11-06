@@ -29,7 +29,7 @@ import com.fsck.k9.message.quote.TextQuoteCreator;
 import com.fsck.k9.message.signature.HtmlSignatureRemover;
 import com.fsck.k9.message.signature.TextSignatureRemover;
 import net.thunderbird.core.android.account.QuoteStyle;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 
 
@@ -47,6 +47,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
     private final GeneralSettingsManager generalSettingsManager = DI.get(GeneralSettingsManager.class);
     private final QuotedMessageMvpView view;
     private final MessageCompose messageCompose;
+    private final Logger logger;
 
     private QuotedTextMode quotedTextMode;
     private QuoteStyle quoteStyle;
@@ -59,7 +60,9 @@ public class QuotedMessagePresenter implements QuotedTextState {
 
 
     public QuotedMessagePresenter(
-            MessageCompose messageCompose, QuotedMessageMvpView quotedMessageMvpView, LegacyAccount account) {
+            MessageCompose messageCompose, QuotedMessageMvpView quotedMessageMvpView, LegacyAccount account,
+            Logger logger) {
+        this.logger = logger;
         this.messageCompose = messageCompose;
         this.view = quotedMessageMvpView;
         onSwitchAccount(account);
@@ -204,7 +207,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
             try {
                 cursorPosition = Integer.parseInt(k9identity.get(IdentityField.CURSOR_POSITION));
             } catch (Exception e) {
-                Log.e(TAG, e, "Could not parse cursor position for MessageCompose; continuing.");
+                logger.error(TAG, e, () -> "Could not parse cursor position for MessageCompose; continuing.");
             }
         }
 
@@ -267,15 +270,17 @@ public class QuotedMessagePresenter implements QuotedTextState {
                 String text = MessageExtractor.getTextFromPart(part);
 
                 if (text == null) {
-                    Log.d(TAG, "Empty message; skipping.");
+                    logger.debug(TAG, null, () -> "Empty message; skipping.");
                     bodyText = "";
                 } else {
-                    Log.d(TAG, "Loading message with offset %d, length %d. Text length is %d.",
-                            bodyOffset, bodyLength, text.length());
+                    String loadingMessage = "Loading message with offset " + bodyOffset + ", length " + bodyLength +
+                            ". Text length is " + text.length() + ".";
+                    logger.debug(TAG, null, () -> loadingMessage);
 
                     if (bodyOffset + bodyLength > text.length()) {
                         // The draft was edited outside of K-9 Mail?
-                        Log.d(TAG, "The identity field from the draft contains an invalid LENGTH/OFFSET");
+                        logger.debug(TAG, null, () ->
+                                "The identity field from the draft contains an invalid LENGTH/OFFSET");
                         bodyOffset = 0;
                         bodyLength = 0;
                     }
@@ -308,14 +313,14 @@ public class QuotedMessagePresenter implements QuotedTextState {
             quotedTextFormat = SimpleMessageFormat.TEXT;
             processSourceMessageText(messageViewInfo.rootPart, bodyOffset, bodyLength, true);
         } else {
-            Log.e(TAG, "Unhandled message format.");
+            logger.error(TAG, null, () -> "Unhandled message format.");
         }
 
         // Set the cursor position if we have it.
         try {
             view.setMessageContentCursorPosition(cursorPosition);
         } catch (Exception e) {
-            Log.e(TAG, e, "Could not set cursor position in MessageCompose; ignoring.");
+            logger.error(TAG, e, () -> "Could not set cursor position in MessageCompose; ignoring.");
         }
 
         showOrHideQuotedText(quotedMode);
@@ -337,8 +342,9 @@ public class QuotedMessagePresenter implements QuotedTextState {
 
         String messageText = MessageExtractor.getTextFromPart(textPart);
 
-        Log.d(TAG, "Loading message with offset %d, length %d. Text length is %d.",
-                bodyOffset, bodyLength, messageText.length());
+        String loadingMessage = "Loading message with offset " + bodyOffset + ", length " + bodyLength +
+                ". Text length is " + messageText.length() + ".";
+        logger.debug(TAG, null, () -> loadingMessage);
 
         // If we had a body length (and it was valid), separate the composition from the quoted text
         // and put them in their respective places in the UI.
@@ -364,7 +370,8 @@ public class QuotedMessagePresenter implements QuotedTextState {
                 messageText = messageText.substring(bodyOffset, bodyOffset + bodyLength);
             } catch (IndexOutOfBoundsException e) {
                 // Invalid bodyOffset or bodyLength.  The draft was edited outside of K-9 Mail?
-                Log.d(TAG, "The identity field from the draft contains an invalid bodyOffset/bodyLength");
+                logger.debug(TAG, null, () ->
+                        "The identity field from the draft contains an invalid bodyOffset/bodyLength");
             }
         }
 

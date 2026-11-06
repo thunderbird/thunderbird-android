@@ -12,7 +12,7 @@ import com.fsck.k9.mailstore.MessageViewInfo;
 import com.fsck.k9.mailstore.MessageViewInfoExtractor;
 import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.android.account.LegacyAccountManager;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 public class LocalMessageExtractorLoader extends AsyncTaskLoader<MessageViewInfo> {
@@ -23,6 +23,7 @@ public class LocalMessageExtractorLoader extends AsyncTaskLoader<MessageViewInfo
     private LegacyAccountManager accountManager;
 
     private final LocalMessage message;
+    private final Logger logger;
     private MessageViewInfo messageViewInfo;
     @Nullable
     private MessageCryptoAnnotations annotations;
@@ -32,9 +33,11 @@ public class LocalMessageExtractorLoader extends AsyncTaskLoader<MessageViewInfo
         LegacyAccountManager accountManager,
         LocalMessage message,
         @Nullable MessageCryptoAnnotations annotations,
-        MessageViewInfoExtractor messageViewInfoExtractor
+        MessageViewInfoExtractor messageViewInfoExtractor,
+        Logger logger
     ) {
         super(context);
+        this.logger = logger;
         this.accountManager = accountManager;
         this.message = message;
         this.annotations = annotations;
@@ -66,7 +69,7 @@ public class LocalMessageExtractorLoader extends AsyncTaskLoader<MessageViewInfo
             boolean isOpenPgpProviderConfigured = account != null && account.isOpenPgpProviderConfigured();
             return messageViewInfoExtractor.extractMessageForView(message, annotations, isOpenPgpProviderConfigured);
         } catch (Exception e) {
-            Log.e(TAG, e, "Error while decoding message");
+            logger.error(TAG, e, () -> "Error while decoding message");
             return null;
         }
     }

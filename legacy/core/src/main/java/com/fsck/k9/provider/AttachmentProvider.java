@@ -17,7 +17,6 @@ import androidx.annotation.Nullable;
 import app.k9mail.legacy.di.DI;
 import com.fsck.k9.helper.MimeTypeUtil;
 import com.fsck.k9.mailstore.LocalStoreProvider;
-import kotlin.Lazy;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
 import net.thunderbird.components.core.logging.Logger;
@@ -27,7 +26,7 @@ import com.fsck.k9.mailstore.LocalStore;
 import com.fsck.k9.mailstore.LocalStore.AttachmentInfo;
 import org.openintents.openpgp.util.OpenPgpApi.OpenPgpDataSource;
 
-import static org.koin.java.KoinJavaComponent.inject;
+import static org.koin.java.KoinJavaComponent.get;
 
 
 /**
@@ -35,7 +34,7 @@ import static org.koin.java.KoinJavaComponent.inject;
  */
 public class AttachmentProvider extends ContentProvider {
     private static final String TAG = "AttachmentProvider";
-    private final Lazy<Logger> logger = inject(Logger.class);
+    private final Logger logger = get(Logger.class);
 
     public static Uri CONTENT_URI;
 
@@ -196,7 +195,7 @@ public class AttachmentProvider extends ContentProvider {
                 Log.e(TAG, "Error getting data source for attachment (part doesn't exist?)");
                 return null;
             }
-            return openPgpDataSource.startPumpThread(logger.getValue());
+            return openPgpDataSource.startPumpThread(logger);
         } catch (MessagingException e) {
             Log.e(TAG, e, "Error getting InputStream for attachment");
             return null;

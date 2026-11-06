@@ -290,7 +290,7 @@ class RecipientPresenter(
         this.alwaysBccAddresses = alwaysBccAddresses
         if (alwaysBccAddresses.isEmpty()) return
 
-        object : RecipientLoader(context, account.openPgpProvider, *alwaysBccAddresses) {
+        object : RecipientLoader(context, logger, account.openPgpProvider, *alwaysBccAddresses) {
             override fun deliverResult(result: List<Recipient>?) {
                 val recipientArray = result!!.toTypedArray()
                 recipientMvpView.silentlyAddBccAddresses(*recipientArray)
@@ -500,7 +500,7 @@ class RecipientPresenter(
     }
 
     private fun addRecipientsFromAddresses(recipientType: RecipientType, vararg addresses: Address) {
-        object : RecipientLoader(context, account.openPgpProvider, *addresses) {
+        object : RecipientLoader(context, logger, account.openPgpProvider, *addresses) {
             override fun deliverResult(result: List<Recipient>?) {
                 val recipientArray = result!!.toTypedArray()
                 recipientMvpView.silentlyAddRecipients(recipientType, *recipientArray)
@@ -512,7 +512,7 @@ class RecipientPresenter(
     }
 
     private fun addRecipientFromContactUri(recipientType: RecipientType, uri: Uri?) {
-        object : RecipientLoader(context, account.openPgpProvider, uri, false) {
+        object : RecipientLoader(context, logger, account.openPgpProvider, uri, false) {
             override fun deliverResult(result: List<Recipient>?) {
                 // TODO handle multiple available mail addresses for a contact?
                 if (result!!.isEmpty()) {
