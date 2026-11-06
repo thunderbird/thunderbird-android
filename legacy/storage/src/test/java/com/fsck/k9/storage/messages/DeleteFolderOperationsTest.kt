@@ -9,6 +9,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import com.fsck.k9.mailstore.StorageFilesProvider
 import com.fsck.k9.storage.RobolectricTest
+import net.thunderbird.components.core.logging.testing.TestLogger
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -27,7 +28,7 @@ class DeleteFolderOperationsTest : RobolectricTest() {
             override fun getAttachmentDirectory() = messagePartDirectory
         }
         val lockableDatabase = createLockableDatabaseMock(sqliteDatabase)
-        val attachmentFileManager = AttachmentFileManager(storageFilesProvider, mock())
+        val attachmentFileManager = AttachmentFileManager(storageFilesProvider, mock(), TestLogger())
         deleteFolderOperations = DeleteFolderOperations(lockableDatabase, attachmentFileManager)
     }
 

@@ -7,8 +7,6 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import com.fsck.k9.storage.RobolectricTest
-import net.thunderbird.legacy.logging.Log
-import net.thunderbird.components.core.logging.testing.TestLogger
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -19,7 +17,6 @@ class ThreadMessageOperationsTest : RobolectricTest() {
 
     @Before
     fun setUp() {
-        Log.logger = TestLogger()
         sqliteDatabase = createDatabase()
         threadMessageOperations = ThreadMessageOperations()
     }

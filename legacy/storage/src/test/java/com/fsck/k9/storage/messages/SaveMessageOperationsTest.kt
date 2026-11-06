@@ -21,7 +21,6 @@ import com.fsck.k9.storage.RobolectricTest
 import java.io.ByteArrayOutputStream
 import java.util.Stack
 import net.thunderbird.core.common.mail.Flag
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountIdFactory
 import org.junit.After
@@ -40,7 +39,6 @@ class SaveMessageOperationsTest : RobolectricTest() {
 
     @Before
     fun setUp() {
-        Log.logger = TestLogger()
 
         sqliteDatabase = createDatabase()
         val storageFilesProvider = object : StorageFilesProvider {
@@ -48,7 +46,7 @@ class SaveMessageOperationsTest : RobolectricTest() {
             override fun getAttachmentDirectory() = messagePartDirectory
         }
         val lockableDatabase = createLockableDatabaseMock(sqliteDatabase)
-        val attachmentFileManager = AttachmentFileManager(storageFilesProvider, mock())
+        val attachmentFileManager = AttachmentFileManager(storageFilesProvider, mock(), TestLogger())
         val basicPartInfoExtractor = BasicPartInfoExtractor()
         val threadMessageOperations = ThreadMessageOperations()
         saveMessageOperations = SaveMessageOperations(

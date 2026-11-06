@@ -3,10 +3,10 @@ package com.fsck.k9.storage.migrations
 import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import com.fsck.k9.mailstore.MigrationsHelper
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.common.database.map
 import net.thunderbird.core.common.mail.Protocols
-import net.thunderbird.legacy.logging.Log
 
 private const val TAG = "MigrationTo76"
 
@@ -27,20 +27,24 @@ private const val TAG = "MigrationTo76"
  * complicated. They'd have to be uploaded if the Drafts folder is not a local folder. It's also not clear what should
  * happen if there is no Drafts folder configured.
  */
-internal class MigrationTo76(private val db: SQLiteDatabase, private val migrationsHelper: MigrationsHelper) {
+internal class MigrationTo76(
+    private val db: SQLiteDatabase,
+    private val migrationsHelper: MigrationsHelper,
+    private val logger: Logger,
+) {
     fun cleanUpSpecialLocalFolders() {
         val account = migrationsHelper.account
         if (!account.isPop3()) return
 
-        Log.v(TAG, "Cleaning up Drafts folder")
+        logger.verbose(tag = TAG) { "Cleaning up Drafts folder" }
         val draftsFolderId = account.draftsFolderId ?: createFolder("Drafts", "Drafts", DRAFTS_FOLDER_TYPE)
         moveMessages(DRAFTS_FOLDER_TYPE, draftsFolderId)
 
-        Log.v(TAG, "Cleaning up Sent folder")
+        logger.verbose(tag = TAG) { "Cleaning up Sent folder" }
         val sentFolderId = account.sentFolderId ?: createFolder("Sent", "Sent", SENT_FOLDER_TYPE)
         moveMessages(SENT_FOLDER_TYPE, sentFolderId)
 
-        Log.v(TAG, "Cleaning up Trash folder")
+        logger.verbose(tag = TAG) { "Cleaning up Trash folder" }
         val trashFolderId = account.trashFolderId ?: createFolder("Trash", "Trash", TRASH_FOLDER_TYPE)
         moveMessages(TRASH_FOLDER_TYPE, trashFolderId)
 
@@ -54,7 +58,7 @@ internal class MigrationTo76(private val db: SQLiteDatabase, private val migrati
     }
 
     private fun createFolder(name: String, serverId: String, type: String): Long {
-        Log.v(TAG, "  Creating new local folder (name=$name, serverId=$serverId, type=$type)…")
+        logger.verbose(tag = TAG) { "  Creating new local folder (name=$name, serverId=$serverId, type=$type)…" }
         val values = ContentValues().apply {
             put("name", name)
             put("visible_limit", 25)
@@ -69,7 +73,7 @@ internal class MigrationTo76(private val db: SQLiteDatabase, private val migrati
         }
 
         val folderId = db.insert("folders", null, values)
-        Log.v(TAG, "    Created folder with ID $folderId")
+        logger.verbose(tag = TAG) { "    Created folder with ID $folderId" }
 
         return folderId
     }
@@ -97,18 +101,20 @@ internal class MigrationTo76(private val db: SQLiteDatabase, private val migrati
     }
 
     private fun moveMessages(sourceFolderId: Long, destinationFolderId: Long) {
-        Log.v(TAG, "  Moving messages from folder [$sourceFolderId] to folder [$destinationFolderId]…")
+        logger.verbose(tag = TAG) {
+            "  Moving messages from folder [$sourceFolderId] to folder [$destinationFolderId]…"
+        }
 
         val values = ContentValues().apply {
             put("folder_id", destinationFolderId)
         }
         val rows = db.update("messages", values, "folder_id = ?", arrayOf(sourceFolderId.toString()))
 
-        Log.v(TAG, "    $rows messages moved.")
+        logger.verbose(tag = TAG) { "    $rows messages moved." }
     }
 
     private fun deleteFolder(folderId: Long) {
-        Log.v(TAG, "  Deleting folder [$folderId]")
+        logger.verbose(tag = TAG) { "  Deleting folder [$folderId]" }
         db.delete("folders", "id = ?", arrayOf(folderId.toString()))
     }
 

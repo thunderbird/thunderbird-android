@@ -27,7 +27,6 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
-import net.thunderbird.legacy.logging.Log
 import org.junit.Before
 import org.junit.Test
 import org.robolectric.shadows.ShadowLog
@@ -38,7 +37,6 @@ class StoreSchemaDefinitionTest : RobolectricTest() {
     @Before
     fun setUp() {
         ShadowLog.stream = System.out
-        Log.logger = TestLogger()
     }
 
     @Test
@@ -386,7 +384,7 @@ class StoreSchemaDefinitionTest : RobolectricTest() {
         val account = createAccount()
         val migrationsHelper = FakeMigrationsHelper(account)
 
-        return StoreSchemaDefinition(migrationsHelper)
+        return StoreSchemaDefinition(migrationsHelper, TestLogger())
     }
 
     private fun createAccount(): LegacyAccount {
