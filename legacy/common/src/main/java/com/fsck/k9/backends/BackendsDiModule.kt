@@ -6,6 +6,7 @@ import com.fsck.k9.backend.imap.SystemAlarmManager
 import com.fsck.k9.mail.oauth.OAuth2TokenProviderFactory
 import com.fsck.k9.mail.store.imap.IdleRefreshManager
 import net.thunderbird.backend.api.BackendFactory
+import net.thunderbird.components.core.logging.Logger
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
@@ -33,7 +34,7 @@ internal val backendsDiModule = module {
             logger = get(),
         )
     }
-    single<SystemAlarmManager> { AndroidAlarmManager(context = get(), alarmManager = get()) }
+    single<SystemAlarmManager> { AndroidAlarmManager(context = get(), alarmManager = get(), logger = get()) }
     single<IdleRefreshManager> { BackendIdleRefreshManager(alarmManager = get()) }
     single<Pop3BackendFactory> {
         DefaultPop3BackendFactory(
@@ -43,5 +44,5 @@ internal val backendsDiModule = module {
             logger = get(),
         )
     }
-    single<OAuth2TokenProviderFactory> { RealOAuth2TokenProviderFactory(context = get()) }
+    single<OAuth2TokenProviderFactory> { RealOAuth2TokenProviderFactory(context = get(), logger = get()) }
 }

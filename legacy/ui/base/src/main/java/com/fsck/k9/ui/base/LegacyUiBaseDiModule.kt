@@ -22,5 +22,5 @@ val legacyUiBaseDiModule = module {
         DefaultAnimationManager(visualSettingsPreferenceManager = get())
     }
     single { AppLanguageManager(systemLocaleManager = get(), displayCoreSettingsPreferenceManager = get()) }
-    single { SystemLocaleManager(context = get()) }
+    single { SystemLocaleManager(context = get(), logger = get()) }
 }

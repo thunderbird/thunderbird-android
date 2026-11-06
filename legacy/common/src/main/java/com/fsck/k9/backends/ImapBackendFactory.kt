@@ -93,7 +93,7 @@ class DefaultImapBackendFactory(
 
     private fun createOAuth2TokenProvider(accountId: AccountId): RealOAuth2TokenProvider {
         val authStateStorage = AccountAuthStateStorage(accountManager, accountId)
-        return RealOAuth2TokenProvider(context, authStateStorage)
+        return RealOAuth2TokenProvider(context, authStateStorage, logger)
     }
 
     private fun createPushConfigProvider(account: LegacyAccount) = object : ImapPushConfigProvider {

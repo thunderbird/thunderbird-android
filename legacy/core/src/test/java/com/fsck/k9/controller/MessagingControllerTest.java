@@ -164,8 +164,7 @@ public class MessagingControllerTest extends K9RobolectricTest {
             syncLogger,
             notificationManager,
             fakeOutboxFolderManager,
-            accountManager,
-            new TestLogger()
+            accountManager
         );
 
         configureAccount();

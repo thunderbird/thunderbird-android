@@ -66,14 +66,13 @@ public class PgpMessageBuilder extends MessageBuilder {
     private CryptoStatus cryptoStatus;
 
 
-    public static PgpMessageBuilder newInstance() {
+    public static PgpMessageBuilder newInstance(Logger logger) {
         MessageIdGenerator messageIdGenerator = MessageIdGenerator.getInstance();
         BoundaryGenerator boundaryGenerator = BoundaryGenerator.getInstance();
         AutocryptOperations autocryptOperations = AutocryptOperations.getInstance();
         AutocryptOpenPgpApiInteractor autocryptOpenPgpApiInteractor = AutocryptOpenPgpApiInteractor.getInstance();
         CoreResourceProvider resourceProvider = DI.get(CoreResourceProvider.class);
         GeneralSettingsManager settingsManager = DI.get(GeneralSettingsManager.class);
-        Logger logger = DI.get(Logger.class);
         final HtmlSignatureSanitizer htmlSignatureSanitizer = DI.get(HtmlSignatureSanitizer.class);
         return new PgpMessageBuilder(messageIdGenerator, boundaryGenerator, autocryptOperations,
                 autocryptOpenPgpApiInteractor, resourceProvider, settingsManager, logger, htmlSignatureSanitizer);
