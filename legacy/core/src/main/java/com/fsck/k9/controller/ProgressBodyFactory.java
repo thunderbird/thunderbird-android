@@ -8,6 +8,7 @@ import java.util.Timer;
 import java.util.TimerTask;
 
 import com.fsck.k9.mail.DefaultBodyFactory;
+import net.thunderbird.components.core.logging.Logger;
 import org.apache.commons.io.output.CountingOutputStream;
 
 
@@ -15,7 +16,8 @@ class ProgressBodyFactory extends DefaultBodyFactory {
     private final ProgressListener progressListener;
 
 
-    ProgressBodyFactory(ProgressListener progressListener) {
+    ProgressBodyFactory(ProgressListener progressListener, Logger logger) {
+        super(logger);
         this.progressListener = progressListener;
     }
 

@@ -43,6 +43,7 @@ internal val controllerDiModule = module {
             get<NotificationManager>(),
             get<OutboxFolderManager>(),
             get<LegacyAccountManager>(),
+            get<Logger>(),
         )
     } binds arrayOf(MessagingControllerRegistry::class)
 
