@@ -24,7 +24,12 @@ internal val viewDiModule = module {
         )
     }
     factory { (attachmentResolver: AttachmentResolver?, onPageFinishedListener: OnPageFinishedListener?) ->
-        K9WebViewClient(clipboardManager = get(), attachmentResolver, onPageFinishedListener)
+        K9WebViewClient(
+            clipboardManager = get(),
+            attachmentResolver = attachmentResolver,
+            onPageFinishedListener = onPageFinishedListener,
+            logger = get(),
+        )
     }
     factory { WebViewClientFactory() }
     factory { UserInputEmailAddressParser() }

@@ -5,10 +5,10 @@ import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountIdFactory
-import net.thunderbird.legacy.logging.Log
 import org.openintents.openpgp.OpenPgpApiManager
 import org.openintents.openpgp.OpenPgpApiManager.OpenPgpApiManagerCallback
 import org.openintents.openpgp.OpenPgpApiManager.OpenPgpProviderError
@@ -21,6 +21,7 @@ class AutocryptKeyTransferPresenter internal constructor(
     private val accountManager: LegacyAccountManager,
     private val viewModel: AutocryptKeyTransferViewModel,
     private val view: AutocryptKeyTransferActivity,
+    private val logger: Logger,
     private val presenterScope: CoroutineScope = MainScope(),
 ) {
 
@@ -104,7 +105,7 @@ class AutocryptKeyTransferPresenter internal constructor(
             }
 
             is AutocryptSetupTransferResult.Failure -> {
-                Log.e(TAG, result.exception, "Error sending setup message")
+                logger.error(tag = TAG, throwable = result.exception) { "Error sending setup message" }
                 view.setLoadingStateSendingFailed()
                 view.sceneSendError()
             }

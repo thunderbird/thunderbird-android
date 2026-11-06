@@ -15,10 +15,10 @@ import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.ui.contract.mvi.BaseViewModel
 
+private const val TAG = "SettingsExportViewModel"
+
 private typealias AccountUuid = String
 private typealias AccountNumber = Int
-
-private const val TAG = "SettingsExportViewModel"
 
 class SettingsExportViewModel(
     val accountManager: LegacyAccountManager,
@@ -234,7 +234,3 @@ class SettingsExportViewModel(
         private const val STATE_CONTENT_URI = "contentUri"
     }
 }
-
-
-
-
