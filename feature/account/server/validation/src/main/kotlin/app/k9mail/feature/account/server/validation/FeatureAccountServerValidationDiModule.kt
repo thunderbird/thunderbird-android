@@ -31,6 +31,7 @@ val featureAccountServerValidationDiModule = module {
                 oAuth2TokenProviderFactory = get(),
                 clientInfoAppName = get(named("ClientInfoAppName")),
                 clientInfoAppVersion = get(named("ClientInfoAppVersion")),
+                logger = get(),
             ),
             pop3Validator = Pop3ServerSettingsValidator(
                 trustedSocketFactory = get(),

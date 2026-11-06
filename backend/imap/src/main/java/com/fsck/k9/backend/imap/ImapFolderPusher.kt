@@ -67,6 +67,7 @@ class ImapFolderPusher(
             imapStore,
             folderServerId,
             idleRefreshTimeoutProvider,
+            logger,
         ).also {
             folderIdler = it
         }

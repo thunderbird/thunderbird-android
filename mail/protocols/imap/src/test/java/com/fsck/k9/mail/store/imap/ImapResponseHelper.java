@@ -1,6 +1,7 @@
 package com.fsck.k9.mail.store.imap;
 
 
+import net.thunderbird.components.core.logging.testing.TestLogger;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -27,7 +28,7 @@ public class ImapResponseHelper {
     public static ImapResponse createImapResponse(String response, boolean utf8) throws IOException {
         String input = response + "\r\n";
         PeekableInputStream inputStream = new PeekableInputStream(new ByteArrayInputStream(input.getBytes()));
-        ImapResponseParser parser = new ImapResponseParser(inputStream, new FolderNameCodec());
+        ImapResponseParser parser = new ImapResponseParser(inputStream, new FolderNameCodec(), new TestLogger());
         parser.setUtf8Accepted(utf8);
 
         return parser.readResponse();

@@ -95,6 +95,7 @@ internal class MigrationTo90(
             config = createImapStoreConfig(account),
             trustedSocketFactory = trustedSocketFactory,
             oauthTokenProvider = oAuth2TokenProvider,
+            logger = logger,
         )
     }
 

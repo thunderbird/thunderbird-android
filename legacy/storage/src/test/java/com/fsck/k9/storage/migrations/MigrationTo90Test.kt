@@ -425,7 +425,7 @@ class MigrationTo90Test : KoinTest {
     }
 
     private fun createImapStoreFactory(imapStore: ImapStore = createImapStoreSpy()): ImapStoreFactory =
-        ImapStoreFactory { _, _, _, _ ->
+        ImapStoreFactory { _, _, _, _, _ ->
             imapStore
         }
 

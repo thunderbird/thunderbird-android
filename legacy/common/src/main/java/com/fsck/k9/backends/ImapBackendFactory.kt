@@ -76,6 +76,7 @@ class DefaultImapBackendFactory(
             config,
             trustedSocketFactory,
             oAuth2TokenProvider,
+            logger,
         )
     }
 

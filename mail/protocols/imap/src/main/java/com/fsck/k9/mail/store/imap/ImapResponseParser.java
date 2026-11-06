@@ -9,7 +9,7 @@ import java.util.List;
 import com.fsck.k9.mail.K9MailLib;
 import com.fsck.k9.mail.filter.FixedLengthInputStream;
 import com.fsck.k9.mail.filter.PeekableInputStream;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 import okio.Buffer;
 
 import static com.fsck.k9.mail.K9MailLib.DEBUG_PROTOCOL_IMAP;
@@ -23,8 +23,10 @@ class ImapResponseParser {
     private Exception exception;
     private boolean utf8Accept;
     private FolderNameCodec folderNameCodec;
+    private final Logger logger;
 
-    public ImapResponseParser(PeekableInputStream in, FolderNameCodec folderNameCodec) {
+    public ImapResponseParser(PeekableInputStream in, FolderNameCodec folderNameCodec, Logger logger) {
+        this.logger = logger;
         this.inputStream = in;
         this.utf8Accept = false;
         this.folderNameCodec = folderNameCodec;
@@ -97,11 +99,14 @@ class ImapResponseParser {
             response = readResponse();
 
             if (K9MailLib.isDebug() && DEBUG_PROTOCOL_IMAP) {
-                Log.v(TAG, "%s<<<%s", logId, response);
+                ImapResponse loggedResponse = response;
+                logger.verbose(TAG, null, () -> logId + "<<<" + loggedResponse);
             }
 
             if (response.getTag() != null && !response.getTag().equalsIgnoreCase(tag)) {
-                Log.w(TAG, "After sending tag %s, got tag response from previous command %s for %s", tag, response, logId);
+                ImapResponse previousResponse = response;
+                logger.warn(TAG, null, () -> "After sending tag " + tag + ", got tag response from previous command " +
+                        previousResponse + " for " + logId);
 
                 Iterator<ImapResponse> responseIterator = responses.iterator();
 
