@@ -38,7 +38,7 @@ import com.fsck.k9.ui.message.LocalMessageLoader;
 import net.thunderbird.feature.account.AccountId;
 import org.openintents.openpgp.OpenPgpDecryptionResult;
 import net.thunderbird.components.core.logging.Logger;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 /**
@@ -129,7 +129,7 @@ public class MessageLoaderHelper {
             if (cachedDecryptionResult instanceof OpenPgpDecryptionResult) {
                 this.cachedDecryptionResult = (OpenPgpDecryptionResult) cachedDecryptionResult;
             } else {
-                Log.e(TAG, "Got decryption result of unknown type - ignoring");
+                logger.error(TAG, null, () -> "Got decryption result of unknown type - ignoring");
             }
         }
 
@@ -221,12 +221,12 @@ public class MessageLoaderHelper {
         boolean isLoaderStale = (loader == null) || !loader.isCreatedFor(messageReference);
 
         if (isLoaderStale) {
-            Log.d(TAG, "Creating new local message loader");
+            logger.debug(TAG, null, () -> "Creating new local message loader");
             cancelAndClearCryptoOperation();
             cancelAndClearDecodeLoader();
             loaderManager.restartLoader(LOCAL_MESSAGE_LOADER_ID, null, localMessageLoaderCallback);
         } else {
-            Log.d(TAG, "Reusing local message loader");
+            logger.debug(TAG, null, () -> "Reusing local message loader");
             loaderManager.initLoader(LOCAL_MESSAGE_LOADER_ID, null, localMessageLoaderCallback);
         }
     }
@@ -282,7 +282,8 @@ public class MessageLoaderHelper {
             }
 
             MessagingController messagingController = MessagingController.getInstance();
-            return new LocalMessageLoader(context, messagingController, account.getId(), messageReference, onlyLoadMetadata);
+            return new LocalMessageLoader(
+                context, messagingController, account.getId(), messageReference, onlyLoadMetadata, logger);
         }
 
         @Override
@@ -322,7 +323,8 @@ public class MessageLoaderHelper {
         }
         if (messageCryptoHelper == null || !messageCryptoHelper.isConfiguredForOpenPgpProvider(openPgpProvider)) {
             messageCryptoHelper = new MessageCryptoHelper(
-                context, new OpenPgpApiFactory(logger), AutocryptOperations.getInstance(), openPgpProvider);
+                context, new OpenPgpApiFactory(logger), AutocryptOperations.getInstance(), openPgpProvider,
+                logger);
             retainCryptoHelperFragment.setData(messageCryptoHelper);
         }
         messageCryptoHelper.asyncStartOrResumeProcessingMessage(
@@ -388,10 +390,10 @@ public class MessageLoaderHelper {
         boolean isLoaderStale = (loader == null) || !loader.isCreatedFor(localMessage, messageCryptoAnnotations);
 
         if (isLoaderStale) {
-            Log.d(TAG, "Creating new decode message loader");
+            logger.debug(TAG, null, () -> "Creating new decode message loader");
             loaderManager.restartLoader(DECODE_MESSAGE_LOADER_ID, null, decodeMessageLoaderCallback);
         } else {
-            Log.d(TAG, "Reusing decode message loader");
+            logger.debug(TAG, null, () -> "Reusing decode message loader");
             loaderManager.initLoader(DECODE_MESSAGE_LOADER_ID, null, decodeMessageLoaderCallback);
         }
     }
@@ -441,7 +443,8 @@ public class MessageLoaderHelper {
                 accountManager,
                 localMessage,
                 messageCryptoAnnotations,
-                messageViewInfoExtractor
+                messageViewInfoExtractor,
+                logger
             );
         }
 

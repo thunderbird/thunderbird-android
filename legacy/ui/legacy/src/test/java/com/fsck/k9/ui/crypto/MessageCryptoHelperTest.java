@@ -76,7 +76,7 @@ public class MessageCryptoHelperTest extends RobolectricTest {
                 .thenReturn(openPgpApi);
 
         messageCryptoHelper = new MessageCryptoHelper(RuntimeEnvironment.getApplication(), openPgpApiFactory,
-                autocryptOperations, "org.example.dummy");
+                autocryptOperations, "org.example.dummy", new TestLogger());
         messageCryptoCallback = mock(MessageCryptoCallback.class);
     }
 

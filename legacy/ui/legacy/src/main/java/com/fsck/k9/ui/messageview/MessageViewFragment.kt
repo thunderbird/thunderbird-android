@@ -216,7 +216,7 @@ class MessageViewFragment :
             isActive = savedInstanceState.getBoolean(STATE_IS_ACTIVE)
         }
 
-        messageCryptoPresenter = MessageCryptoPresenter(messageCryptoMvpView)
+        messageCryptoPresenter = MessageCryptoPresenter(messageCryptoMvpView, logger)
         messageLoaderHelper = messageLoaderHelperFactory.createForMessageView(
             context = requireContext().applicationContext,
             loaderManager = loaderManager,

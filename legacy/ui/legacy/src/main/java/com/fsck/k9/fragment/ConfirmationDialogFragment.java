@@ -1,5 +1,6 @@
 package com.fsck.k9.fragment;
 
+import static org.koin.java.KoinJavaComponent.get;
 
 import android.app.Activity;
 import android.app.Dialog;
@@ -10,7 +11,7 @@ import android.os.Bundle;
 
 import androidx.fragment.app.DialogFragment;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 public class ConfirmationDialogFragment extends DialogFragment implements OnClickListener,
         OnCancelListener {
@@ -22,6 +23,7 @@ public class ConfirmationDialogFragment extends DialogFragment implements OnClic
     private static final String ARG_CONFIRM_TEXT = "confirm";
     private static final String ARG_CANCEL_TEXT = "cancel";
     private static final String TAG = "ConfirmationDialogFragment";
+    private final Logger logger = get(Logger.class);
 
 
     public static ConfirmationDialogFragment newInstance(int dialogId, String title, String message,
@@ -110,7 +112,8 @@ public class ConfirmationDialogFragment extends DialogFragment implements OnClic
         try {
             mListener = (ConfirmationDialogFragmentListener) activity;
         } catch (ClassCastException e) {
-            Log.d(TAG, "%s did not implement ConfirmationDialogFragmentListener", activity);
+            logger.debug(TAG, null, () ->
+                    activity + " did not implement ConfirmationDialogFragmentListener");
         }
     }
 

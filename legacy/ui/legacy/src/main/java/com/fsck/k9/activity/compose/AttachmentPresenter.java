@@ -23,6 +23,7 @@ import com.fsck.k9.activity.loader.AttachmentInfoLoader;
 import com.fsck.k9.activity.misc.Attachment;
 import com.fsck.k9.activity.misc.InlineAttachment;
 import app.k9mail.legacy.message.controller.MessageReference;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mailstore.AttachmentViewInfo;
 import com.fsck.k9.mailstore.LocalMessage;
@@ -48,6 +49,7 @@ public class AttachmentPresenter {
     private final AttachmentMvpView attachmentMvpView;
     private final LoaderManager loaderManager;
     private final AttachmentsChangedListener listener;
+    private final Logger logger;
 
     // persistent state
     private final LinkedHashMap<Uri, Attachment> attachments;
@@ -58,8 +60,9 @@ public class AttachmentPresenter {
 
 
     public AttachmentPresenter(Context context, AttachmentMvpView attachmentMvpView, LoaderManager loaderManager,
-                               AttachmentsChangedListener listener) {
+                               AttachmentsChangedListener listener, Logger logger) {
         this.context = context;
+        this.logger = logger;
         this.attachmentMvpView = attachmentMvpView;
         this.loaderManager = loaderManager;
         this.listener = listener;
@@ -377,7 +380,7 @@ public class AttachmentPresenter {
                 @Override
                 public Loader<Attachment> onCreateLoader(int id, Bundle args) {
                     Uri uri = BundleCompat.getParcelable(args, LOADER_ARG_ATTACHMENT, Uri.class);
-                    return new AttachmentInfoLoader(context, attachments.get(uri));
+                    return new AttachmentInfoLoader(context, attachments.get(uri), logger);
                 }
 
                 @Override
@@ -410,7 +413,7 @@ public class AttachmentPresenter {
                 @Override
                 public Loader<Attachment> onCreateLoader(int id, Bundle args) {
                     Uri uri = BundleCompat.getParcelable(args, LOADER_ARG_ATTACHMENT, Uri.class);
-                    return new AttachmentContentLoader(context, attachments.get(uri));
+                    return new AttachmentContentLoader(context, attachments.get(uri), logger);
                 }
 
                 @Override
@@ -444,7 +447,7 @@ public class AttachmentPresenter {
                 @Override
                 public Loader<Attachment> onCreateLoader(int id, Bundle args) {
                     Uri uri = BundleCompat.getParcelable(args, LOADER_ARG_ATTACHMENT, Uri.class);
-                    return new AttachmentContentLoader(context, inlineAttachments.get(uri).getAttachment());
+                    return new AttachmentContentLoader(context, inlineAttachments.get(uri).getAttachment(), logger);
                 }
 
                 @Override

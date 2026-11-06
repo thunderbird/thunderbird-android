@@ -1,5 +1,6 @@
 package com.fsck.k9.ui.settings.account;
 
+import static org.koin.java.KoinJavaComponent.get;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,11 +34,12 @@ import net.thunderbird.core.android.account.LegacyAccountManager;
 import net.thunderbird.feature.account.AccountIdFactory;
 import org.openintents.openpgp.util.OpenPgpApi;
 import org.openintents.openpgp.util.OpenPgpProviderUtil;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 public class OpenPgpAppSelectDialog extends BaseActivity {
     private static final String TAG = "OpenPgpAppSelectDialog";
+    private final Logger logger = get(Logger.class);
 
     private static final String EXTRA_ACCOUNT = "account";
 
@@ -71,7 +73,7 @@ public class OpenPgpAppSelectDialog extends BaseActivity {
 
         String accountUuid = getIntent().getStringExtra(EXTRA_ACCOUNT);
         if (accountUuid == null) {
-            Log.e(TAG, "Account UUID is null");
+            logger.error(TAG, null, () -> "Account UUID is null");
             finish();
         } else {
             account = accountManager.findById(AccountIdFactory.INSTANCE.of(accountUuid));
@@ -86,7 +88,7 @@ public class OpenPgpAppSelectDialog extends BaseActivity {
         if (openPgpProviderPackages.isEmpty()) {
             showOpenKeychainInfoFragment();
         } else if (openPgpProviderPackages.size() == 1) {
-            Log.d(TAG, "Only one OpenPGP provider - just choosing that one!");
+            logger.debug(TAG, null, () -> "Only one OpenPGP provider - just choosing that one!");
             persistOpenPgpProviderSetting(openPgpProviderPackages.get(0));
             finish();
         } else {

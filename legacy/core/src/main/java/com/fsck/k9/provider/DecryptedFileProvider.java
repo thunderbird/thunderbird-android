@@ -22,7 +22,6 @@ import androidx.core.content.FileProvider;
 import android.text.TextUtils;
 
 import app.k9mail.legacy.di.DI;
-import kotlin.Lazy;
 import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.legacy.logging.Log;
 
@@ -34,12 +33,12 @@ import org.apache.james.mime4j.codec.QuotedPrintableInputStream;
 import org.apache.james.mime4j.util.MimeUtil;
 import org.openintents.openpgp.util.ParcelFileDescriptorUtil;
 
-import static org.koin.java.KoinJavaComponent.inject;
+import static org.koin.java.KoinJavaComponent.get;
 
 
 public class DecryptedFileProvider extends FileProvider {
     private static final String TAG = "DecryptedFileProvider";
-    private final Lazy<Logger> logger = inject(Logger.class);
+    private final Logger logger = get(Logger.class);
 
     private static final String DECRYPTED_CACHE_DIRECTORY = "decrypted";
     private static final long FILE_DELETE_THRESHOLD_MILLISECONDS = 3 * 60 * 1000;
@@ -155,7 +154,7 @@ public class DecryptedFileProvider extends FileProvider {
         }
 
         try {
-            return ParcelFileDescriptorUtil.pipeFrom(decodedInputStream, logger.getValue());
+            return ParcelFileDescriptorUtil.pipeFrom(decodedInputStream, logger);
         } catch (IOException e) {
             // not strictly a FileNotFoundException, but failure to create a pipe is basically "can't access right now"
             throw new FileNotFoundException();

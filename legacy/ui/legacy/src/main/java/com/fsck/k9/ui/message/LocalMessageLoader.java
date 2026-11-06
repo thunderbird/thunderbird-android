@@ -5,7 +5,7 @@ import android.content.Context;
 import androidx.loader.content.AsyncTaskLoader;
 
 import net.thunderbird.feature.account.AccountId;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 import app.k9mail.legacy.message.controller.MessageReference;
 import com.fsck.k9.controller.MessagingController;
 import net.thunderbird.core.common.exception.MessagingException;
@@ -19,11 +19,13 @@ public class LocalMessageLoader extends AsyncTaskLoader<LocalMessage> {
     private final AccountId accountId;
     private final MessageReference messageReference;
     private final boolean onlyLoadMetadata;
+    private final Logger logger;
     private LocalMessage message;
 
     public LocalMessageLoader(Context context, MessagingController controller, AccountId accountId,
-            MessageReference messageReference, boolean onlyLoadMetaData) {
+            MessageReference messageReference, boolean onlyLoadMetaData, Logger logger) {
         super(context);
+        this.logger = logger;
         this.controller = controller;
         this.accountId = accountId;
         this.messageReference = messageReference;
@@ -56,7 +58,7 @@ public class LocalMessageLoader extends AsyncTaskLoader<LocalMessage> {
                 return loadMessageFromDatabase();
             }
         } catch (Exception e) {
-            Log.e(TAG, e, "Error while loading message from database");
+            logger.error(TAG, e, () -> "Error while loading message from database");
             return null;
         }
     }
