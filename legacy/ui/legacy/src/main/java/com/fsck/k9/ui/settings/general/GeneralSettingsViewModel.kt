@@ -13,15 +13,16 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.logging.LogcatExporter
 import net.thunderbird.core.logging.SyncDebugLogExporter
-import net.thunderbird.legacy.logging.Log
 
 private const val TAG = "GeneralSettingsViewModel"
 
 class GeneralSettingsViewModel(
     private val logcatExporter: LogcatExporter,
     private val syncDebugLogExporter: SyncDebugLogExporter,
+    private val logger: Logger,
 ) : ViewModel() {
     private var snackbarJob: Job? = null
     private val uiStateFlow = MutableStateFlow<GeneralSettingsUiState>(GeneralSettingsUiState.Idle)
@@ -34,7 +35,7 @@ class GeneralSettingsViewModel(
                 logcatExporter.export(contentUri)
                 showSnackbar(GeneralSettingsUiState.Success)
             } catch (e: Exception) {
-                Log.e(TAG, e, "Failed to write log to URI: %s", contentUri)
+                logger.error(tag = TAG, throwable = e) { "Failed to write log to URI: $contentUri" }
                 showSnackbar(GeneralSettingsUiState.Failure)
             }
         }
@@ -47,7 +48,7 @@ class GeneralSettingsViewModel(
                 syncDebugLogExporter.export(contentUri.toKmpUri())
                 showSnackbar(GeneralSettingsUiState.Success)
             } catch (e: Exception) {
-                Log.e(TAG, e, "Failed to write log to URI")
+                logger.error(tag = TAG, throwable = e) { "Failed to write log to URI" }
                 showSnackbar(GeneralSettingsUiState.Failure)
             }
         }
@@ -63,7 +64,7 @@ class GeneralSettingsViewModel(
                     showSnackbar(GeneralSettingsUiState.Failure)
                 }
             } catch (e: Exception) {
-                Log.e(TAG, e, "Failed to write log to URI")
+                logger.error(tag = TAG, throwable = e) { "Failed to write log to URI" }
                 showSnackbar(GeneralSettingsUiState.Failure)
             }
         }

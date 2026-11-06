@@ -21,7 +21,6 @@ import kotlinx.coroutines.test.setMain
 import net.thunderbird.core.logging.LogcatExporter
 import net.thunderbird.core.logging.SyncDebugLogExporter
 import net.thunderbird.components.core.logging.testing.TestLogger
-import net.thunderbird.legacy.logging.Log
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -34,12 +33,12 @@ class GeneralSettingsViewModelTest {
     private val viewModel = GeneralSettingsViewModel(
         logcatExporter = logFileWriter,
         syncDebugLogExporter = mock<SyncDebugLogExporter>(),
+        logger = TestLogger(),
     )
     private val testCoroutineDispatcher = StandardTestDispatcher()
 
     @Before
     fun setUp() {
-        Log.logger = TestLogger()
         Dispatchers.setMain(testCoroutineDispatcher)
     }
 

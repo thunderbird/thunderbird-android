@@ -396,7 +396,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         recipientPresenter = new RecipientPresenter(getApplicationContext(), getSupportLoaderManager(),
                 openPgpApiManager, recipientMvpView, account, composePgpInlineDecider, composePgpEnableByDefaultDecider,
                 AutocryptStatusInteractor.Companion.getInstance(), new ReplyToParser(),
-                DI.get(AutocryptDraftStateHeaderParser.class));
+                DI.get(AutocryptDraftStateHeaderParser.class), logger.getValue());
         recipientPresenter.asyncUpdateCryptoStatus();
 
 

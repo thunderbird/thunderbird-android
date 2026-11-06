@@ -10,6 +10,7 @@ import com.fsck.k9.search.conditionsFor
 import com.fsck.k9.search.folderIdFor
 import com.fsck.k9.search.getLegacyAccounts
 import com.fsck.k9.search.unifiedFolderRole
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.SortType
@@ -19,10 +20,9 @@ import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
-import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
+import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.sql.SqlWhereClause
-import net.thunderbird.legacy.logging.Log
 
 private const val TAG = "MessageListLoader"
 
@@ -36,13 +36,14 @@ class MessageListLoader(
     private val outboxFolderManager: OutboxFolderManager,
     private val featureFlagProvider: FeatureFlagProvider,
     private val contactLetterBitmapCreator: ContactLetterBitmapCreator,
+    private val logger: Logger,
 ) {
 
     fun getMessageList(config: MessageListConfig): MessageListInfo {
         return try {
             getMessageListInfo(config)
         } catch (e: Exception) {
-            Log.e(TAG, e, "Error while fetching message list")
+            logger.error(tag = TAG, throwable = e) { "Error while fetching message list" }
 
             // TODO: Return an error object instead of an empty list
             MessageListInfo(
@@ -95,7 +96,7 @@ class MessageListLoader(
         return try {
             localStoreProvider.getInstance(account.id).getFolder(folderId).apply { open() }
         } catch (e: MessagingException) {
-            Log.w(TAG, e, "Couldn't load folder %d", folderId)
+            logger.warn(tag = TAG, throwable = e) { "Couldn't load folder $folderId" }
             null
         }
     }

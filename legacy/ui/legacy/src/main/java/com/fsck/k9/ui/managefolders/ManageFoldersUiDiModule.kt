@@ -10,6 +10,7 @@ internal val manageFoldersUiDiModule = module {
             accountManager = get(),
             folderDetailsRepository = get(),
             messagingController = get(),
+            logger = get(),
         )
     }
 }

@@ -15,6 +15,7 @@ internal val endToEndUiDiModule = module {
             get(),
             get(),
             autocryptTransferView,
+            get(),
         )
     }
     viewModel { AutocryptKeyTransferViewModel(get(), get()) }
