@@ -122,7 +122,7 @@ class AttachmentResolverTest : RobolectricTest() {
     @Test
     fun `resolveAttachmentFile should not delete the temporary file backing the part body`() {
         // Arrange
-        val body = BinaryTempFileBody("8bit").apply {
+        val body = BinaryTempFileBody("8bit", TestLogger()).apply {
             outputStream.use { it.write(CONTENT) }
         }
         val part = MimeBodyPart.create(body, "application/octet-stream")

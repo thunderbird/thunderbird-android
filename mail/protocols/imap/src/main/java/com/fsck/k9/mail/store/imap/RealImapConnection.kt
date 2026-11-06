@@ -428,7 +428,7 @@ internal class RealImapConnection(
         val imapOutputStream = checkNotNull(imapOutputStream)
 
         if (response.isString(0)) {
-            retryOAuthWithNewToken = XOAuth2ChallengeParser.shouldRetry(response.getString(0), settings.host)
+            retryOAuthWithNewToken = XOAuth2ChallengeParser.shouldRetry(response.getString(0), settings.host, Log)
         }
 
         imapOutputStream.write('\r'.code)

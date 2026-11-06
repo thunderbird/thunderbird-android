@@ -722,7 +722,7 @@ internal class ImapSync(
         /*
          * Now download the parts we're interested in storing.
          */
-        val bodyFactory: BodyFactory = DefaultBodyFactory()
+        val bodyFactory: BodyFactory = DefaultBodyFactory(logger)
         for (part in viewables) {
             remoteFolder.fetchPart(message, part, bodyFactory, maxDownloadSize)
         }

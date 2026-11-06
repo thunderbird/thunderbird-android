@@ -669,7 +669,7 @@ class SmtpTransport(
         val response = executeSensitiveCommand("%s %s", method.command, authString)
         if (response.replyCode == SMTP_CONTINUE_REQUEST) {
             val replyText = response.joinedText
-            retryOAuthWithNewToken = XOAuth2ChallengeParser.shouldRetry(replyText, host)
+            retryOAuthWithNewToken = XOAuth2ChallengeParser.shouldRetry(replyText, host, logger)
 
             // Per Google spec, respond to challenge with empty response
             executeCommand("")

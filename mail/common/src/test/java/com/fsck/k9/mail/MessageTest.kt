@@ -17,6 +17,7 @@ import java.nio.file.Files
 import java.util.Date
 import java.util.TimeZone
 import okio.Buffer
+import net.thunderbird.components.core.logging.testing.TestLogger
 import org.apache.james.mime4j.util.MimeUtil
 import org.junit.After
 import org.junit.Before
@@ -292,7 +293,7 @@ class MessageTest {
     }
 
     private fun nestedMessage(subMessage: MimeMessage): MimeMessage {
-        val tempMessageBody = BinaryTempFileMessageBody(MimeUtil.ENC_8BIT).apply {
+        val tempMessageBody = BinaryTempFileMessageBody(MimeUtil.ENC_8BIT, TestLogger()).apply {
             outputStream.use { subMessage.writeTo(it) }
         }
 
@@ -309,7 +310,7 @@ class MessageTest {
 
     private fun binaryBodyPart(): MimeBodyPart {
         val buffer = Buffer().writeUtf8("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\r\n")
-        val tempFileBody = BinaryTempFileBody(MimeUtil.ENC_BASE64).apply {
+        val tempFileBody = BinaryTempFileBody(MimeUtil.ENC_BASE64, TestLogger()).apply {
             outputStream.use { buffer.writeTo(it) }
         }
 

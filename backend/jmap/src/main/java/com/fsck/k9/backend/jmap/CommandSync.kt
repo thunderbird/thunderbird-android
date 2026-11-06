@@ -262,7 +262,7 @@ class CommandSync(
         return okHttpClient.newCall(request).execute().use { response ->
             if (response.isSuccessful) {
                 val inputStream = response.body.byteStream()
-                MimeMessage.parseMimeMessage(inputStream, false)
+                MimeMessage.parseMimeMessage(inputStream, false, logger)
             } else {
                 null
             }
