@@ -12,6 +12,7 @@ import com.fsck.k9.mailstore.LockableDatabase
 import com.fsck.k9.mailstore.StorageFilesProvider
 import com.fsck.k9.message.extractors.BasicPartInfoExtractor
 import java.util.Date
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.preference.GeneralSettingsManager
@@ -27,8 +28,9 @@ class K9MessageStore(
     generalSettingsManager: GeneralSettingsManager,
     accountId: AccountId,
     localMessageUidPrefixProvider: LocalMessageUidPrefixProvider,
+    logger: Logger,
 ) : MessageStore {
-    private val attachmentFileManager = AttachmentFileManager(storageFilesProvider, generalSettingsManager)
+    private val attachmentFileManager = AttachmentFileManager(storageFilesProvider, generalSettingsManager, logger)
     private val threadMessageOperations = ThreadMessageOperations()
     private val saveMessageOperations = SaveMessageOperations(
         lockableDatabase = database,
@@ -50,6 +52,7 @@ class K9MessageStore(
         threadMessageOperations = threadMessageOperations,
         accountId = accountId,
         localMessageUidPrefixProvider = localMessageUidPrefixProvider,
+        logger = logger,
     )
     private val flagMessageOperations = FlagMessageOperations(database)
     private val updateMessageOperations = UpdateMessageOperations(database)
@@ -62,7 +65,7 @@ class K9MessageStore(
     private val updateFolderOperations = UpdateFolderOperations(database)
     private val deleteFolderOperations = DeleteFolderOperations(database, attachmentFileManager)
     private val keyValueStoreOperations = KeyValueStoreOperations(database)
-    private val databaseOperations = DatabaseOperations(database, storageFilesProvider)
+    private val databaseOperations = DatabaseOperations(database, storageFilesProvider, logger)
 
     override fun saveRemoteMessage(folderId: Long, messageServerId: String, messageData: SaveMessageData) {
         saveMessageOperations.saveRemoteMessage(folderId, messageServerId, messageData)

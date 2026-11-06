@@ -8,7 +8,6 @@ dependencies {
     implementation(projects.feature.mail.message.list.api)
 
     implementation(projects.legacy.core)
-    implementation(projects.legacy.logging)
     // Required for MigrationTo107
     implementation(projects.mail.common)
     implementation(projects.mail.protocols.imap)
@@ -18,6 +17,8 @@ dependencies {
     implementation(libs.commons.io)
     implementation(libs.moshi)
 
+    // TODO remove once legacy/core no longer uses the legacy Log
+    testImplementation(projects.legacy.logging)
     testImplementation(projects.mail.testing)
     testImplementation(projects.feature.telemetry.noop)
     testImplementation(projects.core.featureflag)

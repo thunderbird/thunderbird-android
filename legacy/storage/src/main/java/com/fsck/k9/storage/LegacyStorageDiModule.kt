@@ -8,7 +8,7 @@ import com.fsck.k9.storage.notifications.K9NotificationStoreProvider
 import org.koin.dsl.module
 
 val legacyStorageDiModule = module {
-    single<SchemaDefinitionFactory> { K9SchemaDefinitionFactory() }
+    single<SchemaDefinitionFactory> { K9SchemaDefinitionFactory(logger = get()) }
     single<MessageStoreFactory> {
         DefaultMessageStoreFactory(
             accountManager = get(),
@@ -17,6 +17,7 @@ val legacyStorageDiModule = module {
             basicPartInfoExtractor = get(),
             generalSettingsManager = get(),
             localMessageUidPrefixProvider = get(),
+            logger = get(),
         )
     }
     single<NotificationStoreProvider> {

@@ -4,10 +4,10 @@ import android.content.ContentValues
 import android.database.sqlite.SQLiteDatabase
 import com.fsck.k9.mailstore.LockableDatabase
 import java.util.UUID
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.common.database.getIntOrNull
 import net.thunderbird.core.android.common.database.getLongOrNull
 import net.thunderbird.core.android.common.database.getStringOrNull
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 
@@ -18,9 +18,10 @@ internal class MoveMessageOperations(
     private val threadMessageOperations: ThreadMessageOperations,
     private val accountId: AccountId,
     private val localMessageUidPrefixProvider: LocalMessageUidPrefixProvider,
+    private val logger: Logger,
 ) {
     fun moveMessage(messageId: Long, destinationFolderId: Long): Long {
-        Log.d(TAG, "Moving message [ID: $messageId] to folder [ID: $destinationFolderId]")
+        logger.debug(tag = TAG) { "Moving message [ID: $messageId] to folder [ID: $destinationFolderId]" }
 
         return database.execute(true) { database ->
             val threadInfo =

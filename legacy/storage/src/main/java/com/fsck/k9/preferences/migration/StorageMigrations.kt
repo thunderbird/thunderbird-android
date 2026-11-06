@@ -1,14 +1,15 @@
 package com.fsck.k9.preferences.migration
 
 import android.database.sqlite.SQLiteDatabase
+import net.thunderbird.components.core.logging.Logger
 
 internal object StorageMigrations {
     @Suppress("MagicNumber", "CyclomaticComplexMethod")
     @JvmStatic
-    fun upgradeDatabase(db: SQLiteDatabase, migrationsHelper: StorageMigrationHelper) {
+    fun upgradeDatabase(db: SQLiteDatabase, migrationsHelper: StorageMigrationHelper, logger: Logger) {
         val oldVersion = db.version
 
-        if (oldVersion < 2) StorageMigrationTo2.urlEncodeUserNameAndPassword(db, migrationsHelper)
+        if (oldVersion < 2) StorageMigrationTo2.urlEncodeUserNameAndPassword(db, migrationsHelper, logger)
         if (oldVersion < 3) StorageMigrationTo3(db, migrationsHelper).rewriteFolderNone()
         if (oldVersion < 4) StorageMigrationTo4(db, migrationsHelper).insertSpecialFolderSelectionValues()
         if (oldVersion < 5) StorageMigrationTo5(db, migrationsHelper).fixMailCheckFrequencies()
