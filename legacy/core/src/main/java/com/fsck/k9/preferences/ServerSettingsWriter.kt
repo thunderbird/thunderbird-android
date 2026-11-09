@@ -10,6 +10,7 @@ import com.fsck.k9.preferences.ServerSettingsDescriptions.HOST
 import com.fsck.k9.preferences.ServerSettingsDescriptions.PASSWORD
 import com.fsck.k9.preferences.ServerSettingsDescriptions.PORT
 import com.fsck.k9.preferences.ServerSettingsDescriptions.USERNAME
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.preference.storage.StorageEditor
 import net.thunderbird.feature.account.storage.legacy.serializer.ServerSettingsDtoSerializer
@@ -17,6 +18,7 @@ import net.thunderbird.feature.account.storage.legacy.serializer.ServerSettingsD
 internal class ServerSettingsWriter(
     private val serverSettingsDtoSerializer: ServerSettingsDtoSerializer,
     private val generalSettingsManager: GeneralSettingsManager,
+    private val logger: Logger,
 ) {
     fun writeServerSettings(
         editor: StorageEditor,
@@ -30,6 +32,7 @@ internal class ServerSettingsWriter(
             serverSettingsJson,
             generalSettingsManager.getConfig().debugging.isDebugLoggingEnabled,
             generalSettingsManager.getConfig().debugging.isSensitiveLoggingEnabled,
+            logger,
         )
     }
 

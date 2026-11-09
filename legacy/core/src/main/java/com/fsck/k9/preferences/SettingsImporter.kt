@@ -7,7 +7,7 @@ import com.fsck.k9.preferences.ServerSettingsDescriptions.PASSWORD
 import com.fsck.k9.preferences.ServerSettingsDescriptions.USERNAME
 import com.fsck.k9.preferences.Settings.InvalidSettingValueException
 import java.io.InputStream
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 
 private const val TAG = "SettingsImporter"
 
@@ -21,6 +21,7 @@ class SettingsImporter internal constructor(
     private val generalSettingsWriter: GeneralSettingsWriter,
     private val accountSettingsWriter: AccountSettingsWriter,
     private val unifiedInboxConfigurator: UnifiedInboxConfigurator,
+    private val logger: Logger,
 ) {
     /**
      * Parses an import [InputStream] and returns information on whether it contains global settings and/or account
@@ -97,11 +98,13 @@ class SettingsImporter internal constructor(
                     val importResult = importAccount(contents.contentVersion, account)
                     importedAccounts.add(importResult)
                 } catch (e: InvalidSettingValueException) {
-                    Log.e(TAG, e, "Encountered invalid setting while importing account \"%s\"", account.name)
+                    logger.error(tag = TAG, throwable = e) {
+                        "Encountered invalid setting while importing account \"${account.name}\""
+                    }
 
                     erroneousAccounts.add(AccountDescription(account.name!!, account.uuid))
                 } catch (e: Exception) {
-                    Log.e(TAG, e, "Exception while importing account \"%s\"", account.name)
+                    logger.error(tag = TAG, throwable = e) { "Exception while importing account \"${account.name}\"" }
 
                     erroneousAccounts.add(AccountDescription(account.name!!, account.uuid))
                 }
@@ -125,13 +128,15 @@ class SettingsImporter internal constructor(
         importAccountUuids: List<String>,
     ): SettingsFile.Contents {
         if (importGeneralSettings && contents.globalSettings == null) {
-            Log.w(TAG, "Was asked to import global settings but none found.")
+            logger.warn(tag = TAG) { "Was asked to import global settings but none found." }
         }
 
         val accountUuids = contents.accounts.mapCollectionToSet { it.uuid }
         for (importAccountUuid in importAccountUuids) {
             if (importAccountUuid !in accountUuids) {
-                Log.w(TAG, "Was asked to import account %s. But this account wasn't found.", importAccountUuid)
+                logger.warn(tag = TAG) {
+                    "Was asked to import account $importAccountUuid. But this account wasn't found."
+                }
             }
         }
 
@@ -150,7 +155,7 @@ class SettingsImporter internal constructor(
 
             generalSettingsWriter.write(currentSettings)
         } catch (e: Exception) {
-            Log.e(TAG, e, "Exception while importing general settings")
+            logger.error(tag = TAG, throwable = e) { "Exception while importing general settings" }
             false
         }
     }

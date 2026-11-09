@@ -52,6 +52,7 @@ class AccountSettingsUpgraderTest {
                         platformConfigProvider = FakePlatformConfigProvider(),
                     )
             },
+            logger = TestLogger(),
         )
         val combinedUpgraders = mapOf(
             2 to {
@@ -83,6 +84,7 @@ class AccountSettingsUpgraderTest {
                         platformConfigProvider = FakePlatformConfigProvider(),
                     )
             },
+            logger = TestLogger(),
         )
         val account = ValidatedSettings.Account(
             uuid = "irrelevant",
@@ -140,6 +142,7 @@ class AccountSettingsUpgraderTest {
                         platformConfigProvider = FakePlatformConfigProvider(),
                     )
             },
+            logger = TestLogger(),
         )
     }
 
@@ -153,6 +156,7 @@ class AccountSettingsUpgraderTest {
                         platformConfigProvider = FakePlatformConfigProvider(),
                     )
             },
+            logger = TestLogger(),
         )
     }
 

@@ -10,7 +10,7 @@ import java.util.TreeMap;
 
 import com.fsck.k9.FontSizes;
 import com.fsck.k9.K9;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.preference.storage.Storage;
 import net.thunderbird.core.preference.storage.StorageEditor;
 
@@ -40,7 +40,7 @@ public class Settings {
     public static final int VERSION = 113;
 
     static Map<String, Object> validate(int version, Map<String, TreeMap<Integer, SettingsDescription<?>>> settings,
-            Map<String, String> importedSettings, boolean useDefaultValues) {
+            Map<String, String> importedSettings, boolean useDefaultValues, Logger logger) {
 
         Map<String, Object> validatedSettings = new HashMap<>();
         for (Map.Entry<String, TreeMap<Integer, SettingsDescription<?>>> versionedSetting : settings.entrySet()) {
@@ -67,9 +67,8 @@ public class Settings {
 
             boolean useDefaultValue;
             if (!importedSettings.containsKey(key)) {
-                Log.v(TAG, "Key \"%s\" wasn't found in the imported file.%s",
-                        key,
-                        (useDefaultValues) ? " Using default value." : "");
+                logger.verbose(TAG, null, () -> "Key \"" + key + "\" wasn't found in the imported file." +
+                        (useDefaultValues ? " Using default value." : ""));
 
                 useDefaultValue = useDefaultValues;
             } else {
@@ -79,10 +78,8 @@ public class Settings {
                     validatedSettings.put(key, internalValue);
                     useDefaultValue = false;
                 } catch (InvalidSettingValueException e) {
-                    Log.v(TAG, "Key \"%s\" has invalid value \"%s\" in imported file. %s",
-                            key,
-                            prettyValue,
-                            (useDefaultValues) ? "Using default value." : "Skipping.");
+                    logger.verbose(TAG, null, () -> "Key \"" + key + "\" has invalid value \"" + prettyValue +
+                            "\" in imported file. " + (useDefaultValues ? "Using default value." : "Skipping."));
 
                     useDefaultValue = useDefaultValues;
                 }
@@ -110,7 +107,7 @@ public class Settings {
      * @return The settings converted to the string representation used in the preference storage.
      */
     public static Map<String, String> convert(Map<String, Object> settings,
-            Map<String, TreeMap<Integer, SettingsDescription<?>>> settingDescriptions) {
+            Map<String, TreeMap<Integer, SettingsDescription<?>>> settingDescriptions, Logger logger) {
         Map<String, String> serializedSettings = new HashMap<>();
 
         for (Entry<String, Object> setting : settings.entrySet()) {
@@ -129,7 +126,8 @@ public class Settings {
 
                 serializedSettings.put(settingName, stringValue);
             } else {
-                Log.w(TAG, "Settings.convert() called with a setting that should have been removed: %s", settingName);
+                logger.warn(TAG, null,
+                        () -> "Settings.convert() called with a setting that should have been removed: " + settingName);
             }
         }
 

@@ -3,10 +3,11 @@ package com.fsck.k9.preferences
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
+import net.thunderbird.components.core.logging.testing.TestLogger
 import org.mockito.kotlin.mock
 
 class ServerSettingsUpgraderTest {
-    private val upgrader = ServerSettingsUpgrader(generalSettingsManager = mock())
+    private val upgrader = ServerSettingsUpgrader(generalSettingsManager = mock(), logger = TestLogger())
 
     @Test
     fun `upgrade from version 1 to 92`() {

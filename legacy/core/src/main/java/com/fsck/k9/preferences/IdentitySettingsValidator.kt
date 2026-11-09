@@ -1,8 +1,9 @@
 package com.fsck.k9.preferences
 
 import com.fsck.k9.preferences.Settings.InvalidSettingValueException
+import net.thunderbird.components.core.logging.Logger
 
-internal class IdentitySettingsValidator {
+internal class IdentitySettingsValidator(private val logger: Logger) {
     fun validate(contentVersion: Int, identity: SettingsFile.Identity): ValidatedSettings.Identity {
         if (!IdentitySettingsDescriptions.isEmailAddressValid(identity.email)) {
             throw InvalidSettingValueException("Invalid email address: " + identity.email)
@@ -12,6 +13,7 @@ internal class IdentitySettingsValidator {
             contentVersion,
             identity.settings.orEmpty(),
             true,
+            logger,
         )
 
         return ValidatedSettings.Identity(
