@@ -10,7 +10,7 @@ import org.junit.Test
 import org.mockito.kotlin.mock
 
 class FolderSettingsUpgraderTest {
-    private val testSubject = FolderSettingsUpgrader(generalSettingsManager = mock())
+    private val testSubject = FolderSettingsUpgrader(generalSettingsManager = mock(), logger = TestLogger())
 
     @Before
     fun setUp() {
@@ -20,7 +20,7 @@ class FolderSettingsUpgraderTest {
     @Test
     fun `upgrading a folder from version 112 should drop the unified inbox setting`() {
         // Arrange
-        val folder = FolderSettingsValidator().validate(
+        val folder = FolderSettingsValidator(logger = TestLogger()).validate(
             contentVersion = 112,
             folder = SettingsFile.Folder(
                 name = "INBOX",

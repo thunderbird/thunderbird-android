@@ -47,6 +47,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(
@@ -80,6 +81,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(
@@ -117,6 +119,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(
@@ -150,6 +153,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(
@@ -185,6 +189,7 @@ class SettingsUpgradeHelperTest {
                             platformConfigProvider = FakePlatformConfigProvider(),
                         )
                 },
+                TestLogger(),
             )
         }.isInstanceOf<AssertionError>()
             .hasMessage("First version of a setting must be non-null!")
@@ -216,6 +221,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(
@@ -259,6 +265,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(

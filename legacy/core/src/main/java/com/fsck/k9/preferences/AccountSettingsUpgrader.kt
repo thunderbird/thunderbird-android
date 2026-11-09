@@ -1,5 +1,6 @@
 package com.fsck.k9.preferences
 
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.preference.GeneralSettingsManager
 
 internal class AccountSettingsUpgrader(
@@ -11,6 +12,7 @@ internal class AccountSettingsUpgrader(
     private val upgraders: Map<Int, SettingsUpgrader> = AccountSettingsDescriptions.UPGRADERS,
     private val combinedUpgraders: Map<Int, CombinedSettingsUpgraderFactory> = CombinedSettingsUpgraders.UPGRADERS,
     private val generalSettingsManager: GeneralSettingsManager,
+    private val logger: Logger,
 ) {
 
     fun upgrade(contentVersion: Int, account: ValidatedSettings.Account): ValidatedSettings.Account {
@@ -64,6 +66,7 @@ internal class AccountSettingsUpgrader(
             settingsDescriptions,
             settings,
             generalSettingsManager,
+            logger,
         )
     }
 

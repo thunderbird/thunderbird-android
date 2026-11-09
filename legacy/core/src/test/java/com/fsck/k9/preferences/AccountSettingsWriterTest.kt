@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.test.runTest
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.AccountDefaultsProvider
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.UNASSIGNED_ACCOUNT_NUMBER
 import net.thunderbird.core.android.account.LegacyAccount
@@ -104,6 +105,7 @@ class AccountSettingsWriterTest : K9RobolectricTest() {
             serverSettingsDtoSerializer = get(),
             avatarImageRepository = get(),
             context = get(),
+            logger = TestLogger(),
         )
         val account = createValidatedAccount(accountId).copy(
             folders = listOf(ValidatedSettings.Folder("INBOX", emptyMap())),
@@ -133,13 +135,13 @@ class AccountSettingsWriterTest : K9RobolectricTest() {
             name = "Imported",
             incoming = ValidatedSettings.Server("imap", serverSettings, emptyMap()),
             outgoing = ValidatedSettings.Server("smtp", serverSettings, emptyMap()),
-            settings = AccountSettingsDescriptions.validate(Settings.VERSION, emptyMap(), true),
+            settings = AccountSettingsDescriptions.validate(Settings.VERSION, emptyMap(), true, TestLogger()),
             identities = listOf(
                 ValidatedSettings.Identity(
                     name = "Sender",
                     email = "user@example.com",
                     description = null,
-                    settings = IdentitySettingsDescriptions.validate(Settings.VERSION, emptyMap(), true),
+                    settings = IdentitySettingsDescriptions.validate(Settings.VERSION, emptyMap(), true, TestLogger()),
                 ),
             ),
             folders = emptyList(),
