@@ -108,6 +108,7 @@ class TextBodyBuilderHtmlSignatureTest {
             messageContent,
             FakeGeneralSettingsManager(),
             FakeHtmlSignatureSanitizer(sanitizedSignature),
+            TestLogger(),
         ).apply {
             setAppendSignature(true)
             setIncludeQuotedText(false)

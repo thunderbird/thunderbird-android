@@ -394,7 +394,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         OpenPgpApiManager openPgpApiManager = get(OpenPgpApiManager.class, null, () -> parametersOf(this));
         recipientPresenter = new RecipientPresenter(getApplicationContext(), getSupportLoaderManager(),
                 openPgpApiManager, recipientMvpView, account, composePgpInlineDecider, composePgpEnableByDefaultDecider,
-                AutocryptStatusInteractor.Companion.getInstance(), new ReplyToParser(logger),
+                new AutocryptStatusInteractor(logger), new ReplyToParser(logger),
                 DI.get(AutocryptDraftStateHeaderParser.class), logger);
         recipientPresenter.asyncUpdateCryptoStatus();
 
@@ -855,7 +855,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             recipientPresenter.builderSetProperties(pgpBuilder, cryptoStatus);
             builder = pgpBuilder;
         } else {
-            builder = SimpleMessageBuilder.newInstance();
+            builder = SimpleMessageBuilder.newInstance(logger);
             recipientPresenter.builderSetProperties(builder);
         }
 
@@ -1679,7 +1679,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         }
 
         if (identityHeaders.length > 0 && identityHeaders[0] != null) {
-            k9identity = IdentityHeaderParser.parse(identityHeaders[0]);
+            k9identity = IdentityHeaderParser.parse(identityHeaders[0], logger);
         } else {
             // This message has no identity metadata because it wasn't saved as a draft. That's
             // true of any message we sent (including one stuck in the Outbox after a failed

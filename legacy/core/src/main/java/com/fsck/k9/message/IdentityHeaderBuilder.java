@@ -11,7 +11,7 @@ import com.fsck.k9.mail.internet.TextBody;
 import com.fsck.k9.message.quote.InsertableHtmlContent;
 import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.QuoteStyle;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 public class IdentityHeaderBuilder {
@@ -34,6 +34,13 @@ public class IdentityHeaderBuilder {
     private int cursorPosition;
 
     private Builder uri;
+
+    private final Logger logger;
+
+
+    public IdentityHeaderBuilder(Logger logger) {
+        this.logger = logger;
+    }
 
 
     /**
@@ -105,7 +112,7 @@ public class IdentityHeaderBuilder {
         String k9identity = IdentityField.IDENTITY_VERSION_1 + uri.build().getEncodedQuery();
         String headerValue = foldHeaderValue(k9identity);
 
-        Log.d(TAG, "Generated identity: %s", headerValue);
+        logger.debug(TAG, null, () -> "Generated identity: " + headerValue);
         return headerValue;
     }
 

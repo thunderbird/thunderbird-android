@@ -6,13 +6,15 @@ import androidx.annotation.VisibleForTesting
 import androidx.annotation.WorkerThread
 import androidx.core.content.IntentCompat
 import java.io.InputStream
-import net.thunderbird.legacy.logging.Log.w
+import net.thunderbird.components.core.logging.Logger
 import org.openintents.openpgp.OpenPgpError
 import org.openintents.openpgp.util.OpenPgpApi
 
 private const val TAG = "AutocryptStatusInteractor"
 
-class AutocryptStatusInteractor {
+class AutocryptStatusInteractor(
+    private val logger: Logger,
+) {
     @WorkerThread
     fun retrieveCryptoProviderRecipientStatus(
         openPgpApi: OpenPgpApi,
@@ -41,9 +43,9 @@ class AutocryptStatusInteractor {
                     OpenPgpError::class.java,
                 )
                 if (error != null) {
-                    w(TAG, "OpenPGP API Error #%s: %s", error.getErrorId(), error.getMessage())
+                    logger.warn(tag = TAG) { "OpenPGP API Error #${error.errorId}: ${error.message}" }
                 } else {
-                    w(TAG, "OpenPGP API Unknown Error")
+                    logger.warn(tag = TAG) { "OpenPGP API Unknown Error" }
                 }
                 RecipientAutocryptStatus(RecipientAutocryptStatusType.ERROR, null)
             }
@@ -121,9 +123,5 @@ class AutocryptStatusInteractor {
         RECOMMENDED_CONFIRMED(true, true, true),
 
         ERROR(false, false, false),
-    }
-
-    companion object {
-        val instance: AutocryptStatusInteractor = AutocryptStatusInteractor()
     }
 }

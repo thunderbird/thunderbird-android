@@ -14,7 +14,6 @@ import androidx.annotation.VisibleForTesting;
 
 import com.fsck.k9.helper.MimeTypeUtil;
 import net.thunderbird.feature.account.AccountId;
-import net.thunderbird.legacy.logging.Log;
 import androidx.annotation.WorkerThread;
 
 import com.fsck.k9.mail.Body;
@@ -28,16 +27,19 @@ import com.fsck.k9.mailstore.LocalMessage;
 import com.fsck.k9.mailstore.LocalPart;
 import com.fsck.k9.provider.AttachmentProvider;
 import com.fsck.k9.provider.DecryptedFileProvider;
+import net.thunderbird.components.core.logging.Logger;
 
 
 public class AttachmentInfoExtractor {
     private static final String TAG = "AttachmentInfoExtractor";
 
     private final Context context;
+    private final Logger logger;
 
 
-    AttachmentInfoExtractor(Context context) {
+    AttachmentInfoExtractor(Context context, Logger logger) {
         this.context = context;
+        this.logger = logger;
     }
 
     @WorkerThread
@@ -97,7 +99,7 @@ public class AttachmentInfoExtractor {
             uri = DecryptedFileProvider.getUriForProvidedFile(
                     context, file, decryptedTempFileBody.getEncoding(), mimeType);
         } catch (IOException e) {
-            Log.e(TAG, e, "Decrypted temp file (no longer?) exists!");
+            logger.error(TAG, e, () -> "Decrypted temp file (no longer?) exists!");
             uri = null;
         }
         return uri;

@@ -6,8 +6,8 @@ import androidx.annotation.NonNull;
 import app.k9mail.legacy.message.extractors.PreviewResult;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.mail.Part;
+import net.thunderbird.components.core.logging.Logger;
 
-import net.thunderbird.legacy.logging.Log;
 
 
 public class MessagePreviewCreator {
@@ -15,17 +15,19 @@ public class MessagePreviewCreator {
 
     private final TextPartFinder textPartFinder;
     private final PreviewTextExtractor previewTextExtractor;
+    private final Logger logger;
 
 
-    MessagePreviewCreator(TextPartFinder textPartFinder, PreviewTextExtractor previewTextExtractor) {
+    MessagePreviewCreator(TextPartFinder textPartFinder, PreviewTextExtractor previewTextExtractor, Logger logger) {
         this.textPartFinder = textPartFinder;
         this.previewTextExtractor = previewTextExtractor;
+        this.logger = logger;
     }
 
-    public static MessagePreviewCreator newInstance() {
+    public static MessagePreviewCreator newInstance(Logger logger) {
         TextPartFinder textPartFinder = new TextPartFinder();
         PreviewTextExtractor previewTextExtractor = new PreviewTextExtractor();
-        return new MessagePreviewCreator(textPartFinder, previewTextExtractor);
+        return new MessagePreviewCreator(textPartFinder, previewTextExtractor, logger);
     }
 
     public PreviewResult createPreview(@NonNull Message message) {
@@ -38,10 +40,10 @@ public class MessagePreviewCreator {
             String previewText = previewTextExtractor.extractPreview(textPart);
             return PreviewResult.text(previewText);
         } catch (PreviewExtractionException e) {
-            Log.w(TAG, e, "Failed to extract preview text");
+            logger.warn(TAG, e, () -> "Failed to extract preview text");
             return PreviewResult.error();
         } catch (Exception e) {
-            Log.e(TAG, e, "Unexpected error while trying to extract preview text");
+            logger.error(TAG, e, () -> "Unexpected error while trying to extract preview text");
             return PreviewResult.error();
         }
     }

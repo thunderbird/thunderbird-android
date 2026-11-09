@@ -8,12 +8,12 @@ import com.fsck.k9.CoreResourceProvider;
 import app.k9mail.legacy.di.DI;
 import com.fsck.k9.message.html.HTMLTag;
 import net.thunderbird.core.android.account.QuoteStyle;
-import net.thunderbird.legacy.logging.Log;
 import com.fsck.k9.mail.Address;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.mail.Message.RecipientType;
 import com.fsck.k9.message.html.HtmlConverter;
 import net.thunderbird.core.preference.GeneralSettingsManager;
+import net.thunderbird.components.core.logging.Logger;
 
 
 public class HtmlQuoteCreator {
@@ -43,12 +43,14 @@ public class HtmlQuoteCreator {
      * @param originalMessage Metadata for message being quoted.
      * @param messageBody Text of the message to be quoted.
      * @param quoteStyle Style of quoting.
+     * @param logger The logger.
      * @return Modified insertable message.
      */
     public static InsertableHtmlContent quoteOriginalHtmlMessage(Message originalMessage,
-            String messageBody, QuoteStyle quoteStyle, GeneralSettingsManager generalSettingsManager) {
+            String messageBody, QuoteStyle quoteStyle, GeneralSettingsManager generalSettingsManager,
+            Logger logger) {
         CoreResourceProvider resourceProvider = DI.get(CoreResourceProvider.class);
-        InsertableHtmlContent insertable = findInsertionPoints(messageBody);
+        InsertableHtmlContent insertable = findInsertionPoints(messageBody, logger);
 
         String sentDate = new QuoteDateFormatter(generalSettingsManager).format(originalMessage.getSentDate());
         String fromAddress = Address.toString(originalMessage.getFrom());
@@ -123,7 +125,7 @@ public class HtmlQuoteCreator {
      * @param content Content to examine for HTML insertion points
      * @return Insertion points and HTML to use for insertion.
      */
-    private static InsertableHtmlContent findInsertionPoints(final String content) {
+    private static InsertableHtmlContent findInsertionPoints(final String content, Logger logger) {
         InsertableHtmlContent insertable = new InsertableHtmlContent();
 
         // If there is no content, don't bother doing any of the regex dancing.
@@ -151,7 +153,9 @@ public class HtmlQuoteCreator {
             hasBodyTag = true;
         }
 
-        Log.d(TAG, "Open: hasHtmlTag:%s hasHeadTag:%s hasBodyTag:%s", hasHtmlTag, hasHeadTag, hasBodyTag);
+        final String openTags = "Open: hasHtmlTag:" + hasHtmlTag + " hasHeadTag:" + hasHeadTag +
+                " hasBodyTag:" + hasBodyTag;
+        logger.debug(TAG, null, () -> openTags);
 
         // Given our inspections, let's figure out where to start our content.
         // This is the ideal case -- there's a BODY tag and we insert ourselves just after it.
@@ -202,7 +206,8 @@ public class HtmlQuoteCreator {
             hasBodyEndTag = true;
         }
 
-        Log.d(TAG, "Close: hasHtmlEndTag:%s hasBodyEndTag:%s", hasHtmlEndTag, hasBodyEndTag);
+        final String closeTags = "Close: hasHtmlEndTag:" + hasHtmlEndTag + " hasBodyEndTag:" + hasBodyEndTag;
+        logger.debug(TAG, null, () -> closeTags);
 
         // Now figure out where to put our footer.
         // This is the ideal case -- there's a BODY tag and we insert ourselves just before it.
