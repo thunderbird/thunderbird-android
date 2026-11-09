@@ -29,7 +29,7 @@ class FolderSettingsViewModel(
     private val logger: Logger,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
-    private val actionLiveData = SingleLiveEvent<Action>()
+    private val actionLiveData = SingleLiveEvent<Action>(logger)
     private var folderSettingsLiveData: LiveData<FolderSettingsResult>? = null
 
     private lateinit var accountId: AccountId

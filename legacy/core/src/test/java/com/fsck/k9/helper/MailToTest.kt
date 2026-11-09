@@ -55,7 +55,7 @@ class MailToTest : RobolectricTest() {
     @Test
     fun `parse() with null argument should throw`() {
         assertFailure {
-            MailTo.parse(null)
+            MailTo.parse(null, TestLogger())
         }.isInstanceOf<NullPointerException>()
             .hasMessage("Argument 'uri' must not be null")
     }
@@ -65,7 +65,7 @@ class MailToTest : RobolectricTest() {
         val uri = "http://example.org/".toUri()
 
         assertFailure {
-            MailTo.parse(uri)
+            MailTo.parse(uri, TestLogger())
         }.isInstanceOf<IllegalArgumentException>()
             .hasMessage("Not a mailto scheme")
     }
@@ -74,7 +74,7 @@ class MailToTest : RobolectricTest() {
     fun `single To recipient`() {
         val uri = "mailto:test@domain.example".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.to).containsExactly("test@domain.example".toAddress())
     }
@@ -83,7 +83,7 @@ class MailToTest : RobolectricTest() {
     fun `multiple To recipients`() {
         val uri = "mailto:test1@domain.example?to=test2@domain.example".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.to).containsExactly(
             "test1@domain.example".toAddress(),
@@ -95,7 +95,7 @@ class MailToTest : RobolectricTest() {
     fun `single Cc recipient`() {
         val uri = "mailto:test1@domain.example?cc=test3@domain.example".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.cc).containsExactly("test3@domain.example".toAddress())
     }
@@ -104,7 +104,7 @@ class MailToTest : RobolectricTest() {
     fun `multiple Cc recipients`() {
         val uri = "mailto:test1@domain.example?cc=test3@domain.example,test4@domain.example".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.cc).containsExactly(
             "test3@domain.example".toAddress(),
@@ -116,7 +116,7 @@ class MailToTest : RobolectricTest() {
     fun `single Bcc recipient`() {
         val uri = "mailto:?bcc=test3@domain.example".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.bcc).containsExactly("test3@domain.example".toAddress())
     }
@@ -125,7 +125,7 @@ class MailToTest : RobolectricTest() {
     fun `multiple Bcc recipients`() {
         val uri = "mailto:?bcc=test3@domain.example&bcc=test4@domain.example".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.bcc).containsExactly(
             "test3@domain.example".toAddress(),
@@ -137,7 +137,7 @@ class MailToTest : RobolectricTest() {
     fun `mailto URI with subject`() {
         val uri = "mailto:?subject=Hello".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.subject).isEqualTo("Hello")
     }
@@ -146,7 +146,7 @@ class MailToTest : RobolectricTest() {
     fun `mailto URI with body and additional parameter following`() {
         val uri = "mailto:?body=Test%20Body&something=else".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.body).isEqualTo("Test Body")
     }
@@ -155,7 +155,7 @@ class MailToTest : RobolectricTest() {
     fun `In-Reply-To parameter`() {
         val uri = "mailto:?in-reply-to=%3C7C72B202-73F3@somewhere%3E".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.inReplyTo).isEqualTo("<7C72B202-73F3@somewhere>")
     }
@@ -164,7 +164,7 @@ class MailToTest : RobolectricTest() {
     fun `In-Reply-To parameter with multiple message IDs should only return first`() {
         val uri = "mailto:?in-reply-to=%3C7C72B202-73F3@somewhere%3E%3C8A39-1A87CB40C114@somewhereelse%3E".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.inReplyTo).isEqualTo("<7C72B202-73F3@somewhere>")
     }
@@ -173,7 +173,7 @@ class MailToTest : RobolectricTest() {
     fun `In-Reply-To example from RFC 6068`() {
         val uri = "mailto:list@example.org?In-Reply-To=%3C3469A91.D10AF4C@example.com%3E".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.inReplyTo).isEqualTo("<3469A91.D10AF4C@example.com>")
     }
@@ -182,7 +182,7 @@ class MailToTest : RobolectricTest() {
     fun `invalid In-Reply-To value should return null`() {
         val uri = "mailto:?in-reply-to=7C72B202-73F3somewhere".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.inReplyTo).isNull()
     }
@@ -191,7 +191,7 @@ class MailToTest : RobolectricTest() {
     fun `empty In-Reply-To value should return null`() {
         val uri = "mailto:?in-reply-to=".toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.inReplyTo).isNull()
     }
@@ -208,7 +208,7 @@ class MailToTest : RobolectricTest() {
                 "&IN-REPLY-TO=%3Cmsg@id%3E"
             ).toUri()
 
-        val result = MailTo.parse(uri)
+        val result = MailTo.parse(uri, TestLogger())
 
         assertThat(result.to).containsExactly("to@domain.example".toAddress())
         assertThat(result.cc).containsExactly("cc@domain.example".toAddress())

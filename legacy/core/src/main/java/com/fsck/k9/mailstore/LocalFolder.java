@@ -616,7 +616,7 @@ public class LocalFolder {
 
     private void moveTemporaryFile(File tempFile, String messagePartId) throws IOException {
         File destinationFile = localStore.getAttachmentFile(messagePartId);
-        FileHelper.renameOrMoveByCopying(tempFile, destinationFile);
+        FileHelper.renameOrMoveByCopying(tempFile, destinationFile, Log.INSTANCE);
     }
 
     private long updateOrInsertMessagePart(SQLiteDatabase db, ContentValues cv, Part part, long existingMessagePartId)

@@ -3,6 +3,7 @@ package com.fsck.k9.helper;
 import java.lang.reflect.Array;
 import java.util.ArrayList;
 
+import net.thunderbird.components.core.logging.testing.TestLogger;
 import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.android.testing.RobolectricTest;
 import com.fsck.k9.helper.ReplyToParser.ReplyToAddresses;
@@ -42,7 +43,7 @@ public class ReplyToParserTest extends RobolectricTest {
         message = mock(Message.class);
         account = mock(LegacyAccount.class);
 
-        replyToParser = new ReplyToParser();
+        replyToParser = new ReplyToParser(new TestLogger());
     }
 
     @Test

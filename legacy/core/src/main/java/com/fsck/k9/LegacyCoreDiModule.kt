@@ -63,6 +63,6 @@ val legacyCoreDiModule = module {
     single { LocalKeyStore(directoryProvider = get()) }
     single { TrustManagerFactory.createInstance(get()) }
     single { LocalKeyStoreManager(get()) }
-    single<TrustedSocketFactory> { DefaultTrustedSocketFactory(get(), get()) }
+    single<TrustedSocketFactory> { DefaultTrustedSocketFactory(get(), get(), get()) }
     factory { EmailAddressValidator() }
 }

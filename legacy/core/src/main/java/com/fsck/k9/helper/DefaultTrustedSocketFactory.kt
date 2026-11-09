@@ -15,15 +15,16 @@ import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.SSLSocketFactory
 import javax.net.ssl.TrustManager
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.common.net.HostNameUtils.isLegalIPAddress
-import net.thunderbird.legacy.logging.Log
 
 private const val TAG = "DefaultTrustedSocketFactory"
 
 class DefaultTrustedSocketFactory(
     private val context: Context?,
     private val trustManagerFactory: TrustManagerFactory,
+    private val logger: Logger,
 ) : TrustedSocketFactory {
 
     @Throws(
@@ -36,7 +37,7 @@ class DefaultTrustedSocketFactory(
         val trustManagers = arrayOf<TrustManager?>(trustManagerFactory.getTrustManagerForDomain(host, port))
         var keyManagers: Array<KeyManager?>? = null
         if (!TextUtils.isEmpty(clientCertificateAlias)) {
-            keyManagers = arrayOf<KeyManager?>(KeyChainKeyManager(context, clientCertificateAlias))
+            keyManagers = arrayOf<KeyManager?>(KeyChainKeyManager(context, clientCertificateAlias, logger))
         }
 
         val sslContext = SSLContext.getInstance("TLS")
@@ -61,12 +62,44 @@ class DefaultTrustedSocketFactory(
         return trustedSocket
     }
 
+    private val enabledCiphersAndProtocols: Pair<Array<String>?, Array<String>?> by lazy {
+        loadEnabledCiphersAndProtocols()
+    }
+
     private fun hardenSocket(sock: SSLSocket) {
-        ENABLED_CIPHERS?.let { sock.enabledCipherSuites = it }
-        ENABLED_PROTOCOLS?.let { sock.enabledProtocols = it }
+        val (enabledCiphers, enabledProtocols) = enabledCiphersAndProtocols
+        enabledCiphers?.let { sock.enabledCipherSuites = it }
+        enabledProtocols?.let { sock.enabledProtocols = it }
     }
 
     @Suppress("TooGenericExceptionCaught")
+    private fun loadEnabledCiphersAndProtocols(): Pair<Array<String>?, Array<String>?> {
+        var enabledCiphers: Array<String>? = null
+        var supportedProtocols: Array<String>? = null
+
+        try {
+            val sslContext = SSLContext.getInstance("TLS").apply {
+                init(null, null, null)
+            }
+            val socket = sslContext.socketFactory.createSocket() as SSLSocket
+            enabledCiphers = socket.enabledCipherSuites
+
+            /*
+             * Retrieve all supported protocols, not just the (default) enabled
+             * ones. TLSv1.1 & TLSv1.2 are supported on API levels 16+, but are
+             * only enabled by default on API levels 20+.
+             */
+            supportedProtocols = socket.supportedProtocols
+        } catch (e: Exception) {
+            logger.error(tag = TAG, throwable = e) {
+                "Error getting information about available SSL/TLS ciphers and protocols"
+            }
+        }
+
+        return enabledCiphers?.let { remove(it, DISALLOWED_CIPHERS) } to
+            supportedProtocols?.let { remove(it, DISALLOWED_PROTOCOLS) }
+    }
+
     companion object {
         private val DISALLOWED_CIPHERS = arrayOf<String>(
             "SSL_RSA_WITH_DES_CBC_SHA",
@@ -95,34 +128,6 @@ class DefaultTrustedSocketFactory(
         private val DISALLOWED_PROTOCOLS = arrayOf<String>(
             "SSLv3",
         )
-
-        private val ENABLED_CIPHERS: Array<String>?
-        private val ENABLED_PROTOCOLS: Array<String>?
-
-        init {
-            var enabledCiphers: Array<String>? = null
-            var supportedProtocols: Array<String>? = null
-
-            try {
-                val sslContext = SSLContext.getInstance("TLS").apply {
-                    init(null, null, null)
-                }
-                val socket = sslContext.socketFactory.createSocket() as SSLSocket
-                enabledCiphers = socket.enabledCipherSuites
-
-                /*
-                 * Retrieve all supported protocols, not just the (default) enabled
-                 * ones. TLSv1.1 & TLSv1.2 are supported on API levels 16+, but are
-                 * only enabled by default on API levels 20+.
-                 */
-                supportedProtocols = socket.supportedProtocols
-            } catch (e: Exception) {
-                Log.e(TAG, e, "Error getting information about available SSL/TLS ciphers and protocols")
-            }
-
-            ENABLED_CIPHERS = enabledCiphers?.let { remove(it, DISALLOWED_CIPHERS) }
-            ENABLED_PROTOCOLS = supportedProtocols?.let { remove(it, DISALLOWED_PROTOCOLS) }
-        }
 
         private fun remove(enabled: Array<String>, disallowed: Array<String>): Array<String> {
             return enabled.filterNot { it in disallowed }.toTypedArray()

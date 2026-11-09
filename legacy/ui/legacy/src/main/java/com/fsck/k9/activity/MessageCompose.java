@@ -161,7 +161,6 @@ import net.thunderbird.feature.notification.api.dismisser.compat.NotificationDis
 import net.thunderbird.feature.notification.api.sender.NotificationSender;
 import net.thunderbird.feature.notification.api.sender.compat.NotificationSenderCompat;
 import net.thunderbird.feature.search.legacy.LocalMessageSearch;
-import net.thunderbird.legacy.logging.Log;
 import org.openintents.openpgp.OpenPgpApiManager;
 import org.openintents.openpgp.util.OpenPgpIntentStarter;
 
@@ -395,8 +394,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         OpenPgpApiManager openPgpApiManager = get(OpenPgpApiManager.class, null, () -> parametersOf(this));
         recipientPresenter = new RecipientPresenter(getApplicationContext(), getSupportLoaderManager(),
                 openPgpApiManager, recipientMvpView, account, composePgpInlineDecider, composePgpEnableByDefaultDecider,
-                AutocryptStatusInteractor.Companion.getInstance(), new ReplyToParser(),
-                DI.get(AutocryptDraftStateHeaderParser.class), logger.getValue());
+                AutocryptStatusInteractor.Companion.getInstance(), new ReplyToParser(logger),
+                DI.get(AutocryptDraftStateHeaderParser.class), logger);
         recipientPresenter.asyncUpdateCryptoStatus();
 
 
@@ -483,7 +482,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         if (intentData.getMailToUri() != null) {
             Uri uri = intentData.getMailToUri();
             if (MailTo.isMailTo(uri)) {
-                MailTo mailTo = MailTo.parse(uri);
+                MailTo mailTo = MailTo.parse(uri, logger);
                 initializeFromMailto(mailTo);
             }
         }

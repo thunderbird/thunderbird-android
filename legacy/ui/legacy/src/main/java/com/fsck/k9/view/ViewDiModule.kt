@@ -17,7 +17,7 @@ internal val viewDiModule = module {
         @OptIn(ExperimentalTime::class)
         RelativeDateTimeFormatter(context = get(), clock = get())
     }
-    factory { ReplyToParser() }
+    factory { ReplyToParser(get()) }
     factory<ReplyActionStrategy<LegacyAccount, Message>> {
         LegacyReplyActionStrategy(
             replyRoParser = get(),

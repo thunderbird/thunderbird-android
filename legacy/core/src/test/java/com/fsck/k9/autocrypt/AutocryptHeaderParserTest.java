@@ -20,7 +20,7 @@ import static org.junit.Assert.assertNull;
 
 
 public class AutocryptHeaderParserTest extends RobolectricTest {
-    AutocryptHeaderParser autocryptHeaderParser = AutocryptHeaderParser.INSTANCE;
+    AutocryptHeaderParser autocryptHeaderParser = new AutocryptHeaderParser(new TestLogger());
 
     @Before
     public void setUp() throws Exception {

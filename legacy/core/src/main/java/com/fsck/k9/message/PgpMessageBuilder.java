@@ -69,7 +69,7 @@ public class PgpMessageBuilder extends MessageBuilder {
     public static PgpMessageBuilder newInstance(Logger logger) {
         MessageIdGenerator messageIdGenerator = MessageIdGenerator.getInstance();
         BoundaryGenerator boundaryGenerator = BoundaryGenerator.getInstance();
-        AutocryptOperations autocryptOperations = AutocryptOperations.getInstance();
+        AutocryptOperations autocryptOperations = AutocryptOperations.getInstance(logger);
         AutocryptOpenPgpApiInteractor autocryptOpenPgpApiInteractor = AutocryptOpenPgpApiInteractor.getInstance();
         CoreResourceProvider resourceProvider = DI.get(CoreResourceProvider.class);
         GeneralSettingsManager settingsManager = DI.get(GeneralSettingsManager.class);

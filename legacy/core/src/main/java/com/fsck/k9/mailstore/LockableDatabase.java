@@ -229,7 +229,7 @@ public class LockableDatabase {
             if (!databaseParentDir.mkdirs()) {
                 throw new RuntimeException("Unable to access: " + databaseParentDir);
             }
-            FileHelper.touchFile(databaseParentDir, ".nomedia");
+            FileHelper.touchFile(databaseParentDir, ".nomedia", Log.INSTANCE);
         }
 
         final File attachmentDir = storageFilesProvider.getAttachmentDirectory();
@@ -237,7 +237,7 @@ public class LockableDatabase {
         if (!attachmentParentDir.exists()) {
             // noinspection ResultOfMethodCallIgnored, TODO maybe throw UnavailableStorageException?
             attachmentParentDir.mkdirs();
-            FileHelper.touchFile(attachmentParentDir, ".nomedia");
+            FileHelper.touchFile(attachmentParentDir, ".nomedia", Log.INSTANCE);
         }
         if (!attachmentDir.exists()) {
             // noinspection ResultOfMethodCallIgnored, TODO maybe throw UnavailableStorageException?

@@ -17,6 +17,7 @@ import com.fsck.k9.mail.Message.RecipientType;
 import com.fsck.k9.mail.internet.MimeBodyPart;
 import org.openintents.openpgp.AutocryptPeerUpdate;
 import org.openintents.openpgp.util.OpenPgpApi;
+import net.thunderbird.components.core.logging.Logger;
 
 
 public class AutocryptOperations {
@@ -24,9 +25,9 @@ public class AutocryptOperations {
     private final AutocryptGossipHeaderParser autocryptGossipHeaderParser;
 
 
-    public static AutocryptOperations getInstance() {
-        final AutocryptHeaderParser autocryptHeaderParser = AutocryptHeaderParser.INSTANCE;
-        final AutocryptGossipHeaderParser autocryptGossipHeaderParser = AutocryptGossipHeaderParser.INSTANCE;
+    public static AutocryptOperations getInstance(Logger logger) {
+        final AutocryptHeaderParser autocryptHeaderParser = new AutocryptHeaderParser(logger);
+        final AutocryptGossipHeaderParser autocryptGossipHeaderParser = new AutocryptGossipHeaderParser(logger);
         return new AutocryptOperations(autocryptHeaderParser, autocryptGossipHeaderParser);
     }
 

@@ -796,7 +796,7 @@ class PgpMessageBuilderTest : K9RobolectricTest() {
             val builder = PgpMessageBuilder(
                 MessageIdGenerator.getInstance(),
                 BoundaryGenerator.getInstance(),
-                AutocryptOperations.getInstance(),
+                AutocryptOperations.getInstance(TestLogger()),
                 autocryptOpenPgpApiInteractor,
                 resourceProvider,
                 fakeGeneralSettingsManager,

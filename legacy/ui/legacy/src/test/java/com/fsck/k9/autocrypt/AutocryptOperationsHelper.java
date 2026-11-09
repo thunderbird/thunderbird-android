@@ -2,6 +2,7 @@ package com.fsck.k9.autocrypt;
 
 
 import com.fsck.k9.mail.internet.MimeMessage;
+import net.thunderbird.components.core.logging.testing.TestLogger;
 
 import static junit.framework.Assert.assertEquals;
 import static junit.framework.Assert.assertNotNull;
@@ -12,7 +13,7 @@ public class AutocryptOperationsHelper {
 
     public static void assertMessageHasAutocryptHeader(
             MimeMessage message, String addr, boolean isPreferEncryptMutual, byte[] keyData) {
-        AutocryptHeader autocryptHeader = AutocryptHeaderParser.INSTANCE.getValidAutocryptHeader(message);
+        AutocryptHeader autocryptHeader = new AutocryptHeaderParser(new TestLogger()).getValidAutocryptHeader(message);
 
         assertNotNull(autocryptHeader);
         assertEquals(addr, autocryptHeader.getAddr());

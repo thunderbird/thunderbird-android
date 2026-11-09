@@ -22,7 +22,7 @@ internal class AttachmentFileManager(
 
     fun moveTemporaryFile(temporaryFile: File, messagePartId: Long) {
         val destinationFile = getAttachmentFile(messagePartId)
-        FileHelper.renameOrMoveByCopying(temporaryFile, destinationFile)
+        FileHelper.renameOrMoveByCopying(temporaryFile, destinationFile, logger)
     }
 
     fun copyFile(sourceMessagePartId: Long, destinationMessagePartId: Long) {
