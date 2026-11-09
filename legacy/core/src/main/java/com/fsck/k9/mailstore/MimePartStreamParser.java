@@ -19,6 +19,7 @@ import com.fsck.k9.mail.internet.MimeMessage;
 import com.fsck.k9.mail.internet.MimeMultipart;
 import com.fsck.k9.mail.internet.MimeUtility;
 import com.fsck.k9.mailstore.util.FileFactory;
+import net.thunderbird.components.core.logging.Logger;
 import org.apache.commons.io.IOUtils;
 import org.apache.james.mime4j.MimeException;
 import org.apache.james.mime4j.io.EOLConvertingInputStream;
@@ -31,7 +32,7 @@ import org.apache.james.mime4j.util.ContentUtil;
 
 public class MimePartStreamParser {
 
-    public static MimeBodyPart parse(FileFactory fileFactory, InputStream inputStream)
+    public static MimeBodyPart parse(FileFactory fileFactory, InputStream inputStream, Logger logger)
             throws MessagingException, IOException {
         MimeBodyPart parsedRootPart = new MimeBodyPart();
 
@@ -42,7 +43,7 @@ public class MimePartStreamParser {
                 .build();
 
         MimeStreamParser parser = new MimeStreamParser(parserConfig);
-        parser.setContentHandler(new PartBuilder(parser, fileFactory, parsedRootPart));
+        parser.setContentHandler(new PartBuilder(parser, fileFactory, parsedRootPart, logger));
         parser.setRecurse();
 
         try {
@@ -55,8 +56,8 @@ public class MimePartStreamParser {
     }
 
     private static Body createBody(InputStream inputStream, String transferEncoding,
-            FileFactory fileFactory) throws IOException {
-        DeferredFileBody body = new DeferredFileBody(fileFactory, transferEncoding);
+            FileFactory fileFactory, Logger logger) throws IOException {
+        DeferredFileBody body = new DeferredFileBody(fileFactory, transferEncoding, logger);
         OutputStream outputStream = body.getOutputStream();
         try {
             IOUtils.copy(inputStream, outputStream);
@@ -71,6 +72,7 @@ public class MimePartStreamParser {
     private static class PartBuilder implements ContentHandler {
         private MimeStreamParser parser;
         private final FileFactory fileFactory;
+        private final Logger logger;
         private final MimeBodyPart decryptedRootPart;
         private final Stack<Object> stack = new Stack<>();
 
@@ -78,9 +80,10 @@ public class MimePartStreamParser {
         private boolean isContentDispositionAttachment;
 
         PartBuilder(MimeStreamParser parser, FileFactory fileFactory,
-                MimeBodyPart decryptedRootPart) {
+                MimeBodyPart decryptedRootPart, Logger logger) {
             this.parser = parser;
             this.fileFactory = fileFactory;
+            this.logger = logger;
             this.decryptedRootPart = decryptedRootPart;
         }
 
@@ -193,7 +196,7 @@ public class MimePartStreamParser {
             Part part = (Part) stack.peek();
 
             String transferEncoding = bd.getTransferEncoding();
-            Body body = createBody(inputStream, transferEncoding, fileFactory);
+            Body body = createBody(inputStream, transferEncoding, fileFactory, logger);
 
             part.setBody(body);
         }

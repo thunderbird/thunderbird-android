@@ -26,7 +26,7 @@ class AutocryptGossipHeaderParserTest {
 
     @Test
     fun parseFromPart() {
-        val gossipPart = MimePartStreamParser.parse(null, GOSSIP_PART.byteInputStream())
+        val gossipPart = MimePartStreamParser.parse(null, GOSSIP_PART.byteInputStream(), TestLogger())
         val allAutocryptGossipHeaders = autocryptGossipHeaderParser.getAllAutocryptGossipHeaders(gossipPart)
 
         assertThat(gossipPart.mimeType).isEqualTo("text/plain")

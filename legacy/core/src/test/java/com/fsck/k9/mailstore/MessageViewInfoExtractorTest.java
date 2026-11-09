@@ -81,7 +81,7 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
         HtmlProcessor htmlProcessor = createFakeHtmlProcessor();
         attachmentInfoExtractor = spy(DI.get(AttachmentInfoExtractor.class));
         messageViewInfoExtractor = new MessageViewInfoExtractor(attachmentInfoExtractor, htmlProcessor,
-                new TestCoreResourceProvider());
+                new TestCoreResourceProvider(), new TestLogger());
     }
 
     @Test
@@ -98,7 +98,7 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
         HtmlProcessor htmlProcessor = mock(HtmlProcessor.class);
         MessageViewInfoExtractor messageViewInfoExtractor =
                 new MessageViewInfoExtractor(null, htmlProcessor,
-                        new TestCoreResourceProvider());
+                        new TestCoreResourceProvider(), new TestLogger());
         String value = "--sanitized html--";
         when(htmlProcessor.processForDisplay(anyString())).thenReturn(value);
 

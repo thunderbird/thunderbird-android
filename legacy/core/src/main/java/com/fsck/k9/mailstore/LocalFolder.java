@@ -56,7 +56,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 public class LocalFolder {
@@ -70,6 +70,7 @@ public class LocalFolder {
     private final AttachmentInfoExtractor attachmentInfoExtractor;
     private final GeneralSettingsManager generalSettingsManager;
     private final LocalMessageUidPrefixProvider localMessageUidPrefixProvider;
+    private final Logger logger;
 
     private final LegacyAccountManager accountManager;
 
@@ -92,17 +93,19 @@ public class LocalFolder {
 
 
     public LocalFolder(LocalStore localStore, String serverId, GeneralSettingsManager generalSettingsManager,
-        LocalMessageUidPrefixProvider localMessageUidPrefixProvider) {
-        this(localStore, serverId, null, generalSettingsManager, localMessageUidPrefixProvider);
+        LocalMessageUidPrefixProvider localMessageUidPrefixProvider, Logger logger) {
+        this(localStore, serverId, null, generalSettingsManager, localMessageUidPrefixProvider, logger);
     }
 
     public LocalFolder(LocalStore localStore, String serverId, String name, GeneralSettingsManager generalSettingsManager,
-        LocalMessageUidPrefixProvider localMessageUidPrefixProvider) {
-        this(localStore, serverId, name, FolderType.REGULAR, generalSettingsManager, localMessageUidPrefixProvider);
+        LocalMessageUidPrefixProvider localMessageUidPrefixProvider, Logger logger) {
+        this(localStore, serverId, name, FolderType.REGULAR, generalSettingsManager, localMessageUidPrefixProvider,
+            logger);
     }
 
     public LocalFolder(LocalStore localStore, String serverId, String name, FolderType type,
-        GeneralSettingsManager generalSettingsManager, LocalMessageUidPrefixProvider localMessageUidPrefixProvider) {
+        GeneralSettingsManager generalSettingsManager, LocalMessageUidPrefixProvider localMessageUidPrefixProvider,
+        Logger logger) {
         this.localStore = localStore;
         this.serverId = serverId;
         this.name = name;
@@ -111,10 +114,11 @@ public class LocalFolder {
         this.accountManager = DI.get(LegacyAccountManager.class);
         attachmentInfoExtractor = localStore.getAttachmentInfoExtractor();
         this.localMessageUidPrefixProvider = localMessageUidPrefixProvider;
+        this.logger = logger;
     }
 
     public LocalFolder(LocalStore localStore, long databaseId, GeneralSettingsManager generalSettingsManager,
-        LocalMessageUidPrefixProvider localMessageUidPrefixProvider) {
+        LocalMessageUidPrefixProvider localMessageUidPrefixProvider, Logger logger) {
         super();
         this.localStore = localStore;
         this.databaseId = databaseId;
@@ -122,6 +126,7 @@ public class LocalFolder {
         this.generalSettingsManager = generalSettingsManager;
         this.accountManager = DI.get(LegacyAccountManager.class);
         this.localMessageUidPrefixProvider = localMessageUidPrefixProvider;
+        this.logger = logger;
     }
 
     public FolderType getType() {
@@ -487,7 +492,8 @@ public class LocalFolder {
                     uid,
                     LocalFolder.this,
                     generalSettingsManager,
-                    localMessageUidPrefixProvider);
+                    localMessageUidPrefixProvider,
+                    logger);
                 Cursor cursor = null;
 
                 try {
@@ -520,7 +526,8 @@ public class LocalFolder {
                 messageId,
                 LocalFolder.this,
                 generalSettingsManager,
-                localMessageUidPrefixProvider);
+                localMessageUidPrefixProvider,
+                logger);
 
             Cursor cursor = db.rawQuery(
                     "SELECT " +
@@ -616,7 +623,7 @@ public class LocalFolder {
 
     private void moveTemporaryFile(File tempFile, String messagePartId) throws IOException {
         File destinationFile = localStore.getAttachmentFile(messagePartId);
-        FileHelper.renameOrMoveByCopying(tempFile, destinationFile, Log.INSTANCE);
+        FileHelper.renameOrMoveByCopying(tempFile, destinationFile, logger);
     }
 
     private long updateOrInsertMessagePart(SQLiteDatabase db, ContentValues cv, Part part, long existingMessagePartId)
@@ -809,7 +816,7 @@ public class LocalFolder {
                 try {
                     updateOrInsertMessagePart(db, new ContentValues(), part, messagePartId);
                 } catch (Exception e) {
-                    Log.e(TAG, e, "Error writing message part");
+                    logger.error(TAG, e, () -> "Error writing message part");
                 }
 
                 return null;
@@ -853,7 +860,7 @@ public class LocalFolder {
                     try {
                         message.setFlags(flags, value);
                     } catch (MessagingException e) {
-                        Log.e(TAG, e, "Something went wrong while setting flag");
+                        logger.error(TAG, e, () -> "Something went wrong while setting flag");
                     }
                 }
 
@@ -1123,7 +1130,7 @@ public class LocalFolder {
                 File file = localStore.getAttachmentFile(messagePartId);
                 if (file.exists()) {
                     if (!file.delete() && generalSettingsManager.getConfig().getDebugging().isDebugLoggingEnabled()) {
-                        Log.d(TAG, "Couldn't delete message part file: %s", file.getAbsolutePath());
+                        logger.debug(TAG, null, () -> "Couldn't delete message part file: " + file.getAbsolutePath());
                     }
                 }
             }

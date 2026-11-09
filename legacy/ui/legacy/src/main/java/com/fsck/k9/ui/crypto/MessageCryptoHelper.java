@@ -494,7 +494,7 @@ public class MessageCryptoHelper {
                 try {
                     FileFactory fileFactory =
                             DecryptedFileProvider.getFileFactory(context);
-                    return MimePartStreamParser.parse(fileFactory, is);
+                    return MimePartStreamParser.parse(fileFactory, is, logger);
                 } catch (MessagingException e) {
                     logger.error(TAG, e, () -> "Something went wrong while parsing the decrypted MIME part");
                     //TODO: pass error to main thread and display error message to user
