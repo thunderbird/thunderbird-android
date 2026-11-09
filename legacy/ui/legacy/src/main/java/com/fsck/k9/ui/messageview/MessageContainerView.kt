@@ -49,8 +49,7 @@ import com.fsck.k9.view.MessageWebView
 import com.fsck.k9.view.MessageWebView.OnPageFinishedListener
 import com.fsck.k9.view.WebViewConfigProvider
 import com.google.android.material.textview.MaterialTextView
-import kotlin.contracts.ExperimentalContracts
-import kotlin.contracts.contract
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.contact.ContactIntentHelper
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.ui.contract.mvi.observeWithoutEffect
@@ -73,6 +72,7 @@ class MessageContainerView(context: Context, attrs: AttributeSet?) :
     private val linkTextHandler: LinkTextHandler by inject()
     private val featureThemeProvider: FeatureThemeProvider by inject()
     private val attachmentViewInfoMapper: AttachmentViewInfoMapper<Part> by inject()
+    private val logger: Logger by inject()
 
     private lateinit var layoutInflater: LayoutInflater
 
@@ -457,7 +457,7 @@ class MessageContainerView(context: Context, attrs: AttributeSet?) :
         renderAttachments(messageReaderViewModel, messageViewInfo)
 
         if (messageText != null && !isShowingPictures && !renderPlainFormat) {
-            if (Utility.hasExternalImages(messageText)) {
+            if (Utility.hasExternalImages(messageText, logger)) {
                 if (loadPictures) {
                     setLoadPictures(true)
                 } else {

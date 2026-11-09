@@ -323,7 +323,7 @@ public class MessageLoaderHelper {
         }
         if (messageCryptoHelper == null || !messageCryptoHelper.isConfiguredForOpenPgpProvider(openPgpProvider)) {
             messageCryptoHelper = new MessageCryptoHelper(
-                context, new OpenPgpApiFactory(logger), AutocryptOperations.getInstance(), openPgpProvider,
+                context, new OpenPgpApiFactory(logger), AutocryptOperations.getInstance(logger), openPgpProvider,
                 logger);
             retainCryptoHelperFragment.setData(messageCryptoHelper);
         }

@@ -3,12 +3,13 @@ package com.fsck.k9.autocrypt
 import androidx.annotation.VisibleForTesting
 import com.fsck.k9.mail.Message
 import com.fsck.k9.mail.internet.MimeUtility
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 import okio.ByteString.Companion.decodeBase64
 
-internal object AutocryptHeaderParser {
+private const val TAG = "AutocryptHeaderParser"
 
-    private const val TAG = "AutocryptHeaderParser"
+internal class AutocryptHeaderParser(private val logger: Logger) {
+
     fun getValidAutocryptHeader(currentMessage: Message): AutocryptHeader? {
         val headers = currentMessage.getHeader(AutocryptHeader.AUTOCRYPT_HEADER).orEmpty().asList()
         return parseAllAutocryptHeaders(headers).singleOrNull()
@@ -27,22 +28,22 @@ internal object AutocryptHeaderParser {
 
         return when {
             type != null && type != AutocryptHeader.AUTOCRYPT_TYPE_1 -> {
-                Log.e(TAG, "Unsupported type parameter: $type")
+                logger.error(tag = TAG) { "Unsupported type parameter: $type" }
                 null
             }
 
             base64KeyData == null -> {
-                Log.e(TAG, "Missing key parameter")
+                logger.error(tag = TAG) { "Missing key parameter" }
                 null
             }
 
             decodedKeyData == null -> {
-                Log.e(TAG, "Error parsing base64 data")
+                logger.error(tag = TAG) { "Error parsing base64 data" }
                 null
             }
 
             to == null -> {
-                Log.e(TAG, "No 'to' header found")
+                logger.error(tag = TAG) { "No 'to' header found" }
                 null
             }
 

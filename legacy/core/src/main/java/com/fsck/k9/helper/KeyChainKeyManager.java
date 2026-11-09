@@ -21,7 +21,7 @@ import android.security.KeyChain;
 import android.security.KeyChainException;
 
 import net.thunderbird.core.common.exception.MessagingException;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 /**
@@ -32,6 +32,7 @@ class KeyChainKeyManager extends X509ExtendedKeyManager {
     private static final String TAG = "KeyChainKeyManager";
 
     private final String mAlias;
+    private final Logger logger;
     private final X509Certificate[] mChain;
     private final PrivateKey mPrivateKey;
 
@@ -42,7 +43,8 @@ class KeyChainKeyManager extends X509ExtendedKeyManager {
      *          Indicates an error in retrieving the certificate for the alias
      *          (likely because the alias is invalid or the certificate was deleted)
      */
-    public KeyChainKeyManager(Context context, String alias) throws MessagingException {
+    public KeyChainKeyManager(Context context, String alias, Logger logger) throws MessagingException {
+        this.logger = logger;
         mAlias = alias;
 
         try {
@@ -179,10 +181,11 @@ class KeyChainKeyManager extends X509ExtendedKeyManager {
                     return mAlias;
                 }
             }
-            Log.w(TAG, "Client certificate %s not issued by any of the requested issuers", mAlias);
+            logger.warn(TAG, null, () ->
+                    "Client certificate " + mAlias + " not issued by any of the requested issuers");
             return null;
         }
-        Log.w(TAG, "Client certificate %s does not match any of the requested key types", mAlias);
+        logger.warn(TAG, null, () -> "Client certificate " + mAlias + " does not match any of the requested key types");
         return null;
     }
 }

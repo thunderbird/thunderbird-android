@@ -2,7 +2,7 @@ package com.fsck.k9.helper
 
 import java.io.File
 import java.io.IOException
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 
 object FileHelper {
 
@@ -10,33 +10,33 @@ object FileHelper {
 
     @JvmStatic
     @Suppress("TooGenericExceptionCaught")
-    fun touchFile(parentDir: File, name: String) {
+    fun touchFile(parentDir: File, name: String, logger: Logger) {
         val file = File(parentDir, name)
         try {
             if (!file.exists()) {
                 if (!file.createNewFile()) {
-                    Log.d(TAG, "Unable to create file: %s", file.absolutePath)
+                    logger.debug(tag = TAG) { "Unable to create file: ${file.absolutePath}" }
                 }
             } else {
                 if (!file.setLastModified(System.currentTimeMillis())) {
-                    Log.d(TAG, "Unable to change last modification date: %s", file.absolutePath)
+                    logger.debug(tag = TAG) { "Unable to change last modification date: ${file.absolutePath}" }
                 }
             }
         } catch (e: Exception) {
-            Log.d(TAG, e, "Unable to touch file: %s", file.absolutePath)
+            logger.debug(tag = TAG, throwable = e) { "Unable to touch file: ${file.absolutePath}" }
         }
     }
 
     @JvmStatic
     @Throws(IOException::class)
-    fun renameOrMoveByCopying(from: File, to: File) {
+    fun renameOrMoveByCopying(from: File, to: File, logger: Logger) {
         deleteFileIfExists(to)
         val renameFailed = !from.renameTo(to)
         if (renameFailed) {
             from.copyTo(target = to, overwrite = true)
             val deleteFromFailed = !from.delete()
             if (deleteFromFailed) {
-                Log.e(TAG, "Unable to delete source file after copying to destination!")
+                logger.error(tag = TAG) { "Unable to delete source file after copying to destination!" }
             }
         }
     }
@@ -49,26 +49,26 @@ object FileHelper {
     }
 
     @Suppress("TooGenericExceptionCaught")
-    fun move(from: File, to: File): Boolean {
+    fun move(from: File, to: File, logger: Logger): Boolean {
         if (to.exists()) {
             if (!to.delete()) {
-                Log.d(TAG, "Unable to delete file: %s", to.absolutePath)
+                logger.debug(tag = TAG) { "Unable to delete file: ${to.absolutePath}" }
             }
         }
 
         val parent = to.parentFile
         if (parent != null && !parent.mkdirs()) {
-            Log.d(TAG, "Unable to make directories: %s", parent.absolutePath)
+            logger.debug(tag = TAG) { "Unable to make directories: ${parent.absolutePath}" }
         }
         return try {
             from.copyTo(target = to, overwrite = true)
             val deleteFromFailed = !from.delete()
             if (deleteFromFailed) {
-                Log.e(TAG, "Unable to delete source file after copying to destination!")
+                logger.error(tag = TAG) { "Unable to delete source file after copying to destination!" }
             }
             true
         } catch (e: Exception) {
-            Log.w(TAG, e, "cannot move %s to %s", from.absolutePath, to.absolutePath)
+            logger.warn(tag = TAG, throwable = e) { "cannot move ${from.absolutePath} to ${to.absolutePath}" }
             false
         }
     }

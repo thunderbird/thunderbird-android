@@ -6,9 +6,9 @@ import androidx.work.Worker
 import androidx.work.WorkerParameters
 import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.mail.AuthType
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.core.preference.BackgroundOps
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountIdFactory
@@ -20,6 +20,7 @@ class MailSyncWorker(
     private val messagingController: MessagingController,
     private val accountManager: LegacyAccountManager,
     private val generalSettingsManager: GeneralSettingsManager,
+    private val logger: Logger,
     context: Context,
     parameters: WorkerParameters,
 ) : Worker(context, parameters) {
@@ -28,31 +29,31 @@ class MailSyncWorker(
         val accountId = inputData.getString(EXTRA_ACCOUNT_UUID)?.let { AccountIdFactory.of(it) }
         requireNotNull(accountId)
 
-        Log.d(TAG, "Executing periodic mail sync for account %s", accountId)
+        logger.debug(tag = TAG) { "Executing periodic mail sync for account $accountId" }
 
         if (isBackgroundSyncDisabled()) {
-            Log.d(TAG, "Background sync is disabled. Skipping mail sync.")
+            logger.debug(tag = TAG) { "Background sync is disabled. Skipping mail sync." }
             return Result.success()
         }
 
         val account = accountManager.findById(accountId)
         if (account == null) {
-            Log.e(TAG, "Account %s not found. Can't perform mail sync.", accountId)
+            logger.error(tag = TAG) { "Account $accountId not found. Can't perform mail sync." }
             return Result.failure()
         }
 
         if (account.isPeriodicMailSyncDisabled) {
-            Log.d(TAG, "Periodic mail sync has been disabled for this account. Skipping mail sync.")
+            logger.debug(tag = TAG) { "Periodic mail sync has been disabled for this account. Skipping mail sync." }
             return Result.success()
         }
 
         if (account.incomingServerSettings.isMissingCredentials) {
-            Log.d(TAG, "Password for this account is missing. Skipping mail sync.")
+            logger.debug(tag = TAG) { "Password for this account is missing. Skipping mail sync." }
             return Result.success()
         }
 
         if (account.incomingServerSettings.authenticationType == AuthType.XOAUTH2 && account.oAuthState == null) {
-            Log.d(TAG, "Account requires sign-in. Skipping mail sync.")
+            logger.debug(tag = TAG) { "Account requires sign-in. Skipping mail sync." }
             return Result.success()
         }
 

@@ -27,10 +27,11 @@ import org.robolectric.RuntimeEnvironment
 class PgpMessageBuilderLoggingTest : K9RobolectricTest() {
     private val logger = TestLogger()
     private val openPgpApi = FakeOpenPgpApi()
+    private val gossipHeaderParser = AutocryptGossipHeaderParser(TestLogger())
     private val testSubject = PgpMessageBuilder(
         MessageIdGenerator.getInstance(),
         BoundaryGenerator.getInstance(),
-        AutocryptOperations.getInstance(),
+        AutocryptOperations.getInstance(TestLogger()),
         AutocryptOpenPgpApiInteractor.getInstance(),
         TestCoreResourceProvider(),
         UnusedGeneralSettingsManager(),
@@ -54,7 +55,7 @@ class PgpMessageBuilderLoggingTest : K9RobolectricTest() {
             "Failed fetching gossip key material for recipient 1 of 2",
             "Failed fetching gossip key material for recipient 2 of 2",
         )
-        assertThat(AutocryptGossipHeaderParser.getAllAutocryptGossipHeaders(bodyPart)).isEmpty()
+        assertThat(gossipHeaderParser.getAllAutocryptGossipHeaders(bodyPart)).isEmpty()
     }
 
     @Test
@@ -73,7 +74,7 @@ class PgpMessageBuilderLoggingTest : K9RobolectricTest() {
         assertThat(logger.events.map { it.message }).containsExactly(
             "Failed fetching gossip key material for recipient 2 of 3",
         )
-        assertThat(AutocryptGossipHeaderParser.getAllAutocryptGossipHeaders(bodyPart)).containsExactly(
+        assertThat(gossipHeaderParser.getAllAutocryptGossipHeaders(bodyPart)).containsExactly(
             AutocryptGossipHeader(addresses[0], keyMaterial),
             AutocryptGossipHeader(addresses[2], keyMaterial),
         )
@@ -92,7 +93,7 @@ class PgpMessageBuilderLoggingTest : K9RobolectricTest() {
 
         // Assert
         assertThat(logger.events).isEmpty()
-        assertThat(AutocryptGossipHeaderParser.getAllAutocryptGossipHeaders(bodyPart)).containsExactly(
+        assertThat(gossipHeaderParser.getAllAutocryptGossipHeaders(bodyPart)).containsExactly(
             AutocryptGossipHeader(addresses[0], keyMaterial),
         )
     }

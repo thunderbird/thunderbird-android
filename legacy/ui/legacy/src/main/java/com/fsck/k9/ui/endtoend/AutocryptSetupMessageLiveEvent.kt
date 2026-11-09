@@ -14,13 +14,15 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import org.openintents.openpgp.util.OpenPgpApi
 
 class AutocryptSetupMessageLiveEvent(
     val messageCreator: AutocryptTransferMessageCreator,
+    logger: Logger,
     private val eventScope: CoroutineScope = MainScope(),
-) : SingleLiveEvent<AutocryptSetupMessage>() {
+) : SingleLiveEvent<AutocryptSetupMessage>(logger) {
 
     fun loadAutocryptSetupMessageAsync(openPgpApi: OpenPgpApi, account: LegacyAccount) {
         eventScope.launch {
