@@ -6,7 +6,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.preference.BackgroundOps
 import net.thunderbird.core.preference.GeneralSettingsManager
 
@@ -18,6 +18,7 @@ private const val TAG = "AutoSyncManager"
 internal class AutoSyncManager(
     private val context: Context,
     private val generalSettingsManager: GeneralSettingsManager,
+    private val logger: Logger,
 ) {
     val isAutoSyncDisabled: Boolean
         get() = respectSystemAutoSync && !ContentResolver.getMasterSyncAutomatically()
@@ -42,7 +43,7 @@ internal class AutoSyncManager(
     @Synchronized
     fun registerListener(listener: AutoSyncListener) {
         if (!isRegistered) {
-            Log.v(TAG, "Registering auto sync listener")
+            logger.verbose(tag = TAG) { "Registering auto sync listener" }
             isRegistered = true
             this.listener = listener
             ContextCompat.registerReceiver(context, receiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -52,7 +53,7 @@ internal class AutoSyncManager(
     @Synchronized
     fun unregisterListener() {
         if (isRegistered) {
-            Log.v(TAG, "Unregistering auto sync listener")
+            logger.verbose(tag = TAG) { "Unregistering auto sync listener" }
             isRegistered = false
             context.unregisterReceiver(receiver)
         }

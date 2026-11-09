@@ -7,7 +7,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import com.fsck.k9.notification.PushNotificationManager
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 import org.koin.android.ext.android.inject
 
 private const val TAG = "PushService"
@@ -19,14 +19,15 @@ class PushService : Service() {
     private val pushServiceManager: PushServiceManager by inject()
     private val pushNotificationManager: PushNotificationManager by inject()
     private val pushController: PushController by inject()
+    private val logger: Logger by inject()
 
     override fun onCreate() {
-        Log.v(TAG, "PushService.onCreate()")
+        logger.verbose(tag = TAG) { "PushService.onCreate()" }
         super.onCreate()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        Log.v(TAG, "PushService.onStartCommand(%s)", intent)
+        logger.verbose(tag = TAG) { "PushService.onStartCommand($intent)" }
         super.onStartCommand(intent, flags, startId)
 
         val isAutomaticRestart = intent == null
@@ -43,7 +44,7 @@ class PushService : Service() {
     }
 
     override fun onDestroy() {
-        Log.v(TAG, "PushService.onDestroy()")
+        logger.verbose(tag = TAG) { "PushService.onDestroy()" }
         pushNotificationManager.setForegroundServiceStopped()
         notifyServiceStopped()
         super.onDestroy()
@@ -56,7 +57,9 @@ class PushService : Service() {
             try {
                 startForeground()
             } catch (e: ForegroundServiceStartNotAllowedException) {
-                Log.e(TAG, e, "Ignoring ForegroundServiceStartNotAllowedException during automatic restart.")
+                logger.error(tag = TAG, throwable = e) {
+                    "Ignoring ForegroundServiceStartNotAllowedException during automatic restart."
+                }
 
                 // This works around what seems to be a bug in at least Android 14.
                 // See https://github.com/thunderbird/thunderbird-android/issues/7416 for more details.
