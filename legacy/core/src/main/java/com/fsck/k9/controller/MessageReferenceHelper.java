@@ -5,20 +5,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 import app.k9mail.legacy.message.controller.MessageReference;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 public class MessageReferenceHelper {
     private static final String TAG = "MessageReferenceHelper";
 
-    public static List<MessageReference> toMessageReferenceList(List<String> messageReferenceStrings) {
+    public static List<MessageReference> toMessageReferenceList(List<String> messageReferenceStrings,
+            Logger logger) {
         List<MessageReference> messageReferences = new ArrayList<>(messageReferenceStrings.size());
         for (String messageReferenceString : messageReferenceStrings) {
             MessageReference messageReference = MessageReference.parse(messageReferenceString);
             if (messageReference != null) {
                 messageReferences.add(messageReference);
             } else {
-                Log.w(TAG, "Invalid message reference: %s", messageReferenceString);
+                logger.warn(TAG, null, () -> "Invalid message reference: " + messageReferenceString);
             }
         }
 

@@ -11,12 +11,14 @@ import com.fsck.k9.mail.MessageDownloadState
 import com.fsck.k9.mailstore.LocalFolder
 import com.fsck.k9.mailstore.LocalMessage
 import com.fsck.k9.mailstore.SaveMessageDataCreator
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import org.jetbrains.annotations.NotNull
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 private const val TAG = "DraftOperations"
 
@@ -26,7 +28,9 @@ internal class DraftOperations(
     private val saveMessageDataCreator: SaveMessageDataCreator,
     private val localMessageUidPrefixProvider: LocalMessageUidPrefixProvider,
     private val accountManager: LegacyAccountManager,
-) {
+) : KoinComponent {
+    private val logger: Logger by inject()
+
 
     fun saveDraft(
         accountId: AccountId,
@@ -46,7 +50,7 @@ internal class DraftOperations(
 
             messageId
         } catch (e: MessagingException) {
-            Log.e(TAG, e, "Unable to save message as draft.")
+            logger.error(tag = TAG, throwable = e) { "Unable to save message as draft." }
             null
         }
     }
@@ -112,10 +116,12 @@ internal class DraftOperations(
         val uploadMessageId = command.uploadMessageId
         val localMessage = localFolder.getMessage(uploadMessageId)
         if (localMessage == null) {
-            Log.w(TAG, "Couldn't find local copy of message to upload [ID: %d]", uploadMessageId)
+            logger.warn(tag = TAG) { "Couldn't find local copy of message to upload [ID: $uploadMessageId]" }
             return
         } else if (!localMessage.uid.startsWith(localMessageUidPrefixProvider.get())) {
-            Log.i(TAG, "Message [ID: %d] to be uploaded already has a server ID set. Skipping upload.", uploadMessageId)
+            logger.info(tag = TAG) {
+                "Message [ID: $uploadMessageId] to be uploaded already has a server ID set. Skipping upload."
+            }
         } else {
             uploadMessage(backend, accountId, localFolder, localMessage)
         }
@@ -130,7 +136,9 @@ internal class DraftOperations(
         localMessage: LocalMessage,
     ) {
         val folderServerId = localFolder.serverId
-        Log.d(TAG, "Uploading message [ID: %d] to remote folder '%s'", localMessage.databaseId, folderServerId)
+        logger.debug(tag = TAG) {
+            "Uploading message [ID: ${localMessage.databaseId}] to remote folder '$folderServerId'"
+        }
 
         val fetchProfile = FetchProfile().apply {
             add(FetchProfile.Item.BODY)
@@ -140,11 +148,10 @@ internal class DraftOperations(
         val messageServerId = backend.uploadMessage(folderServerId, localMessage)
 
         if (messageServerId == null) {
-            Log.w(
-                TAG,
-                "Failed to get a server ID for the uploaded message. Removing local copy [ID: %d]",
-                localMessage.databaseId,
-            )
+            logger.warn(tag = TAG) {
+                "Failed to get a server ID for the uploaded message. " +
+                    "Removing local copy [ID: ${localMessage.databaseId}]"
+            }
             localMessage.destroy()
         } else {
             val oldUid = localMessage.uid
@@ -160,7 +167,9 @@ internal class DraftOperations(
 
     private fun deleteMessage(backend: Backend, localFolder: LocalFolder, messageId: Long) {
         val messageServerId = localFolder.getMessageUidById(messageId) ?: run {
-            Log.i(TAG, "Couldn't find local copy of message [ID: %d] to be deleted. Skipping delete.", messageId)
+            logger.info(tag = TAG) {
+                "Couldn't find local copy of message [ID: $messageId] to be deleted. Skipping delete."
+            }
             return
         }
 
