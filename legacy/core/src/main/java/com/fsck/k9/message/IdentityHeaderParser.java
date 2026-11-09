@@ -6,9 +6,9 @@ import java.util.Map;
 import java.util.StringTokenizer;
 
 import android.net.Uri;
-import net.thunderbird.legacy.logging.Log;
 
 import com.fsck.k9.mail.filter.Base64;
+import net.thunderbird.components.core.logging.Logger;
 
 
 public class IdentityHeaderParser {
@@ -20,12 +20,15 @@ public class IdentityHeaderParser {
      * @param identityString
      *         The encoded identity string that was saved in a drafts header.
      *
+     * @param logger
+     *         The logger.
+     *
      * @return A map containing the value for each {@link IdentityField} in the identity string.
      */
-    public static Map<IdentityField, String> parse(final String identityString) {
+    public static Map<IdentityField, String> parse(final String identityString, Logger logger) {
         Map<IdentityField, String> identity = new HashMap<>();
 
-        Log.d(TAG, "Decoding identity: %s", identityString);
+        logger.debug(TAG, null, () -> "Decoding identity: " + identityString);
 
         if (identityString == null || identityString.length() < 1) {
             return identity;
@@ -45,7 +48,7 @@ public class IdentityHeaderParser {
                 }
             }
 
-            Log.d(TAG, "Decoded identity: %s", identity);
+            logger.debug(TAG, null, () -> "Decoded identity: " + identity);
 
             // Sanity check our Integers so that recipients of this result don't have to.
             for (IdentityField key : IdentityField.getIntegerFields()) {
@@ -53,14 +56,15 @@ public class IdentityHeaderParser {
                     try {
                         Integer.parseInt(identity.get(key));
                     } catch (NumberFormatException e) {
-                        Log.e(TAG, "Invalid %s field in identity: %s", key.name(), identity.get(key));
+                        logger.error(TAG, null,
+                                () -> "Invalid " + key.name() + " field in identity: " + identity.get(key));
                     }
                 }
             }
         } else {
             // Legacy identity
 
-            Log.d(TAG, "Got a saved legacy identity: %s", encodedString);
+            logger.debug(TAG, null, () -> "Got a saved legacy identity: " + encodedString);
 
             StringTokenizer tokenizer = new StringTokenizer(encodedString, ":", false);
 
@@ -70,7 +74,7 @@ public class IdentityHeaderParser {
                 try {
                     identity.put(IdentityField.LENGTH, Integer.valueOf(bodyLengthS).toString());
                 } catch (Exception e) {
-                    Log.e(TAG, "Unable to parse bodyLength '%s'", bodyLengthS);
+                    logger.error(TAG, null, () -> "Unable to parse bodyLength '" + bodyLengthS + "'");
                 }
             }
             if (tokenizer.hasMoreTokens()) {
