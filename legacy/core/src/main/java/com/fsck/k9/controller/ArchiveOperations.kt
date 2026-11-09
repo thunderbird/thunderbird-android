@@ -5,11 +5,13 @@ import com.fsck.k9.controller.MessagingController.MessageActor
 import com.fsck.k9.controller.MessagingController.MoveOrCopyFlavor
 import com.fsck.k9.mailstore.LocalFolder
 import com.fsck.k9.mailstore.LocalMessage
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.legacy.logging.Log
+import org.koin.core.component.KoinComponent
+import org.koin.core.component.inject
 
 private const val TAG = "ArchiveOperations"
 
@@ -17,7 +19,9 @@ internal class ArchiveOperations(
     private val messagingController: MessagingController,
     private val accountManager: LegacyAccountManager,
     private val featureFlagProvider: FeatureFlagProvider,
-) {
+) : KoinComponent {
+    private val logger: Logger by inject()
+
     fun archiveThreads(messages: List<MessageReference>) {
         archiveByFolder("archiveThreads", messages) { account, folderId, messagesInFolder, archiveFolderId ->
             archiveThreads(account, folderId, messagesInFolder, archiveFolderId)
@@ -49,11 +53,11 @@ internal class ArchiveOperations(
             val account = accountManager.findById(accountId) ?: return@actOnMessagesGroupedByAccountAndFolder
             when (val archiveFolderId = account.archiveFolderId) {
                 null -> {
-                    Log.v(TAG, "No archive folder configured for account %s", accountId)
+                    logger.verbose(tag = TAG) { "No archive folder configured for account $accountId" }
                 }
 
                 sourceFolderId -> {
-                    Log.v(TAG, "Skipping messages already in archive folder")
+                    logger.verbose(tag = TAG) { "Skipping messages already in archive folder" }
                 }
 
                 else -> {
