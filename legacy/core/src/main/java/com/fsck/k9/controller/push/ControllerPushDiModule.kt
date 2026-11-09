@@ -3,9 +3,9 @@ package com.fsck.k9.controller.push
 import org.koin.dsl.module
 
 internal val controllerPushDiModule = module {
-    single { PushServiceManager(context = get()) }
-    single { BootCompleteManager(context = get()) }
-    single { AutoSyncManager(context = get(), generalSettingsManager = get()) }
+    single { PushServiceManager(context = get(), logger = get()) }
+    single { BootCompleteManager(context = get(), logger = get()) }
+    single { AutoSyncManager(context = get(), generalSettingsManager = get(), logger = get()) }
     single {
         AccountPushControllerFactory(
             backendManager = get(),
@@ -28,8 +28,9 @@ internal val controllerPushDiModule = module {
             connectivityManager = get(),
             accountPushControllerFactory = get(),
             pushFolderTrackingRepository = get(),
+            logger = get(),
         )
     }
 
-    single<AlarmPermissionManager> { AlarmPermissionManager(context = get(), alarmManager = get()) }
+    single<AlarmPermissionManager> { AlarmPermissionManager(context = get(), alarmManager = get(), logger = get()) }
 }
