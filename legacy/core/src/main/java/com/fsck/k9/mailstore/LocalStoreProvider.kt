@@ -3,12 +3,13 @@ package com.fsck.k9.mailstore
 import android.content.Context
 import app.k9mail.legacy.di.DI
 import java.util.concurrent.ConcurrentHashMap
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 
-class LocalStoreProvider {
+class LocalStoreProvider(private val logger: Logger) {
     private val localStores = ConcurrentHashMap<AccountId, LocalStore>()
     private val accountLocks = ConcurrentHashMap<AccountId, Any>()
 
@@ -25,7 +26,7 @@ class LocalStoreProvider {
         val localMessageUidPrefixProvider = DI.get(LocalMessageUidPrefixProvider::class.java)
 
         return getInstanceById(accountId) {
-            LocalStore.createInstance(accountId, context, generalSettingsManager, localMessageUidPrefixProvider)
+            LocalStore.createInstance(accountId, context, generalSettingsManager, localMessageUidPrefixProvider, logger)
         }
     }
 

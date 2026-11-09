@@ -29,7 +29,7 @@ import com.fsck.k9.message.extractors.AttachmentInfoExtractor;
 import com.fsck.k9.message.html.HtmlConverter;
 import app.k9mail.html.cleaner.HtmlProcessor;
 import org.openintents.openpgp.util.OpenPgpUtils;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 import static com.fsck.k9.mail.internet.MimeUtility.getHeaderParameter;
 import static com.fsck.k9.mail.internet.Viewable.Alternative;
@@ -53,13 +53,15 @@ public class MessageViewInfoExtractor {
     private final AttachmentInfoExtractor attachmentInfoExtractor;
     private final HtmlProcessor htmlProcessor;
     private final CoreResourceProvider resourceProvider;
+    private final Logger logger;
 
 
     MessageViewInfoExtractor(AttachmentInfoExtractor attachmentInfoExtractor, HtmlProcessor htmlProcessor,
-            CoreResourceProvider resourceProvider) {
+            CoreResourceProvider resourceProvider, Logger logger) {
         this.attachmentInfoExtractor = attachmentInfoExtractor;
         this.htmlProcessor = htmlProcessor;
         this.resourceProvider = resourceProvider;
+        this.logger = logger;
     }
 
     @WorkerThread
@@ -70,7 +72,7 @@ public class MessageViewInfoExtractor {
 
         if (cryptoContentPart == null) {
             if (cryptoAnnotations != null && !cryptoAnnotations.isEmpty()) {
-                Log.e(TAG, "Got crypto message cryptoContentAnnotations but no crypto root part!");
+                logger.error(TAG, null, () -> "Got crypto message cryptoContentAnnotations but no crypto root part!");
             }
             MessageViewInfo messageViewInfo = extractSimpleMessageForView(message, message);
             return messageViewInfo.withSubject(message.getSubject(), false);
@@ -146,7 +148,7 @@ public class MessageViewInfoExtractor {
         List<AttachmentViewInfo> attachmentInfos = new ArrayList<>();
         ViewableExtractedText viewable = extractViewableAndAttachments(
                 Collections.singletonList(contentPart), attachmentInfos);
-        AttachmentResolver attachmentResolver = AttachmentResolver.createFromPart(contentPart);
+        AttachmentResolver attachmentResolver = AttachmentResolver.createFromPart(contentPart, logger);
         boolean isMessageIncomplete =
                 !message.isSet(Flag.X_DOWNLOADED_FULL) || MessageExtractor.hasMissingParts(message);
 

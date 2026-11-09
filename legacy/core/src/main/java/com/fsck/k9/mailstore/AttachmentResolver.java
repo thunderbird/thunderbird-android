@@ -12,7 +12,7 @@ import androidx.annotation.VisibleForTesting;
 import androidx.annotation.WorkerThread;
 
 import app.k9mail.legacy.di.DI;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 import com.fsck.k9.mail.Body;
 import net.thunderbird.core.common.exception.MessagingException;
@@ -44,15 +44,15 @@ public class AttachmentResolver {
     }
 
     @WorkerThread
-    public static AttachmentResolver createFromPart(Part part) {
+    public static AttachmentResolver createFromPart(Part part, Logger logger) {
         AttachmentInfoExtractor attachmentInfoExtractor = DI.get(AttachmentInfoExtractor.class);
-        Map<String, Uri> contentIdToAttachmentUriMap = buildCidToAttachmentUriMap(attachmentInfoExtractor, part);
+        Map<String, Uri> contentIdToAttachmentUriMap = buildCidToAttachmentUriMap(attachmentInfoExtractor, part, logger);
         return new AttachmentResolver(contentIdToAttachmentUriMap);
     }
 
     @VisibleForTesting
     static Map<String,Uri> buildCidToAttachmentUriMap(AttachmentInfoExtractor attachmentInfoExtractor,
-            Part rootPart) {
+            Part rootPart, Logger logger) {
         HashMap<String,Uri> result = new HashMap<>();
 
         Stack<Part> partsToCheck = new Stack<>();
@@ -75,7 +75,7 @@ public class AttachmentResolver {
                         result.put(contentId, attachmentInfo.internalUri);
                     }
                 } catch (MessagingException e) {
-                    Log.e(TAG, e, "Error extracting attachment info");
+                    logger.error(TAG, e, () -> "Error extracting attachment info");
                 }
             }
         }
