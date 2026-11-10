@@ -36,6 +36,7 @@ import java.security.GeneralSecurityException
 import java.util.Locale
 import javax.net.ssl.SSLException
 import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.common.exception.MessagingException
 import org.apache.commons.io.IOUtils
 import org.jetbrains.annotations.VisibleForTesting
@@ -346,7 +347,14 @@ class SmtpTransport(
         // If the message has attachments and our server has told us about a limit on the size of messages, count
         // the message's size before sending it.
         if (largestAcceptableMessage > 0 && message.hasAttachments()) {
-            if (message.calculateSize() > largestAcceptableMessage) {
+            val messageSize = message.calculateSize().fold(
+                onSuccess = { it },
+                onFailure = { error ->
+                    logger.error(tag = TAG, throwable = error) { "Failed to calculate a message size" }
+                    0L
+                },
+            )
+            if (messageSize > largestAcceptableMessage) {
                 throw MessagingException("Message too large for server", true)
             }
         }
