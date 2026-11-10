@@ -9,12 +9,17 @@ import com.fsck.k9.mail.Message
 import com.fsck.k9.mail.MessageDownloadState
 import com.fsck.k9.mail.internet.MimeMessage
 import java.util.Date
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.mail.Flag
 import okio.Buffer
 import okio.buffer
 import okio.source
 
-class InMemoryBackendFolder(override var name: String, var type: FolderType) : BackendFolder {
+class InMemoryBackendFolder(
+    override var name: String,
+    var type: FolderType,
+    private val logger: Logger,
+) : BackendFolder {
     val extraStrings: MutableMap<String, String> = mutableMapOf()
     val extraNumbers: MutableMap<String, Long> = mutableMapOf()
     private val messages = mutableMapOf<String, Message>()
@@ -44,7 +49,7 @@ class InMemoryBackendFolder(override var name: String, var type: FolderType) : B
                 ?: error("Couldn't load resource: $resourceName")
 
             val message = inputStream.use {
-                MimeMessage.parseMimeMessage(inputStream, false)
+                MimeMessage.parseMimeMessage(inputStream, false, logger)
             }
 
             messages[messageServerId] = message

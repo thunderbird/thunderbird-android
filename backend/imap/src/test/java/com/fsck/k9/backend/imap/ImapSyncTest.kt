@@ -302,7 +302,7 @@ class ImapSyncTest {
     }
 
     private fun createBackendStorage(): InMemoryBackendStorage {
-        return InMemoryBackendStorage().apply {
+        return InMemoryBackendStorage(TestLogger()).apply {
             createBackendFolder(FOLDER_SERVER_ID)
         }
     }

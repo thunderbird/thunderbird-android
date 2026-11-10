@@ -116,7 +116,7 @@ public class AutocryptHeaderParserTest extends RobolectricTest {
 
     private MimeMessage parseFromResource(String resourceName) throws IOException, MessagingException {
         InputStream inputStream = readFromResourceFile(resourceName);
-        return MimeMessage.parseMimeMessage(inputStream, false);
+        return MimeMessage.parseMimeMessage(inputStream, false, new TestLogger());
     }
 
     private InputStream readFromResourceFile(String name) {

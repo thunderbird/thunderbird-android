@@ -38,7 +38,6 @@ import com.fsck.k9.ui.message.LocalMessageLoader;
 import net.thunderbird.feature.account.AccountId;
 import org.openintents.openpgp.OpenPgpDecryptionResult;
 import net.thunderbird.components.core.logging.Logger;
-import net.thunderbird.components.core.logging.Logger;
 
 
 /**

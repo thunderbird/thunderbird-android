@@ -234,11 +234,11 @@ public class MimeMessageParseTest {
     }
 
     private static MimeMessage parseWithoutRecurse(InputStream data) throws Exception {
-        return MimeMessage.parseMimeMessage(data, false);
+        return MimeMessage.parseMimeMessage(data, false, new TestLogger());
     }
 
     private static MimeMessage parseWithRecurse(InputStream data) throws Exception {
-        return MimeMessage.parseMimeMessage(data, true);
+        return MimeMessage.parseMimeMessage(data, true, new TestLogger());
     }
 
     private static void checkAddresses(Address[] actual, String... expected) {

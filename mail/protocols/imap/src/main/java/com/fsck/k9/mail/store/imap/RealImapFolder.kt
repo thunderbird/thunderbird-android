@@ -633,7 +633,7 @@ internal class RealImapFolder(
                 if (fetchProfile.contains(FetchProfile.Item.BODY) ||
                     fetchProfile.contains(FetchProfile.Item.BODY_SANE)
                 ) {
-                    callback = FetchBodyCallback(messageMap)
+                    callback = FetchBodyCallback(messageMap, logger)
                 }
 
                 var response: ImapResponse
@@ -657,7 +657,7 @@ internal class RealImapFolder(
                             when (literal) {
                                 is String -> {
                                     val bodyStream: InputStream = literal.toByteArray().inputStream()
-                                    message.parse(bodyStream)
+                                    message.parse(bodyStream, logger)
                                 }
 
                                 is Int -> {

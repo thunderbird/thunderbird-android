@@ -6,8 +6,11 @@ import java.io.InputStream
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.decodeFromStream
+import net.thunderbird.components.core.logging.Logger
 
-internal class DemoDataLoader {
+internal class DemoDataLoader(
+    private val logger: Logger,
+) {
 
     @OptIn(ExperimentalSerializationApi::class)
     fun loadFolders(): DemoFolders {
@@ -18,7 +21,7 @@ internal class DemoDataLoader {
 
     fun loadMessage(folderServerId: String, messageServerId: String): Message {
         return getResourceAsStream("/mailbox/$folderServerId/$messageServerId.eml").use { inputStream ->
-            MimeMessage.parseMimeMessage(inputStream, false).apply {
+            MimeMessage.parseMimeMessage(inputStream, false, logger).apply {
                 uid = messageServerId
             }
         }

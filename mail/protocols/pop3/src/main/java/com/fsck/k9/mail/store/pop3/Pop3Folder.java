@@ -452,7 +452,7 @@ public class Pop3Folder {
         }
 
         try {
-            message.parse(new Pop3ResponseInputStream(connection.getInputStream()));
+            message.parse(new Pop3ResponseInputStream(connection.getInputStream()), logger);
 
             // TODO: if we've received fewer lines than requested we also have the complete message.
             if (lines == -1 || !connection.supportsTop()) {

@@ -15,19 +15,19 @@ import net.thunderbird.core.common.net.tls.CertificateBlocklist;
 import javax.net.ssl.SSLException;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.common.net.tls.CompromisedCertificateException;
-import net.thunderbird.legacy.logging.Log;
 import org.apache.hc.client5.http.ssl.DefaultHostnameVerifier;
 
 public class TrustManagerFactory {
     private static final String TAG = "TrustManagerFactory";
 
-    public static TrustManagerFactory createInstance(LocalKeyStore localKeyStore) {
+    public static TrustManagerFactory createInstance(LocalKeyStore localKeyStore, Logger logger) {
         TrustManagerFactory trustManagerFactory = new TrustManagerFactory(localKeyStore);
         try {
             trustManagerFactory.initialize();
         } catch (NoSuchAlgorithmException | KeyStoreException e) {
-            Log.e(TAG, e, "Failed to initialize X509 Trust Manager!");
+            logger.error(TAG, e, () -> "Failed to initialize X509 Trust Manager!");
             throw new IllegalStateException(e);
         }
         return trustManagerFactory;

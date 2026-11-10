@@ -11,14 +11,17 @@ import java.security.NoSuchAlgorithmException
 import java.security.cert.Certificate
 import java.security.cert.CertificateException
 import java.security.cert.X509Certificate
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 
 private const val KEY_STORE_FILE_VERSION = 1
 private val PASSWORD = charArrayOf()
 
 private const val TAG = "LocalKeyStore"
 
-class LocalKeyStore(private val directoryProvider: KeyStoreDirectoryProvider) {
+class LocalKeyStore(
+    private val directoryProvider: KeyStoreDirectoryProvider,
+    private val logger: Logger,
+) {
     private var keyStoreFile: File? = null
     private val keyStoreDirectory: File by lazy { directoryProvider.getDirectory() }
     private val keyStore: KeyStore? by lazy { initializeKeyStore() }
@@ -35,7 +38,7 @@ class LocalKeyStore(private val directoryProvider: KeyStoreDirectoryProvider) {
              * Keystore.load. Instead, we let it be created anew.
              */
             if (file.exists() && !file.delete()) {
-                Log.d(TAG, "Failed to delete empty keystore file: %s", file.absolutePath)
+                logger.debug(tag = TAG) { "Failed to delete empty keystore file: ${file.absolutePath}" }
             }
         }
 
@@ -53,7 +56,7 @@ class LocalKeyStore(private val directoryProvider: KeyStoreDirectoryProvider) {
                 load(fileInputStream, PASSWORD)
             }
         } catch (e: Exception) {
-            Log.e(TAG, e, "Failed to initialize local key store")
+            logger.error(tag = TAG, throwable = e) { "Failed to initialize local key store" }
 
             // Use of the local key store is effectively disabled.
             keyStoreFile = null
@@ -68,7 +71,7 @@ class LocalKeyStore(private val directoryProvider: KeyStoreDirectoryProvider) {
             // Blow away version "0" because certificate aliases have changed.
             val versionZeroFile = getKeyStoreFile(0)
             if (versionZeroFile.exists() && !versionZeroFile.delete()) {
-                Log.d(TAG, "Failed to delete old key-store file: %s", versionZeroFile.absolutePath)
+                logger.debug(tag = TAG) { "Failed to delete old key-store file: ${versionZeroFile.absolutePath}" }
             }
         }
     }
@@ -115,24 +118,19 @@ class LocalKeyStore(private val directoryProvider: KeyStoreDirectoryProvider) {
         return try {
             val storedCert = keyStore.getCertificate(getCertKey(host, port))
             if (storedCert == null) {
-                Log.v(TAG, "Couldn't find a stored certificate for %s:%d", host, port)
+                logger.verbose(tag = TAG) { "Couldn't find a stored certificate for $host:$port" }
                 false
             } else if (storedCert != certificate) {
-                Log.v(
-                    TAG,
-                    "Stored certificate for %s:%d doesn't match.\nExpected:\n%s\nActual:\n%s",
-                    host,
-                    port,
-                    storedCert,
-                    certificate,
-                )
+                logger.verbose(tag = TAG) {
+                    "Stored certificate for $host:$port doesn't match.\nExpected:\n$storedCert\nActual:\n$certificate"
+                }
                 false
             } else {
-                Log.v(TAG, "Stored certificate for %s:%d matches the server certificate", host, port)
+                logger.verbose(tag = TAG) { "Stored certificate for $host:$port matches the server certificate" }
                 true
             }
         } catch (e: KeyStoreException) {
-            Log.w(TAG, e, "Error reading from KeyStore")
+            logger.warn(tag = TAG, throwable = e) { "Error reading from KeyStore" }
             false
         }
     }
@@ -147,7 +145,7 @@ class LocalKeyStore(private val directoryProvider: KeyStoreDirectoryProvider) {
         } catch (e: KeyStoreException) {
             // Ignore: most likely there was no cert. found
         } catch (e: CertificateException) {
-            Log.e(TAG, e, "Error updating the local key store file")
+            logger.error(tag = TAG, throwable = e) { "Error updating the local key store file" }
         }
     }
 
