@@ -4,8 +4,9 @@ import com.fsck.k9.backend.api.BackendFolderUpdater
 import com.fsck.k9.backend.api.BackendStorage
 import com.fsck.k9.backend.api.FolderInfo
 import com.fsck.k9.mail.FolderType
+import net.thunderbird.components.core.logging.Logger
 
-class InMemoryBackendStorage : BackendStorage {
+class InMemoryBackendStorage(private val logger: Logger) : BackendStorage {
     val folders: MutableMap<String, InMemoryBackendFolder> = mutableMapOf()
     val extraStrings: MutableMap<String, String> = mutableMapOf()
     val extraNumbers: MutableMap<String, Long> = mutableMapOf()
@@ -46,6 +47,7 @@ class InMemoryBackendStorage : BackendStorage {
                     this@InMemoryBackendStorage.folders[folder.serverId] = InMemoryBackendFolder(
                         name = folder.name,
                         type = folder.type,
+                        logger = logger,
                     )
                     add(count++)
                 }

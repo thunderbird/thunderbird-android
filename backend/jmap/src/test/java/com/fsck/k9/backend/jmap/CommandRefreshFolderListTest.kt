@@ -13,6 +13,7 @@ import com.fsck.k9.backend.api.FolderInfo
 import com.fsck.k9.backend.api.updateFolders
 import com.fsck.k9.mail.AuthenticationFailedException
 import com.fsck.k9.mail.FolderType
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.common.exception.MessagingException
 import okhttp3.HttpUrl
 import okhttp3.mockwebserver.MockResponse
@@ -20,7 +21,7 @@ import org.junit.Test
 import rs.ltt.jmap.client.JmapClient
 
 class CommandRefreshFolderListTest {
-    private val backendStorage = InMemoryBackendStorage()
+    private val backendStorage = InMemoryBackendStorage(TestLogger())
 
     @Test
     fun sessionResourceWithAuthenticationError() {

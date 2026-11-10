@@ -3,6 +3,7 @@ package com.fsck.k9.mail.internet
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import java.io.ByteArrayInputStream
+import net.thunderbird.components.core.logging.testing.TestLogger
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -34,6 +35,7 @@ class MimeMessageUtf8HeaderTest {
         val testSubject = MimeMessage.parseMimeMessage(
             ByteArrayInputStream(messageData.toByteArray(Charsets.UTF_8)),
             false,
+            TestLogger(),
         )
         val filename = MimeUtility.getHeaderParameter(testSubject.disposition, "filename")
 

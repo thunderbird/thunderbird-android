@@ -6,6 +6,7 @@ import assertk.assertions.isTrue
 import java.nio.file.Files
 import java.security.cert.CertificateFactory
 import java.security.cert.X509Certificate
+import net.thunderbird.components.core.logging.testing.TestLogger
 import org.junit.After
 import org.junit.Test
 
@@ -14,7 +15,7 @@ class LocalKeyStoreTest {
     private val port = 587
 
     private val tempDirectory = Files.createTempDirectory("KeyStore").toFile()
-    private val localKeyStore = LocalKeyStore(directoryProvider = { tempDirectory })
+    private val localKeyStore = LocalKeyStore(directoryProvider = { tempDirectory }, logger = TestLogger())
 
     @After
     fun tearDown() {

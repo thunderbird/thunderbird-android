@@ -4,7 +4,7 @@ import com.fsck.k9.mail.FolderType
 import com.fsck.k9.mail.Message
 
 internal class DemoStore(
-    private val demoDataLoader: DemoDataLoader = DemoDataLoader(),
+    private val demoDataLoader: DemoDataLoader,
 ) {
     private val demoFolders: DemoFolders by lazy { flattenDemoFolders(demoDataLoader.loadFolders()) }
 

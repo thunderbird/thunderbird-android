@@ -347,7 +347,8 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
                 "--bndry2--\r\n" +
                 "\r\n" +
                 "--bndry--\r\n";
-        MimeMessage message = MimeMessage.parseMimeMessage(new ByteArrayInputStream(data.getBytes()), false);
+        MimeMessage message = MimeMessage.parseMimeMessage(new ByteArrayInputStream(data.getBytes()), false,
+                new TestLogger());
 
         // Extract text
         List<Part> outputNonViewableParts = new ArrayList<>();

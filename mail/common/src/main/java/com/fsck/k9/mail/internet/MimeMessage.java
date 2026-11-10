@@ -74,10 +74,6 @@ public class MimeMessage extends Message {
     private String serverExtra;
 
 
-    public static MimeMessage parseMimeMessage(InputStream in, boolean recurse) throws IOException, MessagingException {
-        return parseMimeMessage(in, recurse, Log.INSTANCE);
-    }
-
     public static MimeMessage parseMimeMessage(InputStream in, boolean recurse, Logger logger)
             throws IOException, MessagingException {
         MimeMessage mimeMessage = new MimeMessage();
@@ -104,8 +100,8 @@ public class MimeMessage extends Message {
      * Parse the given InputStream using Apache Mime4J to build a MimeMessage.
      * Does not recurse through nested bodyparts.
      */
-    public final void parse(InputStream in) throws IOException, MessagingException {
-        parse(in, false, Log.INSTANCE);
+    public final void parse(InputStream in, Logger logger) throws IOException, MessagingException {
+        parse(in, false, logger);
     }
 
     private void parse(InputStream in, boolean recurse, Logger logger) throws IOException, MessagingException {
