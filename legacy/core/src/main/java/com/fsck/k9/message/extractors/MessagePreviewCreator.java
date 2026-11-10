@@ -6,6 +6,7 @@ import androidx.annotation.NonNull;
 import app.k9mail.legacy.message.extractors.PreviewResult;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.mail.Part;
+import com.fsck.k9.mail.internet.MessageExtractor;
 import net.thunderbird.components.core.logging.Logger;
 
 
@@ -24,9 +25,9 @@ public class MessagePreviewCreator {
         this.logger = logger;
     }
 
-    public static MessagePreviewCreator newInstance(Logger logger) {
+    public static MessagePreviewCreator newInstance(MessageExtractor messageExtractor, Logger logger) {
         TextPartFinder textPartFinder = new TextPartFinder();
-        PreviewTextExtractor previewTextExtractor = new PreviewTextExtractor();
+        PreviewTextExtractor previewTextExtractor = new PreviewTextExtractor(messageExtractor);
         return new MessagePreviewCreator(textPartFinder, previewTextExtractor, logger);
     }
 

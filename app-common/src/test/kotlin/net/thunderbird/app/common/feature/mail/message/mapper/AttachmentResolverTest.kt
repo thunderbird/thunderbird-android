@@ -533,7 +533,7 @@ class AttachmentResolverTest : RobolectricTest() {
             headerParameter(parameterName = "size") { disposition }
                 .isEqualTo("3")
             prop(MimeBodyPart::getContentId).isNull()
-            transform { MimeUtility.decodeBody(requireNotNull(it.body)).use { it.readBytes() } }
+            transform { MimeUtility.decodeBody(requireNotNull(it.body), TestLogger()).use { it.readBytes() } }
                 .isEqualTo("ABC".toByteArray(Charsets.US_ASCII))
         }
     }

@@ -46,7 +46,7 @@ public class MimeMessageParseTest {
         checkAddresses(msg.getRecipients(RecipientType.TO), "eva@example.org");
         assertEquals("Testmail", msg.getSubject());
         assertEquals("text/plain", msg.getContentType());
-        assertEquals("this is some test text.", streamToString(MimeUtility.decodeBody(msg.getBody())));
+        assertEquals("this is some test text.", streamToString(MimeUtility.decodeBody(msg.getBody(), new TestLogger())));
     }
 
     @Test
@@ -75,7 +75,7 @@ public class MimeMessageParseTest {
         checkAddresses(msg.getRecipients(RecipientType.TO), "eva@example.org");
         assertEquals("Testmail", msg.getSubject());
         assertEquals("text/plain; encoding=ISO-8859-1", msg.getContentType());
-        assertEquals("gefährliche Umlaute", streamToString(MimeUtility.decodeBody(msg.getBody())));
+        assertEquals("gefährliche Umlaute", streamToString(MimeUtility.decodeBody(msg.getBody(), new TestLogger())));
     }
 
     @Test
@@ -94,7 +94,7 @@ public class MimeMessageParseTest {
         checkAddresses(msg.getRecipients(RecipientType.TO), "eva@example.org");
         assertEquals("Testmail", msg.getSubject());
         assertEquals("text/plain", msg.getContentType());
-        assertEquals("this is some more test text.", streamToString(MimeUtility.decodeBody(msg.getBody())));
+        assertEquals("this is some more test text.", streamToString(MimeUtility.decodeBody(msg.getBody(), new TestLogger())));
     }
 
     @Test
@@ -147,7 +147,7 @@ public class MimeMessageParseTest {
                         "\r\n" +
                         "dGhpcyBpcyBzb21lIG1vcmUgdGVzdCB0ZXh0Lg==\r\n"));
 
-        InputStream inputStream = MimeUtility.decodeBody(msg.getBody());
+        InputStream inputStream = MimeUtility.decodeBody(msg.getBody(), new TestLogger());
 
         assertEquals("dGhpcyBpcyBzb21lIG1vcmUgdGVzdCB0ZXh0Lg==\r\n", streamToString(inputStream));
     }
@@ -267,7 +267,7 @@ public class MimeMessageParseTest {
     private static void checkLeafParts(MimeMessage msg, String... expectedParts) throws Exception {
         List<String> actual = new ArrayList<>();
         for (Body leaf : getLeafParts(msg.getBody())) {
-            actual.add(streamToString(MimeUtility.decodeBody(leaf)));
+            actual.add(streamToString(MimeUtility.decodeBody(leaf, new TestLogger())));
         }
         assertEquals(Arrays.asList(expectedParts), actual);
     }

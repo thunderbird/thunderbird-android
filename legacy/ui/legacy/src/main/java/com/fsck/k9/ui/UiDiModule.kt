@@ -33,7 +33,14 @@ internal val uiDiModule = module {
     viewModel { AboutViewModel(appVersionProvider = get()) }
     factory(named("MessageView")) { get<DisplayHtmlUiFactory>().createForMessageView() }
     factory { (context: Context) -> SizeFormatter(context.resources) }
-    factory { ShareIntentBuilder(resourceProvider = get(), textPartFinder = get(), quoteDateFormatter = get()) }
+    factory {
+        ShareIntentBuilder(
+            resourceProvider = get(),
+            textPartFinder = get(),
+            quoteDateFormatter = get(),
+            messageExtractor = get(),
+        )
+    }
     factory { LinkTextHandler(context = get(), clipboardManager = get()) }
     factory { (activity: Activity) ->
         FoldableStateObserver(activity = activity, logger = get())

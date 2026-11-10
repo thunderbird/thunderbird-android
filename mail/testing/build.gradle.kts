@@ -9,6 +9,7 @@ dependencies {
 
     api(libs.okio)
     api(libs.assertk)
+    api(libs.tb.mobile.components.core.logging.testing)
 }
 
 codeCoverage {

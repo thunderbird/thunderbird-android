@@ -67,6 +67,8 @@ public class MessageCryptoHelper {
     private final Context context;
     private final String openPgpProvider;
     private final AutocryptOperations autocryptOperations;
+    private final MessageExtractor messageExtractor;
+    private final MessageCryptoStructureDetector messageCryptoStructureDetector;
     private final Logger logger;
     private final Object callbackLock = new Object();
     private final Deque<CryptoPart> partsToProcess = new ArrayDeque<>();
@@ -95,7 +97,11 @@ public class MessageCryptoHelper {
 
 
     public MessageCryptoHelper(Context context, OpenPgpApiFactory openPgpApiFactory,
-            AutocryptOperations autocryptOperations, @NonNull String openPgpProvider, Logger logger) {
+            AutocryptOperations autocryptOperations, @NonNull String openPgpProvider,
+            MessageExtractor messageExtractor, MessageCryptoStructureDetector messageCryptoStructureDetector,
+            Logger logger) {
+        this.messageExtractor = messageExtractor;
+        this.messageCryptoStructureDetector = messageCryptoStructureDetector;
         this.logger = logger;
         this.context = context.getApplicationContext();
 
@@ -132,13 +138,13 @@ public class MessageCryptoHelper {
     }
 
     private void findPartsForMultipartEncryptionPass() {
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(currentMessage);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(currentMessage);
         for (Part part : encryptedParts) {
             if (!MessageHelper.isCompletePartAvailable(part)) {
                 addErrorAnnotation(part, CryptoError.OPENPGP_ENCRYPTED_BUT_INCOMPLETE, MessageHelper.createEmptyPart());
                 continue;
             }
-            if (MessageCryptoStructureDetector.isMultipartEncryptedOpenPgpProtocol(part)) {
+            if (messageCryptoStructureDetector.isMultipartEncryptedOpenPgpProtocol(part)) {
                 CryptoPart cryptoPart = new CryptoPart(CryptoPartType.PGP_ENCRYPTED, part);
                 partsToProcess.add(cryptoPart);
                 continue;
@@ -148,7 +154,7 @@ public class MessageCryptoHelper {
     }
 
     private void findPartsForMultipartSignaturePass() {
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(currentMessage, messageAnnotations);
         for (Part part : signedParts) {
             if (!processSignedOnly) {
@@ -163,7 +169,7 @@ public class MessageCryptoHelper {
                 addErrorAnnotation(part, CryptoError.OPENPGP_SIGNED_BUT_INCOMPLETE, replacementPart);
                 continue;
             }
-            if (MessageCryptoStructureDetector.isMultipartSignedOpenPgpProtocol(part)) {
+            if (messageCryptoStructureDetector.isMultipartSignedOpenPgpProtocol(part)) {
                 CryptoPart cryptoPart = new CryptoPart(CryptoPartType.PGP_SIGNED, part);
                 partsToProcess.add(cryptoPart);
                 continue;
@@ -174,14 +180,14 @@ public class MessageCryptoHelper {
     }
 
     private void findPartsForPgpInlinePass() {
-        List<Part> inlineParts = MessageCryptoStructureDetector.findPgpInlineParts(currentMessage);
+        List<Part> inlineParts = messageCryptoStructureDetector.findPgpInlineParts(currentMessage);
         for (Part part : inlineParts) {
-            if (!processSignedOnly && !MessageCryptoStructureDetector.isPartPgpInlineEncrypted(part)) {
+            if (!processSignedOnly && !messageCryptoStructureDetector.isPartPgpInlineEncrypted(part)) {
                 continue;
             }
 
             if (!currentMessage.getFlags().contains(Flag.X_DOWNLOADED_FULL)) {
-                if (MessageCryptoStructureDetector.isPartPgpInlineEncrypted(part)) {
+                if (messageCryptoStructureDetector.isPartPgpInlineEncrypted(part)) {
                     addErrorAnnotation(part, CryptoError.OPENPGP_ENCRYPTED_BUT_INCOMPLETE, NO_REPLACEMENT_PART);
                 } else {
                     addErrorAnnotation(part, CryptoError.OPENPGP_SIGNED_BUT_INCOMPLETE, NO_REPLACEMENT_PART);
@@ -405,7 +411,7 @@ public class MessageCryptoHelper {
     private void callAsyncDetachedVerify(Intent intent) throws IOException, MessagingException {
         OpenPgpDataSource dataSource = getDataSourceForSignedData(currentCryptoPart.part);
 
-        byte[] signatureData = MessageCryptoStructureDetector.getSignatureData(currentCryptoPart.part);
+        byte[] signatureData = messageCryptoStructureDetector.getSignatureData(currentCryptoPart.part);
         intent.putExtra(OpenPgpApi.EXTRA_DETACHED_SIGNATURE, signatureData);
 
         openPgpApi.executeApiAsync(intent, dataSource, new IOpenPgpSinkResultCallback<Void>() {
@@ -474,7 +480,7 @@ public class MessageCryptoHelper {
                         Body encryptionPayloadBody = encryptionPayloadPart.getBody();
                         encryptionPayloadBody.writeTo(os);
                     } else if (cryptoPartType == CryptoPartType.PGP_INLINE) {
-                        String text = MessageExtractor.getTextFromPart(part);
+                        String text = messageExtractor.getTextFromPart(part);
                         os.write(text.getBytes());
                     } else {
                         throw new IllegalStateException("part to stream must be encrypted or inline!");

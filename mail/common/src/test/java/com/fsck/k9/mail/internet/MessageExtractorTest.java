@@ -18,6 +18,7 @@ import static org.mockito.Mockito.when;
 
 
 public class MessageExtractorTest {
+    private final MessageExtractor messageExtractor = new MessageExtractor(new TestLogger());
     private MimeBodyPart part;
 
 
@@ -31,7 +32,7 @@ public class MessageExtractorTest {
     public void getTextFromPart_withNoBody_shouldReturnNull() throws Exception {
         part.setBody(null);
 
-        String result = MessageExtractor.getTextFromPart(part);
+        String result = messageExtractor.getTextFromPart(part);
 
         assertNull(result);
     }
@@ -42,7 +43,7 @@ public class MessageExtractorTest {
         BinaryMemoryBody body = new BinaryMemoryBody("Sample text body".getBytes(), MimeUtil.ENC_8BIT);
         part.setBody(body);
 
-        String result = MessageExtractor.getTextFromPart(part);
+        String result = messageExtractor.getTextFromPart(part);
 
         assertEquals("Sample text body", result);
     }
@@ -53,7 +54,7 @@ public class MessageExtractorTest {
         BinaryMemoryBody body = new BinaryMemoryBody("Sample text body".getBytes(), MimeUtil.ENC_8BIT);
         part.setBody(body);
 
-        String result = MessageExtractor.getTextFromPart(part);
+        String result = messageExtractor.getTextFromPart(part);
 
         assertNull(result);
     }
@@ -65,7 +66,7 @@ public class MessageExtractorTest {
         when(body.getInputStream()).thenThrow(new MessagingException("Test"));
         part.setBody(body);
 
-        String result = MessageExtractor.getTextFromPart(part);
+        String result = messageExtractor.getTextFromPart(part);
 
         assertNull(result);
     }
@@ -77,7 +78,7 @@ public class MessageExtractorTest {
         BinaryMemoryBody body = new BinaryMemoryBody(bodyText.getBytes(), "unknown encoding");
         part.setBody(body);
 
-        String result = MessageExtractor.getTextFromPart(part);
+        String result = messageExtractor.getTextFromPart(part);
 
         assertEquals(bodyText, result);
     }
@@ -88,7 +89,7 @@ public class MessageExtractorTest {
         BinaryMemoryBody body = new BinaryMemoryBody("Sample text body".getBytes(), MimeUtil.ENC_8BIT);
         part.setBody(body);
 
-        String result = MessageExtractor.getTextFromPart(part);
+        String result = messageExtractor.getTextFromPart(part);
 
         assertEquals("Sample text body", result);
     }
@@ -100,7 +101,7 @@ public class MessageExtractorTest {
                 "<html><body>Sample text body</body></html>".getBytes(), MimeUtil.ENC_8BIT);
         part.setBody(body);
 
-        String result = MessageExtractor.getTextFromPart(part);
+        String result = messageExtractor.getTextFromPart(part);
 
         assertEquals("<html><body>Sample text body</body></html>", result);
     }
@@ -114,7 +115,7 @@ public class MessageExtractorTest {
         part.setHeader(MimeHeader.HEADER_CONTENT_TYPE, "text/html");
         part.setBody(body);
 
-        String result = MessageExtractor.getTextFromPart(part);
+        String result = messageExtractor.getTextFromPart(part);
 
         assertNotNull(result);
         assertEquals(bodyText, result);

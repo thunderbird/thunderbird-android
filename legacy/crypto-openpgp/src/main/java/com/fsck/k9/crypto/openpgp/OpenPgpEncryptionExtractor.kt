@@ -2,6 +2,7 @@ package com.fsck.k9.crypto.openpgp
 
 import com.fsck.k9.crypto.EncryptionExtractor
 import com.fsck.k9.crypto.EncryptionResult
+import com.fsck.k9.crypto.MessageCryptoStructureDetector
 import com.fsck.k9.mail.Message
 import com.fsck.k9.message.extractors.TextPartFinder
 
@@ -21,9 +22,9 @@ class OpenPgpEncryptionExtractor internal constructor(
         const val ENCRYPTION_TYPE = "openpgp"
 
         @JvmStatic
-        fun newInstance(): OpenPgpEncryptionExtractor {
+        fun newInstance(messageCryptoStructureDetector: MessageCryptoStructureDetector): OpenPgpEncryptionExtractor {
             val textPartFinder = TextPartFinder()
-            val encryptionDetector = EncryptionDetector(textPartFinder)
+            val encryptionDetector = EncryptionDetector(textPartFinder, messageCryptoStructureDetector)
             return OpenPgpEncryptionExtractor(encryptionDetector)
         }
     }

@@ -1,6 +1,8 @@
 package com.fsck.k9.ui.crypto;
 
 
+import com.fsck.k9.crypto.MessageCryptoStructureDetector;
+import com.fsck.k9.mail.internet.MessageExtractor;
 import java.io.InputStream;
 import java.io.OutputStream;
 
@@ -75,8 +77,10 @@ public class MessageCryptoHelperTest extends RobolectricTest {
         when(openPgpApiFactory.createOpenPgpApi(any(Context.class), nullable(IOpenPgpService2.class)))
                 .thenReturn(openPgpApi);
 
+        MessageExtractor messageExtractor = new MessageExtractor(new TestLogger());
         messageCryptoHelper = new MessageCryptoHelper(RuntimeEnvironment.getApplication(), openPgpApiFactory,
-                autocryptOperations, "org.example.dummy", new TestLogger());
+                autocryptOperations, "org.example.dummy", messageExtractor,
+                new MessageCryptoStructureDetector(messageExtractor), new TestLogger());
         messageCryptoCallback = mock(MessageCryptoCallback.class);
     }
 

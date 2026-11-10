@@ -10,6 +10,7 @@ import assertk.assertions.prop
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mail.BoundaryGenerator
 import com.fsck.k9.mail.internet.AddressHeaderBuilder
+import com.fsck.k9.mail.internet.MessageExtractor
 import com.fsck.k9.mail.internet.MimeBodyPart
 import com.fsck.k9.mail.internet.MimeMessage
 import com.fsck.k9.mail.internet.MimeMessageHelper
@@ -53,6 +54,7 @@ class DefaultMessageDataMapperTest : RobolectricTest() {
     private val testSubject: MessageDataMapper<LegacyMessage> = DefaultMessageDataMapper(
         logger = testLogger,
         attachmentResolver = AttachmentResolver(testLogger, context),
+        messageExtractor = MessageExtractor(testLogger),
         context = context,
     )
 

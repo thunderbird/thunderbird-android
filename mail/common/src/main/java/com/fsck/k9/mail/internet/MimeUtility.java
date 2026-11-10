@@ -15,7 +15,7 @@ import com.fsck.k9.mail.Message;
 import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mail.Multipart;
 import com.fsck.k9.mail.Part;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 import org.apache.james.mime4j.codec.Base64InputStream;
 import org.apache.james.mime4j.codec.QuotedPrintableInputStream;
 import org.apache.james.mime4j.util.MimeUtil;
@@ -131,7 +131,7 @@ public class MimeUtility {
      * The ultimate goal is to get to a point where all classes retain the original data and {@code RawDataBody} can be
      * merged into {@link Body}.
      */
-    public static InputStream decodeBody(Body body) throws MessagingException {
+    public static InputStream decodeBody(Body body, Logger logger) throws MessagingException {
         InputStream inputStream;
         if (body instanceof RawDataBody) {
             RawDataBody rawDataBody = (RawDataBody) body;
@@ -161,7 +161,7 @@ public class MimeUtility {
                     }
                 };
             } else {
-                Log.w(TAG, "Unsupported encoding: %s", encoding);
+                logger.warn(TAG, null, () -> "Unsupported encoding: " + encoding);
                 inputStream = rawInputStream;
             }
         } else {

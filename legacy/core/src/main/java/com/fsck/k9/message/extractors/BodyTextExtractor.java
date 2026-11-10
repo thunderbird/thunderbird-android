@@ -15,11 +15,19 @@ import net.thunderbird.components.core.logging.Logger;
 public class BodyTextExtractor {
     private static final String TAG = "BodyTextExtractor";
 
+    private final MessageExtractor messageExtractor;
+    private final Logger logger;
+
+    public BodyTextExtractor(MessageExtractor messageExtractor, Logger logger) {
+        this.messageExtractor = messageExtractor;
+        this.logger = logger;
+    }
+
     /** Fetch the body text from a messagePart in the desired messagePart format. This method handles
      * conversions between formats (html to text and vice versa) if necessary.
      */
     @NonNull
-    public static String getBodyTextFromMessage(Part messagePart, SimpleMessageFormat format, Logger logger) {
+    public String getBodyTextFromMessage(Part messagePart, SimpleMessageFormat format) {
         Part part;
         if (format == SimpleMessageFormat.HTML) {
             // HTML takes precedence, then text.
@@ -56,8 +64,8 @@ public class BodyTextExtractor {
     }
 
     @NonNull
-    private static String getTextFromPartOrEmpty(Part part) {
-        String text = MessageExtractor.getTextFromPart(part);
+    private String getTextFromPartOrEmpty(Part part) {
+        String text = messageExtractor.getTextFromPart(part);
         return text != null ? text : "";
     }
 }

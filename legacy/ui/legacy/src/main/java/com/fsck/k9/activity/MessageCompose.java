@@ -87,6 +87,7 @@ import com.fsck.k9.activity.listener.RecipientExpanderListener;
 import com.fsck.k9.activity.misc.Attachment;
 import com.fsck.k9.autocrypt.AutocryptDraftStateHeaderParser;
 import com.fsck.k9.controller.MessagingController;
+import com.fsck.k9.crypto.MessageCryptoStructureDetector;
 import com.fsck.k9.fragment.AttachmentDownloadDialogFragment;
 import com.fsck.k9.fragment.AttachmentDownloadDialogFragment.AttachmentDownloadCancelListener;
 import com.fsck.k9.fragment.ProgressDialogFragment;
@@ -100,7 +101,9 @@ import com.fsck.k9.helper.SimpleTextWatcher;
 import com.fsck.k9.helper.Utility;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.mail.Message.RecipientType;
+import com.fsck.k9.mail.internet.MessageExtractor;
 import com.fsck.k9.mail.internet.MimeMessage;
+import com.fsck.k9.message.extractors.BodyTextExtractor;
 import com.fsck.k9.mailstore.LocalMessage;
 import com.fsck.k9.mailstore.MessageViewInfo;
 import com.fsck.k9.message.AutocryptStatusInteractor;
@@ -183,6 +186,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
     private static final String TAG = "MessageCompose";
     private final Logger logger = get(Logger.class);
+    private final MessageExtractor messageExtractor = get(MessageExtractor.class);
+    private final MessageCryptoStructureDetector messageCryptoStructureDetector =
+            get(MessageCryptoStructureDetector.class);
+    private final BodyTextExtractor bodyTextExtractor = get(BodyTextExtractor.class);
     private static final int DIALOG_SAVE_OR_DISCARD_DRAFT_MESSAGE = 1;
     private static final int DIALOG_CONFIRM_DISCARD_ON_BACK = 2;
 
@@ -388,8 +395,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
         RecipientMvpView recipientMvpView = new RecipientMvpView(this);
         messageLoaderCallbacks = new MessageComposeMessageLoaderCallback(recipientMvpView);
-        ComposePgpInlineDecider composePgpInlineDecider = new ComposePgpInlineDecider();
-        ComposePgpEnableByDefaultDecider composePgpEnableByDefaultDecider = new ComposePgpEnableByDefaultDecider();
+        ComposePgpInlineDecider composePgpInlineDecider = new ComposePgpInlineDecider(messageCryptoStructureDetector);
+        ComposePgpEnableByDefaultDecider composePgpEnableByDefaultDecider = new ComposePgpEnableByDefaultDecider(
+                messageCryptoStructureDetector);
 
         OpenPgpApiManager openPgpApiManager = get(OpenPgpApiManager.class, null, () -> parametersOf(this));
         recipientPresenter = new RecipientPresenter(getApplicationContext(), getSupportLoaderManager(),
@@ -412,7 +420,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
 
         QuotedMessageMvpView quotedMessageMvpView = new QuotedMessageMvpView(this);
-        quotedMessagePresenter = new QuotedMessagePresenter(this, quotedMessageMvpView, account, logger);
+        quotedMessagePresenter = new QuotedMessagePresenter(this, quotedMessageMvpView, account,
+            bodyTextExtractor, messageExtractor, logger);
         messageFormatDecider = new ComposeMessageFormatDecider(quotedMessagePresenter);
         attachmentPresenter = new AttachmentPresenter(getApplicationContext(), attachmentMvpView,
                 getSupportLoaderManager(), this, logger);

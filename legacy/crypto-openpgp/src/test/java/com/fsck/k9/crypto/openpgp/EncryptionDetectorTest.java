@@ -1,8 +1,11 @@
 package com.fsck.k9.crypto.openpgp;
 
 
+import com.fsck.k9.crypto.MessageCryptoStructureDetector;
 import com.fsck.k9.mail.Message;
+import com.fsck.k9.mail.internet.MessageExtractor;
 import com.fsck.k9.message.extractors.TextPartFinder;
+import net.thunderbird.components.core.logging.testing.TestLogger;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -23,7 +26,8 @@ public class EncryptionDetectorTest {
 
     @Before
     public void setUp() {
-        encryptionDetector = new EncryptionDetector(new TextPartFinder());
+        encryptionDetector = new EncryptionDetector(new TextPartFinder(),
+                new MessageCryptoStructureDetector(new MessageExtractor(new TestLogger())));
     }
 
     @Test

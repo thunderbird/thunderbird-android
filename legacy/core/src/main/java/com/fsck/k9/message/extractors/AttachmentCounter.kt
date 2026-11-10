@@ -5,11 +5,11 @@ import com.fsck.k9.mail.Part
 import com.fsck.k9.mail.internet.MessageExtractor
 import net.thunderbird.core.common.exception.MessagingException
 
-class AttachmentCounter {
+class AttachmentCounter(private val messageExtractor: MessageExtractor) {
     @Throws(MessagingException::class)
     fun getAttachmentCount(message: Message): Int {
         val attachmentParts = ArrayList<Part>()
-        MessageExtractor.findViewablesAndAttachments(
+        messageExtractor.findViewablesAndAttachments(
             message,
             null,
             attachmentParts,
@@ -19,6 +19,6 @@ class AttachmentCounter {
     }
 
     companion object {
-        fun newInstance() = AttachmentCounter()
+        fun newInstance(messageExtractor: MessageExtractor) = AttachmentCounter(messageExtractor)
     }
 }

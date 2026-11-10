@@ -66,7 +66,7 @@ internal val legacyMailStoreDiModule = module {
             outboxFolderManager = get(),
         )
     }
-    single { MessageViewInfoExtractorFactory(get(), get(), get(), get()) }
+    single { MessageViewInfoExtractorFactory(get(), get(), get(), get(), get(), get()) }
     single<StorageFilesProviderFactory> { AndroidStorageFilesProviderFactory(context = get()) }
     single { SpecialFolderSelectionStrategy() }
     single<BackendStorageFactory> {
@@ -89,9 +89,9 @@ internal val legacyMailStoreDiModule = module {
     }
     single { MessageStoreManager(messageStoreFactory = get()) }
     single { MessageRepository(messageStoreManager = get()) }
-    factory { MessagePreviewCreator.newInstance(get()) }
-    factory { MessageFulltextCreator.newInstance() }
-    factory { AttachmentCounter.newInstance() }
+    factory { MessagePreviewCreator.newInstance(get(), get()) }
+    factory { MessageFulltextCreator.newInstance(messageExtractor = get()) }
+    factory { AttachmentCounter.newInstance(messageExtractor = get()) }
     factory {
         SaveMessageDataCreator(
             encryptionExtractor = get(),

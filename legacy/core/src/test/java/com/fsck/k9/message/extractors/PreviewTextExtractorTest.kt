@@ -2,6 +2,7 @@ package com.fsck.k9.message.extractors
 
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import com.fsck.k9.mail.internet.MessageExtractor
 import com.fsck.k9.mail.internet.MimeBodyPart
 import com.fsck.k9.message.MessageCreationHelper
 import net.thunderbird.legacy.logging.Log
@@ -10,7 +11,7 @@ import org.junit.Before
 import org.junit.Test
 
 class PreviewTextExtractorTest {
-    private val previewTextExtractor = PreviewTextExtractor()
+    private val previewTextExtractor = PreviewTextExtractor(MessageExtractor(TestLogger()))
 
     @Before
     fun setUp() {

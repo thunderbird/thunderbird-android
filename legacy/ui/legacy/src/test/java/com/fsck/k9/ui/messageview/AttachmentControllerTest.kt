@@ -28,6 +28,7 @@ import kotlinx.coroutines.test.runTest
 import net.thunderbird.core.android.testing.RobolectricTest
 import net.thunderbird.core.common.appConfig.PlatformConfigProvider
 import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.preference.GeneralSettings
 import net.thunderbird.core.preference.GeneralSettingsManager
@@ -60,6 +61,7 @@ class AttachmentControllerTest : RobolectricTest() {
             modules(
                 module {
                     single<GeneralSettingsManager> { FakeGeneralSettingsManager() }
+                    single<Logger> { this@AttachmentControllerTest.logger }
                 },
             )
         }
