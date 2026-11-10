@@ -1,6 +1,7 @@
 package net.thunderbird.app.common.feature.mail.message.mapper
 
 import android.content.Context
+import com.fsck.k9.mail.internet.MessageExtractor
 import com.fsck.k9.mail.internet.MimeHeader
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -14,12 +15,14 @@ import com.fsck.k9.mail.Message as LegacyMessage
 internal class DefaultMessageDataMapper(
     logger: Logger,
     attachmentResolver: AttachmentResolver,
+    messageExtractor: MessageExtractor,
     context: Context,
     ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : MessageDataMapper<LegacyMessage> {
     private val legacyToDomainMessageMapper = LegacyToDomainMessageMapper(
         logger = logger,
         attachmentResolver = attachmentResolver,
+        messageExtractor = messageExtractor,
         ioDispatcher = ioDispatcher,
     )
     private val domainToLegacyMessageMapper = DomainToLegacyMessageMapper(

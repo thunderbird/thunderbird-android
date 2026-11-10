@@ -47,6 +47,8 @@ public class QuotedMessagePresenter implements QuotedTextState {
     private final GeneralSettingsManager generalSettingsManager = DI.get(GeneralSettingsManager.class);
     private final QuotedMessageMvpView view;
     private final MessageCompose messageCompose;
+    private final BodyTextExtractor bodyTextExtractor;
+    private final MessageExtractor messageExtractor;
     private final Logger logger;
 
     private QuotedTextMode quotedTextMode;
@@ -61,7 +63,9 @@ public class QuotedMessagePresenter implements QuotedTextState {
 
     public QuotedMessagePresenter(
             MessageCompose messageCompose, QuotedMessageMvpView quotedMessageMvpView, LegacyAccount account,
-            Logger logger) {
+            BodyTextExtractor bodyTextExtractor, MessageExtractor messageExtractor, Logger logger) {
+        this.bodyTextExtractor = bodyTextExtractor;
+        this.messageExtractor = messageExtractor;
         this.logger = logger;
         this.messageCompose = messageCompose;
         this.view = quotedMessageMvpView;
@@ -107,8 +111,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
 
         // Handle the original message in the reply
         // If we already have sourceMessageBody, use that.  It's pre-populated if we've got crypto going on.
-        String content = BodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, quotedTextFormat,
-                logger);
+        String content = bodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, quotedTextFormat);
 
         if (quotedTextFormat == SimpleMessageFormat.HTML) {
             // Strip signature.
@@ -126,8 +129,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
 
             // TODO: Also strip the signature from the text/plain part
             view.setQuotedText(textQuoteCreator.quoteOriginalTextMessage(messageViewInfo.message,
-                    BodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.TEXT,
-                            logger),
+                    bodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.TEXT),
                     quoteStyle, account.getQuotePrefix()));
 
         } else if (quotedTextFormat == SimpleMessageFormat.TEXT) {
@@ -258,8 +260,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
             // composition window. If that's the case, try and convert it to text to
             // match the behavior in text mode.
             view.setMessageContentCharacters(
-                    BodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.TEXT,
-                            logger));
+                    bodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.TEXT));
             forcePlainText = true;
 
             showOrHideQuotedText(quotedMode);
@@ -271,7 +272,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
             Part part = MimeUtility.findFirstPartByMimeType(messageViewInfo.rootPart, "text/html");
             if (part != null) { // Shouldn't happen if we were the one who saved it.
                 quotedTextFormat = SimpleMessageFormat.HTML;
-                String text = MessageExtractor.getTextFromPart(part);
+                String text = messageExtractor.getTextFromPart(part);
 
                 if (text == null) {
                     logger.debug(TAG, null, () -> "Empty message; skipping.");
@@ -344,7 +345,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
             return;
         }
 
-        String messageText = MessageExtractor.getTextFromPart(textPart);
+        String messageText = messageExtractor.getTextFromPart(textPart);
 
         String loadingMessage = "Loading message with offset " + bodyOffset + ", length " + bodyLength +
                 ". Text length is " + messageText.length() + ".";

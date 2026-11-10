@@ -152,7 +152,7 @@ internal class AttachmentResolver(
      * Returns the hex encoded hash of the decoded content of this body, without writing it anywhere.
      */
     private fun Body.contentHash(): String {
-        val input = MimeUtility.decodeBody(this)
+        val input = MimeUtility.decodeBody(this, logger)
         try {
             // The source isn't closed on purpose since closing it would close input and delete its temporary files.
             val hashingSource = hashingSourceFactory(input.source())
@@ -170,7 +170,7 @@ internal class AttachmentResolver(
         val tmp = File.createTempFile(CACHE_FILE_PREFIX, ".partial", context.cacheDir)
         var moved = false
         try {
-            val input = MimeUtility.decodeBody(partBody)
+            val input = MimeUtility.decodeBody(partBody, logger)
             try {
                 // The source isn't closed on purpose since closing it would close input and delete its temporary files.
                 tmp.sink().buffer().use { sink -> sink.writeAll(input.source()) }

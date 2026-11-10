@@ -13,6 +13,7 @@ import com.fsck.k9.mail.internet.MimeUtility
 import com.fsck.k9.mail.internet.MimeValue
 import com.fsck.k9.mail.internet.RawDataBody
 import com.fsck.k9.mail.internet.TextBody
+import net.thunderbird.components.core.logging.testing.TestLogger
 
 fun Assert<Part>.body() = prop(Part::getBody)
 
@@ -25,7 +26,7 @@ fun Assert<RawDataBody>.contentTransferEncoding() = prop(RawDataBody::getEncodin
 fun Assert<Body>.asBytes() = transform { it.inputStream.readBytes() }
 
 fun Assert<Body>.asText() = transform {
-    String(MimeUtility.decodeBody(it).readBytes())
+    String(MimeUtility.decodeBody(it, TestLogger()).readBytes())
 }
 
 fun Assert<MimeMultipart>.bodyParts() = transform { it.bodyParts }

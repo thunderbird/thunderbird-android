@@ -19,6 +19,7 @@ class ShareIntentBuilder(
     private val resourceProvider: CoreResourceProvider,
     private val textPartFinder: TextPartFinder,
     private val quoteDateFormatter: QuoteDateFormatter,
+    private val messageExtractor: MessageExtractor,
 ) {
     // TODO: Pass MessageViewInfo and extract text from there
     // TODO: Use display HTML for EXTRA_HTML_TEXT and convert it to plain text for EXTRA_TEXT
@@ -80,7 +81,7 @@ class ShareIntentBuilder(
         val part = textPartFinder.findFirstTextPart(message)
         if (part == null || part.body == null) return ""
 
-        val text = MessageExtractor.getTextFromPart(part) ?: return ""
+        val text = messageExtractor.getTextFromPart(part) ?: return ""
         return convertFromHtmlIfNecessary(part, text)
     }
 

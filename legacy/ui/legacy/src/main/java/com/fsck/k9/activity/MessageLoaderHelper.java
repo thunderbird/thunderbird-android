@@ -37,6 +37,8 @@ import com.fsck.k9.ui.message.LocalMessageExtractorLoader;
 import com.fsck.k9.ui.message.LocalMessageLoader;
 import net.thunderbird.feature.account.AccountId;
 import org.openintents.openpgp.OpenPgpDecryptionResult;
+import com.fsck.k9.crypto.MessageCryptoStructureDetector;
+import com.fsck.k9.mail.internet.MessageExtractor;
 import net.thunderbird.components.core.logging.Logger;
 
 
@@ -94,6 +96,8 @@ public class MessageLoaderHelper {
     private MessageCryptoHelper messageCryptoHelper;
 
     private LegacyAccountManager accountManager;
+    private final MessageExtractor messageExtractor;
+    private final MessageCryptoStructureDetector messageCryptoStructureDetector;
     private final Logger logger;
 
 
@@ -104,6 +108,8 @@ public class MessageLoaderHelper {
         @NonNull MessageLoaderCallbacks callback,
         MessageViewInfoExtractor messageViewInfoExtractor,
         LegacyAccountManager accountManager,
+        MessageExtractor messageExtractor,
+        MessageCryptoStructureDetector messageCryptoStructureDetector,
         Logger logger
     ) {
         this.context = context;
@@ -112,6 +118,8 @@ public class MessageLoaderHelper {
         this.callback = callback;
         this.messageViewInfoExtractor = messageViewInfoExtractor;
         this.accountManager = accountManager;
+        this.messageExtractor = messageExtractor;
+        this.messageCryptoStructureDetector = messageCryptoStructureDetector;
         this.logger = logger;
     }
 
@@ -323,7 +331,7 @@ public class MessageLoaderHelper {
         if (messageCryptoHelper == null || !messageCryptoHelper.isConfiguredForOpenPgpProvider(openPgpProvider)) {
             messageCryptoHelper = new MessageCryptoHelper(
                 context, new OpenPgpApiFactory(logger), AutocryptOperations.getInstance(logger), openPgpProvider,
-                logger);
+                messageExtractor, messageCryptoStructureDetector, logger);
             retainCryptoHelperFragment.setData(messageCryptoHelper);
         }
         messageCryptoHelper.asyncStartOrResumeProcessingMessage(

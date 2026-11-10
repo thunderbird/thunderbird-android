@@ -8,10 +8,10 @@ import com.fsck.k9.message.html.EmailSectionExtractor
 import com.fsck.k9.message.html.HtmlConverter
 
 @Suppress("TooManyFunctions")
-internal class PreviewTextExtractor {
+internal class PreviewTextExtractor(private val messageExtractor: MessageExtractor) {
     @Throws(PreviewExtractionException::class)
     fun extractPreview(textPart: Part): String {
-        val text = MessageExtractor.getTextFromPart(textPart, MAX_CHARACTERS_CHECKED_FOR_PREVIEW)
+        val text = messageExtractor.getTextFromPart(textPart, MAX_CHARACTERS_CHECKED_FOR_PREVIEW)
             ?: throw PreviewExtractionException("Couldn't get text from part")
 
         val (plainText, parsePlainTextAsHtml) = convertFromHtmlIfNecessary(textPart, text)

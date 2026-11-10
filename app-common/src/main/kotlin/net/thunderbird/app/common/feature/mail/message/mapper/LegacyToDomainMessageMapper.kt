@@ -58,6 +58,7 @@ private const val TAG = "LegacyToDomainMessageMapper"
 internal class LegacyToDomainMessageMapper(
     private val logger: Logger,
     private val attachmentResolver: AttachmentResolver,
+    private val messageExtractor: MessageExtractor,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     /**
@@ -138,14 +139,14 @@ internal class LegacyToDomainMessageMapper(
      */
     private fun LegacyMessage.toComposedMessageBodyOrNull(): MessageBody? {
         logger.verbose(TAG) { "$LOG_ID extracting legacy message body" }
-        val textParts = MessageExtractor.getTextParts(this)
+        val textParts = messageExtractor.getTextParts(this)
         logger.verbose(TAG) { "$LOG_ID extracted ${textParts.size} text parts" }
         val htmlPart = textParts.firstOrNull { MimeUtility.isSameMimeType(it.mimeType, MimeType.TextHtml.value) }
         val plainTextPart = textParts.firstOrNull { MimeUtility.isSameMimeType(it.mimeType, MimeType.TextPlain.value) }
 
-        val plainText = plainTextPart?.let(MessageExtractor::getTextFromPart)
+        val plainText = plainTextPart?.let(messageExtractor::getTextFromPart)
         logger.verbose(TAG) { "$LOG_ID plain text extracted" }
-        val html = htmlPart?.let(MessageExtractor::getTextFromPart)
+        val html = htmlPart?.let(messageExtractor::getTextFromPart)
             ?: plainText?.let(HtmlConverter::textToHtml)
             ?: return run {
                 logger.warn(TAG) {
@@ -174,7 +175,7 @@ internal class LegacyToDomainMessageMapper(
         logger.verbose(TAG) { "$LOG_ID extracting legacy message attachments" }
         val attachmentParts = ArrayList<Part>()
         logger.verbose(TAG) { "$LOG_ID finding attachments within message" }
-        MessageExtractor.findViewablesAndAttachments(this, null, attachmentParts)
+        messageExtractor.findViewablesAndAttachments(this, null, attachmentParts)
         logger.verbose(TAG) { "$LOG_ID found ${attachmentParts.size} attachment parts" }
         return attachmentParts.takeIf { it.isNotEmpty() }?.map { it.toComposedMessageAttachment(this, accountId) }
     }

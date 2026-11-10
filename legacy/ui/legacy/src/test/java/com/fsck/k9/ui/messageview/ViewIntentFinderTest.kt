@@ -14,6 +14,8 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.prop
 import com.fsck.k9.provider.AttachmentTempFileProvider
 import kotlin.test.Test
+import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.testing.RobolectricTest
 import net.thunderbird.core.preference.GeneralSettingsManager
 import org.junit.After
@@ -36,6 +38,7 @@ class ViewIntentFinderTest : RobolectricTest() {
             modules(
                 module {
                     single { mock<GeneralSettingsManager>() }
+                    single<Logger> { TestLogger() }
                 },
             )
         }

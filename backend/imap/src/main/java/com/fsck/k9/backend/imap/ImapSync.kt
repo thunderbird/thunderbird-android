@@ -32,6 +32,7 @@ internal class ImapSync(
     private val backendStorage: BackendStorage,
     private val imapStore: ImapStore,
     private val logger: Logger,
+    private val messageExtractor: MessageExtractor = MessageExtractor(logger),
 ) {
     suspend fun sync(folder: String, syncConfig: SyncConfig, listener: SyncListener) {
         synchronizeMailboxSynchronous(folder, syncConfig, listener)
@@ -717,7 +718,7 @@ internal class ImapSync(
          * Build a list of parts we are interested in. Text parts will be downloaded
          * right now, attachments will be left for later.
          */
-        val viewables = MessageExtractor.collectTextParts(message)
+        val viewables = messageExtractor.collectTextParts(message)
 
         /*
          * Now download the parts we're interested in storing.
