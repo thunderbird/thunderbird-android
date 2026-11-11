@@ -88,7 +88,7 @@ internal val legacyMailStoreDiModule = module {
         )
     }
     single { MessageStoreManager(messageStoreFactory = get()) }
-    single { MessageRepository(messageStoreManager = get()) }
+    single { MessageRepository(messageStoreManager = get(), logger = get()) }
     factory { MessagePreviewCreator.newInstance(get(), get()) }
     factory { MessageFulltextCreator.newInstance(messageExtractor = get()) }
     factory { AttachmentCounter.newInstance(messageExtractor = get()) }

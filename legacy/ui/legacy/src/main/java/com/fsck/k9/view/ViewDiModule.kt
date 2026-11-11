@@ -32,5 +32,5 @@ internal val viewDiModule = module {
         )
     }
     factory { WebViewClientFactory() }
-    factory { UserInputEmailAddressParser() }
+    factory { UserInputEmailAddressParser(logger = get()) }
 }

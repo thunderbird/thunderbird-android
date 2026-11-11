@@ -4,14 +4,13 @@ import com.fsck.k9.mail.helper.Rfc822Tokenizer
 import com.fsck.k9.mail.helper.TextUtils.isEmpty
 import java.io.Serializable
 import java.util.regex.Pattern
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.outcome.Outcome
+import net.thunderbird.components.core.outcome.fold
 import org.apache.james.mime4j.MimeException
 import org.apache.james.mime4j.codec.DecodeMonitor
 import org.apache.james.mime4j.codec.EncoderUtil
 import org.apache.james.mime4j.field.address.DefaultAddressParser
 import org.jetbrains.annotations.VisibleForTesting
-
-private const val TAG = "Address"
 
 class Address @JvmOverloads constructor(
     address: String,
@@ -48,8 +47,6 @@ class Address @JvmOverloads constructor(
                 } else {
                     name
                 }
-            } else {
-                Log.e(TAG, "Invalid address: %s", address)
             }
         }
     }
@@ -142,15 +139,33 @@ class Address @JvmOverloads constructor(
          * Parse a comma separated list of addresses in RFC-822 format and return an
          * array of Address objects.
          *
+         * A list that can't be parsed results in an empty array. Use [tryParse] when the caller needs to know why
+         * parsing failed, e.g. to log it.
+         *
          * @param addressList
          * @return An array of 0 or more Addresses.
          */
         @JvmStatic
         fun parse(addressList: String?): Array<Address> {
-            if (isEmpty(addressList)) return EMPTY_ADDRESS_ARRAY
+            return tryParse(addressList).fold(
+                onSuccess = { it },
+                // broken addresses are never added to the resulting array
+                onFailure = { EMPTY_ADDRESS_ARRAY },
+            )
+        }
+
+        /**
+         * Parse a comma separated list of addresses in RFC-822 format.
+         *
+         * @param addressList
+         * @return The 0 or more Addresses, or a failure with the [MimeException] if the list can't be parsed.
+         */
+        @JvmStatic
+        fun tryParse(addressList: String?): Outcome<Array<Address>, MimeException> {
+            if (isEmpty(addressList)) return Outcome.success(EMPTY_ADDRESS_ARRAY)
 
             return try {
-                DefaultAddressParser.DEFAULT
+                val addresses = DefaultAddressParser.DEFAULT
                     .parseAddressList(addressList, DecodeMonitor.SILENT)
                     .flatten()
                     .map { mailbox ->
@@ -161,10 +176,9 @@ class Address @JvmOverloads constructor(
                         )
                     }
                     .toTypedArray()
-            } catch (pe: MimeException) {
-                Log.e(TAG, pe, "MimeException in Address.parse()")
-                // broken addresses are never added to the resulting array
-                EMPTY_ADDRESS_ARRAY
+                Outcome.success(addresses)
+            } catch (e: MimeException) {
+                Outcome.failure(e)
             }
         }
 

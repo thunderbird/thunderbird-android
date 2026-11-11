@@ -2,6 +2,10 @@ package com.fsck.k9.preferences.migration
 
 import android.database.sqlite.SQLiteDatabase
 import com.fsck.k9.mail.Address
+import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.components.core.outcome.fold
+
+private const val TAG = "StorageMigrationTo20"
 
 /**
  * Clean up [Identity][com.fsck.k9.Identity] properties stored in the database
@@ -14,6 +18,7 @@ import com.fsck.k9.mail.Address
 class StorageMigrationTo20(
     private val db: SQLiteDatabase,
     private val migrationsHelper: StorageMigrationHelper,
+    private val logger: Logger,
 ) {
     fun fixIdentities() {
         val accountUuidsListValue = migrationsHelper.readValue(db, "accountUuids")
@@ -39,10 +44,22 @@ class StorageMigrationTo20(
             val newDescription = description?.takeUnless { it.isBlank() }
             val newName = name?.takeUnless { it.isBlank() }
 
-            val emailAddress = Address.parse(email).firstOrNull()
+            val emailAddress = Address.tryParse(email).fold(
+                onSuccess = { it },
+                onFailure = { error ->
+                    logger.error(tag = TAG, throwable = error) { "Failed to parse address list" }
+                    emptyArray()
+                },
+            ).firstOrNull()
             val newEmail = emailAddress?.address ?: "please.fix@invalid"
 
-            val replyToAddress = Address.parse(replyTo).firstOrNull()
+            val replyToAddress = Address.tryParse(replyTo).fold(
+                onSuccess = { it },
+                onFailure = { error ->
+                    logger.error(tag = TAG, throwable = error) { "Failed to parse address list" }
+                    emptyArray()
+                },
+            ).firstOrNull()
             val newReplyTo = replyToAddress?.address
 
             migrationsHelper.writeValue(db, "$accountUuid.description.$identityIndex", newDescription)
