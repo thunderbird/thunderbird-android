@@ -8,9 +8,10 @@ import assertk.assertions.isInstanceOf
 import com.fsck.k9.mail.Address
 import kotlin.test.Ignore
 import kotlin.test.Test
+import net.thunderbird.components.core.logging.testing.TestLogger
 
 class UserInputEmailAddressParserTest {
-    private val parser = UserInputEmailAddressParser()
+    private val parser = UserInputEmailAddressParser(TestLogger())
 
     @Test
     fun `plain email address`() {

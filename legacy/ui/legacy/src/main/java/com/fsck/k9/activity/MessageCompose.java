@@ -391,7 +391,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         chooseIdentityView.setOnClickListener(this);
 
         ReplyToView replyToView = new ReplyToView(this);
-        replyToPresenter = new ReplyToPresenter(replyToView);
+        replyToPresenter = new ReplyToPresenter(replyToView, logger);
 
         RecipientMvpView recipientMvpView = new RecipientMvpView(this);
         messageLoaderCallbacks = new MessageComposeMessageLoaderCallback(recipientMvpView);

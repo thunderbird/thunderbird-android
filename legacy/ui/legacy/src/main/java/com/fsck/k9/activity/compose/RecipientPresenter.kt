@@ -30,6 +30,7 @@ import com.fsck.k9.message.PgpMessageBuilder
 import com.fsck.k9.ui.R
 import com.fsck.k9.view.RecipientSelectView.Recipient
 import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.NO_OPENPGP_KEY
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.contact.ContactIntentHelper
@@ -172,7 +173,14 @@ class RecipientPresenter(
     }
 
     fun initFromTrustIdAction(trustId: String?) {
-        addToAddresses(*Address.parse(trustId))
+        val addresses = Address.tryParse(trustId).fold(
+            onSuccess = { it },
+            onFailure = { error ->
+                logger.error(tag = TAG, throwable = error) { "Failed to parse address list" }
+                emptyArray()
+            },
+        )
+        addToAddresses(*addresses)
         currentCryptoMode = CryptoMode.CHOICE_ENABLED
     }
 
@@ -286,7 +294,13 @@ class RecipientPresenter(
     }
 
     private fun addAlwaysBcc() {
-        val alwaysBccAddresses = Address.parse(account.alwaysBcc)
+        val alwaysBccAddresses = Address.tryParse(account.alwaysBcc).fold(
+            onSuccess = { it },
+            onFailure = { error ->
+                logger.error(tag = TAG, throwable = error) { "Failed to parse address list" }
+                emptyArray()
+            },
+        )
         this.alwaysBccAddresses = alwaysBccAddresses
         if (alwaysBccAddresses.isEmpty()) return
 

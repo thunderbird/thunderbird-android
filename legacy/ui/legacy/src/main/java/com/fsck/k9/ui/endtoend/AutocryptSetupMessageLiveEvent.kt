@@ -15,12 +15,15 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.LegacyAccount
 import org.openintents.openpgp.util.OpenPgpApi
 
+private const val TAG = "AutocryptSetupMessageLiveEvent"
+
 class AutocryptSetupMessageLiveEvent(
     val messageCreator: AutocryptTransferMessageCreator,
-    logger: Logger,
+    private val logger: Logger,
     private val eventScope: CoroutineScope = MainScope(),
 ) : SingleLiveEvent<AutocryptSetupMessage>(logger) {
 
@@ -36,7 +39,13 @@ class AutocryptSetupMessageLiveEvent(
 
     private fun loadAutocryptSetupMessage(openPgpApi: OpenPgpApi, account: LegacyAccount): AutocryptSetupMessage {
         val keyIds = longArrayOf(account.openPgpKey)
-        val address = Address.parse(account.getIdentity(0).email)[0]
+        val address = Address.tryParse(account.getIdentity(0).email).fold(
+            onSuccess = { it },
+            onFailure = { error ->
+                logger.error(tag = TAG, throwable = error) { "Failed to parse address list" }
+                emptyArray()
+            },
+        )[0]
 
         val intent = Intent(OpenPgpApi.ACTION_AUTOCRYPT_KEY_TRANSFER)
         intent.putExtra(OpenPgpApi.EXTRA_KEY_IDS, keyIds)
