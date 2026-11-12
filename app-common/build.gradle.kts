@@ -30,7 +30,6 @@ dependencies {
     implementation(libs.tb.mobile.components.core.logging.file)
     implementation(libs.filekit.core)
     implementation(projects.core.logging.internal)
-    implementation(projects.legacy.logging)
     implementation(projects.core.configstore.api)
     implementation(projects.core.configstore.implBackend)
 

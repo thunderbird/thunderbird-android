@@ -79,8 +79,6 @@ dependencies {
     implementation(libs.glide)
     annotationProcessor(libs.glide.compiler)
 
-    // TODO remove once legacy/core no longer uses the legacy Log
-    testImplementation(projects.legacy.logging)
     testImplementation(projects.core.android.account.fake)
     testImplementation(projects.feature.account.fake)
 

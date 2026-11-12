@@ -17,8 +17,6 @@ dependencies {
     implementation(libs.commons.io)
     implementation(libs.moshi)
 
-    // TODO remove once legacy/core no longer uses the legacy Log
-    testImplementation(projects.legacy.logging)
     testImplementation(projects.mail.testing)
     testImplementation(projects.feature.telemetry.noop)
     testImplementation(projects.core.featureflag)
