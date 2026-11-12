@@ -55,7 +55,6 @@ import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.preference.GeneralSettings
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.preference.privacy.PrivacySettings
-import net.thunderbird.legacy.logging.Log
 import org.apache.james.mime4j.util.MimeUtil
 import org.junit.Before
 import org.junit.Rule
@@ -101,7 +100,6 @@ class PgpMessageBuilderTest : K9RobolectricTest() {
 
     @Before
     fun setUp() {
-        Log.logger = TestLogger()
         BinaryTempFileBody.setTempDirectory(RuntimeEnvironment.getApplication().cacheDir)
         `when`(autocryptOpenPgpApiInteractor.getKeyMaterialForKeyId(openPgpApi, TEST_KEY_ID, SENDER_EMAIL))
             .thenReturn(AUTOCRYPT_KEY_MATERIAL)

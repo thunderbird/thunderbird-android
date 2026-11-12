@@ -40,7 +40,6 @@ import net.thunderbird.feature.mail.message.MessageAttachment
 import net.thunderbird.feature.mail.message.MessageAttachmentContentId
 import net.thunderbird.feature.mail.message.MessageAttachmentDisplayName
 import net.thunderbird.feature.mail.message.MimeType
-import net.thunderbird.legacy.logging.Log
 import okio.HashingSource
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -58,7 +57,6 @@ class AttachmentResolverTest : RobolectricTest() {
 
     @BeforeTest
     fun setUp() {
-        Log.logger = TestLogger()
         BinaryTempFileBody.setTempDirectory(folder.root)
     }
 

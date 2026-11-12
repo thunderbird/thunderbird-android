@@ -8,7 +8,6 @@ import com.fsck.k9.mail.internet.BinaryTempFileBody;
 import com.fsck.k9.mail.internet.MimeMessage;
 import net.thunderbird.core.android.testing.RobolectricTest;
 import net.thunderbird.core.common.exception.MessagingException;
-import net.thunderbird.legacy.logging.Log;
 import net.thunderbird.components.core.logging.testing.TestLogger;
 import org.junit.Before;
 import org.junit.Test;
@@ -24,7 +23,6 @@ public class AutocryptHeaderParserTest extends RobolectricTest {
 
     @Before
     public void setUp() throws Exception {
-        Log.logger = new TestLogger();
         BinaryTempFileBody.setTempDirectory(RuntimeEnvironment.getApplication().getCacheDir());
     }
 

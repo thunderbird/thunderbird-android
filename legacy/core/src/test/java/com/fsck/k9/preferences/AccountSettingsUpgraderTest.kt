@@ -9,19 +9,12 @@ import com.fsck.k9.preferences.Settings.BooleanSetting
 import com.fsck.k9.preferences.Settings.StringSetting
 import kotlin.test.Test
 import net.thunderbird.core.common.appConfig.PlatformConfigProvider
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.preference.GeneralSettings
-import org.junit.Before
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
 class AccountSettingsUpgraderTest {
-
-    @Before
-    fun setUp() {
-        Log.logger = TestLogger()
-    }
 
     @Suppress("LongMethod")
     @Test

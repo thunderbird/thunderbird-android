@@ -5,18 +5,11 @@ import assertk.assertions.isEqualTo
 import com.fsck.k9.mail.internet.MessageExtractor
 import com.fsck.k9.mail.internet.MimeBodyPart
 import com.fsck.k9.message.MessageCreationHelper
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.components.core.logging.testing.TestLogger
-import org.junit.Before
 import org.junit.Test
 
 class PreviewTextExtractorTest {
     private val previewTextExtractor = PreviewTextExtractor(MessageExtractor(TestLogger()))
-
-    @Before
-    fun setUp() {
-        Log.logger = TestLogger()
-    }
 
     @Test(expected = PreviewExtractionException::class)
     fun extractPreview_withEmptyBody_shouldThrow() {

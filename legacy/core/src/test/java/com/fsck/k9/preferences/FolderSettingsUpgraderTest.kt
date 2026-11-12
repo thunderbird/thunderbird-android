@@ -4,18 +4,11 @@ import assertk.assertThat
 import assertk.assertions.contains
 import assertk.assertions.doesNotContainKey
 import net.thunderbird.components.core.logging.testing.TestLogger
-import net.thunderbird.legacy.logging.Log
-import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.mock
 
 class FolderSettingsUpgraderTest {
     private val testSubject = FolderSettingsUpgrader(generalSettingsManager = mock(), logger = TestLogger())
-
-    @Before
-    fun setUp() {
-        Log.logger = TestLogger()
-    }
 
     @Test
     fun `upgrading a folder from version 112 should drop the unified inbox setting`() {
