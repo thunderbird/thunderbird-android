@@ -239,7 +239,7 @@ public class DecoderUtilTest {
     }
 
     private void assertInputDecodesToExpected(String input, String expected) {
-        String decodedText = DecoderUtil.decodeEncodedWords(input, null);
+        String decodedText = DecoderUtil.decodeEncodedWords(input, null, MimeDecodingIssueReporter.NONE);
         assertEquals(expected, decodedText);
     }
 }

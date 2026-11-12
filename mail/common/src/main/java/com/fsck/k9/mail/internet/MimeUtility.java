@@ -31,11 +31,11 @@ public class MimeUtility {
         return s.replaceAll("\r|\n", "");
     }
 
-    private static String decode(String s, Message message) {
+    private static String decode(String s, Message message, MimeDecodingIssueReporter issueReporter) {
         if (s == null) {
             return null;
         } else {
-            return DecoderUtil.decodeEncodedWords(s, message);
+            return DecoderUtil.decodeEncodedWords(s, message, issueReporter);
         }
     }
 
@@ -44,7 +44,11 @@ public class MimeUtility {
     }
 
     public static String unfoldAndDecode(String s, Message message) {
-        return decode(unfold(s), message);
+        return unfoldAndDecode(s, message, MimeDecodingIssueReporter.NONE);
+    }
+
+    static String unfoldAndDecode(String s, Message message, MimeDecodingIssueReporter issueReporter) {
+        return decode(unfold(s), message, issueReporter);
     }
 
     /**

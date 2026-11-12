@@ -154,7 +154,11 @@ object MimeParameterDecoder {
         val ignoredParameters = mutableListOf<Pair<String, String>>()
         for ((parameterName, parameterValue) in singleParameters) {
             if (parameterName !in parameters) {
-                parameters[parameterName] = DecoderUtil.decodeEncodedWords(parameterValue, null)
+                parameters[parameterName] = DecoderUtil.decodeEncodedWords(
+                    parameterValue,
+                    null,
+                    MimeDecodingIssueReporter.NONE,
+                )
             } else {
                 ignoredParameters.add(parameterName to parameterValue)
             }
