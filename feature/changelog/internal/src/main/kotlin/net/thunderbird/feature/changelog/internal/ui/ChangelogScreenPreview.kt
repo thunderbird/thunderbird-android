@@ -1,12 +1,9 @@
-package feature.changelog.internal
+package net.thunderbird.feature.changelog.internal.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import kotlinx.collections.immutable.persistentListOf
 import net.thunderbird.components.ui.bolt.PreviewWithThemesLightDark
-import net.thunderbird.feature.changelog.internal.ui.ChangeType
-import net.thunderbird.feature.changelog.internal.ui.ChangelogScreen
-import net.thunderbird.feature.changelog.internal.ui.ReleaseUiModel
 
 @Composable
 @PreviewLightDark
