@@ -6,7 +6,6 @@ plugins {
 dependencies {
     api(libs.jetbrains.annotations)
 
-    implementation(projects.legacy.logging)
     implementation(projects.core.common)
     implementation(projects.feature.account.api)
     implementation(projects.feature.mail.folder.api)
