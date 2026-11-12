@@ -22,7 +22,6 @@ import com.fsck.k9.mailstore.CryptoResultAnnotation.CryptoError;
 import com.fsck.k9.mailstore.MessageCryptoAnnotations;
 import net.thunderbird.core.android.testing.RobolectricPendingWorkRule;
 import net.thunderbird.core.android.testing.RobolectricTest;
-import net.thunderbird.legacy.logging.Log;
 import net.thunderbird.components.core.logging.testing.TestLogger;
 import org.junit.Before;
 import org.junit.Rule;
@@ -69,7 +68,6 @@ public class MessageCryptoHelperTest extends RobolectricTest {
 
     @Before
     public void setUp() {
-        Log.logger = new TestLogger();
         openPgpApi = mock(OpenPgpApi.class);
         autocryptOperations = mock(AutocryptOperations.class);
 
