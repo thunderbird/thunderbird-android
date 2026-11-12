@@ -57,6 +57,7 @@ public class LocalMessage extends MimeMessage {
         this.generalSettingsManager = generalSettingsManager;
         this.localMessageUidPrefixProvider = localMessageUidPrefixProvider;
         this.logger = logger;
+        setDecodingLogger(logger);
     }
 
     LocalMessage(LocalStore localStore, long databaseId, LocalFolder folder, GeneralSettingsManager generalSettingsManager,
@@ -67,6 +68,7 @@ public class LocalMessage extends MimeMessage {
         this.generalSettingsManager = generalSettingsManager;
         this.localMessageUidPrefixProvider = localMessageUidPrefixProvider;
         this.logger = logger;
+        setDecodingLogger(logger);
     }
 
 

@@ -117,7 +117,8 @@ public class MessageExtractor {
 
         String text;
         try {
-            text = CharsetSupport.readToString(possiblyLimitedIn, charset);
+            text = CharsetSupport.readToString(possiblyLimitedIn, charset,
+                    MimeDecodingIssueReporter.logging(logger));
         } finally {
             try {
                 MimeUtility.closeInputStreamWithoutDeletingTemporaryFiles(in);
