@@ -25,7 +25,9 @@ import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentTransaction
 import androidx.fragment.app.commit
 import androidx.fragment.app.commitNow
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import app.k9mail.core.android.common.compat.BundleCompat
 import app.k9mail.core.android.common.contact.CachingRepository
 import app.k9mail.core.android.common.contact.ContactRepository
@@ -34,9 +36,17 @@ import app.k9mail.core.ui.compose.common.window.FoldableStateObserver
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons
 import app.k9mail.feature.launcher.FeatureLauncherActivity
 import app.k9mail.feature.launcher.FeatureLauncherTarget
+import app.k9mail.legacy.mailstore.MessageListRepository
+import app.k9mail.legacy.message.controller.MessageCountsProvider
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.CoreResourceProvider
 import com.fsck.k9.K9.fontSizes
+import com.fsck.k9.activity.accounttabs.AccountTabBarStateBuilder
+import com.fsck.k9.activity.accounttabs.AccountTabBarView
+import com.fsck.k9.activity.accounttabs.AccountTabCountsObserver
+import com.fsck.k9.activity.accounttabs.AccountTabId
+import com.fsck.k9.activity.accounttabs.AccountTabSource
+import com.fsck.k9.activity.accounttabs.AccountTabVisibilityContext
 import com.fsck.k9.activity.compose.MessageActions
 import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.search.isUnified
@@ -119,6 +129,8 @@ open class MessageHomeActivity :
     private val defaultFolderProvider: DefaultFolderProvider by inject()
     private val generalSettingsManager: GeneralSettingsManager by inject()
     private val messagingController: MessagingController by inject()
+    private val messageCountsProvider: MessageCountsProvider by inject()
+    private val messageListRepository: MessageListRepository by inject()
     private val contactRepository: ContactRepository by inject()
     private val coreResourceProvider: CoreResourceProvider by inject()
     private val fundingManager: FundingManager by inject()
@@ -133,6 +145,11 @@ open class MessageHomeActivity :
     private lateinit var actionBar: ActionBar
 
     private var navigationDrawer: NavigationDrawer? = null
+    private var accountTabBarView: AccountTabBarView? = null
+    private var accountTabSources: List<AccountTabSource> = emptyList()
+    private var isInActionMode = false
+    private var isSearchExpanded = false
+    private var isPendingThreadTransition = false
     private var openFolderTransaction: FragmentTransaction? = null
     private var progressBar: ProgressBar? = null
     private var messageViewPlaceHolder: PlaceholderFragment? = null
@@ -312,6 +329,7 @@ open class MessageHomeActivity :
             FragmentManager.POP_BACK_STACK_INCLUSIVE,
         )
 
+        messageListFragment?.finishActionMode()
         removeMessageListFragment()
         removeMessageViewContainerFragment()
 
@@ -328,7 +346,11 @@ open class MessageHomeActivity :
 
         initializeDisplayMode(null)
         initializeFragments()
+        isSearchExpanded = false
+        isInActionMode = false
+        isPendingThreadTransition = false
         displayViews()
+        updateAccountTabBar()
     }
 
     private fun findFragments() {
@@ -413,6 +435,142 @@ open class MessageHomeActivity :
     private fun initializeLayout() {
         progressBar = findViewById(R.id.message_list_progress)
         messageViewPlaceHolder = PlaceholderFragment()
+        initializeAccountTabBar()
+    }
+
+    private fun initializeAccountTabBar() {
+        val tabBar = findViewById<AccountTabBarView>(R.id.account_tab_bar)
+        accountTabBarView = tabBar
+
+        if (!isDrawerEnabled) {
+            tabBar.isGone = true
+            return
+        }
+
+        tabBar.setListeners(
+            onTabClick = ::onAccountTabClicked,
+            onAddAccountClick = ::launchAddAccountScreen,
+        )
+
+        accountTabSources = accountManager.findAll().map { legacyAccount ->
+            AccountTabSource(
+                uuid = legacyAccount.id.toString(),
+                customName = legacyAccount.profile.name,
+                email = runCatching { legacyAccount.email }.getOrDefault(""),
+                chipColor = legacyAccount.profile.color,
+                unreadCount = 0,
+            )
+        }
+        updateAccountTabBar()
+
+        val observer = AccountTabCountsObserver(
+            accountManager = accountManager,
+            messageCountsProvider = messageCountsProvider,
+            messageListRepository = messageListRepository,
+        )
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                observer.observeAccounts().collect { updatedAccounts ->
+                    accountTabSources = updatedAccounts
+                    updateAccountTabBar()
+                }
+            }
+        }
+    }
+
+    private fun updateAccountTabBar() {
+        val tabBar = accountTabBarView ?: return
+        val state = AccountTabBarStateBuilder.build(
+            accounts = accountTabSources,
+            search = search,
+            currentAccountUuid = account?.id?.toString(),
+            isShowUnifiedInbox = generalSettingsManager.getConfig().display.inboxSettings.isShowUnifiedInbox,
+            visibility = AccountTabVisibilityContext(
+                isDrawerEnabled = isDrawerEnabled,
+                isMessageViewMode = displayMode == DisplayMode.MESSAGE_VIEW,
+                isAdditionalMessageListDisplayed = isAdditionalMessageListDisplayed || isPendingThreadTransition,
+                isSearchExpanded = isSearchExpanded,
+                isInActionMode = isInActionMode,
+            ),
+            unifiedTabLabel = getString(R.string.account_tab_unified_label),
+            unifiedTabContentDescription = getString(R.string.account_tab_unified_content_description),
+            defaultAccountLabel = getString(R.string.account_tab_default_label),
+        )
+        tabBar.render(state)
+    }
+
+    private fun onAccountTabClicked(tabId: AccountTabId) {
+        if (supportFragmentManager.isStateSaved || displayMode == DisplayMode.MESSAGE_VIEW) return
+
+        if (isDrawerEnabled && navigationDrawer?.isOpen == true) {
+            navigationDrawer?.close()
+        }
+        collapseSearchView()
+        messageListFragment?.finishActionMode()
+        openFolderTransaction = null
+
+        if (supportFragmentManager.backStackEntryCount > 0) {
+            supportFragmentManager.popBackStackImmediate(
+                FIRST_FRAGMENT_TRANSACTION,
+                FragmentManager.POP_BACK_STACK_INCLUSIVE,
+            )
+        }
+
+        when (tabId) {
+            AccountTabId.UnifiedInbox -> switchToUnifiedInboxTab()
+            is AccountTabId.Account -> switchToAccountTab(tabId.accountUuid)
+        }
+    }
+
+    private fun switchToUnifiedInboxTab() {
+        if (!generalSettingsManager.getConfig().display.inboxSettings.isShowUnifiedInbox) {
+            updateAccountTabBar()
+            return
+        }
+        if (search?.unifiedFolderRole == FolderRole.INBOX && !isAdditionalMessageListDisplayed) {
+            return
+        }
+
+        if (displayMode == DisplayMode.SPLIT_VIEW) {
+            removeMessageViewContainerFragment()
+            showMessageViewPlaceHolder()
+        }
+
+        val unifiedSearch = LocalMessageSearch.createUnifiedSearch(FolderRole.INBOX)
+        performSearch(unifiedSearch)
+        commitOpenFolderTransactionNow()
+        updateAccountTabBar()
+    }
+
+    private fun switchToAccountTab(accountUuid: String) {
+        val targetAccountId = runCatching { AccountIdFactory.of(accountUuid) }.getOrNull() ?: return
+        val targetAccount = accountManager.findById(targetAccountId) ?: return
+        val targetFolderId = runCatching {
+            defaultFolderProvider.getDefaultFolder(targetAccount.id)
+        }.onFailure { error ->
+            logger.warn(TAG, error) { "Failed to resolve default folder for account tab switch." }
+        }.getOrNull() ?: return
+
+        val isAlreadyOnTargetInbox = !isAdditionalMessageListDisplayed &&
+            singleFolderMode &&
+            search?.accountIds?.singleOrNull() == targetAccount.id &&
+            search?.folderIds?.singleOrNull() == targetFolderId
+        if (isAlreadyOnTargetInbox) {
+            return
+        }
+
+        if (displayMode == DisplayMode.SPLIT_VIEW) {
+            removeMessageViewContainerFragment()
+            showMessageViewPlaceHolder()
+        }
+
+        val targetSearch = LocalMessageSearch().apply {
+            addAccountId(targetAccount.id)
+            addAllowedFolder(targetFolderId)
+        }
+        performSearch(targetSearch)
+        commitOpenFolderTransactionNow()
+        updateAccountTabBar()
     }
 
     private fun displayViews() {
@@ -441,6 +599,7 @@ open class MessageHomeActivity :
 
                 setDrawerLockState()
                 onMessageListDisplayed()
+                updateAccountTabBar()
             }
         }
     }
@@ -655,6 +814,10 @@ open class MessageHomeActivity :
         if (displayMode != DisplayMode.MESSAGE_VIEW) {
             onMessageListDisplayed()
         }
+        if (!isAdditionalMessageListDisplayed) {
+            isPendingThreadTransition = false
+        }
+        updateAccountTabBar()
     }
 
     override fun onPostResume() {
@@ -755,6 +918,16 @@ open class MessageHomeActivity :
         openFolderTransaction = null
 
         messageListFragment!!.setFullyActive()
+
+        onMessageListDisplayed()
+    }
+
+    private fun commitOpenFolderTransactionNow() {
+        val transaction = openFolderTransaction ?: return
+        openFolderTransaction = null
+        transaction.commitNow()
+
+        messageListFragment?.setFullyActive()
 
         onMessageListDisplayed()
     }
@@ -1186,6 +1359,10 @@ open class MessageHomeActivity :
         if (displayMode == DisplayMode.SPLIT_VIEW) {
             showMessageViewPlaceHolder()
         }
+
+        isPendingThreadTransition = false
+        isSearchExpanded = !isSearchViewCollapsed()
+        updateAccountTabBar()
     }
 
     private fun addMessageListFragment(fragment: MessageListFragmentBridgeContract) {
@@ -1209,6 +1386,7 @@ open class MessageHomeActivity :
         if (isDrawerEnabled) {
             lockDrawer()
         }
+        updateAccountTabBar()
     }
 
     override fun onSearchRequested(): Boolean {
@@ -1247,6 +1425,25 @@ open class MessageHomeActivity :
         return super.startSupportActionMode(callback)
     }
 
+    override fun onSupportActionModeStarted(mode: ActionMode) {
+        super.onSupportActionModeStarted(mode)
+        isInActionMode = true
+        updateAccountTabBar()
+    }
+
+    override fun onSupportActionModeFinished(mode: ActionMode) {
+        super.onSupportActionModeFinished(mode)
+        isInActionMode = false
+        updateAccountTabBar()
+    }
+
+    override fun onSearchViewVisibilityChanged(isExpanded: Boolean) {
+        if (isSearchExpanded != isExpanded) {
+            isSearchExpanded = isExpanded
+            updateAccountTabBar()
+        }
+    }
+
     override fun showThread(accountId: AccountId, threadRootId: Long) {
         showMessageViewPlaceHolder()
 
@@ -1256,6 +1453,7 @@ open class MessageHomeActivity :
             and(MessageSearchField.THREAD_ID, threadRootId.toString(), SearchAttribute.EQUALS)
         }
 
+        isPendingThreadTransition = true
         initializeFromLocalSearch(tmpSearch)
 
         val fragment = messageListFragmentFactory.newInstance(
@@ -1277,7 +1475,9 @@ open class MessageHomeActivity :
             fragmentTransaction.commit()
         }
 
-        messageListFragment!!.setActiveMessage(null)
+        if ((messageListFragment as? Fragment)?.isAdded == true) {
+            messageListFragment?.setActiveMessage(null)
+        }
     }
 
     private fun removeMessageViewContainerFragment() {
@@ -1379,6 +1579,7 @@ open class MessageHomeActivity :
         showDefaultTitleView()
 
         onMessageListDisplayed()
+        updateAccountTabBar()
     }
 
     private fun setDrawerLockState() {
@@ -1408,6 +1609,7 @@ open class MessageHomeActivity :
         }
 
         showMessageTitleView()
+        updateAccountTabBar()
     }
 
     private fun showDefaultTitleView() {
@@ -1428,6 +1630,9 @@ open class MessageHomeActivity :
     }
 
     private fun onMessageListDisplayed() {
+        if (!isAdditionalMessageListDisplayed) {
+            isPendingThreadTransition = false
+        }
         clearNotifications()
     }
 
@@ -1449,14 +1654,21 @@ open class MessageHomeActivity :
     }
 
     private fun initializeFromLocalSearch(search: LocalMessageSearch) {
+        val previousAccount = account
         this.search = search
         singleFolderMode = false
 
         val folderIds = search.folderIds
-        account = search.resolveAccount(currentAccount = account, accountManager = accountManager)
+        val resolvedAccount = search.resolveAccount(currentAccount = previousAccount, accountManager = accountManager)
+        account = resolvedAccount ?: if (search.isUnified) {
+            previousAccount ?: getDefaultAccountId()?.let { accountManager.findById(it) }
+        } else {
+            null
+        }
         singleFolderMode = !search.searchAllAccounts() && folderIds.size == 1
 
         configureDrawer()
+        updateAccountTabBar()
     }
 
     private fun LocalMessageSearch.firstAccount(): LegacyAccount? {

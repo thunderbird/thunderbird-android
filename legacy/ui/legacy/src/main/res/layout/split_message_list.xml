@@ -48,6 +48,13 @@
                 android:layout_height="wrap_content"
                 />
 
+            <com.fsck.k9.activity.accounttabs.AccountTabBarView
+                android:id="@+id/account_tab_bar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:visibility="gone"
+                />
+
         </com.google.android.material.appbar.AppBarLayout>
 
         <FrameLayout
