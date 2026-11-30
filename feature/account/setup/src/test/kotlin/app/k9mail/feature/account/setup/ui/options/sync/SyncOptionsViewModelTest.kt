@@ -1,5 +1,8 @@
 package app.k9mail.feature.account.setup.ui.options.sync
 
+import app.k9mail.core.android.permissions.Permission
+import app.k9mail.core.android.permissions.PermissionChecker
+import app.k9mail.core.android.permissions.PermissionState
 import app.k9mail.core.ui.compose.testing.mvi.assertThatAndEffectTurbineConsumed
 import app.k9mail.core.ui.compose.testing.mvi.eventStateTest
 import app.k9mail.core.ui.compose.testing.mvi.runMviTest
@@ -21,6 +24,10 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import net.thunderbird.components.ui.testing.coroutines.MainDispatcherHelper
 
+private class FakePermissionChecker(private val state: PermissionState) : PermissionChecker {
+    override fun checkPermission(permission: Permission): PermissionState = state
+}
+
 class SyncOptionsViewModelTest {
 
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -38,6 +45,7 @@ class SyncOptionsViewModelTest {
 
     private val testSubject = SyncOptionsViewModel(
         accountStateRepository = InMemoryAccountStateRepository(),
+        permissionChecker = FakePermissionChecker(PermissionState.Granted),
     )
 
     @Test
@@ -71,6 +79,75 @@ class SyncOptionsViewModelTest {
     }
 
     @Test
+    fun `should enable notifications when OnShowNotificationChanged true is received with permission granted`() =
+        runMviTest {
+            eventStateTest(
+                viewModel = SyncOptionsViewModel(
+                    accountStateRepository = InMemoryAccountStateRepository(),
+                    permissionChecker = FakePermissionChecker(PermissionState.Granted),
+                    initialState = State(showNotification = false),
+                ),
+                initialState = State(showNotification = false),
+                event = Event.OnShowNotificationChanged(true),
+                expectedState = State(showNotification = true),
+            )
+        }
+
+    @Test
+    fun `should request notification permission when OnShowNotificationChanged true is received with permission denied`() =
+        runMviTest {
+            val viewModel = SyncOptionsViewModel(
+                accountStateRepository = InMemoryAccountStateRepository(),
+                permissionChecker = FakePermissionChecker(PermissionState.Denied),
+            )
+            val turbines = turbinesWithInitialStateCheck(viewModel, State())
+
+            viewModel.event(Event.OnShowNotificationChanged(true))
+
+            turbines.assertThatAndEffectTurbineConsumed {
+                isEqualTo(Effect.RequestNotificationPermission)
+            }
+        }
+
+    @Test
+    fun `should not change state when OnShowNotificationChanged false is received with permission denied`() =
+        runMviTest {
+            eventStateTest(
+                viewModel = SyncOptionsViewModel(
+                    accountStateRepository = InMemoryAccountStateRepository(),
+                    permissionChecker = FakePermissionChecker(PermissionState.Denied),
+                ),
+                initialState = State(),
+                event = Event.OnShowNotificationChanged(false),
+                expectedState = State(showNotification = false),
+            )
+        }
+
+    @Test
+    fun `should enable notifications when NotificationPermissionResult granted event is received`() = runMviTest {
+        eventStateTest(
+            viewModel = SyncOptionsViewModel(
+                accountStateRepository = InMemoryAccountStateRepository(),
+                permissionChecker = FakePermissionChecker(PermissionState.Granted),
+                initialState = State(showNotification = false),
+            ),
+            initialState = State(showNotification = false),
+            event = Event.NotificationPermissionResult(granted = true),
+            expectedState = State(showNotification = true),
+        )
+    }
+
+    @Test
+    fun `should not enable notifications when NotificationPermissionResult denied event is received`() = runMviTest {
+        eventStateTest(
+            viewModel = testSubject,
+            initialState = State(),
+            event = Event.NotificationPermissionResult(granted = false),
+            expectedState = State(showNotification = false),
+        )
+    }
+
+    @Test
     fun `should store state and emit NavigateNext effect when OnNextClicked event received and input valid`() =
         runMviTest {
             val accountStateRepository = InMemoryAccountStateRepository()
@@ -81,6 +158,7 @@ class SyncOptionsViewModelTest {
             )
             val viewModel = SyncOptionsViewModel(
                 accountStateRepository = accountStateRepository,
+                permissionChecker = FakePermissionChecker(PermissionState.Granted),
                 initialState = initialState,
             )
             val turbines = turbinesWithInitialStateCheck(
