@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "version": "27.0b1",
+  "versioncode": 67,
+  "date": "2026-11-30",
+  "notes": [
+    {
+      "type": "new",
+      "text": "Drawer shows unified Drafts, Sent, Archive, Spam, Trash, and Outbox folders",
+      "source": "thunderbird-notes",
+      "issues": [
+        9370,
+        9773
+      ]
+    },
+    {
+      "type": "new",
+      "text": "Account setup recommends IMAP when POP3 is selected",
+      "source": "thunderbird-notes",
+      "issues": [
+        7551
+      ]
+    },
+    {
+      "type": "changed",
+      "text": "Push is enabled by default for the Inbox of newly added accounts",
+      "source": "thunderbird-notes",
+      "issues": [
+        11913
+      ]
+    },
+    {
+      "type": "changed",
+      "text": "Modernized Export Settings screen",
+      "source": "thunderbird-notes",
+      "issues": [
+        11732
+      ]
+    },
+    {
+      "type": "fixed",
+      "text": "Debug logs could include account credentials when sensitive logging was off",
+      "source": "thunderbird-notes",
+      "issues": [
+        11919
+      ]
+    },
+    {
+      "type": "fixed",
+      "text": "Permissions screen was skipped after adding an account during onboarding",
+      "source": "thunderbird-notes",
+      "issues": [
+        11924
+      ]
+    },
+    {
+      "type": "fixed",
+      "text": "Reply options sheet stayed open after replying to a message",
+      "source": "thunderbird-notes",
+      "issues": [
+        11797
+      ]
+    },
+    {
+      "type": "fixed",
+      "text": "Saving some duplicate attachments added the number after the file extension",
+      "source": "thunderbird-notes",
+      "issues": [
+        9141
+      ]
+    },
+    {
+      "type": "fixed",
+      "text": "Old avatar images were not deleted when changed or when an account was removed",
+      "source": "thunderbird-notes",
+      "issues": [
+        11939
+      ]
+    },
+    {
+      "type": "fixed",
+      "text": "Account avatars showed only part of emoji made of multiple characters",
+      "source": "thunderbird-notes",
+      "issues": [
+        9669
+      ]
+    },
+    {
+      "type": "fixed",
+      "text": "Sync icon in the navigation drawer spun in the wrong direction",
+      "source": "thunderbird-notes",
+      "issues": [
+        11819
+      ]
+    },
+    {
+      "type": "fixed",
+      "text": "End-to-end key settings were partially untranslated in Simplified Chinese",
+      "source": "thunderbird-notes"
+    }
+  ]
+}

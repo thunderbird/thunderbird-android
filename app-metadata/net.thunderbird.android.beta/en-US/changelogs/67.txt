@@ -1,0 +1,15 @@
+Thunderbird version 27.0b1
+
+New:
+- Drawer shows unified Drafts, Sent, Archive, Spam, Trash, and Outbox folders
+- Account setup recommends IMAP over POP3
+
+Changed:
+- Push is on by default for the Inbox of new accounts
+- Modernized Export Settings screen
+
+Fixed:
+- Debug logs could include account credentials
+- Permissions screen was skipped during onboarding
+- Reply options sheet stayed open after replying
+- Duplicate saved attachments were numbered after the extension
