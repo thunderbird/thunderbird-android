@@ -16,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -30,16 +31,12 @@ import net.thunderbird.components.ui.bolt.common.annotation.PreviewDevicesWithBa
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.common.resources.StringRes
 import net.thunderbird.feature.funding.common.R
-import org.intellij.lang.annotations.JdkConstants
 import androidx.compose.ui.window.Dialog as MaterialDialog
 
 @Composable
 fun FundingReminderDialog(
     @StringRes headerRes: Int,
     @StringRes bodyRes: Int,
-    @DrawableRes imageRes: Int,
-    @StringRes imageDescRes: Int,
-    isBannerDialog: Boolean,
     onDismissClick: () -> Unit,
     onOkClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -51,9 +48,6 @@ fun FundingReminderDialog(
         FundingReminderContent(
             headerRes,
             bodyRes,
-            imageRes,
-            imageDescRes,
-            isBannerDialog,
             onDismissClick,
             onOkClick,
             modifier,
@@ -65,13 +59,12 @@ fun FundingReminderDialog(
 private fun FundingReminderContent(
     @StringRes headerRes: Int,
     @StringRes bodyRes: Int,
-    @DrawableRes imageRes: Int,
-    @StringRes imageDescRes: Int,
-    isBannerDialog: Boolean,
     onDismissClick: () -> Unit,
     onOkClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalContext.current.resources
+
     CardFilled(
         shape = BoltTheme.shapes.large,
         modifier = modifier.verticalScroll(rememberScrollState()),
@@ -79,7 +72,11 @@ private fun FundingReminderContent(
         Column(
             modifier = Modifier.padding(BoltTheme.spacings.triple),
         ) {
-            FundingReminderImage(imageRes, imageDescRes, isBannerDialog)
+            FundingReminderImage(
+                imageRes = R.drawable.funding_reminder_dialog_image,
+                imageDescRes = R.string.funding_reminder_dialog_image_description,
+                isBannerDialog = resources.getBoolean(R.bool.funding_reminder_dialog_is_banner),
+            )
             Spacer(modifier = Modifier.height(BoltTheme.spacings.triple))
             TextHeadlineSmall(
                 text = stringResource(headerRes),
@@ -149,9 +146,6 @@ private fun FundingReminderContentPreview() {
         FundingReminderContent(
             headerRes = R.string.funding_reminder_title,
             bodyRes = R.string.funding_reminder_appeal_content,
-            imageRes = R.drawable.funding_roc_banner,
-            imageDescRes = R.string.funding_reminder_roc_banner_content_description,
-            isBannerDialog = true,
             onDismissClick = {},
             onOkClick = {},
         )
