@@ -110,9 +110,6 @@ class FundingReminder(
         fragmentManager: FragmentManager,
         headerRes: Int? = null,
         bodyRes: Int? = null,
-        imageRes: Int = settings.getReminderDefaultBannerResource(),
-        imageDescRes: Int = settings.getReminderDefaultBannerResourceContentDescription(),
-        isBannerDialog: Boolean = settings.isUsingBannerForDialog(),
     ) {
         // We're about to show the funding reminder dialog. So mark it as being shown. This way, if there's an error,
         // we err on the side of the dialog not being shown rather than it being shown more than once.
@@ -124,9 +121,6 @@ class FundingReminder(
         val dialogState = FundingReminderDialogState(
             headerRes = headerRes,
             bodyRes = bodyRes,
-            imageRes = imageRes,
-            imageDescRes = imageDescRes,
-            isBannerDialog = isBannerDialog,
         )
 
         dialog.show(fragmentManager, dialogState)
