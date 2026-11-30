@@ -6,7 +6,10 @@ import android.print.PrintManager
 import android.text.format.DateFormat
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mail.Message
+import com.fsck.k9.mailstore.AttachmentViewInfo
 import com.fsck.k9.mailstore.MessageViewInfo
+import com.fsck.k9.ui.R
+import com.fsck.k9.ui.helper.SizeFormatter
 import com.fsck.k9.view.MessageWebView
 
 class MessagePrinter(
@@ -84,12 +87,22 @@ class MessagePrinter(
             "${dateFormat.format(sentDate)}, ${timeFormat.format(sentDate)}"
         } ?: ""
 
+        val attachments = (messageViewInfo.attachments.orEmpty() + messageViewInfo.extraAttachments.orEmpty())
+            .filter { !it.inlineAttachment }
+
+        val attachmentsHtml = buildAttachmentsHtml(
+            attachments = attachments,
+            title = context.getString(R.string.message_view_attachments_title),
+            sizeFormatter = SizeFormatter(context.resources),
+        )
+
         return """
             <div style="font-size:15px; margin-bottom:16px;">
                 <p><b>Subject:</b> $subject</p>
                 <p><b>From:</b> $from</p>
                 <p><b>Date:</b> $date</p>
                 <p><b>To:</b> $to</p>
+                $attachmentsHtml
             </div>
             <hr style="border:none; border-top:1px solid #ccc; margin:12px 0;">
         """.trimIndent()
@@ -103,4 +116,22 @@ class MessagePrinter(
             address ?: ""
         }
     }
+}
+
+internal fun buildAttachmentsHtml(
+    attachments: List<AttachmentViewInfo>,
+    title: String,
+    sizeFormatter: SizeFormatter,
+): String {
+    if (attachments.isEmpty()) return ""
+
+    val attachmentsList = attachments.joinToString("<br>") { attachment ->
+        val fileName = (attachment.displayName ?: "").replace("<", "&lt;").replace(">", "&gt;")
+        if (attachment.size == AttachmentViewInfo.UNKNOWN_SIZE) {
+            fileName
+        } else {
+            "$fileName (${sizeFormatter.formatSize(attachment.size)})"
+        }
+    }
+    return """<p><b>$title:</b><br>$attachmentsList</p>"""
 }
