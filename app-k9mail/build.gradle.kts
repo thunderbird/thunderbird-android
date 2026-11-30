@@ -186,6 +186,7 @@ dependencies {
     testImplementation(projects.feature.changelog.internal)
 
     testImplementation(libs.appauth)
+    testImplementation(libs.robolectric)
 
     baselineProfile(projects.appK9mail.benchmarks)
 }

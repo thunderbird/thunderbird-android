@@ -1,6 +1,5 @@
 package app.k9mail.feature
 
-import com.fsck.k9.R
 import net.thunderbird.feature.funding.api.FundingConfig
 import net.thunderbird.feature.funding.api.FundingConfigStore
 import net.thunderbird.feature.funding.api.FundingSettings
@@ -54,14 +53,4 @@ internal class K9FundingSettings(
     override suspend fun incrementReminderShownCount() {
         setReminderShownCount(getReminderShownCount() + 1)
     }
-
-    override fun getReminderDefaultBannerResource(): Int {
-        return R.drawable.funding_k9_contribution_reminder_icon
-    }
-
-    override fun getReminderDefaultBannerResourceContentDescription(): Int {
-        return R.string.funding_k9_dialog_icon_content_description
-    }
-
-    override fun isUsingBannerForDialog(): Boolean = false
 }

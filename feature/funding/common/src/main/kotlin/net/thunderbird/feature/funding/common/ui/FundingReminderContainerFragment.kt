@@ -20,9 +20,6 @@ class FundingReminderContainerFragment : DialogFragment() {
     internal companion object {
         const val FUNDING_DIALOG_HEADER = "header"
         const val FUNDING_DIALOG_BODY = "body"
-        const val FUNDING_DIALOG_IMAGE = "image"
-        const val FUNDING_DIALOG_IMAGE_CONTENT_DESC = "image_desc"
-        const val FUNDING_DIALOG_WITH_BANNER = "dialog_with_banner"
     }
 
     private val themeProvider: FeatureThemeProvider by inject<FeatureThemeProvider>()
@@ -40,20 +37,6 @@ class FundingReminderContainerFragment : DialogFragment() {
         } else {
             arguments?.getInt(FUNDING_DIALOG_BODY) ?: R.string.funding_reminder_appeal_content
         }
-        val imageRes: Int = if ((arguments?.getInt(FUNDING_DIALOG_IMAGE) ?: 0) == 0) {
-            R.drawable.funding_roc_banner
-        } else {
-            arguments?.getInt(FUNDING_DIALOG_IMAGE) ?: R.drawable.funding_roc_banner
-        }
-        val imageDescRes: Int =
-            if ((arguments?.getInt(FUNDING_DIALOG_IMAGE_CONTENT_DESC) ?: 0) == 0) {
-                R.string.funding_reminder_roc_banner_content_description
-            } else {
-                arguments?.getInt(FUNDING_DIALOG_IMAGE_CONTENT_DESC)
-                    ?: R.string.funding_reminder_roc_banner_content_description
-            }
-        val isBannerDialog = arguments?.getBoolean(FUNDING_DIALOG_WITH_BANNER) ?: true
-
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
@@ -61,9 +44,6 @@ class FundingReminderContainerFragment : DialogFragment() {
                     FundingReminderDialog(
                         headerRes = headerRes,
                         bodyRes = bodyRes,
-                        imageRes = imageRes,
-                        imageDescRes = imageDescRes,
-                        isBannerDialog,
                         onDismissClick = ::dismiss,
                         onOkClick = ::handlePositiveButton,
                     )
@@ -71,6 +51,7 @@ class FundingReminderContainerFragment : DialogFragment() {
             }
         }
     }
+
     private fun handlePositiveButton() {
         setFragmentResult(
             FundingReminderContract.Dialog.FRAGMENT_REQUEST_KEY,
