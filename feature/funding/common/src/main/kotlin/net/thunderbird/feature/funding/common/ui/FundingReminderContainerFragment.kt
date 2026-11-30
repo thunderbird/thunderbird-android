@@ -27,16 +27,8 @@ class FundingReminderContainerFragment : DialogFragment() {
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         dialog?.requestWindowFeature(Window.FEATURE_NO_TITLE)
 
-        val headerRes: Int = if ((arguments?.getInt(FUNDING_DIALOG_HEADER) ?: 0) == 0) {
-            R.string.funding_reminder_title
-        } else {
-            arguments?.getInt(FUNDING_DIALOG_HEADER) ?: R.string.funding_reminder_title
-        }
-        val bodyRes: Int = if ((arguments?.getInt(FUNDING_DIALOG_BODY) ?: 0) == 0) {
-            R.string.funding_reminder_appeal_content
-        } else {
-            arguments?.getInt(FUNDING_DIALOG_BODY) ?: R.string.funding_reminder_appeal_content
-        }
+        val headerRes = argumentRes(FUNDING_DIALOG_HEADER, R.string.funding_reminder_title)
+        val bodyRes = argumentRes(FUNDING_DIALOG_BODY, R.string.funding_reminder_appeal_content)
         return ComposeView(requireContext()).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
@@ -60,4 +52,7 @@ class FundingReminderContainerFragment : DialogFragment() {
             },
         )
     }
+
+    private fun argumentRes(key: String, defaultRes: Int): Int =
+        arguments?.getInt(key)?.takeIf { it != 0 } ?: defaultRes
 }
