@@ -20,8 +20,10 @@ import net.thunderbird.components.ui.testing.coroutines.MainDispatcherHelper
 import net.thunderbird.core.android.common.activity.ActivityProvider
 import net.thunderbird.core.testing.TestClock
 import net.thunderbird.feature.funding.api.FundingSettings
+import net.thunderbird.feature.funding.common.R
 import net.thunderbird.feature.funding.common.api.FundingReminderContract
 import net.thunderbird.feature.funding.common.api.FundingReminderContract.Dialog
+import net.thunderbird.feature.funding.common.api.FundingReminderDialogState
 import net.thunderbird.feature.funding.common.ui.reminder.FundingReminder
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
@@ -147,11 +149,15 @@ class FundingReminderTest {
         val currentTime = REMINDER_REFERENCE_TIMESTAMP + FUNDING_REMINDER_DELAY_MILLIS
         val fragmentObserver = FakeFragmentLifecycleObserver()
         var dialogShown = false
+        var dialogState: FundingReminderDialogState? = null
         val testSubject = createTestSubject(
             activityProvider = activityProvider,
             settings = settings,
             fragmentObserver = fragmentObserver,
-            dialog = { _, _ -> dialogShown = true },
+            dialog = { _, state ->
+                dialogShown = true
+                dialogState = state
+            },
             clock = TestClock(Instant.fromEpochMilliseconds(currentTime)),
             scope = CoroutineScope(mainDispatcher.testDispatcher),
         )
@@ -163,13 +169,14 @@ class FundingReminderTest {
         testSubject.registerReminder { }
 
         assertThat(dialogShown).isEqualTo(true)
+        assertThat(dialogState).isEqualTo(FundingReminderDialogState(headerRes = null, bodyRes = null))
         assertThat(fragmentObserver.isRegistered).isTrue()
         assertThat(settings.getReminderShownCount()).isEqualTo(REMINDER_COUNTER_FIRST_SHOWN)
         assertThat(settings.getReminderShownTimestamp()).isEqualTo(currentTime)
     }
 
     @Test
-    fun `second reminder does not show if first has not set timestamp`() {
+    fun `second reminder does not show if first has no set timestamp`() {
         val activity = createTestActivity()
         val activityProvider = FakeActivityProvider(activity)
         val settings = FakeFundingSettings(
@@ -242,11 +249,15 @@ class FundingReminderTest {
         val currentTime = REMINDER_SHOWN_TIMESTAMP + (FUNDING_REMINDER_DELAY_MILLIS * 2)
         val fragmentObserver = FakeFragmentLifecycleObserver()
         var dialogShown = false
+        var dialogState: FundingReminderDialogState? = null
         val testSubject = createTestSubject(
             activityProvider = activityProvider,
             settings = settings,
             fragmentObserver = fragmentObserver,
-            dialog = { _, _ -> dialogShown = true },
+            dialog = { _, state ->
+                dialogShown = true
+                dialogState = state
+            },
             clock = TestClock(Instant.fromEpochMilliseconds(currentTime)),
             scope = CoroutineScope(mainDispatcher.testDispatcher),
         )
@@ -255,6 +266,7 @@ class FundingReminderTest {
         testSubject.registerReminder { }
 
         assertThat(dialogShown).isEqualTo(true)
+        assertThat(dialogState).isEqualTo(FundingReminderDialogState(headerRes = null, bodyRes = null))
         assertThat(fragmentObserver.isRegistered).isTrue()
         assertThat(settings.getReminderShownCount()).isEqualTo(REMINDER_COUNTER_SECOND_SHOWN)
         assertThat(settings.getReminderShownTimestamp()).isEqualTo(currentTime)
@@ -272,11 +284,15 @@ class FundingReminderTest {
         val currentTime = REMINDER_SHOWN_TIMESTAMP + (FUNDING_REMINDER_DELAY_MILLIS * 3)
         val fragmentObserver = FakeFragmentLifecycleObserver()
         var dialogShown = false
+        var dialogState: FundingReminderDialogState? = null
         val testSubject = createTestSubject(
             activityProvider = activityProvider,
             settings = settings,
             fragmentObserver = fragmentObserver,
-            dialog = { _, _ -> dialogShown = true },
+            dialog = { _, state ->
+                dialogShown = true
+                dialogState = state
+            },
             clock = TestClock(Instant.fromEpochMilliseconds(currentTime)),
             scope = CoroutineScope(mainDispatcher.testDispatcher),
         )
@@ -285,6 +301,12 @@ class FundingReminderTest {
         testSubject.registerReminder { }
 
         assertThat(dialogShown).isEqualTo(true)
+        assertThat(dialogState).isEqualTo(
+            FundingReminderDialogState(
+                headerRes = R.string.funding_reminder_eoy_title,
+                bodyRes = R.string.funding_reminder_eoy_content,
+            ),
+        )
         assertThat(fragmentObserver.isRegistered).isTrue()
         assertThat(settings.getReminderShownCount()).isEqualTo(REMINDER_COUNTER_THIRD_SHOWN)
         assertThat(settings.getReminderShownTimestamp()).isEqualTo(currentTime)
@@ -314,6 +336,90 @@ class FundingReminderTest {
         testSubject.registerReminder { }
 
         assertThat(fragmentObserver.isRegistered).isFalse()
+    }
+
+    @Test
+    fun `given first reminder is not due when registering then reminder stays hidden and settings are unchanged`() {
+        val activityProvider = FakeActivityProvider(createTestActivity())
+        val settings = FakeFundingSettings(
+            reminderReferenceTimestamp = REMINDER_REFERENCE_TIMESTAMP,
+            reminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP_UNSET,
+            fundingReminderCount = REMINDER_COUNTER_UNSET,
+        )
+        val currentTime = REMINDER_REFERENCE_TIMESTAMP + FUNDING_REMINDER_DELAY_MILLIS - 1
+        val fragmentObserver = FakeFragmentLifecycleObserver()
+        var dialogShown = false
+        val testSubject = createTestSubject(
+            activityProvider = activityProvider,
+            settings = settings,
+            fragmentObserver = fragmentObserver,
+            dialog = { _, _ -> dialogShown = true },
+            clock = TestClock(Instant.fromEpochMilliseconds(currentTime)),
+            scope = CoroutineScope(mainDispatcher.testDispatcher),
+        )
+
+        testSubject.registerReminder { }
+
+        assertThat(dialogShown).isFalse()
+        assertThat(fragmentObserver.isRegistered).isFalse()
+        assertThat(settings.getReminderShownCount()).isEqualTo(REMINDER_COUNTER_UNSET)
+        assertThat(settings.getReminderShownTimestamp()).isEqualTo(REMINDER_SHOWN_TIMESTAMP_UNSET)
+    }
+
+    @Test
+    fun `given second reminder is not due when registering then reminder stays hidden and settings are unchanged`() {
+        val activityProvider = FakeActivityProvider(createTestActivity())
+        val settings = FakeFundingSettings(
+            reminderReferenceTimestamp = REMINDER_REFERENCE_TIMESTAMP,
+            reminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP,
+            fundingReminderCount = REMINDER_COUNTER_FIRST_SHOWN,
+        )
+        val currentTime = REMINDER_SHOWN_TIMESTAMP + (FUNDING_REMINDER_DELAY_MILLIS * 2) - 1
+        val fragmentObserver = FakeFragmentLifecycleObserver()
+        var dialogShown = false
+        val testSubject = createTestSubject(
+            activityProvider = activityProvider,
+            settings = settings,
+            fragmentObserver = fragmentObserver,
+            dialog = { _, _ -> dialogShown = true },
+            clock = TestClock(Instant.fromEpochMilliseconds(currentTime)),
+            scope = CoroutineScope(mainDispatcher.testDispatcher),
+        )
+
+        testSubject.registerReminder { }
+
+        assertThat(dialogShown).isFalse()
+        assertThat(fragmentObserver.isRegistered).isFalse()
+        assertThat(settings.getReminderShownCount()).isEqualTo(REMINDER_COUNTER_FIRST_SHOWN)
+        assertThat(settings.getReminderShownTimestamp()).isEqualTo(REMINDER_SHOWN_TIMESTAMP)
+    }
+
+    @Test
+    fun `given third reminder is not due when registering then reminder stays hidden and settings are unchanged`() {
+        val activityProvider = FakeActivityProvider(createTestActivity())
+        val settings = FakeFundingSettings(
+            reminderReferenceTimestamp = REMINDER_REFERENCE_TIMESTAMP,
+            reminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP,
+            fundingReminderCount = REMINDER_COUNTER_SECOND_SHOWN,
+        )
+        val currentTime = REMINDER_SHOWN_TIMESTAMP + (FUNDING_REMINDER_DELAY_MILLIS * 3) - 1
+        val fragmentObserver = FakeFragmentLifecycleObserver()
+        var dialogShown = false
+        val testSubject = createTestSubject(
+            activityProvider = activityProvider,
+            settings = settings,
+            fragmentObserver = fragmentObserver,
+            dialog = { _, _ -> dialogShown = true },
+            clock = TestClock(Instant.fromEpochMilliseconds(currentTime)),
+            scope = CoroutineScope(mainDispatcher.testDispatcher),
+        )
+
+        testSubject.registerReminder { }
+
+        assertThat(dialogShown).isFalse()
+        assertThat(fragmentObserver.isRegistered).isFalse()
+        assertThat(settings.getReminderShownCount()).isEqualTo(REMINDER_COUNTER_SECOND_SHOWN)
+        assertThat(settings.getReminderShownTimestamp()).isEqualTo(REMINDER_SHOWN_TIMESTAMP)
     }
 
     private fun createTestSubject(
