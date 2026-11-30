@@ -11,14 +11,12 @@ import net.thunderbird.feature.funding.common.ui.FundingReminderContainerFragmen
 class FundingReminderDialogLauncher : FundingReminderContract.Dialog {
     override fun show(
         fragmentManager: FragmentManager,
-        dialogState: FundingReminderDialogState?,
+        dialogState: FundingReminderDialogState,
     ) {
         val dialogFragment = FundingReminderContainerFragment()
         val bundle = Bundle()
-        if (dialogState != null) {
-            if (dialogState.headerRes != null) bundle.putInt(FUNDING_DIALOG_HEADER, dialogState.headerRes)
-            if (dialogState.bodyRes != null) bundle.putInt(FUNDING_DIALOG_BODY, dialogState.bodyRes)
-        }
+        if (dialogState.headerRes != null) bundle.putInt(FUNDING_DIALOG_HEADER, dialogState.headerRes)
+        if (dialogState.bodyRes != null) bundle.putInt(FUNDING_DIALOG_BODY, dialogState.bodyRes)
         dialogFragment.arguments = bundle
 
         dialogFragment.show(fragmentManager, null)
