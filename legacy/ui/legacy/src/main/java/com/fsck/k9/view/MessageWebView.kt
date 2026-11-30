@@ -14,6 +14,7 @@ import net.thunderbird.core.android.webkit.ThunderbirdWebViewSettings
 import net.thunderbird.legacy.logging.Log
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
+import net.thunderbird.core.android.webkit.WebViewConfig
 
 private const val TAG = "MessageWebView"
 

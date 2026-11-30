@@ -12,6 +12,7 @@ import kotlin.test.Test
 import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.message.reader.api.domain.ReplyAction
 
 private const val IDENTITY_EMAIL_ADDRESS = "myself@domain.example"
 

@@ -4,6 +4,7 @@ import com.fsck.k9.K9
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.ui.theme.api.Theme
 import net.thunderbird.core.ui.theme.manager.ThemeManager
+import net.thunderbird.core.android.webkit.WebViewConfig
 
 class WebViewConfigProvider(
     private val themeManager: ThemeManager,
