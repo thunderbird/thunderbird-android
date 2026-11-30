@@ -8,7 +8,7 @@ import net.thunderbird.feature.funding.common.ui.FundingReminderContainerFragmen
 import net.thunderbird.feature.funding.common.ui.FundingReminderContainerFragment.Companion.FUNDING_DIALOG_BODY
 import net.thunderbird.feature.funding.common.ui.FundingReminderContainerFragment.Companion.FUNDING_DIALOG_HEADER
 
-class FundingReminderDialog : FundingReminderContract.Dialog {
+class FundingReminderDialogLauncher : FundingReminderContract.Dialog {
     override fun show(
         fragmentManager: FragmentManager,
         dialogState: FundingReminderDialogState?,
