@@ -43,11 +43,6 @@ class FundingReminder(
                 delay(250.milliseconds)
             }
 
-            // If all reminders have already been shown, we don't need to show any again.
-            if (allRemindersShown()) {
-                return@launch
-            }
-
             val activity = activityProvider.getCurrent() as? AppCompatActivity ?: return@launch
             // TODO: Let the caller make the decision on which FragmentManager to use.
             val dialogFragmentManager = activity.supportFragmentManager
@@ -63,6 +58,11 @@ class FundingReminder(
                 if (result.getBoolean(FundingReminderContract.Dialog.FRAGMENT_RESULT_SHOW_FUNDING, false)) {
                     onOpenFunding()
                 }
+            }
+
+            // If all reminders have already been shown, we don't need to show any again.
+            if (allRemindersShown()) {
+                return@launch
             }
 
             // Set reference to first launch of activity setting up reminder
