@@ -6,6 +6,7 @@ import assertk.assertions.isEqualTo
 import net.thunderbird.core.android.testing.RobolectricTest
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
+import net.thunderbird.core.android.webkit.WebViewConfig
 
 class MessageWebViewTest : RobolectricTest() {
     private val context = RuntimeEnvironment.getApplication()
