@@ -1,0 +1,16 @@
+Thunderbird version 26.0
+
+New:
+- Remote feature flags can be managed in settings
+
+Changed:
+- Android 7 or newer is now required
+- Manage Folders moved to Account settings
+- Folder settings are split into separate menus
+- Modernized 'Sending Mail' settings screen
+
+Fixed:
+- App could crash when opening the message view
+- Unread widget could crash the app
+- Some malformed HTML emails displayed incorrectly
+- Account profile avatars were not imported from K-9 Mail
