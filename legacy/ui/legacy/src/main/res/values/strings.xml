@@ -1181,4 +1181,8 @@ You can keep this message and use it as a backup for your secret key. If you wan
     <string name="debug_invalidate_access_token_already_modified">Stored access token already modified.</string>
     <string name="debug_feature_flags">DEBUG: Feature Flags</string>
     <string name="no_network_message_will_be_sent_later_toast">Offline. Message will be sent once connection is available</string>
+    <string name="account_tab_unified_label">All</string>
+    <string name="account_tab_unified_content_description">Unified Inbox</string>
+    <string name="account_tab_default_label">Mail</string>
+    <string name="account_tab_unread_content_description">%1$s, %2$s unread</string>
 </resources>

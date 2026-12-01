@@ -332,7 +332,11 @@ class MessageListFragment :
     }
 
     override fun expandSearchView() {
-        searchView?.isIconified = false
+        val currentSearchView = searchView ?: return
+        currentSearchView.isIconified = false
+        if (::fragmentListener.isInitialized) {
+            fragmentListener.onSearchViewVisibilityChanged(isExpanded = true)
+        }
     }
 
     override val isShowAccountIndicator: Boolean
@@ -1029,6 +1033,9 @@ class MessageListFragment :
 
         searchView?.let { searchView ->
             searchItem.actionView = searchView
+            if (::fragmentListener.isInitialized) {
+                fragmentListener.onSearchViewVisibilityChanged(isExpanded = !searchView.isIconified)
+            }
             return
         }
 
@@ -1049,8 +1056,23 @@ class MessageListFragment :
             },
         )
 
+        searchView.setOnSearchClickListener {
+            if (::fragmentListener.isInitialized) {
+                fragmentListener.onSearchViewVisibilityChanged(isExpanded = true)
+            }
+        }
+        searchView.setOnCloseListener {
+            if (::fragmentListener.isInitialized) {
+                fragmentListener.onSearchViewVisibilityChanged(isExpanded = false)
+            }
+            false
+        }
+
         searchView.setQuery(initialSearchViewQuery, false)
         searchView.isIconified = initialSearchViewIconified
+        if (::fragmentListener.isInitialized) {
+            fragmentListener.onSearchViewVisibilityChanged(isExpanded = !initialSearchViewIconified)
+        }
 
         this.searchView = searchView
     }
@@ -1112,6 +1134,9 @@ class MessageListFragment :
         searchView?.let { searchView ->
             searchView.setQuery(null, false)
             searchView.isIconified = true
+        }
+        if (::fragmentListener.isInitialized) {
+            fragmentListener.onSearchViewVisibilityChanged(isExpanded = false)
         }
     }
 
