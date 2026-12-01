@@ -257,7 +257,7 @@ class SettingsImportFragment : Fragment() {
             targetFragment = this,
             requestCode = REQUEST_PASSWORD_PROMPT,
         )
-        dialogFragment.show(requireFragmentManager(), null)
+        dialogFragment.show(getParentFragmentManager(), null)
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
