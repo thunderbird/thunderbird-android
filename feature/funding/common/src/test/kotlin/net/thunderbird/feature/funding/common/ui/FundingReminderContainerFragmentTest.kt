@@ -54,8 +54,13 @@ class FundingReminderContainerFragmentTest : ComposeTest() {
 
     @Test
     fun `given null arguments when fragment is shown then default content is displayed`() {
-        showFragment(arguments = null)
+        // Arrange
+        val arguments: Bundle? = null
 
+        // Act
+        showFragment(arguments)
+
+        // Assert
         assertContent(
             headerRes = R.string.funding_reminder_title,
             bodyRes = R.string.funding_reminder_appeal_content,
@@ -64,8 +69,13 @@ class FundingReminderContainerFragmentTest : ComposeTest() {
 
     @Test
     fun `given empty arguments when fragment is shown then default content is displayed`() {
-        showFragment(arguments = Bundle())
+        // Arrange
+        val arguments = Bundle()
 
+        // Act
+        showFragment(arguments)
+
+        // Assert
         assertContent(
             headerRes = R.string.funding_reminder_title,
             bodyRes = R.string.funding_reminder_appeal_content,
@@ -74,12 +84,16 @@ class FundingReminderContainerFragmentTest : ComposeTest() {
 
     @Test
     fun `given zero resource ids when fragment is shown then default content is displayed`() {
+        // Arrange
         val arguments = Bundle().apply {
             putInt(FUNDING_DIALOG_HEADER, 0)
             putInt(FUNDING_DIALOG_BODY, 0)
         }
+
+        // Act
         showFragment(arguments)
 
+        // Assert
         assertContent(
             headerRes = R.string.funding_reminder_title,
             bodyRes = R.string.funding_reminder_appeal_content,
@@ -88,12 +102,16 @@ class FundingReminderContainerFragmentTest : ComposeTest() {
 
     @Test
     fun `given explicit header and body when fragment is shown then supplied content is displayed`() {
+        // Arrange
         val arguments = Bundle().apply {
             putInt(FUNDING_DIALOG_HEADER, R.string.funding_reminder_eoy_title)
             putInt(FUNDING_DIALOG_BODY, R.string.funding_reminder_eoy_content)
         }
+
+        // Act
         showFragment(arguments)
 
+        // Assert
         assertContent(
             headerRes = R.string.funding_reminder_eoy_title,
             bodyRes = R.string.funding_reminder_eoy_content,
@@ -102,11 +120,15 @@ class FundingReminderContainerFragmentTest : ComposeTest() {
 
     @Test
     fun `given missing header when fragment is shown then default header and supplied body are displayed`() {
+        // Arrange
         val arguments = Bundle().apply {
             putInt(FUNDING_DIALOG_BODY, R.string.funding_reminder_eoy_content)
         }
+
+        // Act
         showFragment(arguments)
 
+        // Assert
         assertContent(
             headerRes = R.string.funding_reminder_title,
             bodyRes = R.string.funding_reminder_eoy_content,
@@ -115,11 +137,15 @@ class FundingReminderContainerFragmentTest : ComposeTest() {
 
     @Test
     fun `given missing body when fragment is shown then supplied header and default body are displayed`() {
+        // Arrange
         val arguments = Bundle().apply {
             putInt(FUNDING_DIALOG_HEADER, R.string.funding_reminder_eoy_title)
         }
+
+        // Act
         showFragment(arguments)
 
+        // Assert
         assertContent(
             headerRes = R.string.funding_reminder_eoy_title,
             bodyRes = R.string.funding_reminder_appeal_content,

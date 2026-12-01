@@ -9,6 +9,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import net.thunderbird.feature.funding.common.R as FundingR
 
 @RunWith(RobolectricTestRunner::class)
 class FundingReminderAppearanceTest {
@@ -19,21 +20,25 @@ class FundingReminderAppearanceTest {
         val resources = application.resources
         val imageResource =
             resources.getIdentifier(
-                "funding_reminder_dialog_image",
+                resources.getResourceEntryName(FundingR.drawable.funding_reminder_dialog_image),
                 "drawable",
                 application.packageName,
             )
         val descriptionResource =
-            resources.getIdentifier("funding_reminder_dialog_image_description", "string", application.packageName)
+            resources.getIdentifier(
+                resources.getResourceEntryName(FundingR.string.funding_reminder_dialog_image_description),
+                "string",
+                application.packageName,
+            )
         val expectedDescriptionResource =
             resources.getIdentifier(
-                "funding_reminder_roc_banner_content_description",
+                resources.getResourceEntryName(FundingR.string.funding_reminder_roc_banner_content_description),
                 "string",
                 application.packageName,
             )
         val bannerResource =
             resources.getIdentifier(
-                "funding_reminder_dialog_is_banner",
+                resources.getResourceEntryName(FundingR.bool.funding_reminder_dialog_is_banner),
                 "bool",
                 application.packageName,
             )
