@@ -7,7 +7,7 @@ import net.thunderbird.components.ui.bolt.PreviewWithThemesLightDark
 
 @Composable
 @PreviewLightDark
-fun ChangelogScreenPreview() {
+internal fun ChangelogScreenPreview() {
     PreviewWithThemesLightDark {
         ChangelogScreen(
             releaseItems = releases,
