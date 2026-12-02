@@ -21,7 +21,9 @@ val featureDiModule = module {
     includes(featureMailMessageListDiModule)
 
     single<FundingSettings> {
-        K9FundingSettings()
+        K9FundingSettings(
+            fundingConfigStore = get(),
+        )
     }
 
     single<CssClassNameProvider> {
