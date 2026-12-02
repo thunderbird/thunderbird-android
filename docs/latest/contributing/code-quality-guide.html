@@ -37,7 +37,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-e21c6561.js";
+            window.path_to_searchindex_js = "../searchindex-01173ddb.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-57d6db35.js"></script>
@@ -253,6 +253,11 @@ to apply and their severity levels. <code>config/detekt/detekt-type-resolution.y
 the type-resolved tasks; keep the settings of rules listed there in sync with <code>detekt.yml</code>. The detekt plugin is
 configured in
 <code>build-plugin/plugin/src/main/kotlin/net/thunderbird/gradle/plugin/quality/detekt/DetektPlugin.kt</code>.</p>
+<h4 id="architecture-rules"><a class="header" href="#architecture-rules">Architecture rules</a></h4>
+<p>Architecture conventions that detekt cannot check, such as the <a href="../architecture/ui-architecture.html">MVI conventions</a>
+for ViewModels, contracts and screens, are enforced by <a href="https://docs.konsist.lemonappdev.com/">Konsist</a> tests in
+<code>quality/konsist</code>. Run them with <code>./gradlew :quality:konsist:test</code>. Existing MVI violations are listed in
+<code>MviBaseline.kt</code>. Remove an entry when its violation is fixed, moved or deleted: the test fails on stale entries.</p>
 <h3 id="spotless"><a class="header" href="#spotless">Spotless</a></h3>
 <p><a href="https://github.com/diffplug/spotless">Spotless</a> ensures consistent code formatting across the codebase:</p>
 <pre><code class="language-bash"># Check if code formatting meets standards
@@ -381,7 +386,7 @@ The rules are defined in the <code>.editorconfig</code> file and as editorconfig
 <p>The CI configuration is defined in the <code>.github/workflows</code> directory. The main workflow file is <code>android.yml</code>, which
 defines the CI pipeline for Android builds.</p>
 <p>👉 See <a href="code-review-guide.html">Code Review Guide</a> for PR expectations and etiquette.</p>
-<footer id="last-change">Last change: <time datetime="2026-11-23">2026-11-23</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/e9af943">e9af943</a></footer>
+<footer id="last-change">Last change: <time datetime="2026-12-02">2026-12-02</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/0af2618">0af2618</a></footer>
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
