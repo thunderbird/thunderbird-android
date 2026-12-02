@@ -1,7 +1,6 @@
 package net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect
 
 import androidx.compose.ui.graphics.Color
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.first
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.fold
@@ -11,14 +10,12 @@ import net.thunderbird.feature.account.profile.AccountProfileRepository
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
 import net.thunderbird.feature.mail.folder.api.data.repository.RemoteFolderQueryRepository
-import net.thunderbird.feature.mail.message.list.ui.effect.MessageListEffect
 import net.thunderbird.feature.mail.message.list.ui.event.FolderEvent
 import net.thunderbird.feature.mail.message.list.ui.event.MessageListEvent
 import net.thunderbird.feature.mail.message.list.ui.state.Account
 import net.thunderbird.feature.mail.message.list.ui.state.Folder
 import net.thunderbird.feature.mail.message.list.ui.state.MessageListState
 import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandler
-import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandlerFactory
 
 private const val TAG = "LoadFolderInformationSideEffect"
 
@@ -101,28 +98,5 @@ internal class LoadFolderInformationSideEffect(
         } else {
             ConsumeResult.Ignored
         }
-    }
-
-    class Factory(
-        private val accountIds: Set<AccountId>,
-        private val folderId: Long?,
-        private val logger: Logger,
-        private val folderQueryRepository: FolderQueryRepository,
-        private val remoteFolderQueryRepository: RemoteFolderQueryRepository,
-        private val profileRepository: AccountProfileRepository,
-    ) : MessageListStateSideEffectHandlerFactory {
-        override fun create(
-            scope: CoroutineScope,
-            dispatch: suspend (MessageListEvent) -> Unit,
-            dispatchUiEffect: suspend (MessageListEffect) -> Unit,
-        ): MessageListStateSideEffectHandler = LoadFolderInformationSideEffect(
-            accountIds = accountIds,
-            folderId = folderId,
-            dispatch = dispatch,
-            logger = logger,
-            folderQueryRepository = folderQueryRepository,
-            remoteFolderQueryRepository = remoteFolderQueryRepository,
-            profileRepository = profileRepository,
-        )
     }
 }
