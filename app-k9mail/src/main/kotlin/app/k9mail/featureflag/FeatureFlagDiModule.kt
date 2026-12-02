@@ -8,6 +8,6 @@ import org.koin.dsl.module
 
 internal val featureFlagDiModule = module {
     includes(coreFeatureFlagDiModule)
-    factory<AppVariantOverrides.Factory> { K9MailOverrides.Factory }
+    factory<AppVariantOverrides.Factory> { K9MailOverridesFactory() }
     factory { FlagRegistryOverrideSerializer(k9Factory = get(), thunderbirdFactory = EmptyAppVariantOverride) }
 }
