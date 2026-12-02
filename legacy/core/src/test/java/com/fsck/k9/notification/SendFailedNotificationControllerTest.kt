@@ -80,7 +80,7 @@ class SendFailedNotificationControllerTest : RobolectricTest() {
         actionBuilder = createActionBuilder(contentIntent),
         resourceProvider = resourceProvider,
         generalSettingsManager = mock {
-            on { getSettings() } doReturn GeneralSettings(
+            on { getConfig() } doReturn GeneralSettings(
                 display = DisplaySettings(),
                 network = NetworkSettings(),
                 notification = NotificationPreference(),

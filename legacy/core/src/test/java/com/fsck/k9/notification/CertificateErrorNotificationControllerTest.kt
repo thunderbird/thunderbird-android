@@ -177,7 +177,7 @@ class CertificateErrorNotificationControllerTest : RobolectricTest() {
         mock(),
         resourceProvider,
         mock {
-            on { getSettings() } doReturn GeneralSettings(
+            on { getConfig() } doReturn GeneralSettings(
                 network = NetworkSettings(),
                 display = DisplaySettings(),
                 notification = NotificationPreference(),

@@ -150,7 +150,7 @@ class MessageListLoader(
 
         val activeMessage = config.activeMessage
         val selectActive = activeMessage != null && activeMessage.accountId == account.id
-        if (selectActive && activeMessage != null) {
+        if (selectActive) {
             val folderClause = SqlWhereClause.Builder()
                 .withConditions(
                     SearchConditionTreeNode.Builder(

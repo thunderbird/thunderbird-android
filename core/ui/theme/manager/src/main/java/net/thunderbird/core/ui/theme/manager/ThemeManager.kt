@@ -61,7 +61,7 @@ class ThemeManager(
     override val translucentDialogThemeResourceId: Int = themeProvider.translucentDialogThemeResourceId
 
     fun init() {
-        generalSettingsManager.getSettingsFlow()
+        generalSettingsManager.getConfigFlow()
             .map { it.display.coreSettings.appTheme }
             .distinctUntilChanged()
             .onEach {
