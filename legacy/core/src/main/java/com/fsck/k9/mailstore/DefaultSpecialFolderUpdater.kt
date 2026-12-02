@@ -5,11 +5,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.handleAsync
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.mail.Protocols
-import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
@@ -249,27 +249,6 @@ class DefaultSpecialFolderUpdater(
     }
 
     private fun LegacyAccount.isPop3() = incomingServerSettings.type == Protocols.POP3
-
-    class Factory(
-        private val accountManager: LegacyAccountManager,
-        private val remoteFolderQueryRepository: RemoteFolderQueryRepository,
-        private val folderDetailsRepository: FolderDetailsRepository,
-        private val specialFolderSelectionStrategy: SpecialFolderSelectionStrategy,
-        private val coroutineScope: CoroutineScope,
-        private val logger: Logger,
-        private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-    ) : SpecialFolderUpdater.Factory {
-        override fun create(accountId: AccountId): SpecialFolderUpdater = DefaultSpecialFolderUpdater(
-            accountManager = accountManager,
-            remoteFolderQueryRepository = remoteFolderQueryRepository,
-            folderDetailsRepository = folderDetailsRepository,
-            specialFolderSelectionStrategy = specialFolderSelectionStrategy,
-            accountId = accountId,
-            coroutineScope = coroutineScope,
-            logger = logger,
-            ioDispatcher = ioDispatcher,
-        )
-    }
 }
 
 /**
