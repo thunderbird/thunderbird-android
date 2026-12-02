@@ -21,6 +21,8 @@ dependencies {
     implementation(projects.core.validation)
     implementation(projects.core.ui.contract)
     implementation(projects.core.ui.navigation)
+    implementation(projects.core.android.common)
+    implementation(projects.core.android.permissions)
 
     implementation(projects.legacy.logging)
     implementation(projects.mail.common)

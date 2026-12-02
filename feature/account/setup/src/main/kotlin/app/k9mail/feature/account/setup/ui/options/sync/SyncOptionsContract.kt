@@ -19,6 +19,12 @@ interface SyncOptionsContract {
         data class OnMessageDisplayCountChanged(val messageDisplayCount: EmailDisplayCount) : Event
         data class OnShowNotificationChanged(val showNotification: Boolean) : Event
 
+        /**
+         * The result of the POST_NOTIFICATIONS runtime permission request triggered by
+         * [Effect.RequestNotificationPermission].
+         */
+        data class NotificationPermissionResult(val granted: Boolean) : Event
+
         data object LoadAccountState : Event
 
         data object OnNextClicked : Event
@@ -28,5 +34,11 @@ interface SyncOptionsContract {
     sealed interface Effect {
         object NavigateNext : Effect
         object NavigateBack : Effect
+
+        /**
+         * The notification permission is not granted and the user enabled notifications,
+         * so the runtime permission needs to be requested.
+         */
+        data object RequestNotificationPermission : Effect
     }
 }

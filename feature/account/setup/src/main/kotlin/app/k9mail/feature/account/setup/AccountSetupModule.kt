@@ -5,6 +5,7 @@ import app.k9mail.autodiscovery.api.AutoDiscoveryRegistry
 import app.k9mail.autodiscovery.api.AutoDiscoveryService
 import app.k9mail.autodiscovery.service.RealAutoDiscoveryRegistry
 import app.k9mail.autodiscovery.service.RealAutoDiscoveryService
+import app.k9mail.core.android.permissions.corePermissionsAndroidModule
 import app.k9mail.feature.account.common.featureAccountCommonModule
 import app.k9mail.feature.account.oauth.featureAccountOAuthModule
 import app.k9mail.feature.account.server.settings.featureAccountServerSettingsModule
@@ -41,6 +42,7 @@ val featureAccountSetupModule: Module = module {
         featureAccountOAuthModule,
         featureAccountServerValidationModule,
         featureAccountServerSettingsModule,
+        corePermissionsAndroidModule,
     )
 
     single<AccountSetupNavigation> { DefaultAccountSetupNavigation() }
@@ -134,6 +136,7 @@ val featureAccountSetupModule: Module = module {
     viewModel {
         SyncOptionsViewModel(
             accountStateRepository = get(),
+            permissionChecker = get(),
         )
     }
 
