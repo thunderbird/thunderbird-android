@@ -13,7 +13,7 @@ import net.thunderbird.feature.mail.message.reader.api.ui.bridge.MessageReaderBo
 import net.thunderbird.feature.mail.message.reader.impl.css.DefaultCssVariableNameProvider
 import net.thunderbird.feature.mail.message.reader.impl.css.DefaultGlobalCssStyleProvider
 import net.thunderbird.feature.mail.message.reader.impl.css.DefaultPlainTextMessagePreElementCssStyleProviderFactory
-import net.thunderbird.feature.mail.message.reader.impl.css.DefaultSignatureCssStyleProvider
+import net.thunderbird.feature.mail.message.reader.impl.css.DefaultSignatureCssStyleProviderFactory
 import net.thunderbird.feature.mail.message.reader.impl.css.LegacyGlobalCssStyleProvider
 import net.thunderbird.feature.mail.message.reader.impl.html.DefaultMessageReaderHtmlSettingsProvider
 import net.thunderbird.feature.mail.message.reader.impl.ui.MailPart
@@ -37,9 +37,15 @@ val featureMailMessageReaderDiModule = module {
             LegacyGlobalCssStyleProvider.Factory()
         }
     }
-    factory<SignatureCssStyleProvider.Factory> { DefaultSignatureCssStyleProvider.Factory(get()) }
+    factory<SignatureCssStyleProvider.Factory> {
+        DefaultSignatureCssStyleProviderFactory(
+            get(),
+        )
+    }
     factory<PlainTextMessagePreElementCssStyleProvider.Factory> {
-        DefaultPlainTextMessagePreElementCssStyleProviderFactory(cssClassNameProvider = get())
+        DefaultPlainTextMessagePreElementCssStyleProviderFactory(
+            cssClassNameProvider = get(),
+        )
     }
     factoryListOf(
         { get<GlobalCssStyleProvider.Factory>() },
