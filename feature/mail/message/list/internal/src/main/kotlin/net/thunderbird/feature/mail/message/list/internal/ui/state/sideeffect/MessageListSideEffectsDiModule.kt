@@ -2,6 +2,7 @@ package net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect
 
 import net.thunderbird.core.common.inject.factoryListOf
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.AllConfigurationsReadySideEffect
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.AllConfigurationsReadySideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.ChangeSortCriteriaSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadFolderInformationSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadPreferencesSideEffectFactory
@@ -58,7 +59,7 @@ internal val messageListSideEffectsDiModule = module {
                 profileRepository = get(),
             )
         },
-        { AllConfigurationsReadySideEffect.Factory(logger = get()) },
+        { AllConfigurationsReadySideEffectFactory(logger = get()) },
         { parameters ->
             val args = parameters.get<MessageListContract.ViewModel.Args>()
             LoadMessagesLegacySideEffect.Factory(logger = get(), legacyBridge = args.legacyMessageListBridge)
