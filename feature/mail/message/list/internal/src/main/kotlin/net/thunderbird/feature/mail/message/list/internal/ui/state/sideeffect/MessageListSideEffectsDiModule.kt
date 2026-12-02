@@ -2,8 +2,8 @@ package net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect
 
 import net.thunderbird.core.common.inject.factoryListOf
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.AllConfigurationsReadySideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ChangeSortCriteriaSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadFolderInformationSideEffect
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.ChangeSortCriteriaSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadPreferencesSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSortCriteriaStateSideEffectHandlerFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSwipeActionsStateSideEffectHandlerFactory
@@ -42,7 +42,7 @@ internal val messageListSideEffectsDiModule = module {
             )
         },
         {
-            ChangeSortCriteriaSideEffect.Factory(
+            ChangeSortCriteriaSideEffectFactory(
                 logger = get(),
                 updateSortCriteria = get(),
             )
