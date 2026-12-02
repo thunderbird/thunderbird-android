@@ -23,7 +23,7 @@ class QuoteDateFormatter(
 
     private fun createDateFormat(): DateFormat {
         return DateFormat.getDateTimeInstance(DATE_STYLE, TIME_STYLE).apply {
-            if (generalSettingsManager.getSettings().privacy.isHideTimeZone) {
+            if (generalSettingsManager.getConfig().privacy.isHideTimeZone) {
                 timeZone = TimeZone.getTimeZone("UTC")
             }
         }
