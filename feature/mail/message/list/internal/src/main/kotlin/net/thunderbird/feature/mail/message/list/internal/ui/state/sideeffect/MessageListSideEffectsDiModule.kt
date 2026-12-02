@@ -4,9 +4,9 @@ import net.thunderbird.core.common.inject.factoryListOf
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.AllConfigurationsReadySideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ChangeSortCriteriaSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadFolderInformationSideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadPreferencesSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadSortCriteriaStateSideEffectHandler
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadSwipeActionsStateSideEffectHandler
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadPreferencesSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.legacy.LoadMessagesLegacySideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.OpenMessageSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.SetMessageActiveSideEffect
@@ -22,7 +22,7 @@ import org.koin.dsl.module
 internal val messageListSideEffectsDiModule = module {
     factoryListOf<MessageListStateSideEffectHandlerFactory>(
         {
-            LoadPreferencesSideEffect.Factory(
+            LoadPreferencesSideEffectFactory(
                 logger = get(),
                 getMessageListPreferences = get(),
             )
