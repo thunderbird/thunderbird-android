@@ -9,7 +9,7 @@ import net.thunderbird.feature.mail.message.list.ui.event.MessageListEvent
 import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandler
 import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandlerFactory
 
-class LoadSwipeActionsStateSideEffectHandlerFactory(
+internal class LoadSwipeActionsStateSideEffectHandlerFactory(
     private val logger: Logger,
     private val buildSwipeActions: DomainContract.UseCase.BuildSwipeActions,
 ) : MessageListStateSideEffectHandlerFactory {

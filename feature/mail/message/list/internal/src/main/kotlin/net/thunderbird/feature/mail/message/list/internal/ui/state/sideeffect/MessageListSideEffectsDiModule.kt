@@ -4,8 +4,8 @@ import net.thunderbird.core.common.inject.factoryListOf
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.AllConfigurationsReadySideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ChangeSortCriteriaSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadFolderInformationSideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadSortCriteriaStateSideEffectHandler
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadPreferencesSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSortCriteriaStateSideEffectHandlerFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSwipeActionsStateSideEffectHandlerFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.legacy.LoadMessagesLegacySideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.OpenMessageSideEffect
@@ -35,7 +35,7 @@ internal val messageListSideEffectsDiModule = module {
         },
         { parameters ->
             val args = parameters.get<MessageListContract.ViewModel.Args>()
-            LoadSortCriteriaStateSideEffectHandler.Factory(
+            LoadSortCriteriaStateSideEffectHandlerFactory(
                 accounts = args.accountIds,
                 logger = get(),
                 getSortCriteriaPerAccount = get(),
