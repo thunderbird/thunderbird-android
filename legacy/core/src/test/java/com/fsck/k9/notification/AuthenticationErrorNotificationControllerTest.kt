@@ -182,7 +182,7 @@ class AuthenticationErrorNotificationControllerTest : RobolectricTest() {
             actionCreator = mock(),
             resourceProvider = resourceProvider,
             generalSettingsManager = mock {
-                on { getSettings() } doReturn GeneralSettings(
+                on { getConfig() } doReturn GeneralSettings(
                     network = NetworkSettings(),
                     display = DisplaySettings(),
                     notification = NotificationPreference(),

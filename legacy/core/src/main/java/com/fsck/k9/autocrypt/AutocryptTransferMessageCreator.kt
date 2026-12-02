@@ -46,7 +46,7 @@ class AutocryptTransferMessageCreator(
             message.internalDate = nowDate
             message.addSentDate(
                 nowDate,
-                generalSettingsManager.getSettings().privacy.isHideTimeZone,
+                generalSettingsManager.getConfig().privacy.isHideTimeZone,
             )
             message.setFrom(address)
             message.setHeader("To", address.toEncodedString())
