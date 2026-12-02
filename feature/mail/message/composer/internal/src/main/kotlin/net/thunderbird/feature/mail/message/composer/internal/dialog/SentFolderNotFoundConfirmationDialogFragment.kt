@@ -16,6 +16,7 @@ import net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundCo
 import net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundConfirmationDialogFragmentFactory.Companion.RESULT_CODE_SEND_AND_DELETE_REQUEST_KEY
 import org.koin.android.ext.android.inject
 
+
 internal class SentFolderNotFoundConfirmationDialogFragment : DialogFragment() {
     private val themeProvider: FeatureThemeProvider by inject<FeatureThemeProvider>()
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View? {
@@ -45,16 +46,6 @@ internal class SentFolderNotFoundConfirmationDialogFragment : DialogFragment() {
                         onDismiss = ::dismiss,
                     )
                 }
-            }
-        }
-    }
-
-    companion object Factory : SentFolderNotFoundConfirmationDialogFragmentFactory {
-        private const val TAG = "SentFolderNotFoundConfirmationDialogFragment"
-        override fun show(accountUuid: String, fragmentManager: FragmentManager) {
-            SentFolderNotFoundConfirmationDialogFragment().apply {
-                arguments = Bundle().apply { putString(ACCOUNT_UUID_ARG, accountUuid) }
-                show(fragmentManager, TAG)
             }
         }
     }
