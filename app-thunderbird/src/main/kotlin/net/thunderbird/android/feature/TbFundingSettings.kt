@@ -1,6 +1,5 @@
 package net.thunderbird.android.feature
 
-import com.fsck.k9.K9
 import net.thunderbird.feature.funding.api.FundingConfig
 import net.thunderbird.feature.funding.api.FundingConfigStore
 import net.thunderbird.feature.funding.api.FundingSettings

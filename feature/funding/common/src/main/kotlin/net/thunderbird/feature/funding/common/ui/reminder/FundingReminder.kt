@@ -13,6 +13,7 @@ import net.thunderbird.feature.funding.common.R
 import net.thunderbird.feature.funding.common.api.FUNDING_REMINDER_DELAY_MILLIS
 import net.thunderbird.feature.funding.common.api.FundingReminderContract
 import net.thunderbird.feature.funding.common.api.FundingReminderContract.FragmentLifecycleObserver
+import net.thunderbird.feature.funding.common.api.FundingReminderDialogState
 
 class FundingReminder(
     private val activityProvider: ActivityProvider,
@@ -42,11 +43,6 @@ class FundingReminder(
                 delay(250.milliseconds)
             }
 
-            // If all reminders have already been shown, we don't need to show any again.
-            if (allRemindersShown()) {
-                return@launch
-            }
-
             val activity = activityProvider.getCurrent() as? AppCompatActivity ?: return@launch
             // TODO: Let the caller make the decision on which FragmentManager to use.
             val dialogFragmentManager = activity.supportFragmentManager
@@ -64,6 +60,11 @@ class FundingReminder(
                 }
             }
 
+            // If all reminders have already been shown, we don't need to show any again.
+            if (allRemindersShown()) {
+                return@launch
+            }
+
             // Set reference to first launch of activity setting up reminder
             if (settings.getReminderReferenceTimestamp() == 0L) {
                 resetReminderReferenceTimestamp()
@@ -77,8 +78,8 @@ class FundingReminder(
                 fragmentObserver.register(observedFragmentManager) {
                     showFundingReminderDialog(
                         dialogFragmentManager,
-                        R.string.funding_reminder_eoy_title,
-                        R.string.funding_reminder_eoy_content,
+                        headerRes = R.string.funding_reminder_eoy_title,
+                        bodyRes = R.string.funding_reminder_eoy_content,
                     )
                 }
             }
@@ -117,7 +118,11 @@ class FundingReminder(
             settings.setReminderShownTimestamp(now)
             settings.incrementReminderShownCount()
         }
+        val dialogState = FundingReminderDialogState(
+            headerRes = headerRes,
+            bodyRes = bodyRes,
+        )
 
-        dialog.show(fragmentManager, headerRes, bodyRes)
+        dialog.show(fragmentManager, dialogState)
     }
 }
