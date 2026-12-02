@@ -7,7 +7,7 @@ import app.k9mail.legacy.message.controller.MessagingControllerMailChecker
 import com.fsck.k9.controller.MessagingController
 import com.fsck.k9.ui.helper.DisplayHtmlUiFactory
 import com.fsck.k9.ui.helper.SizeFormatter
-import com.fsck.k9.ui.messagelist.LegacyMessageListFragment
+import com.fsck.k9.ui.messagelist.LegacyMessageListFragmentFactory
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract
 import com.fsck.k9.ui.messagelist.MessageListFragmentFactory
 import com.fsck.k9.ui.messageview.LinkTextHandler
@@ -43,7 +43,7 @@ internal val uiDiModule = module {
         if (featureFlagProvider.provide(GeneratedFeatureFlagKey.ENABLE_MESSAGE_LIST_NEW_STATE).isEnabled()) {
             MessageListFragmentFactory()
         } else {
-            LegacyMessageListFragment.Factory
+            LegacyMessageListFragmentFactory()
         }
     }
 }
