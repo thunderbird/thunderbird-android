@@ -45,6 +45,11 @@ class AccountSettingsDataStore(
     private val pendingUpdates = ConcurrentLinkedQueue<PendingUpdate>()
     private val saveLock = Any()
 
+    fun refreshAccount(latestAccount: LegacyAccount) = synchronized(saveLock) {
+        require(latestAccount.id == accountId) { "Account ID must match the data store account" }
+        account = pendingUpdates.fold(latestAccount) { currentAccount, update -> update.transform(currentAccount) }
+    }
+
     override fun getBoolean(key: String, defValue: Boolean): Boolean {
         return when (key) {
             "mark_message_as_read_on_view" -> account.isMarkMessageAsReadOnView
@@ -97,12 +102,12 @@ class AccountSettingsDataStore(
         saveSettingsInBackground()
     }
 
-    private fun updateValue(update: (LegacyAccount) -> LegacyAccount) {
+    private fun updateValue(update: (LegacyAccount) -> LegacyAccount) = synchronized(saveLock) {
         account = update(account)
         pendingUpdates.add(PendingUpdate(update))
     }
 
-    private fun requestFollowUpAction(action: FollowUpAction) {
+    private fun requestFollowUpAction(action: FollowUpAction) = synchronized(saveLock) {
         pendingUpdates.add(PendingUpdate(transform = { it }, followUpAction = action))
     }
 
