@@ -9,8 +9,8 @@ import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.fa
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSortCriteriaStateSideEffectHandlerFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSwipeActionsStateSideEffectHandlerFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.OpenMessageSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.ToggleMessageSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.SetMessageActiveSideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.ToggleMessageSideEffect
 import net.thunderbird.feature.mail.message.list.ui.MessageListContract
 import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandlerFactory
 import org.koin.dsl.module
@@ -64,7 +64,7 @@ internal val messageListSideEffectsDiModule = module {
             LoadMessagesLegacySideEffectFactory(logger = get(), legacyBridge = args.legacyMessageListBridge)
         },
         { OpenMessageSideEffectFactory(logger = get()) },
-        { ToggleMessageSideEffect.Factory(logger = get()) },
+        { ToggleMessageSideEffectFactory(logger = get()) },
         { SetMessageActiveSideEffect.Factory(logger = get()) },
     )
 }
