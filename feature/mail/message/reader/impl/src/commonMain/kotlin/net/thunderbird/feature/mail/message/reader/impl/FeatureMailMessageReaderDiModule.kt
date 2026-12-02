@@ -12,7 +12,7 @@ import net.thunderbird.feature.mail.message.reader.api.ui.MessageReaderViewContr
 import net.thunderbird.feature.mail.message.reader.api.ui.bridge.MessageReaderBottomSheet
 import net.thunderbird.feature.mail.message.reader.impl.css.DefaultCssVariableNameProvider
 import net.thunderbird.feature.mail.message.reader.impl.css.DefaultGlobalCssStyleProvider
-import net.thunderbird.feature.mail.message.reader.impl.css.DefaultPlainTextMessagePreElementCssStyleProvider
+import net.thunderbird.feature.mail.message.reader.impl.css.DefaultPlainTextMessagePreElementCssStyleProviderFactory
 import net.thunderbird.feature.mail.message.reader.impl.css.DefaultSignatureCssStyleProvider
 import net.thunderbird.feature.mail.message.reader.impl.css.LegacyGlobalCssStyleProvider
 import net.thunderbird.feature.mail.message.reader.impl.html.DefaultMessageReaderHtmlSettingsProvider
@@ -39,7 +39,7 @@ val featureMailMessageReaderDiModule = module {
     }
     factory<SignatureCssStyleProvider.Factory> { DefaultSignatureCssStyleProvider.Factory(get()) }
     factory<PlainTextMessagePreElementCssStyleProvider.Factory> {
-        DefaultPlainTextMessagePreElementCssStyleProvider.Factory(cssClassNameProvider = get())
+        DefaultPlainTextMessagePreElementCssStyleProviderFactory(cssClassNameProvider = get())
     }
     factoryListOf(
         { get<GlobalCssStyleProvider.Factory>() },
