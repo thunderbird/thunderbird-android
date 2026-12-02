@@ -9,4 +9,10 @@
     <string name="navigation_drawer_dropdown_unified_account_title">Contu di cuncolta</string>
     <string name="navigation_drawer_dropdown_action_add_account">Aghjunghje un contu</string>
     <string name="navigation_drawer_dropdown_action_sync_account">Sincrunizà u contu</string>
+    <string name="navigation_drawer_dropdown_unified_outbox_title">In attesa d’inviu</string>
+    <string name="navigation_drawer_dropdown_unified_drafts_title">Bruttacopie</string>
+    <string name="navigation_drawer_dropdown_unified_sent_title">Currieru mandatu</string>
+    <string name="navigation_drawer_dropdown_unified_archive_title">Archiviu</string>
+    <string name="navigation_drawer_dropdown_unified_spam_title">Merzaghju</string>
+    <string name="navigation_drawer_dropdown_unified_trash_title">Curbella</string>
 </resources>

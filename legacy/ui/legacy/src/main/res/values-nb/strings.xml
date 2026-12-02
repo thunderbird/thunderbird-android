@@ -8,7 +8,7 @@
     <string name="source_code">Kildekode</string>
     <string name="app_license">Apache License, Version 2.0</string>
     <string name="about_project_title">Åpen kildekode prosjekt</string>
-    <string name="about_website_title">webside</string>
+    <string name="about_website_title">Nettsted</string>
     <string name="user_forum_title">brukerforum</string>
     <string name="about_libraries">Bibliotek</string>
     <string name="license">Lisens</string>
@@ -310,7 +310,7 @@
     <string name="account_settings_crypto_app">Skru på OpenPGP-støtte</string>
     <string name="account_settings_crypto_app_select_title">Velg OpenPGP-program</string>
     <string name="account_settings_crypto_key">Sett opp ende-til-ende -nøkkel</string>
-    <string name="account_settings_crypto_summary_off">Inget OpenPGP-program oppsatt</string>
+    <string name="account_settings_crypto_summary_off">Ingen OpenPGP-program oppsatt</string>
     <string name="account_settings_crypto_summary_on">Tilkoblet %s</string>
     <string name="account_settings_crypto_encrypt_all_drafts">Lagre alle kladder kryptert</string>
     <string name="account_settings_crypto_encrypt_all_drafts_on">Alle kladder vil bli lagret kryptert</string>
@@ -643,7 +643,7 @@
     <string name="crypto_msg_title_encrypted_unknown">Kryptert</string>
     <string name="crypto_msg_encrypted_error">men en dekrypteringsfeil inntraff</string>
     <string name="crypto_msg_encrypted_incomplete">må laste ned meldingen helt før dekryptering kan foretas</string>
-    <string name="crypto_msg_encrypted_no_provider">men inget krypto-program er satt opp</string>
+    <string name="crypto_msg_encrypted_no_provider">men ingen krypto-programmer er satt opp</string>
     <string name="crypto_msg_title_encrypted_unsigned">Kryptert</string>
     <string name="crypto_msg_encrypted_unsigned">men ikke ende-til-ende</string>
     <string name="crypto_msg_title_encrypted_signed_e2e">Ende-til-ende kryptert</string>
@@ -967,4 +967,15 @@
     <string name="animation_setting_follow_system">Bruk systemstandard</string>
     <string name="message_compose_encrypting_message">Krypterer melding…</string>
     <string name="error_no_contact_provider">Ingen kontaktapp ble funnet. Installer en kontaktapp for å legge til denne adressen.</string>
+    <string name="unified_outbox_title">Forent utboks</string>
+    <string name="unified_drafts_title">Forent kladd</string>
+    <string name="unified_sent_title">Forent sendt</string>
+    <string name="unified_archive_title">Forent arkiv</string>
+    <string name="unified_spam_title">Forent søppelpost</string>
+    <string name="unified_trash_title">Forent papirkurv</string>
+    <string name="message_list_empty">Ingen meldinger</string>
+    <string name="message_list_empty_search">Ingen resultater</string>
+    <string name="message_list_not_synced">Ikke synkronisert enda</string>
+    <string name="message_list_not_synced_hint">Dra ned for å synkronisere</string>
+    <string name="unified_inbox_detail">Meldinger i innboksen til alle kontoer</string>
 </resources>

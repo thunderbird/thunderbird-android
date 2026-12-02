@@ -10,7 +10,7 @@
     <string name="swipe_action_archive_folder_not_set">Configurer le dossier d’archivage</string>
     <string name="swipe_action_change_swipe_gestures">Changer\nles gestes de balayage</string>
     <string name="swipe_action_delete">Supprimer</string>
-    <string name="swipe_action_spam">Pourriel (indésirable)</string>
+    <string name="swipe_action_spam">Pourriels (indésirables)</string>
     <string name="swipe_action_move">Déplacer…</string>
     <string name="actionbar_selected"><xliff:g id="selection_count">%d</xliff:g> sélectionné(s)</string>
     <string name="sort_by">Trier par…</string>

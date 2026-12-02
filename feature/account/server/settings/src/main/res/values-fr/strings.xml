@@ -35,4 +35,6 @@
     <string name="account_server_settings_password_authentication_failed">Échec d’authentification</string>
     <string name="account_server_settings_password_authentication_unable_to_start">Impossible de lancer l’invite biométrique.</string>
     <string name="account_server_settings_password_input_label">Mot de passe</string>
+    <string name="account_server_settings_pop3_hint_title">IMAP est recommandé</string>
+    <string name="account_server_settings_pop3_hint_text">Le protocole IMAP assure la synchronisation de vos courriels sur tous vos appareils. Optez pour IMAP si votre service de courriel le prend en charge.</string>
 </resources>
