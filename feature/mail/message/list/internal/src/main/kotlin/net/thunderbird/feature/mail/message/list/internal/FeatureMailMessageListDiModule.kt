@@ -12,7 +12,7 @@ import net.thunderbird.feature.mail.message.list.internal.domain.usecase.GetSort
 import net.thunderbird.feature.mail.message.list.internal.domain.usecase.SetArchiveFolder
 import net.thunderbird.feature.mail.message.list.internal.ui.MessageListScreenRenderer
 import net.thunderbird.feature.mail.message.list.internal.ui.MessageListViewModel
-import net.thunderbird.feature.mail.message.list.internal.ui.dialog.SetupArchiveFolderDialogFragment
+import net.thunderbird.feature.mail.message.list.internal.ui.dialog.DefaultSetupArchiveFolderDialogFragmentFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.dialog.SetupArchiveFolderDialogViewModel
 import net.thunderbird.feature.mail.message.list.internal.ui.state.machine.MessageListStateMachine
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.messageListSideEffectsDiModule
@@ -57,7 +57,7 @@ val featureMailMessageListDiModule = module {
             generalSettingsManager = get(),
         ) as SetupArchiveFolderDialogContract.ViewModel
     }
-    factory<SetupArchiveFolderDialogFragmentFactory> { SetupArchiveFolderDialogFragment.Factory }
+    factory<SetupArchiveFolderDialogFragmentFactory> { DefaultSetupArchiveFolderDialogFragmentFactory() }
     factory<DomainContract.UseCase.GetMessageListPreferences> {
         GetMessageListPreferences(
             displayPreferenceManager = get(),

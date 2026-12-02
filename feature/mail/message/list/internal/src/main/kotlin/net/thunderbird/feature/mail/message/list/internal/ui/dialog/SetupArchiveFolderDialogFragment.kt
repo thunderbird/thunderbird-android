@@ -8,7 +8,6 @@ import android.view.Window
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.DialogFragment
-import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.setFragmentResult
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.account.AccountIdFactory
@@ -46,19 +45,6 @@ internal class SetupArchiveFolderDialogFragment : DialogFragment() {
                     )
                 }
             }
-        }
-    }
-
-    companion object Factory : SetupArchiveFolderDialogFragmentFactory {
-        private const val TAG = "SetupArchiveFolderDialogFragmentFactory"
-        private const val ACCOUNT_UUID_ARG = "SetupArchiveFolderDialogFragmentFactory_accountUuid"
-
-        override fun show(accountUuid: String, fragmentManager: FragmentManager) {
-            SetupArchiveFolderDialogFragment()
-                .apply {
-                    arguments = Bundle().apply { putString(ACCOUNT_UUID_ARG, accountUuid) }
-                }
-                .show(fragmentManager, TAG)
         }
     }
 }
