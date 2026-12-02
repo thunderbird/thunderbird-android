@@ -1,14 +1,13 @@
 package net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect
 
 import net.thunderbird.core.common.inject.factoryListOf
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.AllConfigurationsReadySideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.AllConfigurationsReadySideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.ChangeSortCriteriaSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadFolderInformationSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadMessagesLegacySideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadPreferencesSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSortCriteriaStateSideEffectHandlerFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSwipeActionsStateSideEffectHandlerFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.legacy.LoadMessagesLegacySideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.OpenMessageSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.SetMessageActiveSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.ToggleMessageSideEffect
@@ -62,7 +61,7 @@ internal val messageListSideEffectsDiModule = module {
         { AllConfigurationsReadySideEffectFactory(logger = get()) },
         { parameters ->
             val args = parameters.get<MessageListContract.ViewModel.Args>()
-            LoadMessagesLegacySideEffect.Factory(logger = get(), legacyBridge = args.legacyMessageListBridge)
+            LoadMessagesLegacySideEffectFactory(logger = get(), legacyBridge = args.legacyMessageListBridge)
         },
         { OpenMessageSideEffect.Factory(logger = get()) },
         { ToggleMessageSideEffect.Factory(logger = get()) },

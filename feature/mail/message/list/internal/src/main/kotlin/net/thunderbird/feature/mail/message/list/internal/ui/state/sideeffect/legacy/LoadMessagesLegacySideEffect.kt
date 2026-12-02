@@ -7,12 +7,10 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onCompletion
 import kotlinx.coroutines.flow.onEach
 import net.thunderbird.components.core.logging.Logger
-import net.thunderbird.feature.mail.message.list.ui.effect.MessageListEffect
 import net.thunderbird.feature.mail.message.list.ui.event.MessageListEvent
 import net.thunderbird.feature.mail.message.list.ui.legacy.LegacyMessageListBridge
 import net.thunderbird.feature.mail.message.list.ui.state.MessageListState
 import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandler
-import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandlerFactory
 
 private const val TAG = "LoadMessagesLegacySideEffect"
 
@@ -56,21 +54,5 @@ internal class LoadMessagesLegacySideEffect(
             }
             .launchIn(scope)
         return ConsumeResult.Consumed
-    }
-
-    class Factory(
-        private val logger: Logger,
-        private val legacyBridge: LegacyMessageListBridge,
-    ) : MessageListStateSideEffectHandlerFactory {
-        override fun create(
-            scope: CoroutineScope,
-            dispatch: suspend (MessageListEvent) -> Unit,
-            dispatchUiEffect: suspend (MessageListEffect) -> Unit,
-        ): MessageListStateSideEffectHandler = LoadMessagesLegacySideEffect(
-            scope = scope,
-            logger = logger,
-            legacyBridge = legacyBridge,
-            dispatch = dispatch,
-        )
     }
 }
