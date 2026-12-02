@@ -8,7 +8,7 @@ import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.fa
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadPreferencesSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSortCriteriaStateSideEffectHandlerFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSwipeActionsStateSideEffectHandlerFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.OpenMessageSideEffect
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.OpenMessageSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.SetMessageActiveSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.ToggleMessageSideEffect
 import net.thunderbird.feature.mail.message.list.ui.MessageListContract
@@ -63,7 +63,7 @@ internal val messageListSideEffectsDiModule = module {
             val args = parameters.get<MessageListContract.ViewModel.Args>()
             LoadMessagesLegacySideEffectFactory(logger = get(), legacyBridge = args.legacyMessageListBridge)
         },
-        { OpenMessageSideEffect.Factory(logger = get()) },
+        { OpenMessageSideEffectFactory(logger = get()) },
         { ToggleMessageSideEffect.Factory(logger = get()) },
         { SetMessageActiveSideEffect.Factory(logger = get()) },
     )
