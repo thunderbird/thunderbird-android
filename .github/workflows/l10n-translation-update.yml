@@ -30,6 +30,8 @@ jobs:
       L10N_REMOTE: "https://github.com/thunderbird/thunderbird-android-l10n.git"
       L10N_BRANCH: main
       L10N_BASE_REVISION: 5a4e7b122fb17040a0ca84ed8840cee158ba5283
+      L10N_ROOT: ${{ runner.temp }}/thunderbird-android-l10n
+      L10N_REVISION_TRAILER: L10n-Revision
 
     steps:
       - name: Checkout the repo
@@ -38,8 +40,6 @@ jobs:
           fetch-depth: 0
 
       - name: Checkout l10n repository
-        env:
-          L10N_ROOT: ${{ runner.temp }}/thunderbird-android-l10n
         run: |
           set -euo pipefail
 
@@ -65,8 +65,6 @@ jobs:
           git checkout -B "$BRANCH_NAME" "origin/$BASE_BRANCH"
 
       - name: Export l10n changes
-        env:
-          L10N_ROOT: ${{ runner.temp }}/thunderbird-android-l10n
         run: |
           set -euo pipefail
 
@@ -88,15 +86,13 @@ jobs:
 
       - name: Build metadata
         if: steps.changes.outputs.has_changes == 'true'
-        env:
-          L10N_ROOT: ${{ runner.temp }}/thunderbird-android-l10n
         run: |
           set -euo pipefail
 
           l10n_revision="$(git -C "$L10N_ROOT" rev-parse HEAD)"
           previous_l10n_revision="$(
             git log \
-              --format='%(trailers:key=L10n-Revision,valueonly)' \
+              --format="%(trailers:key=${L10N_REVISION_TRAILER},valueonly)" \
               "origin/$BASE_BRANCH" \
               | sed -n '/./{p;q;}'
           )"
@@ -132,7 +128,7 @@ jobs:
 
           {
             printf '%s\n\n' "$COMMIT_MESSAGE"
-            printf 'L10n-Revision: %s\n' "$l10n_revision"
+            printf '%s: %s\n' "$L10N_REVISION_TRAILER" "$l10n_revision"
 
             if [ -s .git/l10n-coauthors.txt ]; then
               cat .git/l10n-coauthors.txt
