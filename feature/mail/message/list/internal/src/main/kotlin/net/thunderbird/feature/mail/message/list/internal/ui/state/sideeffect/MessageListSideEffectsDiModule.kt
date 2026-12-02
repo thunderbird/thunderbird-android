@@ -5,8 +5,8 @@ import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.Al
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ChangeSortCriteriaSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadFolderInformationSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadSortCriteriaStateSideEffectHandler
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadSwipeActionsStateSideEffectHandler
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadPreferencesSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSwipeActionsStateSideEffectHandlerFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.legacy.LoadMessagesLegacySideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.OpenMessageSideEffect
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.SetMessageActiveSideEffect
@@ -28,7 +28,7 @@ internal val messageListSideEffectsDiModule = module {
             )
         },
         {
-            LoadSwipeActionsStateSideEffectHandler.Factory(
+            LoadSwipeActionsStateSideEffectHandlerFactory(
                 logger = get(),
                 buildSwipeActions = get(),
             )

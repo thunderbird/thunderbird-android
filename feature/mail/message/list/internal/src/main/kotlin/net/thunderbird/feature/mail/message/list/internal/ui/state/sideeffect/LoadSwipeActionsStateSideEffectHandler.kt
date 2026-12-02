@@ -41,20 +41,4 @@ internal class LoadSwipeActionsStateSideEffectHandler(
 
         return ConsumeResult.Consumed
     }
-
-    class Factory(
-        private val logger: Logger,
-        private val buildSwipeActions: DomainContract.UseCase.BuildSwipeActions,
-    ) : MessageListStateSideEffectHandlerFactory {
-        override fun create(
-            scope: CoroutineScope,
-            dispatch: suspend (MessageListEvent) -> Unit,
-            dispatchUiEffect: suspend (MessageListEffect) -> Unit,
-        ): MessageListStateSideEffectHandler = LoadSwipeActionsStateSideEffectHandler(
-            dispatch = dispatch,
-            scope = scope,
-            logger = logger,
-            buildSwipeActions = buildSwipeActions,
-        )
-    }
 }
