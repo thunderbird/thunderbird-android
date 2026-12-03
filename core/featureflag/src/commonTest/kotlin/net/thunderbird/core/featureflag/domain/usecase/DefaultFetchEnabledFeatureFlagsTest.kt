@@ -171,7 +171,7 @@ class DefaultFetchEnabledFeatureFlagsTest {
         val testSubject = createTestSubject(
             configStore = configStore,
             evaluator = evaluator,
-            remoteDataSource = FakeRemoteCatalogDataSource(catalog = null),
+            remoteDataSource = FakeRemoteFeatureFlagCatalogDataSource(catalog = null),
         )
 
         // Act
@@ -188,7 +188,7 @@ class DefaultFetchEnabledFeatureFlagsTest {
         // Arrange
         val configStore = FakeFeatureFlagConfigStore(initialConfig = config(remoteCatalogEnabled = true))
         val evaluator = FakeMultiFeatureFlagProviderEvaluator(enabledFlags = emptyList())
-        val remoteDataSource = FakeRemoteCatalogDataSource(catalog = null)
+        val remoteDataSource = FakeRemoteFeatureFlagCatalogDataSource(catalog = null)
         val testSubject = createTestSubject(configStore, evaluator, remoteDataSource)
 
         testSubject().test {
@@ -247,7 +247,7 @@ class DefaultFetchEnabledFeatureFlagsTest {
     private fun createTestSubject(
         configStore: FakeFeatureFlagConfigStore,
         evaluator: MultiFeatureFlagProviderEvaluator,
-        remoteDataSource: FeatureFlagCatalogDataSource = FakeRemoteCatalogDataSource(catalog = CATALOG),
+        remoteDataSource: FeatureFlagCatalogDataSource = FakeRemoteFeatureFlagCatalogDataSource(catalog = CATALOG),
     ): FetchEnabledFeatureFlags = DefaultFetchEnabledFeatureFlags(
         logger = TestLogger(),
         configStore = configStore,
@@ -286,7 +286,7 @@ class DefaultFetchEnabledFeatureFlagsTest {
     }
 }
 
-private class FakeRemoteCatalogDataSource(
+private class FakeRemoteFeatureFlagCatalogDataSource(
     catalog: FeatureFlagCatalog?,
 ) : FeatureFlagCatalogDataSource {
     val catalog = MutableStateFlow(catalog)
