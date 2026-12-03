@@ -1,4 +1,4 @@
-package net.thunderbird.feature.account.avatar.data.datasource
+package net.thunderbird.feature.account.avatar.data.fake
 
 import com.eygraber.uri.Uri
 import net.thunderbird.core.file.DirectoryProvider
