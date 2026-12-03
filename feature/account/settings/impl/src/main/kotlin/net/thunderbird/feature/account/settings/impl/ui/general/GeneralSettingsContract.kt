@@ -39,6 +39,7 @@ internal interface GeneralSettingsContract {
         data object OnSelectAvatarImageClick : Event
         data class OnAvatarImagePicked(val uri: Uri) : Event
         data object OnManageFoldersSelected : Event
+        data object OnAccountIdClick : Event
 
         data object OnBackPressed : Event
     }
@@ -47,6 +48,7 @@ internal interface GeneralSettingsContract {
         object NavigateBack : Effect
         object OpenAvatarImagePicker : Effect
         object OpenManageFolders : Effect
+        data class CopyAccountId(val accountId: String) : Effect
     }
 
     interface Validator {

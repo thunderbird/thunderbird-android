@@ -146,6 +146,19 @@ class GeneralSettingsViewModelTest {
     }
 
     @Test
+    fun `should emit CopyAccountId when account ID clicked`() = runMviTest {
+        val accountId = AccountIdFactory.create()
+        val initialState = State(
+            subtitle = "Subtitle",
+        )
+
+        generalSettingsRobot(accountId, initialState) {
+            clickAccountId()
+            verifyCopyAccountId(accountId.toString())
+        }
+    }
+
+    @Test
     fun `should update avatar after image picked successfully`() = runMviTest {
         val accountId = AccountIdFactory.create()
         val initialState = State(
@@ -277,6 +290,14 @@ private class GeneralSettingsRobot(
 
     suspend fun verifyOpenAvatarImagePicker() {
         assertThat(turbines.awaitEffectItem()).isEqualTo(Effect.OpenAvatarImagePicker)
+    }
+
+    fun clickAccountId() {
+        viewModel.event(GeneralSettingsContract.Event.OnAccountIdClick)
+    }
+
+    suspend fun verifyCopyAccountId(expected: String) {
+        assertThat(turbines.awaitEffectItem()).isEqualTo(Effect.CopyAccountId(expected))
     }
 
     suspend fun verifyLastCommand(expected: UpdateGeneralSettingCommand) {

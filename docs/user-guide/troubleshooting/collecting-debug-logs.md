@@ -124,6 +124,11 @@ you may want to remove before attaching logs:
 - **Server Hostnames/IPs**: If you’re concerned about privacy, replace with `redacted-mail-server`.
 - **OAuth Tokens**: Look for lines containing `oauth=`, `token=`, `refreshToken` or `access_token`. Replace with `redacted-oauth-token`.
 
+Sync and push log entries identify accounts by an **account ID**, a random value such as
+`3f2c8a1e-5b7d-4c9a-9e21-6d0f4b8a7c35`, instead of the account name. The account ID doesn't contain your name or email
+address, and it helps us match log entries to the account that has the problem. It stays the same for an account,
+though, so logs and reports that include it can be linked to each other. Whether to keep or redact it is up to you.
+
 ### How to Quickly Search Logs
 
 - On Windows: Open the file in Notepad or another text editor and use **Ctrl+F** to search.
@@ -139,6 +144,8 @@ you may want to remove before attaching logs:
 2. Include the following:
    - Thunderbird for Android **version number** (see [Find out version number](find-your-app-version.md)).
    - A clear description of the problem and ideally steps to reproduce it.
+   - If the problem affects a specific account, its **account ID**. You can find it in the account's settings under
+     **General Settings** → **Account ID**.
    - The collected log file as an **attachment**.
    - Any relevant **screenshots** or **screen recordings**.
 

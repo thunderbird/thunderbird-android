@@ -21,6 +21,9 @@
     <string name="account_settings_general_color_title">Account color</string>
     <string name="account_settings_general_color_description">The accent color of this account used in folders and account lists.</string>
 
+    <string name="account_settings_general_account_id_title">Account ID</string>
+    <string name="account_settings_general_account_id_copied">Account ID copied</string>
+
     <string name="account_settings_general_avatar_monogram_title">Avatar Monogram</string>
     <string name="account_settings_general_avatar_monogram_description">The monogram used as your avatar.</string>
     <string name="account_settings_general_avatar_monogram_error_empty">Monogram cannot be empty</string>
