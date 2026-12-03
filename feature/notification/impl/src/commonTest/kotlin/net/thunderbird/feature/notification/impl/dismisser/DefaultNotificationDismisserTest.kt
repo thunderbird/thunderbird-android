@@ -36,7 +36,7 @@ import net.thunderbird.feature.notification.impl.command.DismissSystemNotificati
 import net.thunderbird.feature.notification.testing.fake.FakeInAppNotification
 import net.thunderbird.feature.notification.testing.fake.FakeNotification
 import net.thunderbird.feature.notification.testing.fake.FakeNotificationRegistry
-import net.thunderbird.feature.notification.testing.fake.FakeSystemOnlyNotification
+import net.thunderbird.feature.notification.testing.fake.FakeSystemNotification
 import net.thunderbird.feature.notification.testing.fake.icon.EMPTY_SYSTEM_NOTIFICATION_ICON
 import net.thunderbird.feature.notification.testing.fake.receiver.FakeInAppNotificationNotifier
 import net.thunderbird.feature.notification.testing.fake.receiver.FakeSystemNotificationNotifier
@@ -73,7 +73,7 @@ class DefaultNotificationDismisserTest {
                 systemNotificationNotifier = systemNotifier,
                 inAppNotificationNotifier = inAppNotifier,
             )
-            val notification: SystemNotification = FakeSystemOnlyNotification()
+            val notification: SystemNotification = FakeSystemNotification()
             // register notification to be dismissible
             registry.register(notification)
 

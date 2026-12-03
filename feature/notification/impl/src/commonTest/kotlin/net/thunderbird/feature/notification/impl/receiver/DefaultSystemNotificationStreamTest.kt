@@ -11,7 +11,7 @@ import kotlinx.coroutines.test.runTest
 import net.thunderbird.feature.notification.impl.DefaultNotificationRegistry
 import net.thunderbird.feature.notification.testing.fake.FakeInAppNotification
 import net.thunderbird.feature.notification.testing.fake.FakeNotification
-import net.thunderbird.feature.notification.testing.fake.FakeSystemOnlyNotification
+import net.thunderbird.feature.notification.testing.fake.FakeSystemNotification
 
 class DefaultSystemNotificationStreamTest {
 
@@ -22,7 +22,7 @@ class DefaultSystemNotificationStreamTest {
         val registry = DefaultNotificationRegistry(dispatcher = UnconfinedTestDispatcher())
         val testSubject = DefaultSystemNotificationStream(registry, mainDispatcher = UnconfinedTestDispatcher())
         val inAppNotification = FakeInAppNotification()
-        val systemNotification = FakeSystemOnlyNotification()
+        val systemNotification = FakeSystemNotification()
         val inAppAndSystemNotification = FakeNotification()
 
         testSubject.notifications.test {

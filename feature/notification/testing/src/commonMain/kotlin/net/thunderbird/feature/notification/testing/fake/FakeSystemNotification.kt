@@ -9,7 +9,7 @@ import net.thunderbird.feature.notification.api.content.SystemNotification
 import net.thunderbird.feature.notification.api.ui.icon.NotificationIcon
 import net.thunderbird.feature.notification.testing.fake.icon.EMPTY_SYSTEM_NOTIFICATION_ICON
 
-data class FakeSystemOnlyNotification(
+data class FakeSystemNotification(
     override val accountId: AccountId? = null,
     override val title: String = "fake title",
     override val contentText: String? = "fake content",
