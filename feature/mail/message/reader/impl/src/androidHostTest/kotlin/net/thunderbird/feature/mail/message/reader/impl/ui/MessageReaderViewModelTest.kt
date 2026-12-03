@@ -311,7 +311,7 @@ class MessageReaderViewModelTest {
         size: Long = 0L,
         inline: Boolean = false,
         mimeType: String? = null,
-    ): FakeAttachment = FakeAttachment(
+    ): FakeAttachmentMetadata = FakeAttachmentMetadata(
         uri = uri,
         filename = filename,
         sizeValue = size,
@@ -363,7 +363,7 @@ private class FakeAttachmentViewInfoMapper : AttachmentViewInfoMapper<Part> {
         error("toDomainItem() is not used by MessageReaderViewModel")
 }
 
-private class FakeAttachment(
+private class FakeAttachmentMetadata(
     override val uri: String,
     override val filename: String,
     override val isSupportedImage: Boolean = false,
