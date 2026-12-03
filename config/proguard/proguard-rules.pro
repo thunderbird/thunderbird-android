@@ -1,9 +1,22 @@
 # Add project specific ProGuard rules here.
 
--dontobfuscate
-
 # Preserve the line number information for debugging stack traces.
 -keepattributes SourceFile,LineNumberTable
+
+# Exception names are frequently used in logging
+-keepnames class * extends java.lang.Throwable
+
+# This prevents class merging but allows other obfuscations.
+# Necessary as Koin keys definitions by class.
+-keep,allowobfuscation,allowshrinking class net.thunderbird.**
+-keep,allowobfuscation,allowshrinking class com.fsck.k9.**
+-keep,allowobfuscation,allowshrinking class app.k9mail.**
+
+# Type-safe navigation looks up enum route arguments by class name
+# and these enums don't appear in any consistent package
+-keepnames enum net.thunderbird.**
+-keepnames enum com.fsck.k9.**
+-keepnames enum app.k9mail.**
 
 # Library specific rules
 -dontnote android.net.http.*

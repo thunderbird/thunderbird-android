@@ -185,6 +185,7 @@ android {
         create("foss") {
             dimension = "app"
             buildConfigField("String", "PRODUCT_FLAVOR_APP", "\"foss\"")
+            proguardFiles(isolated.rootProject.projectDirectory.file("config/proguard/proguard-rules-foss.pro").asFile)
         }
 
         create("full") {
