@@ -31,7 +31,7 @@ import net.thunderbird.feature.account.avatar.DefaultAvatarIcons
 import net.thunderbird.feature.account.settings.R
 import net.thunderbird.feature.account.settings.impl.domain.AccountSettingsDomainContract.ValidateAccountNameError
 import net.thunderbird.feature.account.settings.impl.domain.AccountSettingsDomainContract.ValidateMonogramError
-import net.thunderbird.feature.account.settings.impl.domain.usecase.FakeMonogramCreator
+import net.thunderbird.feature.account.settings.impl.domain.usecase.FakeAvatarMonogramCreator
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 
 internal class GeneralSettingsBuilderTest {
@@ -43,7 +43,7 @@ internal class GeneralSettingsBuilderTest {
 
         override fun stringResource(resourceId: Int, vararg formatArgs: Any?): String = stringResource(resourceId)
     }
-    private val monogramCreator = FakeMonogramCreator()
+    private val monogramCreator = FakeAvatarMonogramCreator()
     private val validator = object : GeneralSettingsContract.Validator {
         override fun validateName(name: String) = Outcome.success(Unit)
         override fun validateMonogram(monogram: String) = Outcome.success(Unit)
