@@ -32,7 +32,7 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.never
 
-private const val ACCOUNT_NAME = "Account-1"
+private const val ACCOUNT_ID = "account-id"
 private const val FOLDER_SERVER_ID = "FOLDER_ONE"
 private const val MAXIMUM_AUTO_DOWNLOAD_MESSAGE_SIZE = 1000
 private const val DEFAULT_VISIBLE_LIMIT = 25
@@ -43,9 +43,25 @@ class ImapSyncTest {
     private val backendFolder = backendStorage.getFolder(FOLDER_SERVER_ID)
     private val imapStore = TestImapStore()
     private val imapFolder = imapStore.addFolder(FOLDER_SERVER_ID)
-    private val imapSync = ImapSync(accountName = ACCOUNT_NAME, backendStorage, imapStore, logger = TestLogger())
+    private val logger = TestLogger()
+    private val imapSync = ImapSync(accountId = ACCOUNT_ID, backendStorage, imapStore, logger = logger)
     private val syncListener = mock<SyncListener>()
     private val defaultSyncConfig = createSyncConfig()
+
+    @Test
+    fun `sync logs account ID`() = runTest {
+        // Arrange
+        val testSubject = imapSync
+
+        // Act
+        testSubject.sync(FOLDER_SERVER_ID, defaultSyncConfig, syncListener)
+
+        // Assert
+        assertThat(logger.events.map { it.message }).containsAtLeast(
+            "Synchronizing folder $FOLDER_SERVER_ID for account $ACCOUNT_ID",
+            "Done synchronizing folder $ACCOUNT_ID:$FOLDER_SERVER_ID",
+        )
+    }
 
     @Test
     fun `sync of empty folder should notify listener`() = runTest {

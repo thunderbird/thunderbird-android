@@ -22,7 +22,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.mail.folder.api.FolderPathDelimiter
 
 class ImapBackend(
-    private val accountName: String,
+    private val accountId: String,
     backendStorage: BackendStorage,
     internal val imapStore: ImapStore,
     private val powerManager: PowerManager,
@@ -32,7 +32,7 @@ class ImapBackend(
     private val logger: Logger,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : Backend {
-    private val imapSync = ImapSync(accountName, backendStorage, imapStore, logger)
+    private val imapSync = ImapSync(accountId, backendStorage, imapStore, logger)
     private val commandRefreshFolderList = CommandRefreshFolderList(backendStorage, imapStore, logger)
     private val commandSetFlag = CommandSetFlag(imapStore)
     private val commandMarkAllAsRead = CommandMarkAllAsRead(imapStore)
@@ -184,7 +184,7 @@ class ImapBackend(
             idleRefreshManager,
             pushConfigProvider,
             callback,
-            accountName,
+            accountId,
             logger,
         )
     }

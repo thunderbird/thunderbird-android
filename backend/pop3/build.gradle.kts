@@ -12,6 +12,7 @@ dependencies {
     implementation(projects.feature.mail.folder.api)
 
     testImplementation(projects.mail.testing)
+    testImplementation(projects.backend.testing)
 }
 
 codeCoverage {

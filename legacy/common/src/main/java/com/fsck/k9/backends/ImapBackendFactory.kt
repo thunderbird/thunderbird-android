@@ -38,15 +38,13 @@ class DefaultImapBackendFactory(
 ) : ImapBackendFactory {
     override fun createBackend(accountId: AccountId): Backend {
         val account = accountManager.findById(accountId) ?: error("Account not found: $accountId")
-        // TODO: should we pass the account name or userId here?
-        val accountName = account.profile.name
         val backendStorage = backendStorageFactory.createBackendStorage(accountId)
         val imapStore = createImapStore(account)
         val pushConfigProvider = createPushConfigProvider(account)
         val smtpTransport = createSmtpTransport(account)
 
         return ImapBackend(
-            accountName,
+            accountId.toString(),
             backendStorage,
             imapStore,
             powerManager,

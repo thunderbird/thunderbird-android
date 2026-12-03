@@ -26,7 +26,7 @@ private const val TAG = "Pop3Sync"
 
 @Suppress("TooManyFunctions")
 internal class Pop3Sync(
-    private val accountName: String,
+    private val accountId: String,
     private val backendStorage: BackendStorage,
     private val remoteStore: Pop3Store,
     private val logger: Logger,
@@ -46,11 +46,11 @@ internal class Pop3Sync(
     fun synchronizeMailboxSynchronous(folder: String, syncConfig: SyncConfig, listener: SyncListener) {
         var remoteFolder: Pop3Folder? = null
 
-        logger.info(tag = TAG) { "Synchronizing folder $accountName:$folder" }
+        logger.info(tag = TAG) { "Synchronizing folder $accountId:$folder" }
 
         var backendFolder: BackendFolder? = null
         try {
-            logger.debug(tag = TAG) { "SYNC: About to process pending commands for account $accountName" }
+            logger.debug(tag = TAG) { "SYNC: About to process pending commands for account $accountId" }
 
             logger.verbose(tag = TAG) { "SYNC: About to get local folder $folder" }
             backendFolder = backendStorage.getFolder(folder)
@@ -201,12 +201,12 @@ internal class Pop3Sync(
             backendFolder.setStatus(null)
 
             logger.debug(tag = TAG) {
-                "Done synchronizing folder $accountName:$folder @ ${Date()} with $newMessages new messages"
+                "Done synchronizing folder $accountId:$folder @ ${Date()} with $newMessages new messages"
             }
 
             listener.syncFinished(folder)
 
-            logger.info(tag = TAG) { "Done synchronizing folder $accountName:$folder" }
+            logger.info(tag = TAG) { "Done synchronizing folder $accountId:$folder" }
         } catch (e: AuthenticationFailedException) {
             listener.syncFailed(folderServerId = folder, message = "Authentication failure", exception = e)
         } catch (e: Exception) {
@@ -220,7 +220,7 @@ internal class Pop3Sync(
                     backendFolder.setLastChecked(System.currentTimeMillis())
                 } catch (e1: Exception) {
                     logger.error(tag = TAG, throwable = e1) {
-                        "Could not set last checked on folder $accountName:$folder"
+                        "Could not set last checked on folder $accountId:$folder"
                     }
                 }
             }
@@ -228,7 +228,7 @@ internal class Pop3Sync(
             listener.syncFailed(folderServerId = folder, message = rootMessage, exception = e)
 
             logger.error(tag = TAG) {
-                "Failed synchronizing folder $accountName:$folder @ ${Date()}"
+                "Failed synchronizing folder $accountId:$folder @ ${Date()}"
             }
         } finally {
             remoteFolder?.close()
@@ -476,7 +476,7 @@ internal class Pop3Sync(
                     if (message.isSet(Flag.DELETED) || message.olderThan(earliestDate)) {
                         if (message.isSet(Flag.DELETED)) {
                             logger.verbose(tag = TAG) {
-                                "Newly downloaded message $accountName:$folder:${message.uid} " +
+                                "Newly downloaded message $accountId:$folder:${message.uid} " +
                                     "was marked deleted on server, skipping"
                             }
                         } else {
@@ -546,7 +546,7 @@ internal class Pop3Sync(
                     val messageServerId = message.uid
                     logger.verbose(tag = TAG) {
                         "About to notify listeners that we got a new small message " +
-                            "$accountName:$folder:$messageServerId"
+                            "$accountId:$folder:$messageServerId"
                     }
 
                     // Update the listener with what we've found
@@ -596,7 +596,7 @@ internal class Pop3Sync(
 
             val messageServerId = message.uid
             logger.verbose(tag = TAG) {
-                "About to notify listeners that we got a new large message $accountName:$folder:$messageServerId"
+                "About to notify listeners that we got a new large message $accountId:$folder:$messageServerId"
             }
 
             // Update the listener with what we've found

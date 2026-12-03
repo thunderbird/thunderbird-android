@@ -28,7 +28,7 @@ import net.thunderbird.core.common.mail.Flag
 private const val TAG = "ImapSync"
 
 internal class ImapSync(
-    private val accountName: String,
+    private val accountId: String,
     private val backendStorage: BackendStorage,
     private val imapStore: ImapStore,
     private val logger: Logger,
@@ -39,7 +39,7 @@ internal class ImapSync(
 
     @Suppress("CyclomaticComplexMethod", "LongMethod")
     private suspend fun synchronizeMailboxSynchronous(folder: String, syncConfig: SyncConfig, listener: SyncListener) {
-        logger.info(tag = TAG) { "Synchronizing folder $folder for account $accountName" }
+        logger.info(tag = TAG) { "Synchronizing folder $folder for account $accountId" }
 
         var remoteFolder: ImapFolder? = null
         var backendFolder: BackendFolder? = null
@@ -78,7 +78,7 @@ internal class ImapSync(
             logger.verbose(tag = TAG) { "SYNC: About to open remote folder $folder" }
 
             if (syncConfig.expungePolicy === ExpungePolicy.ON_POLL) {
-                logger.debug(tag = TAG) { "SYNC: Expunging folder $accountName:$folder" }
+                logger.debug(tag = TAG) { "SYNC: Expunging folder $accountId:$folder" }
                 if (!remoteFolder.isOpen || remoteFolder.mode != OpenMode.READ_WRITE) {
                     remoteFolder.open(OpenMode.READ_WRITE)
                 }
@@ -231,12 +231,12 @@ internal class ImapSync(
             backendFolder.setStatus(null)
 
             logger.debug(tag = TAG) {
-                "Done synchronizing folder $accountName:$folder @ ${Date()}"
+                "Done synchronizing folder $accountId:$folder @ ${Date()}"
             }
 
             listener.syncFinished(folder)
 
-            logger.info(tag = TAG) { "Done synchronizing folder $accountName:$folder" }
+            logger.info(tag = TAG) { "Done synchronizing folder $accountId:$folder" }
         } catch (e: AuthenticationFailedException) {
             listener.syncFailed(folderServerId = folder, message = "Authentication failure", exception = e)
         } catch (e: Exception) {
@@ -250,7 +250,7 @@ internal class ImapSync(
                     backendFolder.setLastChecked(System.currentTimeMillis())
                 } catch (e: Exception) {
                     logger.error(tag = TAG, throwable = e) {
-                        "Could not set last checked on folder $accountName:$folder"
+                        "Could not set last checked on folder $accountId:$folder"
                     }
                 }
             }
@@ -258,7 +258,7 @@ internal class ImapSync(
             listener.syncFailed(folderServerId = folder, message = rootMessage, exception = e)
 
             logger.error(tag = TAG) {
-                "Failed synchronizing folder $accountName:$folder @ ${Date()}"
+                "Failed synchronizing folder $accountId:$folder @ ${Date()}"
             }
         } finally {
             if (newHighestKnownUid > 0 && backendFolder != null) {
@@ -494,7 +494,7 @@ internal class ImapSync(
                     try {
                         if (message.isSet(Flag.DELETED)) {
                             logger.verbose(tag = TAG) {
-                                "Newly downloaded message $accountName:$folder:${message.uid} " +
+                                "Newly downloaded message $accountId:$folder:${message.uid} " +
                                     "was marked deleted on server, skipping"
                             }
 
@@ -558,7 +558,7 @@ internal class ImapSync(
                         val messageServerId = message.uid
                         logger.verbose(tag = TAG) {
                             "About to notify listeners that we got a new small message " +
-                                "$accountName:$folder:$messageServerId"
+                                "$accountId:$folder:$messageServerId"
                         }
 
                         // Update the listener with what we've found
@@ -614,7 +614,7 @@ internal class ImapSync(
 
             val messageServerId = message.uid
             logger.verbose(tag = TAG) {
-                "About to notify listeners that we got a new large message $accountName:$folder:$messageServerId"
+                "About to notify listeners that we got a new large message $accountId:$folder:$messageServerId"
             }
 
             // Update the listener with what we've found

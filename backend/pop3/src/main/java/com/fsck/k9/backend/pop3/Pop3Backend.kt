@@ -16,13 +16,13 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.mail.folder.api.FolderPathDelimiter
 
 class Pop3Backend(
-    accountName: String,
+    accountId: String,
     backendStorage: BackendStorage,
     private val pop3Store: Pop3Store,
     private val smtpTransport: SmtpTransport,
     logger: Logger,
 ) : Backend {
-    private val pop3Sync: Pop3Sync = Pop3Sync(accountName, backendStorage, remoteStore = pop3Store, logger)
+    private val pop3Sync: Pop3Sync = Pop3Sync(accountId, backendStorage, remoteStore = pop3Store, logger)
     private val commandRefreshFolderList = CommandRefreshFolderList(backendStorage)
     private val commandSetFlag = CommandSetFlag(pop3Store)
     private val commandDownloadMessage = CommandDownloadMessage(backendStorage, pop3Store)

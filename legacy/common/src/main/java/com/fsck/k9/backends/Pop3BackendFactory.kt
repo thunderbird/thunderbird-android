@@ -25,12 +25,10 @@ class DefaultPop3BackendFactory(
     override fun createBackend(accountId: AccountId): Backend {
         val account = accountManager.findById(accountId)
             ?: error("Account not found: $accountId")
-        // TODO: should we pass the account name or userId here?
-        val accountName = account.profile.name
         val backendStorage = backendStorageFactory.createBackendStorage(accountId)
         val pop3Store = createPop3Store(account)
         val smtpTransport = createSmtpTransport(account)
-        return Pop3Backend(accountName, backendStorage, pop3Store, smtpTransport, logger)
+        return Pop3Backend(accountId.toString(), backendStorage, pop3Store, smtpTransport, logger)
     }
 
     private fun createPop3Store(account: LegacyAccount): Pop3Store {

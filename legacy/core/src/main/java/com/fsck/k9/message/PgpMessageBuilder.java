@@ -254,11 +254,15 @@ public class PgpMessageBuilder extends MessageBuilder {
         return recipientAddresses.toArray(new String[recipientAddresses.size()]);
     }
 
-    private void addAutocryptGossipHeadersToPart(MimeBodyPart bodyPart, String[] addresses) {
-        for (String address : addresses) {
+    @VisibleForTesting
+    void addAutocryptGossipHeadersToPart(MimeBodyPart bodyPart, String[] addresses) {
+        for (int index = 0; index < addresses.length; index++) {
+            String address = addresses[index];
             byte[] keyMaterial = autocryptOpenPgpApiInteractor.getKeyMaterialForUserId(openPgpApi, address);
             if (keyMaterial == null) {
-                logger.error(TAG, null, () -> "Failed fetching gossip key material for address " + address);
+                int recipientPosition = index + 1;
+                logger.error(TAG, null, () -> "Failed fetching gossip key material for recipient " +
+                        recipientPosition + " of " + addresses.length);
                 continue;
             }
             autocryptOperations.addAutocryptGossipHeaderToPart(bodyPart, keyMaterial, address);

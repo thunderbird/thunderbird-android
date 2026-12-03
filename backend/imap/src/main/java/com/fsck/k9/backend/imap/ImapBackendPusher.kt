@@ -31,7 +31,7 @@ internal class ImapBackendPusher(
     private val idleRefreshManager: IdleRefreshManager,
     private val pushConfigProvider: ImapPushConfigProvider,
     private val callback: BackendPusherCallback,
-    private val accountName: String,
+    private val accountId: String,
     private val logger: Logger,
     backgroundDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : BackendPusher, ImapPusherCallback {
@@ -179,7 +179,7 @@ internal class ImapBackendPusher(
             powerManager = powerManager,
             idleRefreshManager = idleRefreshManager,
             callback = this,
-            accountName = accountName,
+            accountId = accountId,
             folderServerId = folderServerId,
             idleRefreshTimeoutProvider = idleRefreshTimeoutProvider,
             logger = logger,

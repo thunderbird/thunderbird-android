@@ -19,7 +19,7 @@ class ImapFolderPusher(
     private val powerManager: PowerManager,
     private val idleRefreshManager: IdleRefreshManager,
     private val callback: ImapPusherCallback,
-    private val accountName: String,
+    private val accountId: String,
     private val folderServerId: String,
     private val idleRefreshTimeoutProvider: IdleRefreshTimeoutProvider,
     private val logger: Logger,
@@ -31,32 +31,32 @@ class ImapFolderPusher(
     private var stopPushing = false
 
     fun start() {
-        logger.verbose(tag = TAG) { "Starting ImapFolderPusher for $accountName / $folderServerId" }
+        logger.verbose(tag = TAG) { "Starting ImapFolderPusher for $accountId / $folderServerId" }
 
-        thread(name = "ImapFolderPusher-$accountName-$folderServerId") {
-            logger.verbose(tag = TAG) { "Starting ImapFolderPusher thread for $accountName / $folderServerId" }
+        thread(name = "ImapFolderPusher-$accountId-$folderServerId") {
+            logger.verbose(tag = TAG) { "Starting ImapFolderPusher thread for $accountId / $folderServerId" }
 
             runPushLoop()
 
-            logger.verbose(tag = TAG) { "Exiting ImapFolderPusher thread for $accountName / $folderServerId" }
+            logger.verbose(tag = TAG) { "Exiting ImapFolderPusher thread for $accountId / $folderServerId" }
         }
     }
 
     fun refresh() {
-        logger.verbose(tag = TAG) { "Refreshing ImapFolderPusher for $accountName / $folderServerId" }
+        logger.verbose(tag = TAG) { "Refreshing ImapFolderPusher for $accountId / $folderServerId" }
 
         folderIdler?.refresh()
     }
 
     fun stop() {
-        logger.verbose(tag = TAG) { "Stopping ImapFolderPusher for $accountName / $folderServerId" }
+        logger.verbose(tag = TAG) { "Stopping ImapFolderPusher for $accountId / $folderServerId" }
 
         stopPushing = true
         folderIdler?.stop()
     }
 
     private fun runPushLoop() {
-        val wakeLock = powerManager.newWakeLock("ImapFolderPusher-$accountName-$folderServerId")
+        val wakeLock = powerManager.newWakeLock("ImapFolderPusher-$accountId-$folderServerId")
         wakeLock.acquire()
 
         performInitialSync()
