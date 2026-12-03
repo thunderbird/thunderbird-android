@@ -91,15 +91,19 @@ android {
         val minify = providers.gradleProperty("minify")
             .map(String::toBoolean)
             .orElse(true)
+        val proguardRules = isolated.rootProject.projectDirectory
+            .file("config/proguard/proguard-rules.pro").asFile
         release {
             signingConfig = signingConfigs.getByType(SigningType.K9_RELEASE)
 
             isMinifyEnabled = minify.get()
             isShrinkResources = minify.get()
 
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+            setProguardFiles(
+                listOf(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    proguardRules,
+                ),
             )
         }
 
