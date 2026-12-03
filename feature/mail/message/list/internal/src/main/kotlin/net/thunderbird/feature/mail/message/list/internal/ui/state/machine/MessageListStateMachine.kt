@@ -64,24 +64,4 @@ class MessageListStateMachine(
         selectingMessagesState(dispatch, dispatchUiEffect)
         searchingMessagesState()
     },
-) : StateMachine<MessageListState, MessageListEvent> by stateMachine {
-    class Factory(
-        private val logger: Logger,
-        private val clock: Clock,
-        private val debuggingSettingsPreferenceManager: DebuggingSettingsPreferenceManager,
-    ) {
-        fun create(
-            scope: CoroutineScope,
-            dispatch: (MessageListEvent) -> Unit,
-            dispatchUiEffect: (MessageListEffect) -> Unit,
-        ): MessageListStateMachine =
-            MessageListStateMachine(
-                logger = logger,
-                clock = clock,
-                scope = scope,
-                dispatch = dispatch,
-                dispatchUiEffect = dispatchUiEffect,
-                debuggingSettingsPreferenceManager = debuggingSettingsPreferenceManager,
-            )
-    }
-}
+) : StateMachine<MessageListState, MessageListEvent> by stateMachine

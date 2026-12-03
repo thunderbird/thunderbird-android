@@ -14,7 +14,7 @@ import net.thunderbird.feature.mail.message.list.internal.ui.MessageListScreenRe
 import net.thunderbird.feature.mail.message.list.internal.ui.MessageListViewModel
 import net.thunderbird.feature.mail.message.list.internal.ui.dialog.DefaultSetupArchiveFolderDialogFragmentFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.dialog.SetupArchiveFolderDialogViewModel
-import net.thunderbird.feature.mail.message.list.internal.ui.state.machine.MessageListStateMachine
+import net.thunderbird.feature.mail.message.list.internal.ui.state.machine.MessageListStateMachineFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.messageListSideEffectsDiModule
 import net.thunderbird.feature.mail.message.list.ui.MessageListContract
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogContract
@@ -71,7 +71,11 @@ val featureMailMessageListDiModule = module {
         )
     }
     factory {
-        MessageListStateMachine.Factory(logger = get(), clock = get(), debuggingSettingsPreferenceManager = get())
+        MessageListStateMachineFactory(
+            logger = get(),
+            clock = get(),
+            debuggingSettingsPreferenceManager = get(),
+        )
     }
     viewModel<MessageListContract.ViewModel> { parameters ->
         MessageListViewModel(
