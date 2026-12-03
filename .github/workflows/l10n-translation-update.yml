@@ -91,10 +91,11 @@ jobs:
 
           l10n_revision="$(git -C "$L10N_ROOT" rev-parse HEAD)"
           previous_l10n_revision="$(
-            git log \
+            git log -1 \
+              --regexp-ignore-case \
+              --grep="^${L10N_REVISION_TRAILER}:" \
               --format="%(trailers:key=${L10N_REVISION_TRAILER},valueonly)" \
-              "origin/$BASE_BRANCH" \
-              | sed -n '/./{p;q;}'
+              "origin/$BASE_BRANCH"
           )"
           previous_l10n_revision="${previous_l10n_revision:-$L10N_BASE_REVISION}"
 
