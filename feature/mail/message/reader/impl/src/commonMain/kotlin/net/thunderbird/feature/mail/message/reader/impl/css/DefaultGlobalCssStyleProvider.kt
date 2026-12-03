@@ -72,10 +72,4 @@ internal class LegacyGlobalCssStyleProvider(useDarkMode: Boolean) : GlobalCssSty
     } else {
         ""
     }
-
-    internal class Factory : GlobalCssStyleProvider.Factory {
-        override fun create(htmlSettings: HtmlSettings): CssStyleProvider = LegacyGlobalCssStyleProvider(
-            useDarkMode = htmlSettings.useDarkMode,
-        )
-    }
 }
