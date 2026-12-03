@@ -1,4 +1,4 @@
-package net.thunderbird.feature.navigation.drawer.dropdown.ui
+package net.thunderbird.feature.navigation.drawer.dropdown.ui.fake
 
 import app.k9mail.core.ui.compose.testing.BaseFakeViewModel
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Effect
