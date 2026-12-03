@@ -10,7 +10,7 @@ import net.thunderbird.feature.notification.api.ui.action.NotificationAction
 import net.thunderbird.feature.notification.api.ui.icon.NotificationIcon
 import net.thunderbird.feature.notification.api.ui.style.InAppNotificationStyle
 
-data class FakeInAppOnlyNotification(
+data class FakeInAppNotification(
     override val accountId: AccountId? = null,
     override val title: String = "fake title",
     override val contentText: String? = "fake content",

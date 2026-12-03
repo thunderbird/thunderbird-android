@@ -33,7 +33,7 @@ import net.thunderbird.feature.notification.api.receiver.NotificationNotifier
 import net.thunderbird.feature.notification.api.ui.icon.NotificationIcon
 import net.thunderbird.feature.notification.impl.command.DismissInAppNotificationCommand
 import net.thunderbird.feature.notification.impl.command.DismissSystemNotificationCommand
-import net.thunderbird.feature.notification.testing.fake.FakeInAppOnlyNotification
+import net.thunderbird.feature.notification.testing.fake.FakeInAppNotification
 import net.thunderbird.feature.notification.testing.fake.FakeNotification
 import net.thunderbird.feature.notification.testing.fake.FakeNotificationRegistry
 import net.thunderbird.feature.notification.testing.fake.FakeSystemOnlyNotification
@@ -102,7 +102,7 @@ class DefaultNotificationDismisserTest {
                 systemNotificationNotifier = systemNotifier,
                 inAppNotificationNotifier = inAppNotifier,
             )
-            val notification: InAppNotification = FakeInAppOnlyNotification()
+            val notification: InAppNotification = FakeInAppNotification()
             registry.register(notification)
 
             // Act

@@ -33,7 +33,7 @@ import net.thunderbird.feature.notification.api.ui.action.NotificationAction
 import net.thunderbird.feature.notification.api.ui.host.rememberInAppNotificationHostStateHolder
 import net.thunderbird.feature.notification.api.ui.style.inAppNotificationStyle
 import net.thunderbird.feature.notification.api.ui.util.printSemanticTree
-import net.thunderbird.feature.notification.testing.fake.FakeInAppOnlyNotification
+import net.thunderbird.feature.notification.testing.fake.FakeInAppNotification
 import net.thunderbird.feature.notification.testing.fake.ui.action.createFakeNotificationAction
 
 private const val BUTTON_NOTIFICATION_TEST_TAG = "button_notification_test_tag"
@@ -353,7 +353,7 @@ class BannerGlobalNotificationHostTest : ComposeTest() {
 
     @Composable
     private fun TestSubject(
-        notification: FakeInAppOnlyNotification,
+        notification: FakeInAppNotification,
         onActionClick: (NotificationAction) -> Unit,
         modifier: Modifier = Modifier,
     ) {
@@ -377,7 +377,7 @@ class BannerGlobalNotificationHostTest : ComposeTest() {
         contentText: String,
         severity: NotificationSeverity,
         action: NotificationAction? = null,
-    ) = FakeInAppOnlyNotification(
+    ) = FakeInAppNotification(
         title = title,
         contentText = contentText,
         severity = severity,
