@@ -2,7 +2,7 @@ package net.thunderbird.core.file
 
 import com.eygraber.uri.Uri
 
-class FakeMimeTypeProvider(
+class FakeAndroidMimeTypeProvider(
     private val mimeTypeMap: Map<Uri, String?> = emptyMap(),
 ) : AndroidMimeTypeProvider {
 
