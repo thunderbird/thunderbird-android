@@ -6,6 +6,7 @@ import kotlin.test.Test
 import net.thunderbird.core.common.mail.html.HtmlSettings
 import net.thunderbird.feature.mail.message.reader.api.css.CssClassNameProvider
 import net.thunderbird.feature.mail.message.reader.api.css.CssVariableNameProvider
+import net.thunderbird.feature.mail.message.reader.impl.css.factories.DefaultGlobalCssStyleProviderFactory
 
 class DefaultGlobalCssStyleProviderTest {
 
@@ -47,8 +48,8 @@ class DefaultGlobalCssStyleProviderTest {
         assertThat(style).contains("white-space: pre-wrap")
     }
 
-    private fun createTestSubject(): DefaultGlobalCssStyleProvider.Factory {
-        return DefaultGlobalCssStyleProvider.Factory(
+    private fun createTestSubject(): DefaultGlobalCssStyleProviderFactory {
+        return DefaultGlobalCssStyleProviderFactory(
             cssClassNameProvider = FakeCssClassNameProvider,
             cssVariableNameProvider = FakeCssVariableNameProvider,
         )

@@ -7,8 +7,7 @@ import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDia
 private const val TAG = "SetupArchiveFolderDialogFragmentFactory"
 const val ACCOUNT_UUID_ARG = "SetupArchiveFolderDialogFragmentFactory_accountUuid"
 
-internal class DefaultSetupArchiveFolderDialogFragmentFactory: SetupArchiveFolderDialogFragmentFactory {
-
+internal class DefaultSetupArchiveFolderDialogFragmentFactory : SetupArchiveFolderDialogFragmentFactory {
 
     override fun show(accountUuid: String, fragmentManager: FragmentManager) {
         SetupArchiveFolderDialogFragment()
