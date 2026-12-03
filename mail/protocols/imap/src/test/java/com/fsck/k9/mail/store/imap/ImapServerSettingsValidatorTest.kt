@@ -14,8 +14,8 @@ import com.fsck.k9.mail.oauth.AuthStateStorage
 import com.fsck.k9.mail.oauth.OAuth2TokenProvider
 import com.fsck.k9.mail.server.ServerSettingsValidationResult
 import com.fsck.k9.mail.store.imap.mockserver.MockImapServer
-import com.fsck.k9.mail.testing.security.fake.FakeTrustManager
 import com.fsck.k9.mail.testing.security.SimpleTrustedSocketFactory
+import com.fsck.k9.mail.testing.security.fake.FakeTrustManager
 import java.net.UnknownHostException
 import kotlin.test.Test
 
