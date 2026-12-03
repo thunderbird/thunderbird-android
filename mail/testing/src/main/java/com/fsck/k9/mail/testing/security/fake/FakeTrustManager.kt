@@ -1,4 +1,4 @@
-package com.fsck.k9.mail.testing.security
+package com.fsck.k9.mail.testing.security.fake
 
 import com.fsck.k9.mail.CertificateChainException
 import java.security.cert.X509Certificate
