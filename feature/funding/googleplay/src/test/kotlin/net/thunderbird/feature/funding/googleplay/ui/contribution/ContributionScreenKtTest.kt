@@ -10,6 +10,7 @@ import assertk.assertions.isEqualTo
 import kotlin.test.Test
 import kotlinx.coroutines.test.runTest
 import net.thunderbird.feature.funding.googleplay.ui.contribution.ContributionContract.State
+import net.thunderbird.feature.funding.googleplay.ui.contribution.fake.FakeContributionViewModel
 
 internal class ContributionScreenKtTest : ComposeTest() {
 

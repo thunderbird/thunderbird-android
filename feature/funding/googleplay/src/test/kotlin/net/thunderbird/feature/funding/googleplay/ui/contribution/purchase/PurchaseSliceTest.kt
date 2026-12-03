@@ -12,7 +12,7 @@ import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.feature.funding.googleplay.domain.FundingDomainContract.ContributionError
 import net.thunderbird.feature.funding.googleplay.domain.FundingDomainContract.UseCase
-import net.thunderbird.feature.funding.googleplay.ui.contribution.FakeContributionRepository
+import net.thunderbird.feature.funding.googleplay.ui.contribution.fake.FakeContributionRepository
 import net.thunderbird.feature.funding.googleplay.ui.contribution.FakeData
 import net.thunderbird.feature.funding.googleplay.ui.contribution.purchase.PurchaseSliceContract.Effect
 import net.thunderbird.feature.funding.googleplay.ui.contribution.purchase.PurchaseSliceContract.Event

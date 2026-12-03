@@ -1,4 +1,4 @@
-package net.thunderbird.feature.funding.googleplay.ui.contribution
+package net.thunderbird.feature.funding.googleplay.ui.contribution.fake
 
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf

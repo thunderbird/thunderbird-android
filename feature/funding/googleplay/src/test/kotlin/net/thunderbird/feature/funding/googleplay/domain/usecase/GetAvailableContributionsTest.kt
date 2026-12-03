@@ -14,7 +14,7 @@ import net.thunderbird.feature.funding.googleplay.domain.entity.ContributionId
 import net.thunderbird.feature.funding.googleplay.domain.entity.ContributionPreselection
 import net.thunderbird.feature.funding.googleplay.domain.entity.OneTimeContribution
 import net.thunderbird.feature.funding.googleplay.domain.entity.RecurringContribution
-import net.thunderbird.feature.funding.googleplay.ui.contribution.FakeContributionRepository
+import net.thunderbird.feature.funding.googleplay.ui.contribution.fake.FakeContributionRepository
 import org.junit.Test
 
 class GetAvailableContributionsTest {

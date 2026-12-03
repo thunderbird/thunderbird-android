@@ -18,7 +18,7 @@ import kotlinx.datetime.toLocalDateTime
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.testing.TestClock
 import net.thunderbird.feature.funding.googleplay.domain.FundingDomainContract.ContributionError
-import net.thunderbird.feature.funding.googleplay.ui.contribution.FakeContributionRepository
+import net.thunderbird.feature.funding.googleplay.ui.contribution.fake.FakeContributionRepository
 import net.thunderbird.feature.funding.googleplay.ui.contribution.FakeData
 
 internal class GetLatestPurchasedContributionTest {
