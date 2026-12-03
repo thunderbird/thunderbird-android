@@ -85,7 +85,7 @@ class DefaultFeatureFlagCatalogJsonParserTest {
 
         // Assert
         assertThat(catalog.overrides.thunderbird).isInstanceOf<FakeThunderbirdOverrides>()
-        assertThat(catalog.overrides.k9).isInstanceOf<FakeK9Overrides>()
+        assertThat(catalog.overrides.k9).isInstanceOf<FakeK9AppVariantOverrides>()
         assertThat(catalog.overrides.thunderbird).key("debug").containsOnly("thunderbird_only_flag" to true)
         assertThat(catalog.overrides.k9).key("debug").containsOnly("k9_only_flag" to true)
     }
@@ -244,7 +244,7 @@ private fun createTestSubject(): DefaultFeatureFlagCatalogJsonParser = DefaultFe
             contextual(
                 kClass = FlagRegistryOverride::class,
                 serializer = FlagRegistryOverrideSerializer(
-                    k9Factory = { wrapper -> FakeK9Overrides(wrapper) },
+                    k9Factory = { wrapper -> FakeK9AppVariantOverrides(wrapper) },
                     thunderbirdFactory = { wrapper -> FakeThunderbirdOverrides(wrapper) },
                 ),
             )
@@ -258,6 +258,6 @@ private fun createTestSubject(): DefaultFeatureFlagCatalogJsonParser = DefaultFe
  * Distinct per-application fakes so the assertions can tell which factory the serializer handed each override
  * section to.
  */
-private class FakeK9Overrides(wrapper: AppVariantOverridesRawType) : BaseAppVariantOverrides(wrapper)
+private class FakeK9AppVariantOverrides(wrapper: AppVariantOverridesRawType) : BaseAppVariantOverrides(wrapper)
 
 private class FakeThunderbirdOverrides(wrapper: AppVariantOverridesRawType) : BaseAppVariantOverrides(wrapper)
