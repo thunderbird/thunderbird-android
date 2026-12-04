@@ -37,7 +37,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-01173ddb.js";
+            window.path_to_searchindex_js = "../searchindex-6f72e55f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-57d6db35.js"></script>
@@ -684,6 +684,8 @@ sync-debug logger remains independent, with its file sink attached only when syn
 console output writes directly to logcat.</li>
 <li><strong>Export logs</strong> copies the Android logcat buffer to a user-selected file. <strong>Export Sync logs</strong> exports the app’s
 sync-debug file sink. They do not necessarily contain the same entries.</li>
+<li>IMAP and POP3 sync and push diagnostics identify an account by its <code>AccountId</code> instead of its name. Users can find
+the ID in the account’s <strong>General Settings</strong> screen, so these log entries can be matched to an account.</li>
 </ul>
 </li>
 <li>🔄 <strong>Logger vs. Sink</strong>:

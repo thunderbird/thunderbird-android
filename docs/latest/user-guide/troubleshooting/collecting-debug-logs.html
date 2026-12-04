@@ -37,7 +37,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-01173ddb.js";
+            window.path_to_searchindex_js = "../../searchindex-6f72e55f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-57d6db35.js"></script>
@@ -286,6 +286,10 @@ placeholders like <code>redacted-pii</code>.</li>
 <li><strong>Server Hostnames/IPs</strong>: If you’re concerned about privacy, replace with <code>redacted-mail-server</code>.</li>
 <li><strong>OAuth Tokens</strong>: Look for lines containing <code>oauth=</code>, <code>token=</code>, <code>refreshToken</code> or <code>access_token</code>. Replace with <code>redacted-oauth-token</code>.</li>
 </ul>
+<p>Sync and push log entries identify accounts by an <strong>account ID</strong>, a random value such as
+<code>3f2c8a1e-5b7d-4c9a-9e21-6d0f4b8a7c35</code>, instead of the account name. The account ID doesn’t contain your name or email
+address, and it helps us match log entries to the account that has the problem. It stays the same for an account,
+though, so logs and reports that include it can be linked to each other. Whether to keep or redact it is up to you.</p>
 <h3 id="how-to-quickly-search-logs"><a class="header" href="#how-to-quickly-search-logs">How to Quickly Search Logs</a></h3>
 <ul>
 <li>
@@ -304,6 +308,8 @@ placeholders like <code>redacted-pii</code>.</li>
 <ul>
 <li>Thunderbird for Android <strong>version number</strong> (see <a href="find-your-app-version.html">Find out version number</a>).</li>
 <li>A clear description of the problem and ideally steps to reproduce it.</li>
+<li>If the problem affects a specific account, its <strong>account ID</strong>. You can find it in the account’s settings under
+<strong>General Settings</strong> → <strong>Account ID</strong>.</li>
 <li>The collected log file as an <strong>attachment</strong>.</li>
 <li>Any relevant <strong>screenshots</strong> or <strong>screen recordings</strong>.</li>
 </ul>
@@ -315,7 +321,7 @@ placeholders like <code>redacted-pii</code>.</li>
 adb start-server
 </code></pre>
 <p>On <em>Windows</em>, install OEM USB drivers if your device isn’t detected.</p>
-<footer id="last-change">Last change: <time datetime="2026-12-02">2026-12-02</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/0af2618">0af2618</a></footer>
+<footer id="last-change">Last change: <time datetime="2026-12-04">2026-12-04</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/24f8bca">24f8bca</a></footer>
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
