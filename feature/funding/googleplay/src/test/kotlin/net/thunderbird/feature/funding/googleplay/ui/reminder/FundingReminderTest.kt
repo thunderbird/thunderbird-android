@@ -479,6 +479,6 @@ class FundingReminderTest {
         const val REMINDER_COUNTER_THIRD_SHOWN = 3
         const val REMINDER_COUNTER_MAX = REMINDER_COUNTER_THIRD_SHOWN
 
-        const val FUNDING_REMINDER_DELAY_MILLIS = 3 * 24 * 60 * 60 * 1000L
+        const val FUNDING_REMINDER_DELAY_MILLIS = 2 * 24 * 60 * 60 * 1000L
     }
 }
