@@ -29,7 +29,7 @@ class ValidateAccountNameTest {
     }
 
     @Test
-    fun `should fail when account name is blank`() {
+    fun `should fail when account name is whitespace-only`() {
         val result = testSubject.execute(" ")
 
         assertThat(result).isInstanceOf<Outcome.Failure<ValidationError>>()
