@@ -27,7 +27,6 @@ import net.thunderbird.feature.account.settings.impl.domain.AccountSettingsDomai
 import net.thunderbird.feature.account.settings.impl.domain.AccountSettingsDomainContract.UpdateGeneralSettingCommand
 import net.thunderbird.feature.account.settings.impl.ui.general.GeneralSettingsContract.Effect
 import net.thunderbird.feature.account.settings.impl.ui.general.GeneralSettingsContract.State
-import net.thunderbird.legacy.logging.Log
 
 class GeneralSettingsViewModelTest {
 
@@ -36,7 +35,6 @@ class GeneralSettingsViewModelTest {
     @BeforeTest
     fun setUp() {
         mainDispatcher.setUp()
-        Log.logger = TestLogger()
     }
 
     @AfterTest
@@ -144,6 +142,19 @@ class GeneralSettingsViewModelTest {
         generalSettingsRobot(accountId, initialState) {
             selectAvatarImage()
             verifyOpenAvatarImagePicker()
+        }
+    }
+
+    @Test
+    fun `should emit CopyAccountId when account ID clicked`() = runMviTest {
+        val accountId = AccountIdFactory.create()
+        val initialState = State(
+            subtitle = "Subtitle",
+        )
+
+        generalSettingsRobot(accountId, initialState) {
+            clickAccountId()
+            verifyCopyAccountId(accountId.toString())
         }
     }
 
@@ -279,6 +290,14 @@ private class GeneralSettingsRobot(
 
     suspend fun verifyOpenAvatarImagePicker() {
         assertThat(turbines.awaitEffectItem()).isEqualTo(Effect.OpenAvatarImagePicker)
+    }
+
+    fun clickAccountId() {
+        viewModel.event(GeneralSettingsContract.Event.OnAccountIdClick)
+    }
+
+    suspend fun verifyCopyAccountId(expected: String) {
+        assertThat(turbines.awaitEffectItem()).isEqualTo(Effect.CopyAccountId(expected))
     }
 
     suspend fun verifyLastCommand(expected: UpdateGeneralSettingCommand) {

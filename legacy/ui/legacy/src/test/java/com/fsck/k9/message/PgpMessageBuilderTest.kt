@@ -800,6 +800,7 @@ class PgpMessageBuilderTest : K9RobolectricTest() {
                 autocryptOpenPgpApiInteractor,
                 resourceProvider,
                 fakeGeneralSettingsManager,
+                TestLogger(),
             ) { error("HTML signature sanitizer called unexpectedly") }
             builder.setOpenPgpApi(openPgpApi)
 

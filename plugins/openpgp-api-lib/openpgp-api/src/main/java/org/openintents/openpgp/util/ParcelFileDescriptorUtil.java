@@ -28,7 +28,7 @@ import android.os.ParcelFileDescriptor.AutoCloseInputStream;
 import android.system.ErrnoException;
 import android.system.OsConstants;
 
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 import org.openintents.openpgp.util.OpenPgpApi.OpenPgpDataSink;
 import org.openintents.openpgp.util.OpenPgpApi.OpenPgpDataSource;
 
@@ -37,22 +37,22 @@ public class ParcelFileDescriptorUtil {
 
     private static final String TAG = "ParcelFileDescriptorUtil";
 
-    public static ParcelFileDescriptor pipeFrom(InputStream inputStream)
+    public static ParcelFileDescriptor pipeFrom(InputStream inputStream, Logger logger)
             throws IOException {
         ParcelFileDescriptor[] pipe = ParcelFileDescriptor.createPipe();
         ParcelFileDescriptor readSide = pipe[0];
         ParcelFileDescriptor writeSide = pipe[1];
 
-        new TransferThread(inputStream, new ParcelFileDescriptor.AutoCloseOutputStream(writeSide))
+        new TransferThread(inputStream, new ParcelFileDescriptor.AutoCloseOutputStream(writeSide), logger)
                 .start();
 
         return readSide;
     }
 
-    public static TransferThread pipeTo(OutputStream outputStream, ParcelFileDescriptor output) {
+    public static TransferThread pipeTo(OutputStream outputStream, ParcelFileDescriptor output, Logger logger) {
 
         AutoCloseInputStream InputStream = new AutoCloseInputStream(output);
-        TransferThread t = new TransferThread(InputStream, outputStream);
+        TransferThread t = new TransferThread(InputStream, outputStream, logger);
 
         t.start();
         return t;
@@ -61,11 +61,13 @@ public class ParcelFileDescriptorUtil {
     static class TransferThread extends Thread {
         final InputStream mIn;
         final OutputStream mOut;
+        final Logger logger;
 
-        TransferThread(InputStream in, OutputStream out) {
+        TransferThread(InputStream in, OutputStream out, Logger logger) {
             super("IPC Transfer Thread");
             mIn = in;
             mOut = out;
+            this.logger = logger;
             setDaemon(true);
         }
 
@@ -79,7 +81,7 @@ public class ParcelFileDescriptorUtil {
                     mOut.write(buf, 0, len);
                 }
             } catch (IOException e) {
-                Log.e(TAG, e, "IOException when writing to out");
+                logger.error(TAG, e, () -> "IOException when writing to out");
             } finally {
                 try {
                     mIn.close();
@@ -94,9 +96,9 @@ public class ParcelFileDescriptorUtil {
     }
 
     public static <T> DataSinkTransferThread<T> asyncPipeToDataSink(
-            OpenPgpDataSink<T> dataSink, ParcelFileDescriptor output) {
+            OpenPgpDataSink<T> dataSink, ParcelFileDescriptor output, Logger logger) {
         InputStream inputStream = new BufferedInputStream(new AutoCloseInputStream(output));
-        DataSinkTransferThread<T> dataSinkTransferThread = new DataSinkTransferThread<>(dataSink, inputStream);
+        DataSinkTransferThread<T> dataSinkTransferThread = new DataSinkTransferThread<>(dataSink, inputStream, logger);
         dataSinkTransferThread.start();
         return dataSinkTransferThread;
     }
@@ -104,11 +106,13 @@ public class ParcelFileDescriptorUtil {
     static class DataSourceTransferThread extends Thread {
         final OpenPgpDataSource dataSource;
         final OutputStream outputStream;
+        final Logger logger;
 
-        DataSourceTransferThread(OpenPgpDataSource dataSource, OutputStream outputStream) {
+        DataSourceTransferThread(OpenPgpDataSource dataSource, OutputStream outputStream, Logger logger) {
             super("IPC Transfer Thread (TO service)");
             this.dataSource = dataSource;
             this.outputStream = outputStream;
+            this.logger = logger;
             setDaemon(true);
         }
 
@@ -118,11 +122,11 @@ public class ParcelFileDescriptorUtil {
                 dataSource.writeTo(outputStream);
             } catch (IOException e) {
                 if (dataSource.isCancelled()) {
-                    Log.d(TAG, "Stopped writing because operation was cancelled.");
+                    logger.debug(TAG, null, () -> "Stopped writing because operation was cancelled.");
                 } else if (isIOExceptionCausedByEPIPE(e)) {
-                    Log.d(TAG, "Stopped writing due to broken pipe (other end closed pipe?)");
+                    logger.debug(TAG, null, () -> "Stopped writing due to broken pipe (other end closed pipe?)");
                 } else {
-                    Log.e(TAG, e, "IOException when writing to out");
+                    logger.error(TAG, e, () -> "IOException when writing to out");
                 }
             } finally {
                 try {
@@ -141,12 +145,14 @@ public class ParcelFileDescriptorUtil {
     static class DataSinkTransferThread<T> extends Thread {
         final OpenPgpDataSink<T> dataSink;
         final InputStream inputStream;
+        final Logger logger;
         T sinkResult;
 
-        DataSinkTransferThread(OpenPgpDataSink<T> dataSink, InputStream inputStream) {
+        DataSinkTransferThread(OpenPgpDataSink<T> dataSink, InputStream inputStream, Logger logger) {
             super("IPC Transfer Thread (FROM service)");
             this.dataSink = dataSink;
             this.inputStream = inputStream;
+            this.logger = logger;
             setDaemon(true);
         }
 
@@ -156,9 +162,9 @@ public class ParcelFileDescriptorUtil {
                 sinkResult = dataSink.processData(inputStream);
             } catch (IOException e) {
                 if (isIOExceptionCausedByEPIPE(e)) {
-                    Log.e(TAG, "Stopped read due to broken pipe (other end closed pipe?)");
+                    logger.error(TAG, null, () -> "Stopped read due to broken pipe (other end closed pipe?)");
                 } else {
-                    Log.e(TAG, e, "IOException while reading from in");
+                    logger.error(TAG, e, () -> "IOException while reading from in");
                 }
                 sinkResult = null;
             } finally {

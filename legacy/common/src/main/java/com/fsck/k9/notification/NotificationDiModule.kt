@@ -1,5 +1,6 @@
 package com.fsck.k9.notification
 
+import net.thunderbird.components.core.logging.Logger
 import org.koin.dsl.module
 
 internal val notificationDiModule = module {
@@ -17,6 +18,7 @@ internal val notificationDiModule = module {
             contactRepository = get(),
             generalSettingsManager = get(),
             accountManager = get(),
+            logger = get(),
         )
     }
 }

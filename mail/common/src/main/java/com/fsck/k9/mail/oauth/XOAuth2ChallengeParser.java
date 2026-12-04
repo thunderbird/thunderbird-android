@@ -8,7 +8,7 @@ import com.fsck.k9.mail.filter.Base64;
 import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.JsonDataException;
 import com.squareup.moshi.Moshi;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 /**
@@ -21,11 +21,11 @@ public class XOAuth2ChallengeParser {
     public static final String BAD_RESPONSE = "400";
 
 
-    public static boolean shouldRetry(String response, String host) {
+    public static boolean shouldRetry(String response, String host, Logger logger) {
         String decodedResponse = Base64.decode(response);
 
         if (K9MailLib.isDebug()) {
-            Log.v(TAG, "Challenge response: %s", decodedResponse);
+            logger.verbose(TAG, null, () -> "Challenge response: " + decodedResponse);
         }
 
         try {
@@ -37,7 +37,7 @@ public class XOAuth2ChallengeParser {
                 return false;
             }
         } catch (IOException | JsonDataException e) {
-            Log.e(TAG, e, "Error decoding JSON response from: %s. Response was: %s", host, decodedResponse);
+            logger.error(TAG, e, () -> "Error decoding JSON response from: " + host + ". Response was: " + decodedResponse);
         }
 
         return true;

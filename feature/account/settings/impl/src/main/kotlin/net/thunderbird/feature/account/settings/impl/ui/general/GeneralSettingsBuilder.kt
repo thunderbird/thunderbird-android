@@ -30,6 +30,7 @@ import net.thunderbird.feature.account.storage.profile.AvatarDto
 /**
  * Builds the General Settings from [State].
  */
+@Suppress("TooManyFunctions")
 internal class GeneralSettingsBuilder(
     private val resources: StringsResourceManager,
     private val accountColors: ImmutableList<Int>,
@@ -82,6 +83,7 @@ internal class GeneralSettingsBuilder(
         settings += color(color = state.color.value ?: 0)
 
         settings += manageFolderVisibilityAndSort(onEvent)
+        settings += accountId(accountId, onEvent)
 
         return settings.toImmutableList()
     }
@@ -268,6 +270,14 @@ internal class GeneralSettingsBuilder(
             onClick = {
                 onEvent(Event.OnManageFoldersSelected)
             },
+        )
+
+    private fun accountId(accountId: AccountId, onEvent: (Event) -> Unit): Setting =
+        SettingValue.ActionText(
+            id = GeneralSettingId.ACCOUNT_ID,
+            title = { resources.stringResource(R.string.account_settings_general_account_id_title) },
+            value = accountId.toString(),
+            onClick = { onEvent(Event.OnAccountIdClick) },
         )
 
     private companion object {

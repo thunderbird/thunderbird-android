@@ -4,11 +4,14 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.pm.PackageManager
 import java.util.concurrent.CopyOnWriteArraySet
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 
 private const val TAG = "SystemLocaleManager"
 
-class SystemLocaleManager(context: Context) {
+class SystemLocaleManager(
+    context: Context,
+    private val logger: Logger,
+) {
     private val packageManager = context.packageManager
     private val componentName = ComponentName(context, LocaleBroadcastReceiver::class.java)
 
@@ -39,7 +42,7 @@ class SystemLocaleManager(context: Context) {
     }
 
     private fun enableReceiver() {
-        Log.v(TAG, "Enable LocaleBroadcastReceiver")
+        logger.verbose(tag = TAG) { "Enable LocaleBroadcastReceiver" }
         try {
             packageManager.setComponentEnabledSetting(
                 componentName,
@@ -47,12 +50,12 @@ class SystemLocaleManager(context: Context) {
                 PackageManager.DONT_KILL_APP,
             )
         } catch (e: Exception) {
-            Log.e(TAG, e, "Error enabling LocaleBroadcastReceiver")
+            logger.error(tag = TAG, throwable = e) { "Error enabling LocaleBroadcastReceiver" }
         }
     }
 
     private fun disableReceiver() {
-        Log.v(TAG, "Disable LocaleBroadcastReceiver")
+        logger.verbose(tag = TAG) { "Disable LocaleBroadcastReceiver" }
         try {
             packageManager.setComponentEnabledSetting(
                 componentName,
@@ -60,7 +63,7 @@ class SystemLocaleManager(context: Context) {
                 PackageManager.DONT_KILL_APP,
             )
         } catch (e: Exception) {
-            Log.e(TAG, e, "Error disabling LocaleBroadcastReceiver")
+            logger.error(tag = TAG, throwable = e) { "Error disabling LocaleBroadcastReceiver" }
         }
     }
 }

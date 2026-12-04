@@ -27,6 +27,7 @@ import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mail.MimeType;
 import com.fsck.k9.mail.Multipart;
 import com.fsck.k9.mail.Part;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.legacy.logging.Log;
 import org.apache.commons.io.IOUtils;
 import org.apache.james.mime4j.MimeException;
@@ -74,8 +75,13 @@ public class MimeMessage extends Message {
 
 
     public static MimeMessage parseMimeMessage(InputStream in, boolean recurse) throws IOException, MessagingException {
+        return parseMimeMessage(in, recurse, Log.INSTANCE);
+    }
+
+    public static MimeMessage parseMimeMessage(InputStream in, boolean recurse, Logger logger)
+            throws IOException, MessagingException {
         MimeMessage mimeMessage = new MimeMessage();
-        mimeMessage.parse(in, recurse);
+        mimeMessage.parse(in, recurse, logger);
         return mimeMessage;
     }
 
@@ -99,10 +105,10 @@ public class MimeMessage extends Message {
      * Does not recurse through nested bodyparts.
      */
     public final void parse(InputStream in) throws IOException, MessagingException {
-        parse(in, false);
+        parse(in, false, Log.INSTANCE);
     }
 
-    private void parse(InputStream in, boolean recurse) throws IOException, MessagingException {
+    private void parse(InputStream in, boolean recurse, Logger logger) throws IOException, MessagingException {
         mHeader.clear();
         mFrom = null;
         mTo = null;
@@ -131,7 +137,7 @@ public class MimeMessage extends Message {
                 .build();
 
         MimeStreamParser parser = new MimeStreamParser(parserConfig);
-        parser.setContentHandler(new MimeMessageBuilder(new DefaultBodyFactory()));
+        parser.setContentHandler(new MimeMessageBuilder(new DefaultBodyFactory(logger)));
         if (recurse) {
             parser.setRecurse();
         }

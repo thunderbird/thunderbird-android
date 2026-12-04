@@ -13,16 +13,17 @@ import com.fsck.k9.mail.store.imap.ImapStoreSettings.pathPrefix
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.legacy.logging.Log
 
 private const val TAG = "AccountServerSettingsUpdater"
 
 class AccountServerSettingsUpdater(
     private val accountManager: LegacyAccountManager,
+    private val logger: Logger,
     private val coroutineDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : AccountEditExternalContract.AccountServerSettingsUpdater {
 
@@ -38,7 +39,9 @@ class AccountServerSettingsUpdater(
                 updateSettings(accountId, isIncoming, serverSettings, authorizationState)
             }
         } catch (error: Exception) {
-            Log.e(TAG, error, "Error while updating account server settings with UUID %s", accountId)
+            logger.error(tag = TAG, throwable = error) {
+                "Error while updating account server settings with UUID $accountId"
+            }
 
             AccountUpdaterResult.Failure(AccountUpdaterFailure.UnknownError(error))
         }

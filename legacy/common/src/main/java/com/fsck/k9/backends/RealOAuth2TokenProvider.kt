@@ -12,13 +12,14 @@ import net.openid.appauth.AuthorizationException
 import net.openid.appauth.AuthorizationException.AuthorizationRequestErrors
 import net.openid.appauth.AuthorizationException.GeneralErrors
 import net.openid.appauth.AuthorizationService
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 
 private const val TAG = "RealOAuth2TokenProvider"
 
 class RealOAuth2TokenProvider(
     context: Context,
     private val authStateStorage: AuthStateStorage,
+    private val logger: Logger,
 ) : OAuth2TokenProvider {
     private val authService = AuthorizationService(context)
     private var requestFreshToken = false
@@ -77,7 +78,7 @@ class RealOAuth2TokenProvider(
 
             latch.await(timeoutMillis, TimeUnit.MILLISECONDS)
         } catch (e: Exception) {
-            Log.w(TAG, e, "Failed to fetch an access token. Clearing authorization state.")
+            logger.warn(tag = TAG, throwable = e) { "Failed to fetch an access token. Clearing authorization state." }
 
             authStateStorage.updateAuthorizationState(authorizationState = null)
 

@@ -20,6 +20,7 @@ import com.fsck.k9.mail.store.imap.ImapResponseHelper.createImapResponseList
 import com.fsck.k9.mail.testing.security.FakeTrustManager
 import com.fsck.k9.mail.testing.security.SimpleTrustedSocketFactory
 import kotlin.test.Test
+import net.thunderbird.components.core.logging.testing.TestLogger
 
 class ImapFolderFetcherTest {
     private val fakeTrustManager = FakeTrustManager()
@@ -30,7 +31,8 @@ class ImapFolderFetcherTest {
         oAuth2TokenProviderFactory = null,
         clientInfoAppName = "irrelevant",
         clientInfoAppVersion = "irrelevant",
-        imapStoreFactory = { _, _, _, _ ->
+        logger = TestLogger(),
+        imapStoreFactory = { _, _, _, _, _ ->
             fakeImapStore
         },
     )

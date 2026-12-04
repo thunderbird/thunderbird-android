@@ -30,7 +30,7 @@ import android.os.Message;
 import android.os.Messenger;
 import android.os.ParcelFileDescriptor;
 
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 import org.openintents.openpgp.IOpenPgpService2;
 import org.openintents.openpgp.OpenPgpError;
 import org.openintents.openpgp.util.ParcelFileDescriptorUtil.DataSinkTransferThread;
@@ -286,10 +286,12 @@ public class OpenPgpApi {
     IOpenPgpService2 mService;
     Context mContext;
     final AtomicInteger mPipeIdGen = new AtomicInteger();
+    private final Logger logger;
 
-    public OpenPgpApi(Context context, IOpenPgpService2 service) {
+    public OpenPgpApi(Context context, IOpenPgpService2 service, Logger logger) {
         this.mContext = context;
         this.mService = service;
+        this.logger = logger;
     }
 
     public interface IOpenPgpCallback {
@@ -431,7 +433,7 @@ public class OpenPgpApi {
                 } else {
                     data.removeExtra(EXTRA_PROGRESS_MESSENGER);
                 }
-                input = dataSource.startPumpThread();
+                input = dataSource.startPumpThread(logger);
             }
 
             DataSinkTransferThread<T> pumpThread = null;
@@ -440,7 +442,7 @@ public class OpenPgpApi {
             if (dataSink != null) {
                 outputPipeId = mPipeIdGen.incrementAndGet();
                 output = mService.createOutputPipe(outputPipeId);
-                pumpThread = ParcelFileDescriptorUtil.asyncPipeToDataSink(dataSink, output);
+                pumpThread = ParcelFileDescriptorUtil.asyncPipeToDataSink(dataSink, output, logger);
             }
 
             Intent result = executeApi(data, input, outputPipeId);
@@ -453,7 +455,7 @@ public class OpenPgpApi {
             pumpThread.join();
             return new OpenPgpDataResult<>(result, pumpThread.getResult());
         } catch (Exception e) {
-            Log.e(TAG, e, "Exception in executeApi call");
+            logger.error(TAG, e, () -> "Exception in executeApi call");
             Intent result = new Intent();
             result.putExtra(RESULT_CODE, RESULT_CODE_ERROR);
             result.putExtra(
@@ -471,7 +473,7 @@ public class OpenPgpApi {
         ParcelFileDescriptor output = null;
         try {
             if (is != null) {
-                input = ParcelFileDescriptorUtil.pipeFrom(is);
+                input = ParcelFileDescriptorUtil.pipeFrom(is, logger);
             }
 
             Thread pumpThread = null;
@@ -480,7 +482,7 @@ public class OpenPgpApi {
             if (os != null) {
                 outputPipeId = mPipeIdGen.incrementAndGet();
                 output = mService.createOutputPipe(outputPipeId);
-                pumpThread = ParcelFileDescriptorUtil.pipeTo(os, output);
+                pumpThread = ParcelFileDescriptorUtil.pipeTo(os, output, logger);
             }
 
             Intent result = executeApi(data, input, outputPipeId);
@@ -492,7 +494,7 @@ public class OpenPgpApi {
 
             return result;
         } catch (Exception e) {
-            Log.e(TAG, e, "Exception in executeApi call");
+            logger.error(TAG, e, () -> "Exception in executeApi call");
             Intent result = new Intent();
             result.putExtra(RESULT_CODE, RESULT_CODE_ERROR);
             result.putExtra(
@@ -520,7 +522,7 @@ public class OpenPgpApi {
             return isCancelled;
         }
 
-        public ParcelFileDescriptor startPumpThread() throws IOException {
+        public ParcelFileDescriptor startPumpThread(Logger logger) throws IOException {
             if (writeSidePfd != null) {
                 throw new IllegalStateException("startPumpThread() must only be called once!");
             }
@@ -528,7 +530,8 @@ public class OpenPgpApi {
             ParcelFileDescriptor readSidePfd = pipe[0];
             writeSidePfd = pipe[1];
 
-            new DataSourceTransferThread(this, new ParcelFileDescriptor.AutoCloseOutputStream(writeSidePfd)).start();
+            new DataSourceTransferThread(this, new ParcelFileDescriptor.AutoCloseOutputStream(writeSidePfd), logger)
+                    .start();
 
             return readSidePfd;
         }
@@ -558,7 +561,7 @@ public class OpenPgpApi {
                 } else {
                     data.removeExtra(EXTRA_PROGRESS_MESSENGER);
                 }
-                input = dataSource.startPumpThread();
+                input = dataSource.startPumpThread(logger);
             }
 
             Thread pumpThread = null;
@@ -567,7 +570,7 @@ public class OpenPgpApi {
             if (os != null) {
                 outputPipeId = mPipeIdGen.incrementAndGet();
                 output = mService.createOutputPipe(outputPipeId);
-                pumpThread = ParcelFileDescriptorUtil.pipeTo(os, output);
+                pumpThread = ParcelFileDescriptorUtil.pipeTo(os, output, logger);
             }
 
             Intent result = executeApi(data, input, outputPipeId);
@@ -579,7 +582,7 @@ public class OpenPgpApi {
 
             return result;
         } catch (Exception e) {
-            Log.e(TAG, e, "Exception in executeApi call");
+            logger.error(TAG, e, () -> "Exception in executeApi call");
             Intent result = new Intent();
             result.putExtra(RESULT_CODE, RESULT_CODE_ERROR);
             result.putExtra(
@@ -610,7 +613,7 @@ public class OpenPgpApi {
 
             return result;
         } catch (Exception e) {
-            Log.e(TAG, e, "Exception in executeApi call");
+            logger.error(TAG, e, () -> "Exception in executeApi call");
             Intent result = new Intent();
             result.putExtra(RESULT_CODE, RESULT_CODE_ERROR);
             result.putExtra(
@@ -624,12 +627,12 @@ public class OpenPgpApi {
         }
     }
 
-    private static void closeLoudly(ParcelFileDescriptor input) {
+    private void closeLoudly(ParcelFileDescriptor input) {
         if (input != null) {
             try {
                 input.close();
             } catch (IOException e) {
-                Log.e(TAG, e, "IOException when closing ParcelFileDescriptor!");
+                logger.error(TAG, e, () -> "IOException when closing ParcelFileDescriptor!");
             }
         }
     }

@@ -17,6 +17,7 @@ import com.fsck.k9.mail.store.imap.ImapStoreSettings.createExtra
 import java.io.IOException
 import java.util.ArrayDeque
 import java.util.Deque
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.common.exception.MessagingException
 import org.junit.Test
 import org.mockito.ArgumentMatchers.anyString
@@ -477,6 +478,7 @@ class RealImapStoreTest {
         config,
         trustedSocketFactory,
         oauth2TokenProvider,
+        TestLogger(),
     ) {
         private val imapConnections: Deque<ImapConnection> = ArrayDeque()
         private var testCombinedPrefix: String? = null

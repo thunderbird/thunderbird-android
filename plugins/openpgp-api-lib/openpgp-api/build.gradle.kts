@@ -14,8 +14,6 @@ dependencies {
     api(libs.androidx.lifecycle.common)
     api(libs.androidx.preference)
     api(libs.androidx.fragment)
-
-    implementation(projects.legacy.logging)
 }
 
 codeCoverage {

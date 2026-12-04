@@ -1401,13 +1401,12 @@ class MessagingController internal constructor(
                 val localFolder = localStore.getFolder(folderServerId)
 
                 val bodyFactory = ProgressBodyFactory(
-                    object : ProgressBodyFactory.ProgressListener {
-                        override fun updateProgress(progress: Int) {
-                            for (listener in listeners) {
-                                listener.updateProgress(progress)
-                            }
+                    { progress ->
+                        for (listener in listeners) {
+                            listener.updateProgress(progress)
                         }
                     },
+                    logger,
                 )
 
                 val backend = getBackend(accountId)

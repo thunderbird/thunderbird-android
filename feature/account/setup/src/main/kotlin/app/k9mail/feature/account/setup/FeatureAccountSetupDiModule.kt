@@ -54,6 +54,7 @@ val featureAccountSetupDiModule: Module = module {
         RealAutoDiscoveryRegistry(
             autoDiscoveries = RealAutoDiscoveryRegistry.createDefaultAutoDiscoveries(
                 okHttpClient = get(),
+                logger = get(),
             ) + extraAutoDiscoveries,
         )
     }
@@ -95,6 +96,7 @@ val featureAccountSetupDiModule: Module = module {
             oAuth2TokenProviderFactory = get(),
             clientInfoAppName = get(named("ClientInfoAppName")),
             clientInfoAppVersion = get(named("ClientInfoAppVersion")),
+            logger = get(),
         )
     }
 
@@ -120,6 +122,7 @@ val featureAccountSetupDiModule: Module = module {
             getSpecialFolderOptions = get(),
             validateSpecialFolderOptions = get(),
             accountStateRepository = get(),
+            logger = get(),
         )
     }
 

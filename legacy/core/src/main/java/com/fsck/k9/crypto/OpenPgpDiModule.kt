@@ -6,6 +6,6 @@ import org.openintents.openpgp.OpenPgpApiManager
 
 internal val openPgpDiModule = module {
     factory { (lifecycleOwner: LifecycleOwner) ->
-        OpenPgpApiManager(get(), lifecycleOwner)
+        OpenPgpApiManager(get(), lifecycleOwner, get())
     }
 }

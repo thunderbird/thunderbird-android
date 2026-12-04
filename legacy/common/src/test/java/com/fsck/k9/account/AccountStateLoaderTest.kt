@@ -10,6 +10,7 @@ import com.fsck.k9.mail.ConnectionSecurity
 import com.fsck.k9.mail.ServerSettings
 import kotlinx.coroutines.test.runTest
 import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
@@ -23,7 +24,7 @@ class AccountStateLoaderTest {
     @Test
     fun `loadAccountState() SHOULD return null when accountManager returns null`() = runTest {
         val accountManager = FakeLegacyAccountManager()
-        val testSubject = AccountStateLoader(accountManager)
+        val testSubject = AccountStateLoader(accountManager, TestLogger())
 
         val result = testSubject.loadAccountState(ACCOUNT_ID)
 
@@ -54,7 +55,7 @@ class AccountStateLoaderTest {
             oAuthState = "oAuthState",
         )
         val accountManager = FakeLegacyAccountManager(listOf(account))
-        val testSubject = AccountStateLoader(accountManager)
+        val testSubject = AccountStateLoader(accountManager, TestLogger())
 
         val result = testSubject.loadAccountState(ACCOUNT_ID)
 

@@ -37,6 +37,7 @@ import com.fsck.k9.ui.message.LocalMessageExtractorLoader;
 import com.fsck.k9.ui.message.LocalMessageLoader;
 import net.thunderbird.feature.account.AccountId;
 import org.openintents.openpgp.OpenPgpDecryptionResult;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.legacy.logging.Log;
 
 
@@ -94,6 +95,7 @@ public class MessageLoaderHelper {
     private MessageCryptoHelper messageCryptoHelper;
 
     private LegacyAccountManager accountManager;
+    private final Logger logger;
 
 
     public MessageLoaderHelper(
@@ -102,7 +104,8 @@ public class MessageLoaderHelper {
         FragmentManager fragmentManager,
         @NonNull MessageLoaderCallbacks callback,
         MessageViewInfoExtractor messageViewInfoExtractor,
-        LegacyAccountManager accountManager
+        LegacyAccountManager accountManager,
+        Logger logger
     ) {
         this.context = context;
         this.loaderManager = loaderManager;
@@ -110,6 +113,7 @@ public class MessageLoaderHelper {
         this.callback = callback;
         this.messageViewInfoExtractor = messageViewInfoExtractor;
         this.accountManager = accountManager;
+        this.logger = logger;
     }
 
 
@@ -318,7 +322,7 @@ public class MessageLoaderHelper {
         }
         if (messageCryptoHelper == null || !messageCryptoHelper.isConfiguredForOpenPgpProvider(openPgpProvider)) {
             messageCryptoHelper = new MessageCryptoHelper(
-                context, new OpenPgpApiFactory(), AutocryptOperations.getInstance(), openPgpProvider);
+                context, new OpenPgpApiFactory(logger), AutocryptOperations.getInstance(), openPgpProvider);
             retainCryptoHelperFragment.setData(messageCryptoHelper);
         }
         messageCryptoHelper.asyncStartOrResumeProcessingMessage(

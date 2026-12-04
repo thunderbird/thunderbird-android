@@ -15,6 +15,7 @@ import com.fsck.k9.mail.server.ServerSettingsValidationResult.ClientCertificateE
 import com.fsck.k9.mail.server.ServerSettingsValidator
 import com.fsck.k9.mail.ssl.TrustedSocketFactory
 import java.io.IOException
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.exception.MessagingException
 
 class ImapServerSettingsValidator(
@@ -22,6 +23,7 @@ class ImapServerSettingsValidator(
     private val oAuth2TokenProviderFactory: OAuth2TokenProviderFactory?,
     private val clientInfoAppName: String,
     private val clientInfoAppVersion: String,
+    private val logger: Logger,
 ) : ServerSettingsValidator {
 
     @Suppress("TooGenericExceptionCaught")
@@ -36,7 +38,7 @@ class ImapServerSettingsValidator(
             override fun clientInfo() = ImapClientInfo(appName = clientInfoAppName, appVersion = clientInfoAppVersion)
         }
         val oAuth2TokenProvider = createOAuth2TokenProviderOrNull(authStateStorage)
-        val store = RealImapStore(serverSettings, config, trustedSocketFactory, oAuth2TokenProvider)
+        val store = RealImapStore(serverSettings, config, trustedSocketFactory, oAuth2TokenProvider, logger)
 
         return try {
             store.checkSettings()

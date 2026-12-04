@@ -9,7 +9,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 
 private const val TAG = "LiveDataLoader"
 
@@ -20,10 +20,10 @@ const val LOADING_INDICATOR_DELAY = 500L
  *
  * If loading takes longer than [LOADING_INDICATOR_DELAY] the [LoaderState.Loading] state will be emitted so the UI can
  * display a loading indicator. We use a delay so fast loads won't flash a loading indicator.
- * If an exception is thrown during loading the [LoaderState.Error] state is emitted.
+ * If an exception is thrown during loading it is logged with [logger] and the [LoaderState.Error] state is emitted.
  * If the data was loaded successfully [LoaderState.Data] will be emitted containing the data.
  */
-fun <T> liveDataLoader(block: CoroutineScope.() -> T): LiveData<LoaderState<T>> = liveData {
+fun <T> liveDataLoader(logger: Logger, block: CoroutineScope.() -> T): LiveData<LoaderState<T>> = liveData {
     coroutineScope {
         val job = launch {
             delay(LOADING_INDICATOR_DELAY)
@@ -40,7 +40,7 @@ fun <T> liveDataLoader(block: CoroutineScope.() -> T): LiveData<LoaderState<T>> 
 
             LoaderState.Data(data)
         } catch (e: Exception) {
-            Log.e(TAG, e, "Error loading data")
+            logger.error(tag = TAG, throwable = e) { "Error loading data" }
             LoaderState.Error
         }
 

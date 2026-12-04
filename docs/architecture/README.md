@@ -526,6 +526,8 @@ The application uses a structured logging system with a well-defined API:
     console output writes directly to logcat.
   - **Export logs** copies the Android logcat buffer to a user-selected file. **Export Sync logs** exports the app's
     sync-debug file sink. They do not necessarily contain the same entries.
+  - IMAP and POP3 sync and push diagnostics identify an account by its `AccountId` instead of its name. Users can find
+    the ID in the account's **General Settings** screen, so these log entries can be matched to an account.
 - 🔄 **Logger vs. Sink**:
   - **Logger**: The front-facing interface that application code interacts with to create log entries
     - Provides methods for different log levels (verbose, debug, info, warn, error)

@@ -1,5 +1,10 @@
 package net.thunderbird.feature.account.settings.impl.ui.general
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.os.Build
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -11,6 +16,7 @@ import com.fsck.k9.ui.settings.account.AccountSettingsFragment
 import net.thunderbird.core.ui.contract.mvi.observe
 import net.thunderbird.core.ui.setting.SettingViewProvider
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.account.settings.R
 import net.thunderbird.feature.account.settings.impl.ui.general.GeneralSettingsContract.Effect
 import net.thunderbird.feature.account.settings.impl.ui.general.GeneralSettingsContract.Event
 import net.thunderbird.feature.account.settings.impl.ui.general.GeneralSettingsContract.SettingsBuilder
@@ -51,6 +57,8 @@ internal fun GeneralSettingsScreen(
                     startScreenKey = AccountSettingsFragment.PREFERENCE_FOLDERS,
                 )
             }
+
+            is Effect.CopyAccountId -> copyAccountId(context, effect.accountId)
         }
     }
 
@@ -63,4 +71,15 @@ internal fun GeneralSettingsScreen(
         provider = provider,
         builder = builder,
     )
+}
+
+private fun copyAccountId(context: Context, accountId: String) {
+    val clipboardManager = context.getSystemService(ClipboardManager::class.java)
+    val label = context.getString(R.string.account_settings_general_account_id_title)
+    clipboardManager.setPrimaryClip(ClipData.newPlainText(label, accountId))
+
+    // Android 13 and newer show their own confirmation when content is copied to the clipboard.
+    if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
+        Toast.makeText(context, R.string.account_settings_general_account_id_copied, Toast.LENGTH_SHORT).show()
+    }
 }

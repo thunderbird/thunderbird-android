@@ -19,12 +19,13 @@ val featureMigrationQrCodeDiModule = module {
         QrCodeScannerViewModel(
             qrCodePayloadReader = get(),
             qrCodeSettingsWriter = get(),
+            logger = get(),
         )
     }
 
-    factory { QrCodePayloadAdapter() }
-    factory { QrCodePayloadParser(qrCodePayloadAdapter = get()) }
-    factory { QrCodePayloadValidator() }
+    factory { QrCodePayloadAdapter(logger = get()) }
+    factory { QrCodePayloadParser(qrCodePayloadAdapter = get(), logger = get()) }
+    factory { QrCodePayloadValidator(logger = get()) }
     factory {
         QrCodePayloadMapper(
             qrCodePayloadValidator = get(),

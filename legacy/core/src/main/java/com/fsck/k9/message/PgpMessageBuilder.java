@@ -37,6 +37,7 @@ import com.fsck.k9.mail.internet.MimeMultipart;
 import com.fsck.k9.mail.internet.MimeUtility;
 import com.fsck.k9.mail.internet.TextBody;
 import com.fsck.k9.mailstore.BinaryMemoryBody;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
 import org.apache.commons.io.IOUtils;
@@ -44,7 +45,6 @@ import org.apache.james.mime4j.util.MimeUtil;
 import org.openintents.openpgp.OpenPgpError;
 import org.openintents.openpgp.util.OpenPgpApi;
 import org.openintents.openpgp.util.OpenPgpApi.OpenPgpDataSource;
-import net.thunderbird.legacy.logging.Log;
 
 
 public class PgpMessageBuilder extends MessageBuilder {
@@ -56,6 +56,7 @@ public class PgpMessageBuilder extends MessageBuilder {
 
     private final AutocryptOperations autocryptOperations;
     private final AutocryptOpenPgpApiInteractor autocryptOpenPgpApiInteractor;
+    private final Logger logger;
 
 
     private OpenPgpApi openPgpApi;
@@ -65,7 +66,7 @@ public class PgpMessageBuilder extends MessageBuilder {
     private CryptoStatus cryptoStatus;
 
 
-    public static PgpMessageBuilder newInstance() {
+    public static PgpMessageBuilder newInstance(Logger logger) {
         MessageIdGenerator messageIdGenerator = MessageIdGenerator.getInstance();
         BoundaryGenerator boundaryGenerator = BoundaryGenerator.getInstance();
         AutocryptOperations autocryptOperations = AutocryptOperations.getInstance();
@@ -74,18 +75,19 @@ public class PgpMessageBuilder extends MessageBuilder {
         GeneralSettingsManager settingsManager = DI.get(GeneralSettingsManager.class);
         final HtmlSignatureSanitizer htmlSignatureSanitizer = DI.get(HtmlSignatureSanitizer.class);
         return new PgpMessageBuilder(messageIdGenerator, boundaryGenerator, autocryptOperations,
-                autocryptOpenPgpApiInteractor, resourceProvider, settingsManager, htmlSignatureSanitizer);
+                autocryptOpenPgpApiInteractor, resourceProvider, settingsManager, logger, htmlSignatureSanitizer);
     }
 
     @VisibleForTesting
     PgpMessageBuilder(MessageIdGenerator messageIdGenerator, BoundaryGenerator boundaryGenerator,
             AutocryptOperations autocryptOperations, AutocryptOpenPgpApiInteractor autocryptOpenPgpApiInteractor,
-            CoreResourceProvider resourceProvider, GeneralSettingsManager settingsManager,
+            CoreResourceProvider resourceProvider, GeneralSettingsManager settingsManager, Logger logger,
             HtmlSignatureSanitizer htmlSignatureSanitizer) {
         super(messageIdGenerator, boundaryGenerator, resourceProvider, settingsManager, htmlSignatureSanitizer);
 
         this.autocryptOperations = autocryptOperations;
         this.autocryptOpenPgpApiInteractor = autocryptOpenPgpApiInteractor;
+        this.logger = logger;
     }
 
 
@@ -252,11 +254,15 @@ public class PgpMessageBuilder extends MessageBuilder {
         return recipientAddresses.toArray(new String[recipientAddresses.size()]);
     }
 
-    private void addAutocryptGossipHeadersToPart(MimeBodyPart bodyPart, String[] addresses) {
-        for (String address : addresses) {
+    @VisibleForTesting
+    void addAutocryptGossipHeadersToPart(MimeBodyPart bodyPart, String[] addresses) {
+        for (int index = 0; index < addresses.length; index++) {
+            String address = addresses[index];
             byte[] keyMaterial = autocryptOpenPgpApiInteractor.getKeyMaterialForUserId(openPgpApi, address);
             if (keyMaterial == null) {
-                Log.e(TAG, "Failed fetching gossip key material for address %s", address);
+                int recipientPosition = index + 1;
+                logger.error(TAG, null, () -> "Failed fetching gossip key material for recipient " +
+                        recipientPosition + " of " + addresses.length);
                 continue;
             }
             autocryptOperations.addAutocryptGossipHeaderToPart(bodyPart, keyMaterial, address);
@@ -300,7 +306,7 @@ public class PgpMessageBuilder extends MessageBuilder {
         if (captureOutputPart) {
             try {
                 pgpResultTempBody = new BinaryTempFileBody(
-                        capturedOutputPartIs7Bit ? MimeUtil.ENC_7BIT : MimeUtil.ENC_8BIT);
+                        capturedOutputPartIs7Bit ? MimeUtil.ENC_7BIT : MimeUtil.ENC_8BIT, logger);
                 outputStream = pgpResultTempBody.getOutputStream();
                 // OpenKeychain/BouncyCastle at this point use the system newline for formatting, which is LF on android.
                 // we need this to be CRLF, so we convert the data after receiving.
@@ -344,7 +350,7 @@ public class PgpMessageBuilder extends MessageBuilder {
                         throw new IllegalStateException(
                                 "Got opportunistic error, but encryption wasn't supposed to be opportunistic!");
                     }
-                    Log.d(TAG, "Skipping encryption due to opportunistic mode");
+                    logger.debug(TAG, null, () -> "Skipping encryption due to opportunistic mode");
                     return null;
                 }
                 */
@@ -422,7 +428,7 @@ public class PgpMessageBuilder extends MessageBuilder {
             String micAlgParameter = result.getStringExtra(OpenPgpApi.RESULT_SIGNATURE_MICALG);
             contentType += String.format("; micalg=\"%s\"", micAlgParameter);
         } else {
-            Log.e(TAG, "missing micalg parameter for pgp multipart/signed!");
+            logger.error(TAG, null, () -> "missing micalg parameter for pgp multipart/signed!");
         }
         currentProcessedMimeMessage.setHeader(MimeHeader.HEADER_CONTENT_TYPE, contentType);
     }

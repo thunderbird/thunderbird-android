@@ -1,6 +1,7 @@
 package com.fsck.k9.mail.store.imap
 
 import com.fsck.k9.mail.power.WakeLock
+import net.thunderbird.components.core.logging.Logger
 
 interface ImapFolderIdler {
     fun idle(): IdleResult
@@ -21,6 +22,7 @@ interface ImapFolderIdler {
             imapStore: ImapStore,
             folderServerId: String,
             idleRefreshTimeoutProvider: IdleRefreshTimeoutProvider,
+            logger: Logger,
         ): ImapFolderIdler {
             return RealImapFolderIdler(
                 idleRefreshManager,
@@ -29,6 +31,7 @@ interface ImapFolderIdler {
                 connectionProvider,
                 folderServerId,
                 idleRefreshTimeoutProvider,
+                logger,
             )
         }
     }

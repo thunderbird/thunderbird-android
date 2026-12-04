@@ -12,6 +12,7 @@ internal val activityDiModule = module {
             messageReaderHtmlSettingsProvider = get(),
             messageComposerHtmlSettingsProvider = get(),
             accountManager = get(),
+            logger = get(),
         )
     }
     factory<AttachmentLoadingController> {

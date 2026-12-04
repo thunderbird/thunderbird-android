@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.map
 import net.thunderbird.backend.api.BackendFactory
 import net.thunderbird.backend.api.BackendStorageFactory
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
@@ -33,24 +34,24 @@ class DefaultImapBackendFactory(
     private val context: Context,
     private val clientInfoAppName: String,
     private val clientInfoAppVersion: String,
+    private val logger: Logger,
 ) : ImapBackendFactory {
     override fun createBackend(accountId: AccountId): Backend {
         val account = accountManager.findById(accountId) ?: error("Account not found: $accountId")
-        // TODO: should we pass the account name or userId here?
-        val accountName = account.profile.name
         val backendStorage = backendStorageFactory.createBackendStorage(accountId)
         val imapStore = createImapStore(account)
         val pushConfigProvider = createPushConfigProvider(account)
         val smtpTransport = createSmtpTransport(account)
 
         return ImapBackend(
-            accountName,
+            accountId.toString(),
             backendStorage,
             imapStore,
             powerManager,
             idleRefreshManager,
             pushConfigProvider,
             smtpTransport,
+            logger,
         )
     }
 
@@ -73,6 +74,7 @@ class DefaultImapBackendFactory(
             config,
             trustedSocketFactory,
             oAuth2TokenProvider,
+            logger,
         )
     }
 
@@ -84,12 +86,12 @@ class DefaultImapBackendFactory(
             null
         }
 
-        return SmtpTransport(serverSettings, trustedSocketFactory, oauth2TokenProvider)
+        return SmtpTransport(serverSettings, trustedSocketFactory, oauth2TokenProvider, logger)
     }
 
     private fun createOAuth2TokenProvider(accountId: AccountId): RealOAuth2TokenProvider {
         val authStateStorage = AccountAuthStateStorage(accountManager, accountId)
-        return RealOAuth2TokenProvider(context, authStateStorage)
+        return RealOAuth2TokenProvider(context, authStateStorage, logger)
     }
 
     private fun createPushConfigProvider(account: LegacyAccount) = object : ImapPushConfigProvider {

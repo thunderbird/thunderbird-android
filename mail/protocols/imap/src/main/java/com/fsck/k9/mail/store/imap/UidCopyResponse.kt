@@ -1,12 +1,18 @@
 package com.fsck.k9.mail.store.imap
 
+import net.thunderbird.components.core.logging.Logger
+
 internal class UidCopyResponse private constructor(val uidMapping: Map<String, String>) {
 
     companion object {
-        fun parse(imapResponses: List<ImapResponse>, allowUntaggedResponse: Boolean = false): UidCopyResponse? {
+        fun parse(
+            imapResponses: List<ImapResponse>,
+            logger: Logger,
+            allowUntaggedResponse: Boolean = false,
+        ): UidCopyResponse? {
             val uidMapping = mutableMapOf<String, String>()
             for (imapResponse in imapResponses) {
-                parseUidCopyResponse(imapResponse, allowUntaggedResponse, uidMapping)
+                parseUidCopyResponse(imapResponse, allowUntaggedResponse, uidMapping, logger)
             }
 
             return if (uidMapping.isNotEmpty()) {
@@ -21,6 +27,7 @@ internal class UidCopyResponse private constructor(val uidMapping: Map<String, S
             response: ImapResponse,
             allowUntaggedResponse: Boolean,
             uidMappingOutput: MutableMap<String, String>,
+            logger: Logger,
         ) {
             if (!(allowUntaggedResponse || response.isTagged) ||
                 response.size < 2 ||
@@ -40,8 +47,8 @@ internal class UidCopyResponse private constructor(val uidMapping: Map<String, S
                 return
             }
 
-            val sourceUids = ImapUtility.getImapSequenceValues(responseTextList.getString(2))
-            val destinationUids = ImapUtility.getImapSequenceValues(responseTextList.getString(3))
+            val sourceUids = ImapUtility.getImapSequenceValues(responseTextList.getString(2), logger)
+            val destinationUids = ImapUtility.getImapSequenceValues(responseTextList.getString(3), logger)
 
             val size = sourceUids.size
             if (size == 0 || size != destinationUids.size) {

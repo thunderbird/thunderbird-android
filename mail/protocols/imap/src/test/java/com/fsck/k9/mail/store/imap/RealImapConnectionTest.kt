@@ -26,7 +26,6 @@ import com.fsck.k9.mail.testing.security.TestTrustedSocketFactory
 import java.io.IOException
 import java.net.UnknownHostException
 import net.thunderbird.components.core.logging.testing.TestLogger
-import net.thunderbird.legacy.logging.Log
 import okio.ByteString.Companion.encodeUtf8
 import org.junit.Before
 import org.junit.Test
@@ -51,7 +50,6 @@ class RealImapConnectionTest {
 
     @Before
     fun setUp() {
-        Log.logger = TestLogger()
         if (DEBUGGING) {
             K9MailLib.setDebug(true)
             K9MailLib.setDebugSensitive(true)
@@ -1187,6 +1185,7 @@ class RealImapConnectionTest {
             oAuth2TokenProvider,
             FolderNameCodec(),
             connectionGeneration,
+            TestLogger(),
             SOCKET_CONNECT_TIMEOUT,
             SOCKET_READ_TIMEOUT,
         )

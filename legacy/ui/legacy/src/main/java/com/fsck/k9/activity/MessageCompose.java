@@ -132,6 +132,7 @@ import com.fsck.k9.view.WebViewConfigProvider;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textview.MaterialTextView;
 import kotlin.Unit;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.components.core.outcome.OutcomeKt;
 import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.LegacyAccount;
@@ -171,6 +172,8 @@ import static net.thunderbird.feature.mail.message.composer.dialog.SentFolderNot
 import static net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundConfirmationDialogFragmentFactory.RESULT_CODE_ASSIGN_SENT_FOLDER_REQUEST_KEY;
 import static net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundConfirmationDialogFragmentFactory.RESULT_CODE_SEND_AND_DELETE_REQUEST_KEY;
 import static net.thunderbird.feature.notification.api.content.SentFolderNotFoundNotificationKt.SentFolderNotFoundNotification;
+import static org.koin.core.parameter.ParametersHolderKt.parametersOf;
+import static org.koin.java.KoinJavaComponent.get;
 
 
 @SuppressWarnings("deprecation") // TODO get rid of activity dialogs and indeterminate progress bars
@@ -180,6 +183,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     AttachmentPresenter.AttachmentsChangedListener, OnOpenPgpDisableListener {
 
     private static final String TAG = "MessageCompose";
+    private final Logger logger = get(Logger.class);
     private static final int DIALOG_SAVE_OR_DISCARD_DRAFT_MESSAGE = 1;
     private static final int DIALOG_CONFIRM_DISCARD_ON_BACK = 2;
 
@@ -388,7 +392,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         ComposePgpInlineDecider composePgpInlineDecider = new ComposePgpInlineDecider();
         ComposePgpEnableByDefaultDecider composePgpEnableByDefaultDecider = new ComposePgpEnableByDefaultDecider();
 
-        OpenPgpApiManager openPgpApiManager = new OpenPgpApiManager(getApplicationContext(), this);
+        OpenPgpApiManager openPgpApiManager = get(OpenPgpApiManager.class, null, () -> parametersOf(this));
         recipientPresenter = new RecipientPresenter(getApplicationContext(), getSupportLoaderManager(),
                 openPgpApiManager, recipientMvpView, account, composePgpInlineDecider, composePgpEnableByDefaultDecider,
                 AutocryptStatusInteractor.Companion.getInstance(), new ReplyToParser(),
@@ -846,7 +850,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 return null;
             }
 
-            PgpMessageBuilder pgpBuilder = PgpMessageBuilder.newInstance();
+            PgpMessageBuilder pgpBuilder = PgpMessageBuilder.newInstance(logger);
             recipientPresenter.builderSetProperties(pgpBuilder, cryptoStatus);
             builder = pgpBuilder;
         } else {

@@ -17,26 +17,19 @@ import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID
 import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
-import org.junit.Before
 import org.junit.Test
 
 class AccountServerSettingsUpdaterTest {
 
-    @Before
-    fun setUp() {
-        Log.logger = TestLogger()
-    }
-
     @Test
     fun `updateServerSettings() SHOULD return account not found exception WHEN none present with uuid`() = runTest {
         val accountManager = FakeLegacyAccountManager()
-        val testSubject = AccountServerSettingsUpdater(accountManager)
+        val testSubject = AccountServerSettingsUpdater(accountManager, TestLogger())
 
         val result = testSubject.updateServerSettings(
             accountId = ACCOUNT_ID,
@@ -57,7 +50,7 @@ class AccountServerSettingsUpdaterTest {
         val accountManager = FakeLegacyAccountManager(listOf(createAccount(ACCOUNT_ID)))
         val updatedIncomingServerSettings = INCOMING_SERVER_SETTINGS.copy(port = 123)
         val updatedAuthorizationState = AuthorizationState("new")
-        val testSubject = AccountServerSettingsUpdater(accountManager)
+        val testSubject = AccountServerSettingsUpdater(accountManager, TestLogger())
 
         val result = testSubject.updateServerSettings(
             accountId = ACCOUNT_ID,
@@ -81,7 +74,7 @@ class AccountServerSettingsUpdaterTest {
         val accountManager = FakeLegacyAccountManager(listOf(createAccount(ACCOUNT_ID)))
         val updatedOutgoingServerSettings = OUTGOING_SERVER_SETTINGS.copy(port = 123)
         val updatedAuthorizationState = AuthorizationState("new")
-        val testSubject = AccountServerSettingsUpdater(accountManager)
+        val testSubject = AccountServerSettingsUpdater(accountManager, TestLogger())
 
         val result = testSubject.updateServerSettings(
             accountId = ACCOUNT_ID,
@@ -103,7 +96,7 @@ class AccountServerSettingsUpdaterTest {
     @Test
     fun `updateServerSettings() SHOULD return unknown error when exception thrown`() = runTest {
         val accountManager = FailingSaveAccountManager(listOf(createAccount(ACCOUNT_ID)))
-        val testSubject = AccountServerSettingsUpdater(accountManager)
+        val testSubject = AccountServerSettingsUpdater(accountManager, TestLogger())
 
         val result = testSubject.updateServerSettings(
             accountId = ACCOUNT_ID,

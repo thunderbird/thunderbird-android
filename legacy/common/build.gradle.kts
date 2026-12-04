@@ -5,7 +5,6 @@ plugins {
 dependencies {
     implementation(projects.legacy.core)
     implementation(projects.legacy.cryptoOpenpgp)
-    implementation(projects.legacy.logging)
     implementation(projects.legacy.storage)
     implementation(projects.legacy.ui.legacy)
     implementation(projects.backend.imap)

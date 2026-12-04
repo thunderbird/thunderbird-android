@@ -4,6 +4,7 @@ import app.k9mail.feature.account.common.AccountCommonExternalContract
 import app.k9mail.feature.account.edit.AccountEditExternalContract
 import app.k9mail.feature.account.setup.AccountSetupExternalContract
 import app.k9mail.feature.settings.import.SettingsImportExternalContract
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.usecase.GetDefaultAccountId
 import org.koin.dsl.module
 
@@ -18,12 +19,14 @@ internal val newAccountDiModule = module {
     factory<AccountCommonExternalContract.AccountStateLoader> {
         AccountStateLoader(
             accountManager = get(),
+            logger = get(),
         )
     }
 
     factory<AccountEditExternalContract.AccountServerSettingsUpdater> {
         AccountServerSettingsUpdater(
             accountManager = get(),
+            logger = get(),
         )
     }
 

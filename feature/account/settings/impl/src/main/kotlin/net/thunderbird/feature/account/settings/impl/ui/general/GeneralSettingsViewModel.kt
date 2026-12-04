@@ -43,6 +43,7 @@ internal class GeneralSettingsViewModel(
             is Event.OnSelectAvatarImageClick -> emitEffect(Effect.OpenAvatarImagePicker)
             is Event.OnAvatarImagePicked -> onAvatarImagePicked(event)
             is Event.OnManageFoldersSelected -> emitEffect(Effect.OpenManageFolders)
+            is Event.OnAccountIdClick -> emitEffect(Effect.CopyAccountId(accountId.toString()))
         }
     }
 

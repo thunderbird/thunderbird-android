@@ -10,9 +10,9 @@ dependencies {
 
     implementation(projects.core.common)
     implementation(projects.feature.mail.folder.api)
-    implementation(projects.legacy.logging)
 
     testImplementation(projects.mail.testing)
+    testImplementation(projects.backend.testing)
 }
 
 codeCoverage {
