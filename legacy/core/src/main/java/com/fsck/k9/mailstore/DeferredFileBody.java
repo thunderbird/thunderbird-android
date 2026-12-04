@@ -12,7 +12,7 @@ import java.io.OutputStream;
 
 import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mail.internet.RawDataBody;
@@ -34,22 +34,24 @@ public class DeferredFileBody implements RawDataBody, SizeAware {
     private final FileFactory fileFactory;
     private final String encoding;
     private final int memoryBackedThreshold;
+    private final Logger logger;
 
     @Nullable
     private byte[] data;
     private File file;
 
 
-    public DeferredFileBody(FileFactory fileFactory, String transferEncoding) {
-        this(DEFAULT_MEMORY_BACKED_THRESHOLD, fileFactory, transferEncoding);
+    public DeferredFileBody(FileFactory fileFactory, String transferEncoding, Logger logger) {
+        this(DEFAULT_MEMORY_BACKED_THRESHOLD, fileFactory, transferEncoding, logger);
     }
 
     @VisibleForTesting
     DeferredFileBody(int memoryBackedThreshold, FileFactory fileFactory,
-            String transferEncoding) {
+            String transferEncoding, Logger logger) {
         this.fileFactory = fileFactory;
         this.memoryBackedThreshold = memoryBackedThreshold;
         this.encoding = transferEncoding;
+        this.logger = logger;
     }
 
     public OutputStream getOutputStream() throws IOException {
@@ -71,11 +73,11 @@ public class DeferredFileBody implements RawDataBody, SizeAware {
     public InputStream getInputStream() throws MessagingException {
         try {
             if (file != null) {
-                Log.d(TAG, "Decrypted data is file-backed.");
+                logger.debug(TAG, null, () -> "Decrypted data is file-backed.");
                 return new BufferedInputStream(new FileInputStream(file));
             }
             if (data != null) {
-                Log.d(TAG, "Decrypted data is memory-backed.");
+                logger.debug(TAG, null, () -> "Decrypted data is memory-backed.");
                 return new ByteArrayInputStream(data);
             }
 
@@ -112,7 +114,7 @@ public class DeferredFileBody implements RawDataBody, SizeAware {
             throw new IllegalStateException("Data must be fully written before it can be read!");
         }
 
-        Log.d(TAG, "Writing body to file for attachment access");
+        logger.debug(TAG, null, () -> "Writing body to file for attachment access");
 
         file = fileFactory.createFile();
         FileOutputStream fos = new FileOutputStream(file);

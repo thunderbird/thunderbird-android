@@ -23,6 +23,7 @@ import com.fsck.k9.mail.BodyPart;
 import com.fsck.k9.mail.Message;
 import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mail.Part;
+import com.fsck.k9.crypto.MessageCryptoStructureDetector;
 import com.fsck.k9.mail.internet.MessageExtractor;
 import com.fsck.k9.mail.internet.MimeBodyPart;
 import com.fsck.k9.mail.internet.MimeHeader;
@@ -36,7 +37,6 @@ import com.fsck.k9.mailstore.CryptoResultAnnotation.CryptoError;
 import com.fsck.k9.mailstore.MessageViewInfoExtractor.ViewableExtractedText;
 import com.fsck.k9.message.extractors.AttachmentInfoExtractor;
 import app.k9mail.html.cleaner.HtmlProcessor;
-import net.thunderbird.legacy.logging.Log;
 import net.thunderbird.components.core.logging.testing.TestLogger;
 import org.junit.Before;
 import org.junit.Test;
@@ -71,17 +71,19 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
     private MessageViewInfoExtractor messageViewInfoExtractor;
     private Application context;
     private AttachmentInfoExtractor attachmentInfoExtractor;
+    private final MessageExtractor messageExtractor = new MessageExtractor(new TestLogger());
+    private final MessageCryptoStructureDetector messageCryptoStructureDetector =
+            new MessageCryptoStructureDetector(messageExtractor);
 
 
     @Before
     public void setUp() throws Exception {
-        Log.logger = new TestLogger();
         context = RuntimeEnvironment.getApplication();
 
         HtmlProcessor htmlProcessor = createFakeHtmlProcessor();
         attachmentInfoExtractor = spy(DI.get(AttachmentInfoExtractor.class));
         messageViewInfoExtractor = new MessageViewInfoExtractor(attachmentInfoExtractor, htmlProcessor,
-                new TestCoreResourceProvider());
+                new TestCoreResourceProvider(), messageExtractor, messageCryptoStructureDetector, new TestLogger());
     }
 
     @Test
@@ -97,15 +99,15 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
         // Prepare fixture
         HtmlProcessor htmlProcessor = mock(HtmlProcessor.class);
         MessageViewInfoExtractor messageViewInfoExtractor =
-                new MessageViewInfoExtractor(null, htmlProcessor,
-                        new TestCoreResourceProvider());
+                new MessageViewInfoExtractor(null, htmlProcessor, new TestCoreResourceProvider(),
+                        messageExtractor, messageCryptoStructureDetector, new TestLogger());
         String value = "--sanitized html--";
         when(htmlProcessor.processForDisplay(anyString())).thenReturn(value);
 
         // Extract text
         List<Part> outputNonViewableParts = new ArrayList<>();
         ArrayList<Viewable> outputViewableParts = new ArrayList<>();
-        MessageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
+        messageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
         ViewableExtractedText viewableExtractedText =
                 messageViewInfoExtractor.extractTextFromViewables(outputViewableParts);
 
@@ -125,7 +127,7 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
         // Extract text
         List<Part> outputNonViewableParts = new ArrayList<>();
         ArrayList<Viewable> outputViewableParts = new ArrayList<>();
-        MessageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
+        messageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
         ViewableExtractedText container = messageViewInfoExtractor.extractTextFromViewables(outputViewableParts);
 
         String expectedHtml =
@@ -150,7 +152,7 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
         // Extract text
         List<Part> outputNonViewableParts = new ArrayList<>();
         ArrayList<Viewable> outputViewableParts = new ArrayList<>();
-        MessageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
+        messageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
         ViewableExtractedText container = messageViewInfoExtractor.extractTextFromViewables(outputViewableParts);
 
         String expectedText = "K-9 Mail rocks :> flowed line\r\n" +
@@ -180,7 +182,7 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
 
         // Extract text
         ArrayList<Viewable> outputViewableParts = new ArrayList<>();
-        MessageExtractor.findViewablesAndAttachments(message, outputViewableParts, null);
+        messageExtractor.findViewablesAndAttachments(message, outputViewableParts, null);
         assertEquals(outputViewableParts.size(), 1);
         ViewableExtractedText container = messageViewInfoExtractor.extractTextFromViewables(outputViewableParts);
 
@@ -211,7 +213,7 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
         // Extract text
         List<Part> outputNonViewableParts = new ArrayList<>();
         ArrayList<Viewable> outputViewableParts = new ArrayList<>();
-        MessageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
+        messageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
         ViewableExtractedText container = messageViewInfoExtractor.extractTextFromViewables(outputViewableParts);
 
         String expectedText =
@@ -274,7 +276,7 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
         // Extract text
         List<Part> outputNonViewableParts = new ArrayList<>();
         ArrayList<Viewable> outputViewableParts = new ArrayList<>();
-        MessageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
+        messageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
         ViewableExtractedText container = messageViewInfoExtractor.extractTextFromViewables(outputViewableParts);
 
         String expectedText =
@@ -347,12 +349,13 @@ public class MessageViewInfoExtractorTest extends K9RobolectricTest {
                 "--bndry2--\r\n" +
                 "\r\n" +
                 "--bndry--\r\n";
-        MimeMessage message = MimeMessage.parseMimeMessage(new ByteArrayInputStream(data.getBytes()), false);
+        MimeMessage message = MimeMessage.parseMimeMessage(new ByteArrayInputStream(data.getBytes()), false,
+                new TestLogger());
 
         // Extract text
         List<Part> outputNonViewableParts = new ArrayList<>();
         ArrayList<Viewable> outputViewableParts = new ArrayList<>();
-        MessageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
+        messageExtractor.findViewablesAndAttachments(message, outputViewableParts, outputNonViewableParts);
 
         String expectedExtractedText = "Subject: (No subject)\r\n" +
                 "\r\n" +

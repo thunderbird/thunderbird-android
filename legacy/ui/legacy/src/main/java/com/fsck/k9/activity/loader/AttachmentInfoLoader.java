@@ -11,7 +11,7 @@ import androidx.loader.content.AsyncTaskLoader;
 
 import com.fsck.k9.helper.MimeTypeUtil;
 import com.fsck.k9.message.Attachment.LoadingState;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 import com.fsck.k9.activity.misc.Attachment;
 import com.fsck.k9.mail.internet.MimeUtility;
@@ -23,11 +23,13 @@ public class AttachmentInfoLoader  extends AsyncTaskLoader<Attachment> {
     private static final String TAG = "AttachmentInfoLoader";
 
     private final Attachment sourceAttachment;
+    private final Logger logger;
     private Attachment cachedResultAttachment;
 
 
-    public AttachmentInfoLoader(Context context, Attachment attachment) {
+    public AttachmentInfoLoader(Context context, Attachment attachment, Logger logger) {
         super(context);
+        this.logger = logger;
         if (attachment.getState() != LoadingState.URI_ONLY) {
             throw new IllegalArgumentException("Attachment provided to metadata loader must be in URI_ONLY state");
         }
@@ -98,17 +100,19 @@ public class AttachmentInfoLoader  extends AsyncTaskLoader<Attachment> {
                     File f = new File(uriString.substring("file://".length()));
                     size = f.length();
                 } else {
-                    Log.v(TAG, "Not a file: %s", uriString);
+                    logger.verbose(TAG, null, () -> "Not a file: " + uriString);
                 }
             } else {
-                Log.v(TAG, "old attachment.size: %d", size);
+                long oldSize = size;
+                logger.verbose(TAG, null, () -> "old attachment.size: " + oldSize);
             }
-            Log.v(TAG, "new attachment.size: %d", size);
+            long newSize = size;
+            logger.verbose(TAG, null, () -> "new attachment.size: " + newSize);
 
             cachedResultAttachment = sourceAttachment.deriveWithMetadataLoaded(usableContentType, name, size);
             return cachedResultAttachment;
         } catch (Exception e) {
-            Log.e(TAG, e, "Error getting attachment meta data");
+            logger.error(TAG, e, () -> "Error getting attachment meta data");
 
             cachedResultAttachment = sourceAttachment.deriveWithLoadCancelled();
             return cachedResultAttachment;

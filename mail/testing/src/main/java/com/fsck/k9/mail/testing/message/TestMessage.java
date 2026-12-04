@@ -7,6 +7,7 @@ import java.io.OutputStream;
 import com.fsck.k9.mail.Address;
 import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mail.internet.MimeMessage;
+import net.thunderbird.components.core.outcome.Outcome;
 import okio.BufferedSink;
 import okio.Okio;
 
@@ -52,8 +53,8 @@ class TestMessage extends MimeMessage {
     }
 
     @Override
-    public long calculateSize() {
-        return messageSize;
+    public Outcome<Long, Exception> calculateSize() {
+        return Outcome.Companion.success(messageSize);
     }
 
     @Override

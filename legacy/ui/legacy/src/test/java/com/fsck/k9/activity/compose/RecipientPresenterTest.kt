@@ -23,6 +23,7 @@ import com.fsck.k9.message.AutocryptStatusInteractor.RecipientAutocryptStatusTyp
 import com.fsck.k9.message.ComposePgpEnableByDefaultDecider
 import com.fsck.k9.message.ComposePgpInlineDecider
 import com.fsck.k9.view.RecipientSelectView.Recipient
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.testing.RobolectricPendingWorkRule
 import org.junit.Before
@@ -83,6 +84,7 @@ class RecipientPresenterTest : K9RobolectricTest() {
             autocryptStatusInteractor,
             replyToParser,
             autocryptDraftStateHeaderParser,
+            TestLogger(),
         )
     }
 

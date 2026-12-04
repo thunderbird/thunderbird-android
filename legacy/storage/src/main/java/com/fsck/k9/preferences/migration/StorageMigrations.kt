@@ -1,14 +1,15 @@
 package com.fsck.k9.preferences.migration
 
 import android.database.sqlite.SQLiteDatabase
+import net.thunderbird.components.core.logging.Logger
 
 internal object StorageMigrations {
     @Suppress("MagicNumber", "CyclomaticComplexMethod")
     @JvmStatic
-    fun upgradeDatabase(db: SQLiteDatabase, migrationsHelper: StorageMigrationHelper) {
+    fun upgradeDatabase(db: SQLiteDatabase, migrationsHelper: StorageMigrationHelper, logger: Logger) {
         val oldVersion = db.version
 
-        if (oldVersion < 2) StorageMigrationTo2.urlEncodeUserNameAndPassword(db, migrationsHelper)
+        if (oldVersion < 2) StorageMigrationTo2.urlEncodeUserNameAndPassword(db, migrationsHelper, logger)
         if (oldVersion < 3) StorageMigrationTo3(db, migrationsHelper).rewriteFolderNone()
         if (oldVersion < 4) StorageMigrationTo4(db, migrationsHelper).insertSpecialFolderSelectionValues()
         if (oldVersion < 5) StorageMigrationTo5(db, migrationsHelper).fixMailCheckFrequencies()
@@ -26,7 +27,7 @@ internal object StorageMigrations {
         if (oldVersion < 17) StorageMigrationTo17(db, migrationsHelper).rewriteNotificationLightSettings()
         if (oldVersion < 18) StorageMigrationTo18(db, migrationsHelper).rewriteImapCompressionSettings()
         if (oldVersion < 19) StorageMigrationTo19(db, migrationsHelper).markGmailAccounts()
-        if (oldVersion < 20) StorageMigrationTo20(db, migrationsHelper).fixIdentities()
+        if (oldVersion < 20) StorageMigrationTo20(db, migrationsHelper, logger).fixIdentities()
         if (oldVersion < 21) StorageMigrationTo21(db, migrationsHelper).createPostRemoveNavigationSetting()
         if (oldVersion < 22) StorageMigrationTo22(db, migrationsHelper).fixServerSettings()
         if (oldVersion < 23) StorageMigrationTo23(db, migrationsHelper).renameSendClientId()

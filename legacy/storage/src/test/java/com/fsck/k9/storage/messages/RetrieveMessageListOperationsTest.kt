@@ -12,8 +12,6 @@ import assertk.assertions.isTrue
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.storage.RobolectricTest
-import net.thunderbird.legacy.logging.Log
-import net.thunderbird.components.core.logging.testing.TestLogger
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -24,7 +22,6 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
 
     @Before
     fun setUp() {
-        Log.logger = TestLogger()
         sqliteDatabase = createDatabase()
         val lockableDatabase = createLockableDatabaseMock(sqliteDatabase)
         retrieveMessageListOperations = RetrieveMessageListOperations(lockableDatabase)

@@ -2,13 +2,13 @@ package com.fsck.k9.message;
 
 
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
-import net.thunderbird.legacy.logging.Log;
 
 import com.fsck.k9.message.html.HtmlConverter;
 import com.fsck.k9.mail.Body;
 import com.fsck.k9.mail.internet.TextBody;
 import com.fsck.k9.message.quote.InsertableHtmlContent;
 import net.thunderbird.core.preference.GeneralSettingsManager;
+import net.thunderbird.components.core.logging.Logger;
 
 
 class TextBodyBuilder {
@@ -30,12 +30,14 @@ class TextBodyBuilder {
     private InsertableHtmlContent mQuotedTextHtml;
     private final GeneralSettingsManager generalSettingsManager;
     private final HtmlSignatureSanitizer htmlSignatureSanitizer;
+    private final Logger logger;
 
     public TextBodyBuilder(String messageContent, GeneralSettingsManager generalSettingsManager,
-        HtmlSignatureSanitizer htmlSignatureSanitizer) {
+        HtmlSignatureSanitizer htmlSignatureSanitizer, Logger logger) {
         mMessageContent = messageContent;
         this.generalSettingsManager = generalSettingsManager;
         this.htmlSignatureSanitizer = htmlSignatureSanitizer;
+        this.logger = logger;
     }
 
     /**
@@ -59,7 +61,7 @@ class TextBodyBuilder {
             InsertableHtmlContent quotedHtmlContent = getQuotedTextHtml();
 
             if (generalSettingsManager.getConfig().getDebugging().isDebugLoggingEnabled()) {
-                Log.d(TAG, "insertable: %s", quotedHtmlContent.toDebugString());
+                logger.debug(TAG, null, () -> "insertable: " + quotedHtmlContent.toDebugString());
             }
 
             // Convert the text to HTML

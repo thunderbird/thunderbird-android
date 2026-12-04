@@ -35657,17 +35657,6 @@ Lnet/thunderbird/feature/widget/message/list/KoinModuleKt$$ExternalSyntheticLamb
 SPLnet/thunderbird/feature/widget/message/list/KoinModuleKt$$ExternalSyntheticLambda1;-><init>()V
 SPLnet/thunderbird/feature/widget/message/list/KoinModuleKt$$ExternalSyntheticLambda1;->invoke(Ljava/lang/Object;)Ljava/lang/Object;
 Lnet/thunderbird/feature/widget/message/list/MessageListLoader;
-Lnet/thunderbird/legacy/logging/Log;
-SPLnet/thunderbird/legacy/logging/Log;-><clinit>()V
-SPLnet/thunderbird/legacy/logging/Log;-><init>()V
-SPLnet/thunderbird/legacy/logging/Log;->getLogger()Lnet/thunderbird/components/core/logging/Logger;
-SPLnet/thunderbird/legacy/logging/Log;->i(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
-SPLnet/thunderbird/legacy/logging/Log;->setLogger(Lnet/thunderbird/components/core/logging/Logger;)V
-SPLnet/thunderbird/legacy/logging/Log;->v(Ljava/lang/String;Ljava/lang/String;[Ljava/lang/Object;)V
-Lnet/thunderbird/legacy/logging/Log$$ExternalSyntheticLambda2;
-SPLnet/thunderbird/legacy/logging/Log$$ExternalSyntheticLambda2;-><init>(Ljava/lang/String;[Ljava/lang/Object;)V
-Lnet/thunderbird/legacy/logging/Log$$ExternalSyntheticLambda4;
-SPLnet/thunderbird/legacy/logging/Log$$ExternalSyntheticLambda4;-><init>(Ljava/lang/String;[Ljava/lang/Object;)V
 Lokhttp3/Call$Factory;
 Lokhttp3/OkHttpClient;
 Lokhttp3/WebSocket$Factory;

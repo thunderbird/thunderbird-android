@@ -10,16 +10,22 @@ import androidx.annotation.VisibleForTesting;
 import com.fsck.k9.mail.Address;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.mail.Message.RecipientType;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.android.account.LegacyAccount;
 
 
 public class ReplyToParser {
+    private final Logger logger;
+
+    public ReplyToParser(Logger logger) {
+        this.logger = logger;
+    }
 
     public ReplyToAddresses getRecipientsToReplyTo(Message message, LegacyAccount account) {
         Address[] candidateAddress;
 
         Address[] replyToAddresses = message.getReplyTo();
-        Address[] listPostAddresses = ListHeaders.getListPostAddresses(message);
+        Address[] listPostAddresses = ListHeaders.getListPostAddresses(message, logger);
         Address[] fromAddresses = message.getFrom();
 
         if (replyToAddresses.length > 0) {

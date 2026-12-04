@@ -8,7 +8,7 @@ import com.fsck.k9.preferences.SettingsFile.Server
 import java.io.InputStream
 import java.io.InputStreamReader
 import java.util.UUID
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserException
 import org.xmlpull.v1.XmlPullParserFactory
@@ -18,11 +18,11 @@ private const val TAG = "SettingsFileParser"
 /**
  * Parser for K-9 Mail's settings file format.
  */
-internal class SettingsFileParser {
+internal class SettingsFileParser(private val logger: Logger) {
     @Throws(SettingsImportExportException::class)
     fun parseSettings(inputStream: InputStream): Contents {
         try {
-            return XmlSettingsParser(inputStream).parse()
+            return XmlSettingsParser(inputStream, logger).parse()
         } catch (e: XmlPullParserException) {
             throw SettingsImportExportException("Error parsing settings XML", e)
         } catch (e: SettingsParserException) {
@@ -34,6 +34,7 @@ internal class SettingsFileParser {
 @Suppress("TooManyFunctions")
 private class XmlSettingsParser(
     private val inputStream: InputStream,
+    private val logger: Logger,
 ) {
     private val pullParser: XmlPullParser = XmlPullParserFactory.newInstance().newPullParser().apply {
         setInput(InputStreamReader(inputStream))
@@ -81,7 +82,7 @@ private class XmlSettingsParser(
                         if (generalSettings == null) {
                             generalSettings = readGlobalSettings()
                         } else {
-                            Log.w(TAG, "More than one '${SettingsExporter.GLOBAL_ELEMENT}' element!")
+                            logger.warn(tag = TAG) { "More than one '${SettingsExporter.GLOBAL_ELEMENT}' element!" }
                             skipElement()
                         }
                     }
@@ -89,7 +90,7 @@ private class XmlSettingsParser(
                         if (accounts == null) {
                             accounts = readAccounts()
                         } else {
-                            Log.w(TAG, "More than one '${SettingsExporter.ACCOUNTS_ELEMENT}' element!")
+                            logger.warn(tag = TAG) { "More than one '${SettingsExporter.ACCOUNTS_ELEMENT}' element!" }
                             skipElement()
                         }
                     }
@@ -130,7 +131,7 @@ private class XmlSettingsParser(
                         val value = readText()
 
                         if (settings.containsKey(key)) {
-                            Log.w(TAG, "Already read key \"%s\". Ignoring value \"%s\"", key, value)
+                            logger.warn(tag = TAG) { "Already read key \"$key\". Ignoring value \"$value\"" }
                         } else {
                             settings[key] = value
                         }
@@ -157,7 +158,7 @@ private class XmlSettingsParser(
                         if (account == null) {
                             // Do nothing - readAccount() already logged a message
                         } else if (accounts.any { it.uuid == account.uuid }) {
-                            Log.w(TAG, "Duplicate account entries with UUID %s. Ignoring!", account.uuid)
+                            logger.warn(tag = TAG) { "Duplicate account entries with UUID ${account.uuid}. Ignoring!" }
                         } else {
                             accounts.add(account)
                         }
@@ -233,7 +234,7 @@ private class XmlSettingsParser(
         try {
             UUID.fromString(uuid)
         } catch (e: IllegalArgumentException) {
-            Log.w(TAG, e, "Invalid account UUID: %s", uuid)
+            logger.warn(tag = TAG, throwable = e) { "Invalid account UUID: $uuid" }
             return null
         }
 
@@ -412,7 +413,7 @@ private class XmlSettingsParser(
     }
 
     private fun skipElement() {
-        Log.d(TAG, "Skipping element '%s'", pullParser.name)
+        logger.debug(tag = TAG) { "Skipping element '${pullParser.name}'" }
         readElement { /* Do nothing */ }
     }
 

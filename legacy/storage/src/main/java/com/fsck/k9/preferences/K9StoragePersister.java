@@ -53,7 +53,7 @@ public class K9StoragePersister implements StoragePersister {
             if (db.getVersion() < 1) {
                 createStorageDatabase(db);
             } else {
-                StorageMigrations.upgradeDatabase(db, migrationHelper);
+                StorageMigrations.upgradeDatabase(db, migrationHelper, logger);
             }
 
             db.setVersion(DB_VERSION);

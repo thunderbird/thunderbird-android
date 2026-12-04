@@ -31,6 +31,7 @@ import java.nio.file.Files
 import java.util.Date
 import java.util.TimeZone
 import kotlinx.coroutines.test.runTest
+import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.components.core.logging.testing.TestLogger
@@ -1714,6 +1715,7 @@ class RealImapFolderTest {
     private fun createImapMessage(uid: String): ImapMessage {
         return mock {
             on { this.uid } doReturn uid
+            on { calculateSize() } doReturn Outcome.success(0L)
         }
     }
 

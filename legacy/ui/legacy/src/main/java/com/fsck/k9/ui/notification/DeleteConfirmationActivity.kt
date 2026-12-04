@@ -13,12 +13,14 @@ import com.fsck.k9.notification.NotificationActionIntents
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.BaseActivity
 import com.fsck.k9.ui.base.ThemeType
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import org.koin.android.ext.android.inject
 
 class DeleteConfirmationActivity : BaseActivity(ThemeType.DIALOG), ConfirmationDialogFragmentListener {
     private val messagingController: MessagingController by inject()
+    private val logger: Logger by inject()
 
     private lateinit var accountId: AccountId
     private lateinit var messagesToDelete: List<MessageReference>
@@ -37,7 +39,7 @@ class DeleteConfirmationActivity : BaseActivity(ThemeType.DIALOG), ConfirmationD
     private fun extractExtras() {
         val accountId = intent.getStringExtra(EXTRA_ACCOUNT_UUID)?.let { AccountIdFactory.of(it) }
         val messageReferenceStrings = intent.getStringArrayListExtra(EXTRA_MESSAGE_REFERENCES)
-        val messagesToDelete = MessageReferenceHelper.toMessageReferenceList(messageReferenceStrings)
+        val messagesToDelete = MessageReferenceHelper.toMessageReferenceList(messageReferenceStrings, logger)
 
         requireNotNull(accountId) { "$EXTRA_ACCOUNT_UUID can't be null" }
         requireNotNull(messagesToDelete) { "$EXTRA_MESSAGE_REFERENCES can't be null" }

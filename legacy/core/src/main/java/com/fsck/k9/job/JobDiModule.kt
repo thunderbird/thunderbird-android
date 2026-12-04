@@ -19,6 +19,7 @@ internal val jobDiModule = module {
             accountManager = get(),
             mailSyncWorkerManager = get(),
             syncDebugFileLogManager = get(),
+            logger = get(),
         )
     }
     factory {
@@ -28,6 +29,7 @@ internal val jobDiModule = module {
             clock = get(),
             syncDebugLogger = get<Logger>(named("syncDebug")),
             generalSettingsManager = get(),
+            logger = get(),
         )
     }
     factory { (parameters: WorkerParameters) ->
@@ -36,6 +38,7 @@ internal val jobDiModule = module {
             accountManager = get(),
             context = get(),
             generalSettingsManager = get(),
+            logger = get(),
             parameters = parameters,
         )
     }

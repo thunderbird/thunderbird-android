@@ -13,6 +13,7 @@ import com.fsck.k9.mail.ConnectionSecurity
 import com.fsck.k9.mail.ServerSettings
 import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.test.runTest
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.AccountDefaultsProvider
 import net.thunderbird.core.android.account.Identity
 import net.thunderbird.feature.account.AccountIdFactory
@@ -61,6 +62,7 @@ class SettingsExporterTest : K9RobolectricTest() {
             folderQueryRepository,
             notificationSettingsUpdater = mock(),
             filePrefixProvider = mock(),
+            logger = TestLogger(),
         )
     }
 

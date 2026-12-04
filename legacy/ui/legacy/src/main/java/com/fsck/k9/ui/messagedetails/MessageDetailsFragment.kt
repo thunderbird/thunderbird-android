@@ -35,7 +35,7 @@ import com.mikepenz.fastadapter.GenericItem
 import com.mikepenz.fastadapter.adapters.ItemAdapter
 import com.mikepenz.fastadapter.listeners.ClickEventHook
 import net.thunderbird.core.android.common.lifecycle.observe
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
@@ -48,6 +48,7 @@ class MessageDetailsFragment : ToolbarBottomSheetDialogFragment() {
     private val addToContactsLauncher: AddToContactsLauncher by inject()
     private val showContactLauncher: ShowContactLauncher by inject()
     private val contactPictureLoader: ContactPictureLoader by inject()
+    private val logger: Logger by inject()
     private val folderIconProvider: FolderIconProvider by inject { parametersOf(requireContext().theme) }
 
     private lateinit var messageReference: MessageReference
@@ -352,7 +353,7 @@ class MessageDetailsFragment : ToolbarBottomSheetDialogFragment() {
         try {
             OpenPgpIntentStarter.startIntentSender(requireActivity(), pendingIntent.intentSender)
         } catch (e: SendIntentException) {
-            Log.e(TAG, e, "Error starting PendingIntent")
+            logger.error(tag = TAG, throwable = e) { "Error starting PendingIntent" }
         }
     }
 

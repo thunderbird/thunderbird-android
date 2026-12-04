@@ -14,14 +14,12 @@ import net.thunderbird.core.common.mail.Flag;
 import com.fsck.k9.mail.filter.CountingOutputStream;
 import com.fsck.k9.mail.filter.EOLConvertingOutputStream;
 import net.thunderbird.feature.account.AccountId;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.outcome.Outcome;
 import org.jetbrains.annotations.NotNull;
 import net.thunderbird.core.common.exception.MessagingException;
 
 
 public abstract class Message implements Part, Body {
-    private static final String TAG = "Message";
-
     protected static final String DEFAULT_MIME_TYPE = "text/plain";
 
 
@@ -175,16 +173,20 @@ public abstract class Message implements Part, Body {
     @Override
     public abstract void setEncoding(String encoding) throws MessagingException;
 
-    public long calculateSize() {
+    /**
+     * Calculates the size of the message as it would be written by {@link #writeTo}.
+     *
+     * @return The size in bytes, or a failure with the exception that occurred while writing the message.
+     */
+    public Outcome<Long, Exception> calculateSize() {
         try (CountingOutputStream out = new CountingOutputStream()) {
             EOLConvertingOutputStream eolOut = new EOLConvertingOutputStream(out);
             writeTo(eolOut);
             eolOut.flush();
-            return out.getCount();
+            return Outcome.Companion.success(out.getCount());
         } catch (IOException | MessagingException e) {
-            Log.e(TAG, e, "Failed to calculate a message size");
+            return Outcome.Companion.failure(e);
         }
-        return 0;
     }
 
     /*

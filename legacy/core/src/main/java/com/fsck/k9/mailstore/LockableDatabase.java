@@ -13,7 +13,7 @@ import android.database.sqlite.SQLiteException;
 import com.fsck.k9.K9;
 import com.fsck.k9.helper.FileHelper;
 import net.thunderbird.core.common.exception.MessagingException;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 
 import static java.lang.System.currentTimeMillis;
@@ -79,13 +79,15 @@ public class LockableDatabase {
 
     private SchemaDefinition mSchemaDefinition;
     private GeneralSettingsManager generalSettingsManager;
+    private final Logger logger;
 
     public LockableDatabase(Context context, StorageFilesProvider storageFilesProvider,
-            SchemaDefinition schemaDefinition, GeneralSettingsManager generalSettingsManager) {
+            SchemaDefinition schemaDefinition, GeneralSettingsManager generalSettingsManager, Logger logger) {
         this.context = context;
         this.storageFilesProvider = storageFilesProvider;
         this.mSchemaDefinition = schemaDefinition;
         this.generalSettingsManager = generalSettingsManager;
+        this.logger = logger;
     }
 
     /**
@@ -165,9 +167,10 @@ public class LockableDatabase {
                     // not doing endTransaction in the same 'finally' block of unlockRead() because endTransaction() may throw an exception
                     mDb.endTransaction();
                     if (debug) {
-                        Log.v(TAG, "LockableDatabase: Transaction ended, took %d ms / %s",
-                                currentTimeMillis() - begin,
-                                new Exception().getStackTrace()[1]);
+                        final long duration = currentTimeMillis() - begin;
+                        final StackTraceElement caller = new Exception().getStackTrace()[1];
+                        logger.verbose(TAG, null,
+                                () -> "LockableDatabase: Transaction ended, took " + duration + " ms / " + caller);
                     }
                 }
             }
@@ -196,9 +199,9 @@ public class LockableDatabase {
                 doOpenOrCreateDb(databaseFile);
             } catch (SQLiteException e) {
                 // TODO handle this error in a better way!
-                Log.w(TAG, e, "Unable to open DB %s - removing file and retrying", databaseFile);
+                logger.warn(TAG, e, () -> "Unable to open DB " + databaseFile + " - removing file and retrying");
                 if (databaseFile.exists() && !databaseFile.delete()) {
-                    Log.d(TAG, "Failed to remove %s that couldn't be opened", databaseFile);
+                    logger.debug(TAG, null, () -> "Failed to remove " + databaseFile + " that couldn't be opened");
                 }
                 doOpenOrCreateDb(databaseFile);
             }
@@ -229,7 +232,7 @@ public class LockableDatabase {
             if (!databaseParentDir.mkdirs()) {
                 throw new RuntimeException("Unable to access: " + databaseParentDir);
             }
-            FileHelper.touchFile(databaseParentDir, ".nomedia");
+            FileHelper.touchFile(databaseParentDir, ".nomedia", logger);
         }
 
         final File attachmentDir = storageFilesProvider.getAttachmentDirectory();
@@ -237,7 +240,7 @@ public class LockableDatabase {
         if (!attachmentParentDir.exists()) {
             // noinspection ResultOfMethodCallIgnored, TODO maybe throw UnavailableStorageException?
             attachmentParentDir.mkdirs();
-            FileHelper.touchFile(attachmentParentDir, ".nomedia");
+            FileHelper.touchFile(attachmentParentDir, ".nomedia", logger);
         }
         if (!attachmentDir.exists()) {
             // noinspection ResultOfMethodCallIgnored, TODO maybe throw UnavailableStorageException?
@@ -263,7 +266,7 @@ public class LockableDatabase {
             try {
                 mDb.close();
             } catch (Exception e) {
-                Log.d(TAG, "Exception caught in DB close: %s", e.getMessage());
+                logger.debug(TAG, null, () -> "Exception caught in DB close: " + e.getMessage());
             }
             try {
                 final File attachmentDirectory = storageFilesProvider.getAttachmentDirectory();
@@ -272,23 +275,23 @@ public class LockableDatabase {
                     if (attachment.exists()) {
                         boolean attachmentWasDeleted = attachment.delete();
                         if (!attachmentWasDeleted) {
-                            Log.d(TAG, "Attachment was not deleted!");
+                            logger.debug(TAG, null, () -> "Attachment was not deleted!");
                         }
                     }
                 }
                 if (attachmentDirectory.exists()) {
                     boolean attachmentDirectoryWasDeleted = attachmentDirectory.delete();
                     if (!attachmentDirectoryWasDeleted) {
-                        Log.d(TAG, "Attachment directory was not deleted!");
+                        logger.debug(TAG, null, () -> "Attachment directory was not deleted!");
                     }
                 }
             } catch (Exception e) {
-                Log.d(TAG, "Exception caught in clearing attachments: %s", e.getMessage());
+                logger.debug(TAG, null, () -> "Exception caught in clearing attachments: " + e.getMessage());
             }
             try {
                 deleteDatabase(storageFilesProvider.getDatabaseFile());
             } catch (Exception e) {
-                Log.i(TAG, e, "LockableDatabase: delete(): Unable to delete backing DB file");
+                logger.info(TAG, e, () -> "LockableDatabase: delete(): Unable to delete backing DB file");
             }
 
             if (recreate) {
@@ -302,7 +305,7 @@ public class LockableDatabase {
     private void deleteDatabase(File database) {
         boolean deleted = SQLiteDatabase.deleteDatabase(database);
         if (!deleted) {
-            Log.i(TAG, "LockableDatabase: deleteDatabase(): No files deleted.");
+            logger.info(TAG, null, () -> "LockableDatabase: deleteDatabase(): No files deleted.");
         }
     }
 }

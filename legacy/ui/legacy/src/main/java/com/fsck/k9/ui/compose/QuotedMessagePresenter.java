@@ -29,7 +29,7 @@ import com.fsck.k9.message.quote.TextQuoteCreator;
 import com.fsck.k9.message.signature.HtmlSignatureRemover;
 import com.fsck.k9.message.signature.TextSignatureRemover;
 import net.thunderbird.core.android.account.QuoteStyle;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 
 
@@ -47,6 +47,9 @@ public class QuotedMessagePresenter implements QuotedTextState {
     private final GeneralSettingsManager generalSettingsManager = DI.get(GeneralSettingsManager.class);
     private final QuotedMessageMvpView view;
     private final MessageCompose messageCompose;
+    private final BodyTextExtractor bodyTextExtractor;
+    private final MessageExtractor messageExtractor;
+    private final Logger logger;
 
     private QuotedTextMode quotedTextMode;
     private QuoteStyle quoteStyle;
@@ -59,7 +62,11 @@ public class QuotedMessagePresenter implements QuotedTextState {
 
 
     public QuotedMessagePresenter(
-            MessageCompose messageCompose, QuotedMessageMvpView quotedMessageMvpView, LegacyAccount account) {
+            MessageCompose messageCompose, QuotedMessageMvpView quotedMessageMvpView, LegacyAccount account,
+            BodyTextExtractor bodyTextExtractor, MessageExtractor messageExtractor, Logger logger) {
+        this.bodyTextExtractor = bodyTextExtractor;
+        this.messageExtractor = messageExtractor;
+        this.logger = logger;
         this.messageCompose = messageCompose;
         this.view = quotedMessageMvpView;
         onSwitchAccount(account);
@@ -104,7 +111,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
 
         // Handle the original message in the reply
         // If we already have sourceMessageBody, use that.  It's pre-populated if we've got crypto going on.
-        String content = BodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, quotedTextFormat);
+        String content = bodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, quotedTextFormat);
 
         if (quotedTextFormat == SimpleMessageFormat.HTML) {
             // Strip signature.
@@ -114,14 +121,15 @@ public class QuotedMessagePresenter implements QuotedTextState {
             }
 
             // Add the HTML reply header to the top of the content.
-            quotedHtmlContent = HtmlQuoteCreator.quoteOriginalHtmlMessage(messageViewInfo.message, content, quoteStyle, generalSettingsManager);
+            quotedHtmlContent = HtmlQuoteCreator.quoteOriginalHtmlMessage(messageViewInfo.message, content, quoteStyle, generalSettingsManager,
+                logger);
 
             // Load the message with the reply header.
             view.setQuotedHtml(quotedHtmlContent.getQuotedContent(), messageViewInfo.attachmentResolver);
 
             // TODO: Also strip the signature from the text/plain part
             view.setQuotedText(textQuoteCreator.quoteOriginalTextMessage(messageViewInfo.message,
-                    BodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.TEXT),
+                    bodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.TEXT),
                     quoteStyle, account.getQuotePrefix()));
 
         } else if (quotedTextFormat == SimpleMessageFormat.TEXT) {
@@ -204,7 +212,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
             try {
                 cursorPosition = Integer.parseInt(k9identity.get(IdentityField.CURSOR_POSITION));
             } catch (Exception e) {
-                Log.e(TAG, e, "Could not parse cursor position for MessageCompose; continuing.");
+                logger.error(TAG, e, () -> "Could not parse cursor position for MessageCompose; continuing.");
             }
         }
 
@@ -252,7 +260,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
             // composition window. If that's the case, try and convert it to text to
             // match the behavior in text mode.
             view.setMessageContentCharacters(
-                    BodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.TEXT));
+                    bodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.TEXT));
             forcePlainText = true;
 
             showOrHideQuotedText(quotedMode);
@@ -264,18 +272,20 @@ public class QuotedMessagePresenter implements QuotedTextState {
             Part part = MimeUtility.findFirstPartByMimeType(messageViewInfo.rootPart, "text/html");
             if (part != null) { // Shouldn't happen if we were the one who saved it.
                 quotedTextFormat = SimpleMessageFormat.HTML;
-                String text = MessageExtractor.getTextFromPart(part);
+                String text = messageExtractor.getTextFromPart(part);
 
                 if (text == null) {
-                    Log.d(TAG, "Empty message; skipping.");
+                    logger.debug(TAG, null, () -> "Empty message; skipping.");
                     bodyText = "";
                 } else {
-                    Log.d(TAG, "Loading message with offset %d, length %d. Text length is %d.",
-                            bodyOffset, bodyLength, text.length());
+                    String loadingMessage = "Loading message with offset " + bodyOffset + ", length " + bodyLength +
+                            ". Text length is " + text.length() + ".";
+                    logger.debug(TAG, null, () -> loadingMessage);
 
                     if (bodyOffset + bodyLength > text.length()) {
                         // The draft was edited outside of K-9 Mail?
-                        Log.d(TAG, "The identity field from the draft contains an invalid LENGTH/OFFSET");
+                        logger.debug(TAG, null, () ->
+                                "The identity field from the draft contains an invalid LENGTH/OFFSET");
                         bodyOffset = 0;
                         bodyLength = 0;
                     }
@@ -308,14 +318,14 @@ public class QuotedMessagePresenter implements QuotedTextState {
             quotedTextFormat = SimpleMessageFormat.TEXT;
             processSourceMessageText(messageViewInfo.rootPart, bodyOffset, bodyLength, true);
         } else {
-            Log.e(TAG, "Unhandled message format.");
+            logger.error(TAG, null, () -> "Unhandled message format.");
         }
 
         // Set the cursor position if we have it.
         try {
             view.setMessageContentCursorPosition(cursorPosition);
         } catch (Exception e) {
-            Log.e(TAG, e, "Could not set cursor position in MessageCompose; ignoring.");
+            logger.error(TAG, e, () -> "Could not set cursor position in MessageCompose; ignoring.");
         }
 
         showOrHideQuotedText(quotedMode);
@@ -335,10 +345,11 @@ public class QuotedMessagePresenter implements QuotedTextState {
             return;
         }
 
-        String messageText = MessageExtractor.getTextFromPart(textPart);
+        String messageText = messageExtractor.getTextFromPart(textPart);
 
-        Log.d(TAG, "Loading message with offset %d, length %d. Text length is %d.",
-                bodyOffset, bodyLength, messageText.length());
+        String loadingMessage = "Loading message with offset " + bodyOffset + ", length " + bodyLength +
+                ". Text length is " + messageText.length() + ".";
+        logger.debug(TAG, null, () -> loadingMessage);
 
         // If we had a body length (and it was valid), separate the composition from the quoted text
         // and put them in their respective places in the UI.
@@ -364,7 +375,8 @@ public class QuotedMessagePresenter implements QuotedTextState {
                 messageText = messageText.substring(bodyOffset, bodyOffset + bodyLength);
             } catch (IndexOutOfBoundsException e) {
                 // Invalid bodyOffset or bodyLength.  The draft was edited outside of K-9 Mail?
-                Log.d(TAG, "The identity field from the draft contains an invalid bodyOffset/bodyLength");
+                logger.debug(TAG, null, () ->
+                        "The identity field from the draft contains an invalid bodyOffset/bodyLength");
             }
         }
 

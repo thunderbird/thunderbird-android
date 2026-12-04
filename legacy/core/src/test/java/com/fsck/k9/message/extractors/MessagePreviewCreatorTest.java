@@ -5,6 +5,7 @@ import app.k9mail.legacy.message.extractors.PreviewResult;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.mail.Part;
 import com.fsck.k9.mail.internet.MimeMessage;
+import net.thunderbird.components.core.logging.testing.TestLogger;
 import app.k9mail.legacy.message.extractors.PreviewResult.PreviewType;
 import org.junit.Before;
 import org.junit.Test;
@@ -29,7 +30,7 @@ public class MessagePreviewCreatorTest {
         textPartFinder = mock(TextPartFinder.class);
         previewTextExtractor = mock(PreviewTextExtractor.class);
 
-        previewCreator = new MessagePreviewCreator(textPartFinder, previewTextExtractor);
+        previewCreator = new MessagePreviewCreator(textPartFinder, previewTextExtractor, new TestLogger());
     }
 
     @Test

@@ -2,11 +2,12 @@ package com.fsck.k9.storage.migrations
 
 import android.database.sqlite.SQLiteDatabase
 import com.fsck.k9.mailstore.MigrationsHelper
+import net.thunderbird.components.core.logging.Logger
 
 @Suppress("MagicNumber")
 object Migrations {
     @JvmStatic
-    fun upgradeDatabase(db: SQLiteDatabase, migrationsHelper: MigrationsHelper) {
+    fun upgradeDatabase(db: SQLiteDatabase, migrationsHelper: MigrationsHelper, logger: Logger) {
         val oldVersion = db.version
 
         if (oldVersion < 62) MigrationTo62.addServerIdColumnToFoldersTable(db)
@@ -19,10 +20,10 @@ object Migrations {
         if (oldVersion < 70) MigrationTo70(db).removePushState()
         if (oldVersion < 71) MigrationTo71(db).cleanUpFolderClass()
         if (oldVersion < 72) MigrationTo72(db).createMessagePartsRootIndex()
-        if (oldVersion < 73) MigrationTo73(db).rewritePendingCommandsToUseFolderIds()
+        if (oldVersion < 73) MigrationTo73(db, logger).rewritePendingCommandsToUseFolderIds()
         if (oldVersion < 74) MigrationTo74(db, migrationsHelper.account).removeDeletedMessages()
         if (oldVersion < 75) MigrationTo75(db, migrationsHelper).updateAccountWithSpecialFolderIds()
-        if (oldVersion < 76) MigrationTo76(db, migrationsHelper).cleanUpSpecialLocalFolders()
+        if (oldVersion < 76) MigrationTo76(db, migrationsHelper, logger).cleanUpSpecialLocalFolders()
         // 77: No longer necessary
         if (oldVersion < 78) MigrationTo78(db).removeServerIdFromLocalFolders()
         if (oldVersion < 79) MigrationTo79(db).updateDeleteMessageTrigger()
@@ -35,7 +36,7 @@ object Migrations {
         if (oldVersion < 86) MigrationTo86(db, migrationsHelper).addFoldersPushEnabledColumn()
         if (oldVersion < 87) MigrationTo87(db, migrationsHelper).addFoldersSyncEnabledColumn()
         if (oldVersion < 88) MigrationTo88(db, migrationsHelper).addFoldersVisibleColumn()
-        if (oldVersion < 90) MigrationTo90(db, migrationsHelper).removeImapPrefixFromFolderServerId()
+        if (oldVersion < 90) MigrationTo90(db, migrationsHelper, logger).removeImapPrefixFromFolderServerId()
         if (oldVersion < 91) MigrationTo91(db, migrationsHelper).addAccountIdColumn()
         if (oldVersion < 92) MigrationTo92(db).removeIntegrateColumn()
     }

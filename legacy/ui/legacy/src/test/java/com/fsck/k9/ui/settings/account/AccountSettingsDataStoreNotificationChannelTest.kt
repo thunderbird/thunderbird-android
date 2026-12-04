@@ -46,6 +46,7 @@ class AccountSettingsDataStoreNotificationChannelTest : K9RobolectricTest() {
         notificationManager = notificationManager,
         resourceProvider = K9NotificationResourceProvider(context),
         notificationLightDecoder = NotificationLightDecoder(),
+        logger = TestLogger(),
         // Never advanced, so channels are only updated when the test asks for it
         coroutineScope = TestScope(),
     )

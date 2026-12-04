@@ -40,8 +40,14 @@ public class MessageCryptoStructureDetector {
     private static final String PGP_INLINE_SIGNED_START_MARKER = "-----BEGIN PGP SIGNED MESSAGE-----";
     private static final int TEXT_LENGTH_FOR_INLINE_CHECK = 36;
 
+    private final MessageExtractor messageExtractor;
 
-    public static Part findPrimaryEncryptedOrSignedPart(Part part, List<Part> outputExtraParts) {
+
+    public MessageCryptoStructureDetector(MessageExtractor messageExtractor) {
+        this.messageExtractor = messageExtractor;
+    }
+
+    public Part findPrimaryEncryptedOrSignedPart(Part part, List<Part> outputExtraParts) {
         if (isPartEncryptedOrSigned(part)) {
             return part;
         }
@@ -62,7 +68,7 @@ public class MessageCryptoStructureDetector {
     }
 
     @Nullable
-    private static Part findPrimaryPartInMixed(Part part, List<Part> outputExtraParts) {
+    private Part findPrimaryPartInMixed(Part part, List<Part> outputExtraParts) {
         Body body = part.getBody();
 
         boolean isMultipartMixed = part.isMimeType("multipart/mixed") && body instanceof Multipart;
@@ -93,7 +99,7 @@ public class MessageCryptoStructureDetector {
         return foundPart;
     }
 
-    private static Part findPrimaryPartInAlternative(Part part) {
+    private Part findPrimaryPartInAlternative(Part part) {
         Body body = part.getBody();
         if (part.isMimeType("multipart/alternative") && body instanceof Multipart) {
             Multipart multipart = (Multipart) body;
@@ -110,7 +116,7 @@ public class MessageCryptoStructureDetector {
         return null;
     }
 
-    public static List<Part> findMultipartEncryptedParts(Part startPart) {
+    public List<Part> findMultipartEncryptedParts(Part startPart) {
         List<Part> encryptedParts = new ArrayList<>();
         Stack<Part> partsToCheck = new Stack<>();
         partsToCheck.push(startPart);
@@ -136,7 +142,7 @@ public class MessageCryptoStructureDetector {
         return encryptedParts;
     }
 
-    public static List<Part> findMultipartSignedParts(Part startPart, MessageCryptoAnnotations messageCryptoAnnotations) {
+    public List<Part> findMultipartSignedParts(Part startPart, MessageCryptoAnnotations messageCryptoAnnotations) {
         List<Part> signedParts = new ArrayList<>();
         Stack<Part> partsToCheck = new Stack<>();
         partsToCheck.push(startPart);
@@ -169,7 +175,7 @@ public class MessageCryptoStructureDetector {
         return signedParts;
     }
 
-    public static List<Part> findPgpInlineParts(Part startPart) {
+    public List<Part> findPgpInlineParts(Part startPart) {
         List<Part> inlineParts = new ArrayList<>();
         Stack<Part> partsToCheck = new Stack<>();
         partsToCheck.push(startPart);
@@ -195,7 +201,7 @@ public class MessageCryptoStructureDetector {
         return inlineParts;
     }
 
-    public static byte[] getSignatureData(Part part) throws IOException, MessagingException {
+    public byte[] getSignatureData(Part part) throws IOException, MessagingException {
         if (isPartMultipartSigned(part)) {
             Body body = part.getBody();
             if (body instanceof Multipart) {
@@ -210,11 +216,11 @@ public class MessageCryptoStructureDetector {
         return null;
     }
 
-    private static boolean isPartEncryptedOrSigned(Part part) {
+    private boolean isPartEncryptedOrSigned(Part part) {
         return isPartMultipartEncrypted(part) || isPartMultipartSigned(part) || isPartPgpInlineEncryptedOrSigned(part);
     }
 
-    private static boolean isPartMultipartSigned(Part part) {
+    private boolean isPartMultipartSigned(Part part) {
         if (!isSameMimeType(part.getMimeType(), MULTIPART_SIGNED)) {
             return false;
         }
@@ -234,7 +240,7 @@ public class MessageCryptoStructureDetector {
         return dataUnavailable || protocolMatches;
     }
 
-    public static boolean isPartMultipartEncrypted(Part part) {
+    public boolean isPartMultipartEncrypted(Part part) {
         if (!isSameMimeType(part.getMimeType(), MULTIPART_ENCRYPTED)) {
             return false;
         }
@@ -254,7 +260,7 @@ public class MessageCryptoStructureDetector {
         return dataUnavailable || protocolMatches;
     }
 
-    public static boolean isMultipartEncryptedOpenPgpProtocol(Part part) {
+    public boolean isMultipartEncryptedOpenPgpProtocol(Part part) {
         if (!isSameMimeType(part.getMimeType(), MULTIPART_ENCRYPTED)) {
             throw new IllegalArgumentException("Part is not multipart/encrypted!");
         }
@@ -263,7 +269,7 @@ public class MessageCryptoStructureDetector {
         return APPLICATION_PGP_ENCRYPTED.equalsIgnoreCase(protocolParameter);
     }
 
-    public static boolean isMultipartSignedOpenPgpProtocol(Part part) {
+    public boolean isMultipartSignedOpenPgpProtocol(Part part) {
         if (!isSameMimeType(part.getMimeType(), MULTIPART_SIGNED)) {
             throw new IllegalArgumentException("Part is not multipart/signed!");
         }
@@ -273,11 +279,11 @@ public class MessageCryptoStructureDetector {
     }
 
     @VisibleForTesting
-    static boolean isPartPgpInlineEncryptedOrSigned(Part part) {
+    boolean isPartPgpInlineEncryptedOrSigned(Part part) {
         if (!part.isMimeType(TEXT_PLAIN) && !part.isMimeType(APPLICATION_PGP)) {
             return false;
         }
-        String text = MessageExtractor.getTextFromPart(part, TEXT_LENGTH_FOR_INLINE_CHECK);
+        String text = messageExtractor.getTextFromPart(part, TEXT_LENGTH_FOR_INLINE_CHECK);
         if (StringHelper.isNullOrEmpty(text)) {
             return false;
         }
@@ -285,14 +291,14 @@ public class MessageCryptoStructureDetector {
         return text.startsWith(PGP_INLINE_START_MARKER) || text.startsWith(PGP_INLINE_SIGNED_START_MARKER);
     }
 
-    public static boolean isPartPgpInlineEncrypted(@Nullable Part part) {
+    public boolean isPartPgpInlineEncrypted(@Nullable Part part) {
         if (part == null) {
             return false;
         }
         if (!part.isMimeType(TEXT_PLAIN) && !part.isMimeType(APPLICATION_PGP)) {
             return false;
         }
-        String text = MessageExtractor.getTextFromPart(part, TEXT_LENGTH_FOR_INLINE_CHECK);
+        String text = messageExtractor.getTextFromPart(part, TEXT_LENGTH_FOR_INLINE_CHECK);
         if (StringHelper.isNullOrEmpty(text)) {
             return false;
         }

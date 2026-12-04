@@ -15,7 +15,7 @@ import com.fsck.k9.mailstore.CryptoResultAnnotation;
 import com.fsck.k9.mailstore.MessageViewInfo;
 import com.fsck.k9.view.MessageCryptoDisplayStatus;
 import net.thunderbird.core.android.account.LegacyAccount;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 @SuppressWarnings("WeakerAccess")
@@ -28,6 +28,7 @@ public class MessageCryptoPresenter {
 
     // injected state
     private final MessageCryptoMvpView messageCryptoMvpView;
+    private final Logger logger;
 
 
     // transient state
@@ -35,7 +36,8 @@ public class MessageCryptoPresenter {
     private boolean reloadOnResumeWithoutRecreateFlag;
 
 
-    public MessageCryptoPresenter(MessageCryptoMvpView messageCryptoMvpView) {
+    public MessageCryptoPresenter(MessageCryptoMvpView messageCryptoMvpView, Logger logger) {
+        this.logger = logger;
         this.messageCryptoMvpView = messageCryptoMvpView;
     }
 
@@ -124,7 +126,7 @@ public class MessageCryptoPresenter {
                     pendingIntent.getIntentSender(), REQUEST_CODE_UNKNOWN_KEY);
             }
         } catch (IntentSender.SendIntentException e) {
-            Log.e(TAG, e, "SendIntentException");
+            logger.error(TAG, e, () -> "SendIntentException");
         }
     }
 
@@ -140,7 +142,7 @@ public class MessageCryptoPresenter {
                         pendingIntent.getIntentSender(), REQUEST_CODE_SECURITY_WARNING);
             }
         } catch (IntentSender.SendIntentException e) {
-            Log.e(TAG, e, "SendIntentException");
+            logger.error(TAG, e, () -> "SendIntentException");
         }
     }
 

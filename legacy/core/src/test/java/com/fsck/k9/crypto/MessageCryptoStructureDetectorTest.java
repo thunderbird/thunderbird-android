@@ -8,10 +8,12 @@ import com.fsck.k9.mail.BodyPart;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.mail.Multipart;
 import com.fsck.k9.mail.Part;
+import com.fsck.k9.mail.internet.MessageExtractor;
 import com.fsck.k9.mail.internet.MimeMessage;
 import com.fsck.k9.mail.internet.MimeMessageHelper;
 import com.fsck.k9.mail.internet.TextBody;
 import com.fsck.k9.mailstore.MessageCryptoAnnotations;
+import net.thunderbird.components.core.logging.testing.TestLogger;
 import org.junit.Test;
 
 import static com.fsck.k9.mail.testing.message.TestMessageConstructionUtils.bodypart;
@@ -27,6 +29,8 @@ import static org.mockito.Mockito.mock;
 
 @SuppressWarnings("WeakerAccess")
 public class MessageCryptoStructureDetectorTest {
+    private final MessageCryptoStructureDetector messageCryptoStructureDetector =
+            new MessageCryptoStructureDetector(new MessageExtractor(new TestLogger()));
     MessageCryptoAnnotations messageCryptoAnnotations = mock(MessageCryptoAnnotations.class);
     static final String PGP_INLINE_DATA = "" +
             "-----BEGIN PGP MESSAGE-----\n" +
@@ -42,7 +46,7 @@ public class MessageCryptoStructureDetectorTest {
         Message message = new MimeMessage();
         MimeMessageHelper.setBody(message, new TextBody(PGP_INLINE_DATA));
 
-        Part cryptoPart = MessageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
+        Part cryptoPart = messageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
 
         assertSame(message, cryptoPart);
     }
@@ -58,7 +62,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        Part cryptoPart = MessageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
+        Part cryptoPart = messageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
 
         assertSame(pgpInlinePart, cryptoPart);
     }
@@ -74,7 +78,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        Part cryptoPart = MessageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
+        Part cryptoPart = messageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
 
         assertSame(pgpInlinePart, cryptoPart);
     }
@@ -94,7 +98,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        Part cryptoPart = MessageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
+        Part cryptoPart = messageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
 
         assertSame(pgpInlinePart, cryptoPart);
     }
@@ -106,7 +110,7 @@ public class MessageCryptoStructureDetectorTest {
                 multipart("alternative")
         );
 
-        Part cryptoPart = MessageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
+        Part cryptoPart = messageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
 
         assertNull(cryptoPart);
     }
@@ -118,7 +122,7 @@ public class MessageCryptoStructureDetectorTest {
                 multipart("mixed")
         );
 
-        Part cryptoPart = MessageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
+        Part cryptoPart = messageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
 
         assertNull(cryptoPart);
     }
@@ -133,7 +137,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        Part cryptoPart = MessageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
+        Part cryptoPart = messageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, outputExtraParts);
 
         assertNull(cryptoPart);
     }
@@ -142,7 +146,7 @@ public class MessageCryptoStructureDetectorTest {
     public void findEncryptedPartsShouldReturnEmptyListForEmptyMessage() throws Exception {
         MimeMessage emptyMessage = new MimeMessage();
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(emptyMessage);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(emptyMessage);
 
         assertEquals(0, encryptedParts.size());
     }
@@ -152,7 +156,7 @@ public class MessageCryptoStructureDetectorTest {
         MimeMessage message = new MimeMessage();
         message.setBody(new TextBody("message text"));
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertEquals(0, encryptedParts.size());
     }
@@ -166,7 +170,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertEquals(1, encryptedParts.size());
         assertSame(message, encryptedParts.get(0));
@@ -181,7 +185,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertTrue(encryptedParts.isEmpty());
     }
@@ -195,7 +199,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertEquals(1, encryptedParts.size());
         assertSame(message, encryptedParts.get(0));
@@ -210,7 +214,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertTrue(encryptedParts.isEmpty());
     }
@@ -223,7 +227,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertTrue(encryptedParts.isEmpty());
     }
@@ -236,7 +240,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertTrue(encryptedParts.isEmpty());
     }
@@ -252,7 +256,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertEquals(1, encryptedParts.size());
         assertSame(getPart(message, 0), encryptedParts.get(0));
@@ -274,7 +278,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertEquals(2, encryptedParts.size());
         assertSame(getPart(message, 0), encryptedParts.get(0));
@@ -293,7 +297,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertEquals(1, encryptedParts.size());
         assertSame(getPart(message, 1), encryptedParts.get(0));
@@ -311,7 +315,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(message);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(message);
 
         assertEquals(1, encryptedParts.size());
         assertSame(getPart(message, 0), encryptedParts.get(0));
@@ -326,7 +330,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(message, messageCryptoAnnotations);
 
         assertEquals(1, signedParts.size());
@@ -342,7 +346,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(message, messageCryptoAnnotations);
 
         assertEquals(1, signedParts.size());
@@ -358,7 +362,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(message, messageCryptoAnnotations);
 
         assertTrue(signedParts.isEmpty());
@@ -373,7 +377,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(message, messageCryptoAnnotations);
 
         assertTrue(signedParts.isEmpty());
@@ -387,7 +391,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(message, messageCryptoAnnotations);
 
         assertTrue(signedParts.isEmpty());
@@ -405,7 +409,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(message, messageCryptoAnnotations);
 
         assertEquals(1, signedParts.size());
@@ -423,7 +427,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(message, messageCryptoAnnotations);
 
         assertEquals(1, signedParts.size());
@@ -442,7 +446,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(message, messageCryptoAnnotations);
 
         assertEquals(1, signedParts.size());
@@ -461,7 +465,7 @@ public class MessageCryptoStructureDetectorTest {
                 )
         );
 
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(message, messageCryptoAnnotations);
 
         assertEquals(1, signedParts.size());
@@ -479,7 +483,7 @@ public class MessageCryptoStructureDetectorTest {
         MimeMessage message = new MimeMessage();
         message.setBody(new TextBody(pgpInlineData));
 
-        assertTrue(MessageCryptoStructureDetector.isPartPgpInlineEncrypted(message));
+        assertTrue(messageCryptoStructureDetector.isPartPgpInlineEncrypted(message));
     }
 
     @Test
@@ -494,8 +498,8 @@ public class MessageCryptoStructureDetectorTest {
         MimeMessage message = new MimeMessage();
         message.setBody(new TextBody(pgpInlineData));
 
-        assertTrue(MessageCryptoStructureDetector.isPartPgpInlineEncryptedOrSigned(message));
-        assertTrue(MessageCryptoStructureDetector.isPartPgpInlineEncrypted(message));
+        assertTrue(messageCryptoStructureDetector.isPartPgpInlineEncryptedOrSigned(message));
+        assertTrue(messageCryptoStructureDetector.isPartPgpInlineEncrypted(message));
     }
 
     @Test
@@ -510,8 +514,8 @@ public class MessageCryptoStructureDetectorTest {
         MimeMessage message = new MimeMessage();
         message.setBody(new TextBody(pgpInlineData));
 
-        assertFalse(MessageCryptoStructureDetector.isPartPgpInlineEncryptedOrSigned(message));
-        assertFalse(MessageCryptoStructureDetector.isPartPgpInlineEncrypted(message));
+        assertFalse(messageCryptoStructureDetector.isPartPgpInlineEncryptedOrSigned(message));
+        assertFalse(messageCryptoStructureDetector.isPartPgpInlineEncrypted(message));
     }
 
     @Test
@@ -528,7 +532,7 @@ public class MessageCryptoStructureDetectorTest {
         MimeMessage message = new MimeMessage();
         message.setBody(new TextBody(pgpInlineData));
 
-        assertTrue(MessageCryptoStructureDetector.isPartPgpInlineEncryptedOrSigned(message));
+        assertTrue(messageCryptoStructureDetector.isPartPgpInlineEncryptedOrSigned(message));
     }
 
     @Test
@@ -545,7 +549,7 @@ public class MessageCryptoStructureDetectorTest {
         MimeMessage message = new MimeMessage();
         message.setBody(new TextBody(pgpInlineData));
 
-        assertFalse(MessageCryptoStructureDetector.isPartPgpInlineEncrypted(message));
+        assertFalse(messageCryptoStructureDetector.isPartPgpInlineEncrypted(message));
     }
 
     static Part getPart(Part searchRootPart, int... indexes) {

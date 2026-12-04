@@ -56,7 +56,6 @@ public class PgpMessageBuilder extends MessageBuilder {
 
     private final AutocryptOperations autocryptOperations;
     private final AutocryptOpenPgpApiInteractor autocryptOpenPgpApiInteractor;
-    private final Logger logger;
 
 
     private OpenPgpApi openPgpApi;
@@ -69,7 +68,7 @@ public class PgpMessageBuilder extends MessageBuilder {
     public static PgpMessageBuilder newInstance(Logger logger) {
         MessageIdGenerator messageIdGenerator = MessageIdGenerator.getInstance();
         BoundaryGenerator boundaryGenerator = BoundaryGenerator.getInstance();
-        AutocryptOperations autocryptOperations = AutocryptOperations.getInstance();
+        AutocryptOperations autocryptOperations = AutocryptOperations.getInstance(logger);
         AutocryptOpenPgpApiInteractor autocryptOpenPgpApiInteractor = AutocryptOpenPgpApiInteractor.getInstance();
         CoreResourceProvider resourceProvider = DI.get(CoreResourceProvider.class);
         GeneralSettingsManager settingsManager = DI.get(GeneralSettingsManager.class);
@@ -83,11 +82,10 @@ public class PgpMessageBuilder extends MessageBuilder {
             AutocryptOperations autocryptOperations, AutocryptOpenPgpApiInteractor autocryptOpenPgpApiInteractor,
             CoreResourceProvider resourceProvider, GeneralSettingsManager settingsManager, Logger logger,
             HtmlSignatureSanitizer htmlSignatureSanitizer) {
-        super(messageIdGenerator, boundaryGenerator, resourceProvider, settingsManager, htmlSignatureSanitizer);
+        super(messageIdGenerator, boundaryGenerator, resourceProvider, settingsManager, htmlSignatureSanitizer, logger);
 
         this.autocryptOperations = autocryptOperations;
         this.autocryptOpenPgpApiInteractor = autocryptOpenPgpApiInteractor;
-        this.logger = logger;
     }
 
 

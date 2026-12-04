@@ -32,7 +32,6 @@ import com.fsck.k9.mail.internet.MimeMessage;
 import com.fsck.k9.mail.internet.MimeMultipart;
 import com.fsck.k9.message.MessageBuilder.Callback;
 import com.fsck.k9.message.quote.InsertableHtmlContent;
-import net.thunderbird.legacy.logging.Log;
 import net.thunderbird.components.core.logging.testing.TestLogger;
 import net.thunderbird.core.preference.GeneralSettings;
 import net.thunderbird.core.preference.GeneralSettingsManager;
@@ -250,7 +249,6 @@ public class MessageBuilderTest extends RobolectricTest {
 
     @Before
     public void setUp() throws Exception {
-        Log.logger = new TestLogger();
         messageIdGenerator = mock(MessageIdGenerator.class);
         when(messageIdGenerator.generateMessageId(any(Message.class))).thenReturn(TEST_MESSAGE_ID);
 
@@ -401,7 +399,7 @@ public class MessageBuilderTest extends RobolectricTest {
     @Test
     public void buildWithException_shouldThrow() throws MessagingException {
         MessageBuilder messageBuilder = new SimpleMessageBuilder(messageIdGenerator, boundaryGenerator, resourceProvider,
-                fakeSettingsManager, html -> html) {
+                fakeSettingsManager, html -> html, new TestLogger()) {
             @Override
             protected void buildMessageInternal() {
                 queueMessageBuildException(new MessagingException("expected error"));
@@ -419,7 +417,7 @@ public class MessageBuilderTest extends RobolectricTest {
     public void buildWithException_detachAndReattach_shouldThrow() throws MessagingException {
         Callback anotherCallback = mock(Callback.class);
         MessageBuilder messageBuilder = new SimpleMessageBuilder(messageIdGenerator, boundaryGenerator, resourceProvider,
-                fakeSettingsManager, html -> html) {
+                fakeSettingsManager, html -> html, new TestLogger()) {
             @Override
             protected void buildMessageInternal() {
                 queueMessageBuildException(new MessagingException("expected error"));
@@ -494,7 +492,7 @@ public class MessageBuilderTest extends RobolectricTest {
     private MessageBuilder createSimpleMessageBuilder() {
         Identity identity = createIdentity();
         return new SimpleMessageBuilder(messageIdGenerator, boundaryGenerator, resourceProvider, fakeSettingsManager,
-                html -> html)
+                html -> html, new TestLogger())
                 .setSubject(TEST_SUBJECT)
                 .setSentDate(SENT_DATE)
                 .setHideTimeZone(true)

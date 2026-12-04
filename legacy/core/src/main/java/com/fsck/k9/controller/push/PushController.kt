@@ -22,18 +22,18 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toSet
 import kotlinx.coroutines.launch
-import net.thunderbird.core.android.network.ConnectivityChangeListener
-import net.thunderbird.core.android.network.ConnectivityManager
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
+import net.thunderbird.core.android.network.ConnectivityChangeListener
+import net.thunderbird.core.android.network.ConnectivityManager
 import net.thunderbird.core.preference.BackgroundOps
 import net.thunderbird.core.preference.BackgroundSync
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.api.data.repository.PushFolderTrackingRepository
-import net.thunderbird.legacy.logging.Log
 
 private const val TAG = "PushController"
 
@@ -53,6 +53,7 @@ class PushController internal constructor(
     private val connectivityManager: ConnectivityManager,
     private val accountPushControllerFactory: AccountPushControllerFactory,
     private val pushFolderTrackingRepository: PushFolderTrackingRepository,
+    private val logger: Logger,
     private val coroutineScope: CoroutineScope = GlobalScope,
     private val coroutineDispatcher: CoroutineDispatcher = Executors.newSingleThreadExecutor().asCoroutineDispatcher(),
 ) {
@@ -89,7 +90,7 @@ class PushController internal constructor(
     }
 
     fun disablePush() {
-        Log.v(TAG, "PushController.disablePush()")
+        logger.verbose(tag = TAG) { "PushController.disablePush()" }
 
         coroutineScope.launch(coroutineDispatcher) {
             for (account in accountManager.findAll()) {
@@ -99,7 +100,7 @@ class PushController internal constructor(
     }
 
     private fun initInBackground() {
-        Log.v(TAG, "PushController.initInBackground()")
+        logger.verbose(tag = TAG) { "PushController.initInBackground()" }
 
         coroutineScope.launch {
             accountManager.observeAll()
@@ -174,7 +175,7 @@ class PushController internal constructor(
 
     @Suppress("LongMethod", "CyclomaticComplexMethod")
     private suspend fun updatePushers() {
-        Log.v(TAG, "PushController.updatePushers()")
+        logger.verbose(tag = TAG) { "PushController.updatePushers()" }
 
         val generalSettings = generalSettingsManager.getSettings()
 
@@ -203,7 +204,7 @@ class PushController internal constructor(
             val stopPushAccountUuids = currentPushAccountUuids - pushAccountUuids
 
             if (stopPushAccountUuids.isNotEmpty()) {
-                Log.v(TAG, "..Stopping PushController for accounts: %s", stopPushAccountUuids)
+                logger.verbose(tag = TAG) { "..Stopping PushController for accounts: $stopPushAccountUuids" }
                 for (accountUuid in stopPushAccountUuids) {
                     val accountPushController = pushers.remove(accountUuid)
                     accountPushController?.stop()
@@ -211,7 +212,7 @@ class PushController internal constructor(
             }
 
             if (startPushAccountUuids.isNotEmpty()) {
-                Log.v(TAG, "..Starting PushController for accounts: %s", startPushAccountUuids)
+                logger.verbose(tag = TAG) { "..Starting PushController for accounts: $startPushAccountUuids" }
                 for (accountUuid in startPushAccountUuids) {
                     val accountId = AccountIdFactory.of(accountUuid)
                     pushers[accountUuid] =
@@ -221,7 +222,7 @@ class PushController internal constructor(
                 }
             }
 
-            Log.v(TAG, "..Running PushControllers: %s", pushers.keys)
+            logger.verbose(tag = TAG) { "..Running PushControllers: ${pushers.keys}" }
 
             pushers.isNotEmpty()
         }
@@ -328,7 +329,7 @@ class PushController internal constructor(
             while (iterator.hasNext()) {
                 val (accountId, collectorJob) = iterator.next()
                 if (accountId !in accountIds) {
-                    Log.v(TAG, "..Stopping to listen for push enabled changes in account: %s", accountId)
+                    logger.verbose(tag = TAG) { "..Stopping to listen for push enabled changes in account: $accountId" }
                     iterator.remove()
                     collectorJob.cancel()
                 }
@@ -338,7 +339,9 @@ class PushController internal constructor(
             val newAccounts = accounts.filterNot { account -> pushEnabledCollectorJobs.containsKey(account.id) }
             for (account in newAccounts) {
                 pushEnabledCollectorJobs[account.id] = coroutineScope.launch(coroutineDispatcher) {
-                    Log.v(TAG, "..Starting to listen for push enabled changes in account: %s", account.id)
+                    logger.verbose(tag = TAG) {
+                        "..Starting to listen for push enabled changes in account: ${account.id}"
+                    }
                     pushFolderTrackingRepository.observeEnabled(account.id)
                         .collect {
                             updatePushers()

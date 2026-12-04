@@ -20,12 +20,10 @@ import com.fsck.k9.storage.messages.readFolders
 import java.io.IOException
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.common.mail.Protocols
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.mail.folder.api.FOLDER_DEFAULT_PATH_DELIMITER
 import net.thunderbird.feature.mail.folder.api.FolderPathDelimiter
 import org.junit.After
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -62,11 +60,6 @@ class MigrationTo90Test : KoinTest {
         )
     }
 
-    @Before
-    fun setup() {
-        Log.logger = testLogger
-    }
-
     @After
     fun tearDown() {
         testLogger.events.clear()
@@ -93,6 +86,7 @@ class MigrationTo90Test : KoinTest {
         val migration = MigrationTo90(
             db = database,
             migrationsHelper = migrationHelper,
+            logger = testLogger,
             imapStoreFactory = createImapStoreFactory(imapStore),
         )
         val expected = database.readFolders().map { it.serverId }
@@ -130,6 +124,7 @@ class MigrationTo90Test : KoinTest {
         val migration = MigrationTo90(
             db = database,
             migrationsHelper = migrationHelper,
+            logger = testLogger,
             imapStoreFactory = createImapStoreFactory(imapStore),
         )
         val expected = database.readFolders().map { it.serverId }
@@ -168,6 +163,7 @@ class MigrationTo90Test : KoinTest {
         val migration = MigrationTo90(
             db = database,
             migrationsHelper = migrationHelper,
+            logger = testLogger,
             imapStoreFactory = createImapStoreFactory(imapStore),
         )
         val expected = database.readFolders().map { it.serverId }
@@ -210,6 +206,7 @@ class MigrationTo90Test : KoinTest {
         val migration = MigrationTo90(
             db = database,
             migrationsHelper = migrationHelper,
+            logger = testLogger,
             imapStoreFactory = createImapStoreFactory(imapStore),
         )
 
@@ -247,6 +244,7 @@ class MigrationTo90Test : KoinTest {
         val migration = MigrationTo90(
             db = database,
             migrationsHelper = migrationHelper,
+            logger = testLogger,
             imapStoreFactory = createImapStoreFactory(imapStore),
         )
 
@@ -275,6 +273,7 @@ class MigrationTo90Test : KoinTest {
         val migration = MigrationTo90(
             db = spyDb,
             migrationsHelper = migrationHelper,
+            logger = testLogger,
             imapStoreFactory = createImapStoreFactory(imapStore),
         )
         val expected = database.readFolders().map { it.serverId }
@@ -311,6 +310,7 @@ class MigrationTo90Test : KoinTest {
         val migration = MigrationTo90(
             db = dbSpy,
             migrationsHelper = migrationHelper,
+            logger = testLogger,
             imapStoreFactory = createImapStoreFactory(imapStore),
         )
         val expected = database.readFolders().map { it.serverId }
@@ -348,6 +348,7 @@ class MigrationTo90Test : KoinTest {
         val migration = MigrationTo90(
             db = dbSpy,
             migrationsHelper = migrationHelper,
+            logger = testLogger,
             imapStoreFactory = createImapStoreFactory(imapStore),
         )
         val expected = database.readFolders().map { it.serverId }

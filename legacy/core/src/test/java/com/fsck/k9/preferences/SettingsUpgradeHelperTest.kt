@@ -11,19 +11,12 @@ import com.fsck.k9.notification.FakePlatformConfigProvider
 import com.fsck.k9.preferences.Settings.BooleanSetting
 import com.fsck.k9.preferences.Settings.StringSetting
 import kotlin.test.Test
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.preference.GeneralSettings
-import org.junit.Before
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
 class SettingsUpgradeHelperTest {
-
-    @Before
-    fun setUp() {
-        Log.logger = TestLogger()
-    }
 
     @Test
     fun `upgrade() with new setting being added`() {
@@ -47,6 +40,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(
@@ -80,6 +74,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(
@@ -117,6 +112,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(
@@ -150,6 +146,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(
@@ -185,6 +182,7 @@ class SettingsUpgradeHelperTest {
                             platformConfigProvider = FakePlatformConfigProvider(),
                         )
                 },
+                TestLogger(),
             )
         }.isInstanceOf<AssertionError>()
             .hasMessage("First version of a setting must be non-null!")
@@ -216,6 +214,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(
@@ -259,6 +258,7 @@ class SettingsUpgradeHelperTest {
             settingsDescriptions,
             settings,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
+            TestLogger(),
         )
 
         assertThat(result).isEqualTo(

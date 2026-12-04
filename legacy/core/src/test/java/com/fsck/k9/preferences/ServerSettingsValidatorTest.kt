@@ -7,9 +7,10 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import com.fsck.k9.preferences.Settings.InvalidSettingValueException
 import kotlin.test.Test
+import net.thunderbird.components.core.logging.testing.TestLogger
 
 class ServerSettingsValidatorTest {
-    private val validator = ServerSettingsValidator()
+    private val validator = ServerSettingsValidator(logger = TestLogger())
 
     @Test
     fun `valid server settings`() {

@@ -1,11 +1,11 @@
 package com.fsck.k9.preferences
 
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.preference.PreferenceChangePublisher
 import net.thunderbird.core.preference.getPreferenceScope
 import net.thunderbird.core.preference.storage.StorageEditor
 import net.thunderbird.core.preference.storage.StorageProvider
 import net.thunderbird.feature.account.storage.legacy.LegacyAccountStorageHandler
-import net.thunderbird.legacy.logging.Log
 
 private const val TAG = "GeneralSettingsWriter"
 
@@ -13,10 +13,11 @@ internal class GeneralSettingsWriter(
     private val storageProvider: StorageProvider,
     private val generalSettingsManager: DefaultGeneralSettingsManager,
     private val changePublisher: PreferenceChangePublisher,
+    private val logger: Logger,
 ) {
     fun write(settings: InternalSettingsMap): Boolean {
         // Convert general settings to the string representation used in preference storage
-        val stringSettings = GeneralSettingsDescriptions.convert(settings)
+        val stringSettings = GeneralSettingsDescriptions.convert(settings, logger)
 
         val editor = storageProvider.createStorageEditor()
 
@@ -30,11 +31,12 @@ internal class GeneralSettingsWriter(
                 value,
                 generalSettingsManager.getConfig().debugging.isDebugLoggingEnabled,
                 generalSettingsManager.getConfig().debugging.isSensitiveLoggingEnabled,
+                logger,
             )
         }
 
         return if (editor.commit()) {
-            Log.v(TAG, "Committed general settings to the preference storage.")
+            logger.verbose(tag = TAG) { "Committed general settings to the preference storage." }
 
             generalSettingsManager.loadSettings()
             mergedSettings.keys.forEach {
@@ -44,7 +46,7 @@ internal class GeneralSettingsWriter(
 
             true
         } else {
-            Log.v(TAG, "Failed to commit general settings to the preference storage")
+            logger.verbose(tag = TAG) { "Failed to commit general settings to the preference storage" }
             false
         }
     }
@@ -58,6 +60,7 @@ internal fun StorageEditor.putStringWithLogging(
     value: String?,
     isDebugLoggingEnabled: Boolean,
     isSensitiveDebugLoggingEnabled: Boolean,
+    logger: Logger,
 ) {
     if (isDebugLoggingEnabled) {
         var outputValue = value
@@ -70,7 +73,7 @@ internal fun StorageEditor.putStringWithLogging(
             outputValue = "*sensitive*"
         }
 
-        Log.v(TAG, "Setting %s=%s", key, outputValue)
+        logger.verbose(tag = TAG) { "Setting $key=$outputValue" }
     }
 
     putString(key, value)

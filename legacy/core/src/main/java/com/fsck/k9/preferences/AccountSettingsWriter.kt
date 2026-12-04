@@ -10,6 +10,7 @@ import java.io.File
 import java.io.IOException
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.UNASSIGNED_ACCOUNT_NUMBER
 import net.thunderbird.core.android.account.DeletePolicy
 import net.thunderbird.core.android.account.Expunge
@@ -36,7 +37,6 @@ import net.thunderbird.feature.notification.NotificationLight
 import net.thunderbird.feature.notification.NotificationSettings
 import net.thunderbird.feature.notification.NotificationVibration
 import net.thunderbird.feature.notification.VibratePattern
-import net.thunderbird.legacy.logging.Log.logger
 
 private const val TAG = "AccountSettingsWriter"
 
@@ -59,9 +59,10 @@ internal class AccountSettingsWriter(
     serverSettingsDtoSerializer: ServerSettingsDtoSerializer,
     private val avatarImageRepository: AvatarImageRepository,
     private val context: Context,
+    private val logger: Logger,
 ) {
-    private val folderSettingsWriter = FolderSettingsWriter(generalSettingsManager)
-    private val serverSettingsWriter = ServerSettingsWriter(serverSettingsDtoSerializer, generalSettingsManager)
+    private val folderSettingsWriter = FolderSettingsWriter(generalSettingsManager, logger)
+    private val serverSettingsWriter = ServerSettingsWriter(serverSettingsDtoSerializer, generalSettingsManager, logger)
 
     suspend fun write(account: ValidatedSettings.Account): Pair<AccountDescription, AccountDescription> {
         val originalAccountName = requireNotNull(account.name)

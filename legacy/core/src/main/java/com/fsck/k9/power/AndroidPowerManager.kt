@@ -1,17 +1,20 @@
 package com.fsck.k9.power
 
 import android.annotation.SuppressLint
+import android.os.PowerManager as SystemPowerManager
+import android.os.PowerManager.WakeLock as SystemWakeLock
 import android.os.SystemClock
 import com.fsck.k9.mail.power.PowerManager
 import com.fsck.k9.mail.power.WakeLock
 import java.util.concurrent.atomic.AtomicInteger
-import net.thunderbird.legacy.logging.Log
-import android.os.PowerManager as SystemPowerManager
-import android.os.PowerManager.WakeLock as SystemWakeLock
+import net.thunderbird.components.core.logging.Logger
 
 private const val TAG = "AndroidPowerManager"
 
-internal class AndroidPowerManager(private val systemPowerManager: SystemPowerManager) : PowerManager {
+internal class AndroidPowerManager(
+    private val systemPowerManager: SystemPowerManager,
+    private val logger: Logger,
+) : PowerManager {
     override fun newWakeLock(tag: String): WakeLock {
         return AndroidWakeLock(SystemPowerManager.PARTIAL_WAKE_LOCK, tag)
     }
@@ -27,7 +30,7 @@ internal class AndroidPowerManager(private val systemPowerManager: SystemPowerMa
         private var timeout: Long? = null
 
         init {
-            Log.v(TAG, "AndroidWakeLock for tag %s / id %d: Create", tag, id)
+            logger.verbose(tag = TAG) { "AndroidWakeLock for tag $tag / id $id: Create" }
         }
 
         override fun acquire(timeout: Long) {
@@ -35,7 +38,7 @@ internal class AndroidPowerManager(private val systemPowerManager: SystemPowerMa
                 wakeLock.acquire(timeout)
             }
 
-            Log.v(TAG, "AndroidWakeLock for tag %s / id %d for %d ms: acquired", tag, id, timeout)
+            logger.verbose(tag = TAG) { "AndroidWakeLock for tag $tag / id $id for $timeout ms: acquired" }
 
             if (startTime == null) {
                 startTime = SystemClock.elapsedRealtime()
@@ -50,7 +53,7 @@ internal class AndroidPowerManager(private val systemPowerManager: SystemPowerMa
                 wakeLock.acquire()
             }
 
-            Log.v(TAG, "AndroidWakeLock for tag %s / id %d: acquired with no timeout.", tag, id)
+            logger.verbose(tag = TAG) { "AndroidWakeLock for tag $tag / id $id: acquired with no timeout." }
 
             if (startTime == null) {
                 startTime = SystemClock.elapsedRealtime()
@@ -70,16 +73,12 @@ internal class AndroidPowerManager(private val systemPowerManager: SystemPowerMa
             if (startTime != null) {
                 val endTime = SystemClock.elapsedRealtime()
 
-                Log.v(
-                    TAG,
-                    "AndroidWakeLock for tag %s / id %d: releasing after %d ms, timeout = %d ms",
-                    tag,
-                    id,
-                    endTime - startTime,
-                    timeout,
-                )
+                logger.verbose(tag = TAG) {
+                    "AndroidWakeLock for tag $tag / id $id: " +
+                        "releasing after ${endTime - startTime} ms, timeout = $timeout ms"
+                }
             } else {
-                Log.v(TAG, "AndroidWakeLock for tag %s / id %d, timeout = %d ms: releasing", tag, id, timeout)
+                logger.verbose(tag = TAG) { "AndroidWakeLock for tag $tag / id $id, timeout = $timeout ms: releasing" }
             }
 
             synchronized(wakeLock) {

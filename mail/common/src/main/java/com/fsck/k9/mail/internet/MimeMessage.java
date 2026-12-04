@@ -28,7 +28,6 @@ import com.fsck.k9.mail.MimeType;
 import com.fsck.k9.mail.Multipart;
 import com.fsck.k9.mail.Part;
 import net.thunderbird.components.core.logging.Logger;
-import net.thunderbird.legacy.logging.Log;
 import org.apache.commons.io.IOUtils;
 import org.apache.james.mime4j.MimeException;
 import org.apache.james.mime4j.dom.field.DateTimeField;
@@ -41,6 +40,7 @@ import org.apache.james.mime4j.stream.Field;
 import org.apache.james.mime4j.stream.MimeConfig;
 import org.apache.james.mime4j.util.ContentUtil;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import net.thunderbird.core.common.exception.MessagingException;
 
 
@@ -72,11 +72,9 @@ public class MimeMessage extends Message {
     private Body mBody;
     protected int mSize;
     private String serverExtra;
+    @Nullable
+    private Logger decodingLogger;
 
-
-    public static MimeMessage parseMimeMessage(InputStream in, boolean recurse) throws IOException, MessagingException {
-        return parseMimeMessage(in, recurse, Log.INSTANCE);
-    }
 
     public static MimeMessage parseMimeMessage(InputStream in, boolean recurse, Logger logger)
             throws IOException, MessagingException {
@@ -104,11 +102,12 @@ public class MimeMessage extends Message {
      * Parse the given InputStream using Apache Mime4J to build a MimeMessage.
      * Does not recurse through nested bodyparts.
      */
-    public final void parse(InputStream in) throws IOException, MessagingException {
-        parse(in, false, Log.INSTANCE);
+    public final void parse(InputStream in, Logger logger) throws IOException, MessagingException {
+        parse(in, false, logger);
     }
 
     private void parse(InputStream in, boolean recurse, Logger logger) throws IOException, MessagingException {
+        decodingLogger = logger;
         mHeader.clear();
         mFrom = null;
         mTo = null;
@@ -160,7 +159,9 @@ public class MimeMessage extends Message {
                 DateTimeField field = (DateTimeField) DefaultFieldParser.parse("Date: " + dateHeaderBody);
                 mSentDate = field.getDate();
             } catch (Exception e) {
-                Log.d(TAG, e, "Couldn't parse Date header field");
+                if (decodingLogger != null) {
+                    decodingLogger.debug(TAG, e, () -> "Couldn't parse Date header field");
+                }
             }
         }
         return mSentDate;
@@ -225,6 +226,21 @@ public class MimeMessage extends Message {
         return getMimeType().equalsIgnoreCase(mimeType);
     }
 
+    /**
+     * Sets the logger used to report malformed header data found while reading this message, e.g. a malformed
+     * encoded word or Date header. Parsing a message with {@link #parse(InputStream, Logger)} sets it automatically.
+     * Messages built in code don't have one and don't log.
+     */
+    protected void setDecodingLogger(@Nullable Logger decodingLogger) {
+        this.decodingLogger = decodingLogger;
+    }
+
+    private MimeDecodingIssueReporter getDecodingIssueReporter() {
+        return decodingLogger != null
+                ? MimeDecodingIssueReporter.logging(decodingLogger)
+                : MimeDecodingIssueReporter.NONE;
+    }
+
     @Override
     public long getSize() {
         return mSize;
@@ -283,7 +299,7 @@ public class MimeMessage extends Message {
      */
     @Override
     public String getSubject() {
-        return MimeUtility.unfoldAndDecode(getFirstHeader(MimeHeader.SUBJECT), this);
+        return MimeUtility.unfoldAndDecode(getFirstHeader(MimeHeader.SUBJECT), this, getDecodingIssueReporter());
     }
 
     @Override
@@ -514,6 +530,7 @@ public class MimeMessage extends Message {
                 Part part = (Part) stack.peek();
 
                 MimeMessage m = new MimeMessage();
+                m.setDecodingLogger(decodingLogger);
                 part.setBody(m);
                 stack.addFirst(m);
             }

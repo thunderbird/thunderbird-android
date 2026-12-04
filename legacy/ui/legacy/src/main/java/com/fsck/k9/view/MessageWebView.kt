@@ -8,10 +8,10 @@ import android.webkit.WebView
 import com.fsck.k9.core.BuildConfig
 import com.fsck.k9.mailstore.AttachmentResolver
 import kotlin.math.roundToInt
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.common.view.showInDarkMode
 import net.thunderbird.core.android.common.view.showInLightMode
 import net.thunderbird.core.android.webkit.ThunderbirdWebViewSettings
-import net.thunderbird.legacy.logging.Log
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 import net.thunderbird.core.android.webkit.WebViewConfig
@@ -24,6 +24,7 @@ class MessageWebView : WebView, KoinComponent, ThunderbirdWebViewSettings {
     constructor(context: Context, attrs: AttributeSet?, defStyle: Int) : super(context, attrs, defStyle)
 
     private val webViewClientFactory: WebViewClientFactory by inject()
+    private val logger: Logger by inject()
 
     override var loadWithOverviewMode: Boolean
         get() = settings.loadWithOverviewMode
@@ -36,7 +37,7 @@ class MessageWebView : WebView, KoinComponent, ThunderbirdWebViewSettings {
         try {
             settings.blockNetworkLoads = shouldBlockNetworkData
         } catch (e: SecurityException) {
-            Log.e(TAG, e, "Failed to unblock network loads. Missing INTERNET permission?")
+            logger.error(tag = TAG, throwable = e) { "Failed to unblock network loads. Missing INTERNET permission?" }
         }
     }
 

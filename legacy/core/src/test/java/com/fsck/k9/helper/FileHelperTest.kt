@@ -7,6 +7,7 @@ import assertk.assertions.isNotEqualTo
 import assertk.assertions.isTrue
 import java.io.File
 import kotlin.test.Test
+import net.thunderbird.components.core.logging.testing.TestLogger
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 
@@ -20,7 +21,7 @@ class FileHelperTest {
     fun `touchFile should create file`() {
         val parent = tempFolder.newFolder("parent")
 
-        FileHelper.touchFile(parent, "FileName")
+        FileHelper.touchFile(parent, "FileName", TestLogger())
 
         assertThat(File(parent, "FileName").exists()).isTrue()
     }
@@ -33,7 +34,7 @@ class FileHelperTest {
         file.createNewFile()
         file.setLastModified(lastModified)
 
-        FileHelper.touchFile(parent, "FileName")
+        FileHelper.touchFile(parent, "FileName", TestLogger())
 
         assertThat(file.lastModified()).isNotEqualTo(lastModified)
     }
@@ -45,7 +46,7 @@ class FileHelperTest {
         val sourceContent = "content"
         source.writeText(sourceContent)
 
-        FileHelper.renameOrMoveByCopying(source, destination)
+        FileHelper.renameOrMoveByCopying(source, destination, TestLogger())
 
         assertThat(source.exists()).isFalse()
         assertThat(destination.exists()).isTrue()
@@ -59,7 +60,7 @@ class FileHelperTest {
         val sourceContent = "content"
         source.writeText(sourceContent)
 
-        FileHelper.renameOrMoveByCopying(source, destination)
+        FileHelper.renameOrMoveByCopying(source, destination, TestLogger())
 
         assertThat(source.exists()).isFalse()
         assertThat(destination.exists()).isTrue()

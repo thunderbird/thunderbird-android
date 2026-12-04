@@ -53,7 +53,7 @@ import org.openintents.openpgp.util.OpenPgpApi.OpenPgpDataSink;
 import org.openintents.openpgp.util.OpenPgpApi.OpenPgpDataSource;
 import org.openintents.openpgp.util.OpenPgpServiceConnection;
 import org.openintents.openpgp.util.OpenPgpServiceConnection.OnBound;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 public class MessageCryptoHelper {
@@ -67,6 +67,9 @@ public class MessageCryptoHelper {
     private final Context context;
     private final String openPgpProvider;
     private final AutocryptOperations autocryptOperations;
+    private final MessageExtractor messageExtractor;
+    private final MessageCryptoStructureDetector messageCryptoStructureDetector;
+    private final Logger logger;
     private final Object callbackLock = new Object();
     private final Deque<CryptoPart> partsToProcess = new ArrayDeque<>();
 
@@ -94,7 +97,12 @@ public class MessageCryptoHelper {
 
 
     public MessageCryptoHelper(Context context, OpenPgpApiFactory openPgpApiFactory,
-            AutocryptOperations autocryptOperations, @NonNull String openPgpProvider) {
+            AutocryptOperations autocryptOperations, @NonNull String openPgpProvider,
+            MessageExtractor messageExtractor, MessageCryptoStructureDetector messageCryptoStructureDetector,
+            Logger logger) {
+        this.messageExtractor = messageExtractor;
+        this.messageCryptoStructureDetector = messageCryptoStructureDetector;
+        this.logger = logger;
         this.context = context.getApplicationContext();
 
         this.autocryptOperations = autocryptOperations;
@@ -130,13 +138,13 @@ public class MessageCryptoHelper {
     }
 
     private void findPartsForMultipartEncryptionPass() {
-        List<Part> encryptedParts = MessageCryptoStructureDetector.findMultipartEncryptedParts(currentMessage);
+        List<Part> encryptedParts = messageCryptoStructureDetector.findMultipartEncryptedParts(currentMessage);
         for (Part part : encryptedParts) {
             if (!MessageHelper.isCompletePartAvailable(part)) {
                 addErrorAnnotation(part, CryptoError.OPENPGP_ENCRYPTED_BUT_INCOMPLETE, MessageHelper.createEmptyPart());
                 continue;
             }
-            if (MessageCryptoStructureDetector.isMultipartEncryptedOpenPgpProtocol(part)) {
+            if (messageCryptoStructureDetector.isMultipartEncryptedOpenPgpProtocol(part)) {
                 CryptoPart cryptoPart = new CryptoPart(CryptoPartType.PGP_ENCRYPTED, part);
                 partsToProcess.add(cryptoPart);
                 continue;
@@ -146,7 +154,7 @@ public class MessageCryptoHelper {
     }
 
     private void findPartsForMultipartSignaturePass() {
-        List<Part> signedParts = MessageCryptoStructureDetector
+        List<Part> signedParts = messageCryptoStructureDetector
                 .findMultipartSignedParts(currentMessage, messageAnnotations);
         for (Part part : signedParts) {
             if (!processSignedOnly) {
@@ -161,7 +169,7 @@ public class MessageCryptoHelper {
                 addErrorAnnotation(part, CryptoError.OPENPGP_SIGNED_BUT_INCOMPLETE, replacementPart);
                 continue;
             }
-            if (MessageCryptoStructureDetector.isMultipartSignedOpenPgpProtocol(part)) {
+            if (messageCryptoStructureDetector.isMultipartSignedOpenPgpProtocol(part)) {
                 CryptoPart cryptoPart = new CryptoPart(CryptoPartType.PGP_SIGNED, part);
                 partsToProcess.add(cryptoPart);
                 continue;
@@ -172,14 +180,14 @@ public class MessageCryptoHelper {
     }
 
     private void findPartsForPgpInlinePass() {
-        List<Part> inlineParts = MessageCryptoStructureDetector.findPgpInlineParts(currentMessage);
+        List<Part> inlineParts = messageCryptoStructureDetector.findPgpInlineParts(currentMessage);
         for (Part part : inlineParts) {
-            if (!processSignedOnly && !MessageCryptoStructureDetector.isPartPgpInlineEncrypted(part)) {
+            if (!processSignedOnly && !messageCryptoStructureDetector.isPartPgpInlineEncrypted(part)) {
                 continue;
             }
 
             if (!currentMessage.getFlags().contains(Flag.X_DOWNLOADED_FULL)) {
-                if (MessageCryptoStructureDetector.isPartPgpInlineEncrypted(part)) {
+                if (messageCryptoStructureDetector.isPartPgpInlineEncrypted(part)) {
                     addErrorAnnotation(part, CryptoError.OPENPGP_ENCRYPTED_BUT_INCOMPLETE, NO_REPLACEMENT_PART);
                 } else {
                     addErrorAnnotation(part, CryptoError.OPENPGP_SIGNED_BUT_INCOMPLETE, NO_REPLACEMENT_PART);
@@ -254,7 +262,7 @@ public class MessageCryptoHelper {
                     @Override
                     public void onError(Exception e) {
                         // TODO actually handle (hand to ui, offer retry?)
-                        Log.e(TAG, e, "Couldn't connect to OpenPgpService");
+                        logger.error(TAG, e, () -> "Couldn't connect to OpenPgpService");
                     }
                 });
         openPgpServiceConnection.bindToService();
@@ -309,9 +317,9 @@ public class MessageCryptoHelper {
 
             throw new IllegalStateException("Unknown crypto part type: " + cryptoPartType);
         } catch (IOException e) {
-            Log.e(TAG, e, "IOException");
+            logger.error(TAG, e, () -> "IOException");
         } catch (MessagingException e) {
-            Log.e(TAG, e, "MessagingException");
+            logger.error(TAG, e, () -> "MessagingException");
         }
     }
 
@@ -320,12 +328,12 @@ public class MessageCryptoHelper {
         boolean hasInlineKeyData = autocryptOperations.addAutocryptPeerUpdateToIntentIfPresent(
                 (Message) currentCryptoPart.part, intent);
         if (hasInlineKeyData) {
-            Log.d(TAG, "Passing autocrypt data from plain mail to OpenPGP API");
+            logger.debug(TAG, null, () -> "Passing autocrypt data from plain mail to OpenPGP API");
             // We don't care about the result here, so we just call this fire-and-forget wait to minimize delay
             openPgpApi.executeApiAsync(intent, null, null, new IOpenPgpCallback() {
                 @Override
                 public void onReturn(Intent result) {
-                    Log.d(TAG, "Autocrypt update OK!");
+                    logger.debug(TAG, null, () -> "Autocrypt update OK!");
                 }
             });
         }
@@ -340,7 +348,7 @@ public class MessageCryptoHelper {
                 new IOpenPgpSinkResultCallback<MimeBodyPart>() {
             @Override
             public void onProgress(int current, int max) {
-                Log.d(TAG, "received progress status: %d / %d", current, max);
+                logger.debug(TAG, null, () -> "received progress status: " + current + " / " + max);
                 callbackProgress(current, max);
             }
 
@@ -371,7 +379,7 @@ public class MessageCryptoHelper {
                     TextBody body = new TextBody(new String(decryptedByteOutputStream.toByteArray()));
                     return new MimeBodyPart(body, "text/plain");
                 } catch (MessagingException e) {
-                    Log.e(TAG, e, "MessagingException");
+                    logger.error(TAG, e, () -> "MessagingException");
                 }
 
                 return null;
@@ -394,7 +402,7 @@ public class MessageCryptoHelper {
 
             @Override
             public void onProgress(int current, int max) {
-                Log.d(TAG, "received progress status: %d / %d", current, max);
+                logger.debug(TAG, null, () -> "received progress status: " + current + " / " + max);
                 callbackProgress(current, max);
             }
         });
@@ -403,7 +411,7 @@ public class MessageCryptoHelper {
     private void callAsyncDetachedVerify(Intent intent) throws IOException, MessagingException {
         OpenPgpDataSource dataSource = getDataSourceForSignedData(currentCryptoPart.part);
 
-        byte[] signatureData = MessageCryptoStructureDetector.getSignatureData(currentCryptoPart.part);
+        byte[] signatureData = messageCryptoStructureDetector.getSignatureData(currentCryptoPart.part);
         intent.putExtra(OpenPgpApi.EXTRA_DETACHED_SIGNATURE, signatureData);
 
         openPgpApi.executeApiAsync(intent, dataSource, new IOpenPgpSinkResultCallback<Void>() {
@@ -416,7 +424,7 @@ public class MessageCryptoHelper {
 
             @Override
             public void onProgress(int current, int max) {
-                Log.d(TAG, "received progress status: %d / %d", current, max);
+                logger.debug(TAG, null, () -> "received progress status: " + current + " / " + max);
                 callbackProgress(current, max);
             }
         });
@@ -429,10 +437,10 @@ public class MessageCryptoHelper {
                 try {
                     Multipart multipartSignedMultipart = (Multipart) signedPart.getBody();
                     BodyPart signatureBodyPart = multipartSignedMultipart.getBodyPart(0);
-                    Log.d(TAG, "signed data type: %s", signatureBodyPart.getMimeType());
+                    logger.debug(TAG, null, () -> "signed data type: " + signatureBodyPart.getMimeType());
                     signatureBodyPart.writeTo(os);
                 } catch (MessagingException e) {
-                    Log.e(TAG, e, "Exception while writing message to crypto provider");
+                    logger.error(TAG, e, () -> "Exception while writing message to crypto provider");
                 }
             }
         };
@@ -472,13 +480,13 @@ public class MessageCryptoHelper {
                         Body encryptionPayloadBody = encryptionPayloadPart.getBody();
                         encryptionPayloadBody.writeTo(os);
                     } else if (cryptoPartType == CryptoPartType.PGP_INLINE) {
-                        String text = MessageExtractor.getTextFromPart(part);
+                        String text = messageExtractor.getTextFromPart(part);
                         os.write(text.getBytes());
                     } else {
                         throw new IllegalStateException("part to stream must be encrypted or inline!");
                     }
                 } catch (MessagingException e) {
-                    Log.e(TAG, e, "MessagingException while writing message to crypto provider");
+                    logger.error(TAG, e, () -> "MessagingException while writing message to crypto provider");
                 }
             }
         };
@@ -492,9 +500,9 @@ public class MessageCryptoHelper {
                 try {
                     FileFactory fileFactory =
                             DecryptedFileProvider.getFileFactory(context);
-                    return MimePartStreamParser.parse(fileFactory, is);
+                    return MimePartStreamParser.parse(fileFactory, is, logger);
                 } catch (MessagingException e) {
-                    Log.e(TAG, e, "Something went wrong while parsing the decrypted MIME part");
+                    logger.error(TAG, e, () -> "Something went wrong while parsing the decrypted MIME part");
                     //TODO: pass error to main thread and display error message to user
                     return null;
                 }
@@ -504,7 +512,7 @@ public class MessageCryptoHelper {
 
     private void onCryptoOperationReturned(MimeBodyPart decryptedPart) {
         if (currentCryptoResult == null) {
-            Log.e(TAG, "Internal error: we should have a result here!");
+            logger.error(TAG, null, () -> "Internal error: we should have a result here!");
             return;
         }
 
@@ -517,11 +525,11 @@ public class MessageCryptoHelper {
 
     private void handleCryptoOperationResult(MimeBodyPart outputPart) {
         int resultCode = currentCryptoResult.getIntExtra(OpenPgpApi.RESULT_CODE, INVALID_OPENPGP_RESULT_CODE);
-        Log.d(TAG, "OpenPGP API decryptVerify result code: %d", resultCode);
+        logger.debug(TAG, null, () -> "OpenPGP API decryptVerify result code: " + resultCode);
 
         switch (resultCode) {
             case INVALID_OPENPGP_RESULT_CODE: {
-                Log.e(TAG, "Internal error: no result code!");
+                logger.error(TAG, null, () -> "Internal error: no result code!");
                 break;
             }
             case OpenPgpApi.RESULT_CODE_USER_INTERACTION_REQUIRED: {
@@ -558,7 +566,7 @@ public class MessageCryptoHelper {
             OpenPgpApi.RESULT_ERROR,
             OpenPgpError.class
         );
-        Log.w(TAG, "OpenPGP API error: %s", error.getMessage());
+        logger.warn(TAG, null, () -> "OpenPGP API error: " + error.getMessage());
 
         onCryptoOperationFailed(error);
     }
@@ -605,12 +613,12 @@ public class MessageCryptoHelper {
         boolean hasInlineKeyData = autocryptOperations.addAutocryptGossipUpdateToIntentIfPresent(
                 currentMessage, outputPart, intent);
         if (hasInlineKeyData) {
-            Log.d(TAG, "Passing autocrypt data from plain mail to OpenPGP API");
+            logger.debug(TAG, null, () -> "Passing autocrypt data from plain mail to OpenPGP API");
             // We don't care about the result here, so we just call this fire-and-forget wait to minimize delay
             openPgpApi.executeApiAsync(intent, null, null, new IOpenPgpCallback() {
                 @Override
                 public void onReturn(Intent result) {
-                    Log.d(TAG, "Autocrypt update OK!");
+                    logger.debug(TAG, null, () -> "Autocrypt update OK!");
                 }
             });
         }
@@ -687,7 +695,7 @@ public class MessageCryptoHelper {
             partsToProcess.removeFirst();
             currentCryptoPart = null;
         } else {
-            Log.e(TAG, new Throwable(), "Got to onCryptoFinished() with no part in processing!");
+            logger.error(TAG, new Throwable(), () -> "Got to onCryptoFinished() with no part in processing!");
         }
         nextStep();
     }
@@ -751,7 +759,7 @@ public class MessageCryptoHelper {
 
             boolean hasCachedResult = queuedResult != null || queuedPendingIntent != null;
             if (hasCachedResult) {
-                Log.d(TAG, "Returning cached result or pending intent to reattached callback");
+                logger.debug(TAG, null, () -> "Returning cached result or pending intent to reattached callback");
                 deliverResult();
             }
         }
@@ -790,7 +798,7 @@ public class MessageCryptoHelper {
         }
 
         if (callback == null) {
-            Log.d(TAG, "Keeping crypto helper result in queue for later delivery");
+            logger.debug(TAG, null, () -> "Keeping crypto helper result in queue for later delivery");
             return;
         }
         if (queuedResult != null) {

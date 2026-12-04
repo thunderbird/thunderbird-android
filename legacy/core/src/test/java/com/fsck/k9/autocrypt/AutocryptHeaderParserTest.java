@@ -8,7 +8,6 @@ import com.fsck.k9.mail.internet.BinaryTempFileBody;
 import com.fsck.k9.mail.internet.MimeMessage;
 import net.thunderbird.core.android.testing.RobolectricTest;
 import net.thunderbird.core.common.exception.MessagingException;
-import net.thunderbird.legacy.logging.Log;
 import net.thunderbird.components.core.logging.testing.TestLogger;
 import org.junit.Before;
 import org.junit.Test;
@@ -20,11 +19,10 @@ import static org.junit.Assert.assertNull;
 
 
 public class AutocryptHeaderParserTest extends RobolectricTest {
-    AutocryptHeaderParser autocryptHeaderParser = AutocryptHeaderParser.INSTANCE;
+    AutocryptHeaderParser autocryptHeaderParser = new AutocryptHeaderParser(new TestLogger());
 
     @Before
     public void setUp() throws Exception {
-        Log.logger = new TestLogger();
         BinaryTempFileBody.setTempDirectory(RuntimeEnvironment.getApplication().getCacheDir());
     }
 
@@ -116,7 +114,7 @@ public class AutocryptHeaderParserTest extends RobolectricTest {
 
     private MimeMessage parseFromResource(String resourceName) throws IOException, MessagingException {
         InputStream inputStream = readFromResourceFile(resourceName);
-        return MimeMessage.parseMimeMessage(inputStream, false);
+        return MimeMessage.parseMimeMessage(inputStream, false, new TestLogger());
     }
 
     private InputStream readFromResourceFile(String name) {

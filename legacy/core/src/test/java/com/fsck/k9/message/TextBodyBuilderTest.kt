@@ -4,7 +4,6 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import com.fsck.k9.message.quote.InsertableHtmlContent
 import com.fsck.k9.notification.FakePlatformConfigProvider
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.preference.GeneralSettings
 import org.junit.Test
@@ -159,11 +158,12 @@ class TextBodyBuilderTest(val testData: TestData) {
     private val toTest: TextBodyBuilder
 
     init {
-        Log.logger = TestLogger()
         toTest = TextBodyBuilder(
             MESSAGE_TEXT,
             mock { on { getConfig() } doReturn GeneralSettings(platformConfigProvider = FakePlatformConfigProvider()) },
-        ) { error("HTML signature sanitizer called unexpectedly") }
+            { error("HTML signature sanitizer called unexpectedly") },
+            TestLogger(),
+        )
         toTest.setAppendSignature(testData.appendSignature)
         toTest.setIncludeQuotedText(testData.includeQuotedText)
         toTest.setInsertSeparator(testData.insertSeparator)

@@ -27,7 +27,7 @@ val legacyCommonDiModule = module {
         )
     }
     single(named("controllerExtensions")) { emptyList<ControllerExtension>() }
-    single<EncryptionExtractor> { OpenPgpEncryptionExtractor.newInstance() }
+    single<EncryptionExtractor> { OpenPgpEncryptionExtractor.newInstance(messageCryptoStructureDetector = get()) }
     single<StoragePersister> {
         K9StoragePersister(get(), get())
     }

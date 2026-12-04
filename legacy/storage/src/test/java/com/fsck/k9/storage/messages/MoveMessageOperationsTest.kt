@@ -8,6 +8,7 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.startsWith
 import com.fsck.k9.storage.RobolectricTest
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountIdFactory
 import org.junit.After
 import org.junit.Before
@@ -33,6 +34,7 @@ class MoveMessageOperationsTest : RobolectricTest() {
             ThreadMessageOperations(),
             accountId,
             localMessageUidPrefixProvider,
+            TestLogger(),
         )
     }
 
