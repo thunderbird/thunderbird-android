@@ -32,7 +32,7 @@ class ValidateAccountNameTest {
     }
 
     @Test
-    fun `should fail when name is blank`() {
+    fun `should fail when name is whitespace-only`() {
         // Act
         val result = testSubject(" ")
 
