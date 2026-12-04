@@ -20,10 +20,12 @@ class ValidateAccountNameTest {
     }
 
     @Test
-    fun `should succeed when account name is empty`() {
+    fun `should fail when account name is empty`() {
         val result = testSubject.execute("")
 
-        assertThat(result).isInstanceOf<Outcome.Success<Unit>>()
+        assertThat(result).isInstanceOf<Outcome.Failure<ValidationError>>()
+            .prop(Outcome.Failure<ValidationError>::error)
+            .isInstanceOf<ValidateAccountNameError.BlankAccountName>()
     }
 
     @Test
