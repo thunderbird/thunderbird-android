@@ -9,7 +9,6 @@ import net.thunderbird.core.validation.ValidationSuccess
 internal class ValidateAccountName : DomainContract.UseCase.ValidateAccountName {
     override fun execute(accountName: String): ValidationOutcome {
         return when {
-            accountName.isEmpty() -> ValidationSuccess
             accountName.isBlank() -> Outcome.Failure(ValidateAccountNameError.BlankAccountName)
             else -> ValidationSuccess
         }
