@@ -97,6 +97,8 @@ android {
         val minify = providers.gradleProperty("minify")
             .map(String::toBoolean)
             .orElse(true)
+        val proguardRules = isolated.rootProject.projectDirectory
+            .file("config/proguard/proguard-rules.pro").asFile
         release {
             signingConfig = signingConfigs.getByType(SigningType.TB_RELEASE)
 
@@ -104,9 +106,11 @@ android {
             isShrinkResources = minify.get()
             isDebuggable = false
 
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+            setProguardFiles(
+                listOf(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    proguardRules,
+                ),
             )
 
             buildConfigField("String", "GLEAN_RELEASE_CHANNEL", "\"release\"")
@@ -126,9 +130,11 @@ android {
 
             matchingFallbacks += listOf("release")
 
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+            setProguardFiles(
+                listOf(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    proguardRules,
+                ),
             )
 
             buildConfigField("String", "GLEAN_RELEASE_CHANNEL", "\"beta\"")
@@ -148,9 +154,11 @@ android {
 
             matchingFallbacks += listOf("release")
 
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro",
+            setProguardFiles(
+                listOf(
+                    getDefaultProguardFile("proguard-android-optimize.txt"),
+                    proguardRules,
+                ),
             )
 
             // See https://bugzilla.mozilla.org/show_bug.cgi?id=1918151
@@ -177,6 +185,7 @@ android {
         create("foss") {
             dimension = "app"
             buildConfigField("String", "PRODUCT_FLAVOR_APP", "\"foss\"")
+            proguardFiles(isolated.rootProject.projectDirectory.file("config/proguard/proguard-rules-foss.pro").asFile)
         }
 
         create("full") {
