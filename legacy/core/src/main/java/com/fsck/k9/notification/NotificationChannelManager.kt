@@ -76,7 +76,7 @@ class NotificationChannelManager(
     ) {
         for (account in accounts) {
             val groupId = account.id.toString()
-            val group = NotificationChannelGroup(groupId, account.profile.name)
+            val group = NotificationChannelGroup(groupId, account.name?.takeIf { it.isNotBlank() } ?: account.email)
 
             val channelMessages = getChannelMessages(account)
             val channelMiscellaneous = getChannelMiscellaneous(account.id, account.messagesNotificationChannelVersion)
