@@ -20,6 +20,7 @@ import net.thunderbird.components.ui.testing.coroutines.MainDispatcherHelper
 import net.thunderbird.feature.funding.googleplay.ui.contribution.ContributionContract.Effect
 import net.thunderbird.feature.funding.googleplay.ui.contribution.ContributionContract.Event
 import net.thunderbird.feature.funding.googleplay.ui.contribution.ContributionContract.State
+import net.thunderbird.feature.funding.googleplay.ui.contribution.fake.FakeContributionRepository
 import net.thunderbird.feature.funding.googleplay.ui.contribution.list.ContributionListSliceContract
 import net.thunderbird.feature.funding.googleplay.ui.contribution.purchase.PurchaseSliceContract
 

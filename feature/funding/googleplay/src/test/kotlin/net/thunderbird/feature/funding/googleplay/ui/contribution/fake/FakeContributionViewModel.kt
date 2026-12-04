@@ -1,4 +1,4 @@
-package net.thunderbird.feature.funding.googleplay.ui.contribution
+package net.thunderbird.feature.funding.googleplay.ui.contribution.fake
 
 import app.k9mail.core.ui.compose.testing.BaseFakeViewModel
 import kotlinx.coroutines.flow.MutableStateFlow

@@ -10,7 +10,7 @@ import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.notification.api.NotificationId
 import net.thunderbird.feature.notification.api.NotificationRegistry
 import net.thunderbird.feature.notification.api.content.Notification
-import net.thunderbird.feature.notification.testing.fake.FakeInAppOnlyNotification
+import net.thunderbird.feature.notification.testing.fake.FakeInAppNotification
 import net.thunderbird.feature.notification.testing.fake.FakeNotificationRegistry
 
 class InAppNotificationNotifierTest {
@@ -18,7 +18,7 @@ class InAppNotificationNotifierTest {
     fun `show should not register notification when it is already present in NotificationRegistry`() = runTest {
         // Arrange
         val expectedNotificationId = NotificationId(value = 1)
-        val notification = FakeInAppOnlyNotification()
+        val notification = FakeInAppNotification()
         val registrar = mapOf(expectedNotificationId to notification)
         val registry = FakeNotificationRegistry(initialRegistrar = registrar)
         val testSubject = createTestSubject(registry)
@@ -34,11 +34,11 @@ class InAppNotificationNotifierTest {
     @Test
     fun `show should register notification when it is not present in NotificationRegistry`() = runTest {
         // Arrange
-        val notification = FakeInAppOnlyNotification()
+        val notification = FakeInAppNotification()
         val registrarInitialSize = 100
         val registrar = buildMap<NotificationId, Notification> {
             repeat(times = registrarInitialSize) { index ->
-                put(NotificationId(index), FakeInAppOnlyNotification(title = "fake title $index"))
+                put(NotificationId(index), FakeInAppNotification(title = "fake title $index"))
             }
         }
         val registry = FakeNotificationRegistry(

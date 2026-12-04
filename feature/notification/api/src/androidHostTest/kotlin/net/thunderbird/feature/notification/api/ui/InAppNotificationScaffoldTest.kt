@@ -50,7 +50,7 @@ import net.thunderbird.feature.notification.api.ui.style.inAppNotificationStyle
 import net.thunderbird.feature.notification.api.ui.util.assertBannerInline
 import net.thunderbird.feature.notification.api.ui.util.assertBannerInlineList
 import net.thunderbird.feature.notification.api.ui.util.printSemanticTree
-import net.thunderbird.feature.notification.testing.fake.FakeInAppOnlyNotification
+import net.thunderbird.feature.notification.testing.fake.FakeInAppNotification
 import net.thunderbird.feature.notification.testing.fake.receiver.FakeInAppNotificationStream
 import net.thunderbird.feature.notification.testing.fake.ui.action.createFakeNotificationAction
 import org.jetbrains.compose.resources.PreviewContextConfigurationEffect
@@ -175,7 +175,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
     fun `InAppNotificationScaffold should display BannerGlobalHost when Show event with bannerGlobal in-app notification is triggered`() =
         runComposeTestSuspend {
             // Arrange
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal() },
             )
             val stream = FakeInAppNotificationStream()
@@ -206,7 +206,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
             // Arrange
             val actionTitle = "The action"
             val action = createFakeNotificationAction(actionTitle)
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal() },
                 actions = setOf(action),
             )
@@ -252,13 +252,13 @@ class InAppNotificationScaffoldTest : ComposeTest() {
         runComposeTestSuspend {
             // Arrange
             val lowerPriorityNotificationText = "lower priority notification"
-            val lowerPriorityNotification = FakeInAppOnlyNotification(
+            val lowerPriorityNotification = FakeInAppNotification(
                 contentText = lowerPriorityNotificationText,
                 severity = NotificationSeverity.Warning,
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal(priority = NotificationPriority.Min) },
             )
             val higherPriorityNotificationText = "higher priority notification"
-            val higherPriorityNotification = FakeInAppOnlyNotification(
+            val higherPriorityNotification = FakeInAppNotification(
                 contentText = higherPriorityNotificationText,
                 severity = NotificationSeverity.Warning,
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal(priority = NotificationPriority.Max) },
@@ -306,13 +306,13 @@ class InAppNotificationScaffoldTest : ComposeTest() {
         runComposeTestSuspend {
             // Arrange
             val lowerPriorityNotificationText = "lower priority notification"
-            val lowerPriorityNotification = FakeInAppOnlyNotification(
+            val lowerPriorityNotification = FakeInAppNotification(
                 contentText = lowerPriorityNotificationText,
                 severity = NotificationSeverity.Warning,
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal(priority = NotificationPriority.Min) },
             )
             val higherPriorityNotificationText = "higher priority notification"
-            val higherPriorityNotification = FakeInAppOnlyNotification(
+            val higherPriorityNotification = FakeInAppNotification(
                 contentText = higherPriorityNotificationText,
                 severity = NotificationSeverity.Warning,
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal(priority = NotificationPriority.Max) },
@@ -361,7 +361,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
     fun `InAppNotificationScaffold should not display BannerGlobalHost when Show event with bannerInline in-app notification is triggered`() =
         runComposeTestSuspend {
             // Arrange
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 actions = setOf(createFakeNotificationAction("Action")),
             )
@@ -391,7 +391,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
     fun `InAppNotificationScaffold should display BannerInlineListHost when Show event with bannerInline in-app notification is triggered`() =
         runComposeTestSuspend {
             // Arrange
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 title = "The notification",
                 contentText = "The content",
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
@@ -431,7 +431,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
         runComposeTestSuspend {
             mainClock.autoAdvance = false
             // Arrange
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 title = "The notification",
                 contentText = "The content",
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
@@ -451,7 +451,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
             mainClock.advanceTimeBy(milliseconds = 1000L)
             repeat(times = 10) {
                 stream.addNotification(
-                    notification = FakeInAppOnlyNotification(
+                    notification = FakeInAppNotification(
                         title = "Notification $it",
                         inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                         actions = setOf(createFakeNotificationAction("Action")),
@@ -500,7 +500,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
             // Arrange
             val actionTitle = "The action"
             val action = createFakeNotificationAction(actionTitle)
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 actions = setOf(action),
             )
@@ -565,7 +565,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
             printSemanticTree()
             repeat(times = 10) {
                 stream.addNotification(
-                    notification = FakeInAppOnlyNotification(
+                    notification = FakeInAppNotification(
                         title = "Notification $it",
                         inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                         actions = setOf(createFakeNotificationAction("Action")),
@@ -601,7 +601,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
     fun `InAppNotificationScaffold should not display BannerGlobalHost when display flag BannerGlobalNotifications is not enabled`() =
         runComposeTestSuspend {
             // Arrange
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal() },
             )
             val stream = FakeInAppNotificationStream()
@@ -634,7 +634,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
     fun `InAppNotificationScaffold should not display BannerInlineListHost when display flag BannerInlineNotifications is not enabled`() =
         runComposeTestSuspend {
             // Arrange
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 actions = setOf(createFakeNotificationAction("Action")),
             )
@@ -665,7 +665,7 @@ class InAppNotificationScaffoldTest : ComposeTest() {
     fun `InAppNotificationScaffold should not display Snackbar when display flag SnackbarNotifications is not enabled`() =
         runComposeTestSuspend {
             // Arrange
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { snackbar() },
                 actions = setOf(createFakeNotificationAction("Action")),
             )

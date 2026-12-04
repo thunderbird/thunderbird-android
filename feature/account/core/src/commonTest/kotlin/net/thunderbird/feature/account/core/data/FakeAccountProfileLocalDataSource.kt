@@ -7,7 +7,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.core.AccountCoreExternalContract
 import net.thunderbird.feature.account.profile.AccountProfile
 
-open class FakeAccountProfileDataSource(
+open class FakeAccountProfileLocalDataSource(
     val profiles: MutableStateFlow<List<AccountProfile>> = MutableStateFlow(emptyList()),
 ) : AccountCoreExternalContract.AccountProfileLocalDataSource {
 

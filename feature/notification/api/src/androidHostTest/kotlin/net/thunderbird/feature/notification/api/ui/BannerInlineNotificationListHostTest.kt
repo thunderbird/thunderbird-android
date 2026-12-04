@@ -35,7 +35,7 @@ import net.thunderbird.feature.notification.api.ui.style.inAppNotificationStyle
 import net.thunderbird.feature.notification.api.ui.util.assertBannerInline
 import net.thunderbird.feature.notification.api.ui.util.assertBannerInlineList
 import net.thunderbird.feature.notification.api.ui.util.printSemanticTree
-import net.thunderbird.feature.notification.testing.fake.FakeInAppOnlyNotification
+import net.thunderbird.feature.notification.testing.fake.FakeInAppNotification
 import net.thunderbird.feature.notification.testing.fake.ui.action.createFakeNotificationAction
 import org.jetbrains.compose.resources.PreviewContextConfigurationEffect
 
@@ -294,7 +294,7 @@ class BannerInlineNotificationListHostTest : ComposeTest() {
 
     @Composable
     private fun TestSubject(
-        notifications: ImmutableList<FakeInAppOnlyNotification>,
+        notifications: ImmutableList<FakeInAppNotification>,
         modifier: Modifier = Modifier,
         onActionClick: (NotificationAction) -> Unit = {},
         onOpenErrorNotificationsClick: () -> Unit = {},
@@ -323,8 +323,8 @@ class BannerInlineNotificationListHostTest : ComposeTest() {
             createFakeNotificationAction(label = "Action 1"),
             createFakeNotificationAction(label = "Action 2"),
         ),
-    ): FakeInAppOnlyNotification {
-        return FakeInAppOnlyNotification(
+    ): FakeInAppNotification {
+        return FakeInAppNotification(
             title = title,
             contentText = supportingText,
             actions = actions,

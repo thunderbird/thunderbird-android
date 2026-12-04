@@ -23,6 +23,7 @@ import net.thunderbird.core.file.MimeTypeResolver
 import net.thunderbird.core.testing.TestClock
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.avatar.data.AvatarDataContract
+import net.thunderbird.feature.account.avatar.data.fake.FakeDirectoryProvider
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
 

@@ -12,7 +12,7 @@ class AndroidMimeTypeResolverTest {
     fun `should return correct mime type for content uri without extension`() {
         // Arrange
         val imageUri = Uri.parse("content://com.android.providers.media.documents/document/image:12345")
-        val provider = FakeMimeTypeProvider(
+        val provider = FakeAndroidMimeTypeProvider(
             mapOf(
                 imageUri to "image/jpeg",
             ),
@@ -30,7 +30,7 @@ class AndroidMimeTypeResolverTest {
     fun `should return correct mime type for file uri with extension`() {
         // Arrange
         val fileUri = Uri.parse("file:///storage/emulated/0/Download/document.pdf")
-        val provider = FakeMimeTypeProvider(
+        val provider = FakeAndroidMimeTypeProvider(
             mapOf(
                 fileUri to "application/pdf",
             ),
@@ -52,7 +52,7 @@ class AndroidMimeTypeResolverTest {
         val pngUri = Uri.parse("content://com.example.images/image.png")
         val pdfUri = Uri.parse("content://com.example.documents/doc.pdf")
 
-        val provider = FakeMimeTypeProvider(
+        val provider = FakeAndroidMimeTypeProvider(
             mapOf(
                 jpgUri to "image/jpeg",
                 jpegUri to "image/jpeg",
@@ -72,7 +72,7 @@ class AndroidMimeTypeResolverTest {
     @Test
     fun `should return null for unknown mime type`() {
         // Arrange
-        val provider = FakeMimeTypeProvider()
+        val provider = FakeAndroidMimeTypeProvider()
         val testSubject = AndroidMimeTypeResolver(provider)
         val uri = Uri.parse("content://com.example.unknown/file.unknown")
 

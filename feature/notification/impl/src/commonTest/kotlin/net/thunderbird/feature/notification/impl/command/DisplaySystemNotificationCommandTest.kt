@@ -21,7 +21,7 @@ import net.thunderbird.feature.notification.api.content.SystemNotification
 import net.thunderbird.feature.notification.api.receiver.NotificationNotifier
 import net.thunderbird.feature.notification.testing.fake.FakeNotification
 import net.thunderbird.feature.notification.testing.fake.FakeNotificationRegistry
-import net.thunderbird.feature.notification.testing.fake.FakeSystemOnlyNotification
+import net.thunderbird.feature.notification.testing.fake.FakeSystemNotification
 import net.thunderbird.feature.notification.testing.fake.receiver.FakeSystemNotificationNotifier
 
 @Suppress("MaxLineLength")
@@ -219,7 +219,7 @@ class DisplaySystemNotificationCommandTest {
     fun `execute should return Success when the notification the app is not in background and notification is not an in-app notification`() =
         runTest {
             // Arrange
-            val notification = FakeSystemOnlyNotification(
+            val notification = FakeSystemNotification(
                 severity = NotificationSeverity.Information,
             )
             val notificationRegistry = FakeNotificationRegistry()

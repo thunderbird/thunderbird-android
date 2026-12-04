@@ -64,7 +64,7 @@ class NewMailNotificationManagerTest {
     private val notificationIdRegistry = DefaultAccountNotificationIdRegistry(accountManager)
     private val notificationDataStore = NotificationDataStore(accountManager, notificationIdRegistry)
     private val notificationContentCreator = mock<NotificationContentCreator>()
-    private val generalSettingsManager = FakeGeneralSettingManager()
+    private val generalSettingsManager = FakeGeneralSettingsManager()
     private val clock = TestClock(Instant.fromEpochMilliseconds(TIMESTAMP))
     private val generalSettings = GeneralSettings(
         display = DisplaySettings(),
@@ -545,7 +545,7 @@ class NewMailNotificationManagerTest {
         )
     }
 
-    private class FakeGeneralSettingManager : GeneralSettingsManager {
+    private class FakeGeneralSettingsManager : GeneralSettingsManager {
         private val platformConfigProvider = object : PlatformConfigProvider {
             override val isDebug: Boolean = true
         }

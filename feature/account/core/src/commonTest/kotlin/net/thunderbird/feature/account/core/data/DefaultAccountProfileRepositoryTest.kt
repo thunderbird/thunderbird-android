@@ -20,7 +20,7 @@ class DefaultAccountProfileRepositoryTest {
         val list1 = listOf(PROFILE_1)
         val list2 = listOf(PROFILE_1, PROFILE_2)
         val testSubject = DefaultAccountProfileRepository(
-            localDataSource = FakeAccountProfileDataSource(
+            localDataSource = FakeAccountProfileLocalDataSource(
                 profiles = profiles,
             ),
         )
@@ -51,7 +51,7 @@ class DefaultAccountProfileRepositoryTest {
         val profiles: MutableStateFlow<List<AccountProfile>> = MutableStateFlow(emptyList())
         val list1 = listOf(PROFILE_1, PROFILE_2)
         val testSubject = DefaultAccountProfileRepository(
-            localDataSource = FakeAccountProfileDataSource(
+            localDataSource = FakeAccountProfileLocalDataSource(
                 profiles = profiles,
             ),
         )
@@ -81,7 +81,7 @@ class DefaultAccountProfileRepositoryTest {
         // Arrange
         var updatedProfile: AccountProfile? = null
         val testSubject = DefaultAccountProfileRepository(
-            localDataSource = object : FakeAccountProfileDataSource() {
+            localDataSource = object : FakeAccountProfileLocalDataSource() {
                 override suspend fun update(accountProfile: AccountProfile) {
                     updatedProfile = accountProfile
                 }

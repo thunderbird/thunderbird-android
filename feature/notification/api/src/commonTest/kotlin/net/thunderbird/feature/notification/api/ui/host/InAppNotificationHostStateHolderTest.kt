@@ -30,7 +30,7 @@ import net.thunderbird.feature.notification.api.ui.host.visual.SnackbarVisual
 import net.thunderbird.feature.notification.api.ui.style.NotificationPriority
 import net.thunderbird.feature.notification.api.ui.style.SnackbarDuration
 import net.thunderbird.feature.notification.api.ui.style.inAppNotificationStyle
-import net.thunderbird.feature.notification.testing.fake.FakeInAppOnlyNotification
+import net.thunderbird.feature.notification.testing.fake.FakeInAppNotification
 import net.thunderbird.feature.notification.testing.fake.ui.action.createFakeNotificationAction
 
 @Suppress("MaxLineLength", "LargeClass")
@@ -42,7 +42,7 @@ class InAppNotificationHostStateHolderTest {
             val expectedContentText = "expected text"
             val expectedAction = createFakeNotificationAction()
             val expectedSeverity = NotificationSeverity.Warning
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 contentText = expectedContentText,
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal() },
                 actions = setOf(expectedAction),
@@ -78,7 +78,7 @@ class InAppNotificationHostStateHolderTest {
             val expectedContentText = "expected text"
             val expectedAction = createFakeNotificationAction()
             val expectedSeverity = NotificationSeverity.Warning
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 contentText = expectedContentText,
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal() },
                 actions = setOf(expectedAction),
@@ -111,7 +111,7 @@ class InAppNotificationHostStateHolderTest {
     fun `showInAppNotification should not show bannerGlobal when InAppNotification has BannerGlobalNotification style but BannerGlobalNotifications is disabled`() =
         runTest {
             // Arrange
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal() },
                 contentText = "not important in this test case",
                 actions = setOf(createFakeNotificationAction()),
@@ -136,13 +136,13 @@ class InAppNotificationHostStateHolderTest {
         runTest {
             // Arrange
             val lowerPriorityNotificationText = "lower priority notification"
-            val lowerPriorityNotification = FakeInAppOnlyNotification(
+            val lowerPriorityNotification = FakeInAppNotification(
                 contentText = lowerPriorityNotificationText,
                 severity = NotificationSeverity.Warning,
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal(priority = NotificationPriority.Min) },
             )
             val higherPriorityNotificationText = "higher priority notification"
-            val higherPriorityNotification = FakeInAppOnlyNotification(
+            val higherPriorityNotification = FakeInAppNotification(
                 contentText = higherPriorityNotificationText,
                 severity = NotificationSeverity.Warning,
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal(priority = NotificationPriority.Max) },
@@ -172,7 +172,7 @@ class InAppNotificationHostStateHolderTest {
         runTest {
             // Arrange
             val expectedMessage = "A notification with a BannerGlobalNotification style must have at zero or one action"
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal() },
                 actions = setOf(
                     createFakeNotificationAction(label = "fake action 1"),
@@ -199,7 +199,7 @@ class InAppNotificationHostStateHolderTest {
             // Arrange
             val expectedMessage =
                 "A notification with a BannerGlobalNotification style must have a contentText not null"
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerGlobal() },
                 contentText = null,
                 actions = setOf(createFakeNotificationAction()),
@@ -225,7 +225,7 @@ class InAppNotificationHostStateHolderTest {
             val expectedContentText = "expected text"
             val expectedAction = createFakeNotificationAction()
             val expectedSeverity = NotificationSeverity.Warning
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 contentText = expectedContentText,
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 actions = setOf(expectedAction),
@@ -267,7 +267,7 @@ class InAppNotificationHostStateHolderTest {
             val expectedContentText = "expected text"
             val expectedAction = createFakeNotificationAction()
             val expectedSeverity = NotificationSeverity.Warning
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 contentText = expectedContentText,
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 actions = setOf(expectedAction),
@@ -306,7 +306,7 @@ class InAppNotificationHostStateHolderTest {
     fun `showInAppNotification should not show bannerInline when InAppNotification has BannerInlineNotification style but BannerInlineNotifications is disabled`() =
         runTest {
             // Arrange
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 contentText = "not important in this test case",
                 actions = setOf(createFakeNotificationAction()),
@@ -332,7 +332,7 @@ class InAppNotificationHostStateHolderTest {
         val expectedContentText = "expected text"
         val expectedAction = createFakeNotificationAction()
         val expectedSeverity = NotificationSeverity.Warning
-        val notification = FakeInAppOnlyNotification(
+        val notification = FakeInAppNotification(
             contentText = expectedContentText,
             inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
             actions = setOf(expectedAction),
@@ -389,7 +389,7 @@ class InAppNotificationHostStateHolderTest {
 
             val expectedSize = 100
             val notifications = List(size = expectedSize) { index ->
-                FakeInAppOnlyNotification(
+                FakeInAppNotification(
                     title = "fake title $index",
                     contentText = "fake notification $index",
                     inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
@@ -438,7 +438,7 @@ class InAppNotificationHostStateHolderTest {
         runTest {
             // Arrange
             val expectedMessage = "A notification with a BannerInlineNotification style must have at one or two actions"
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 contentText = "not important in this test case",
             )
@@ -463,7 +463,7 @@ class InAppNotificationHostStateHolderTest {
             val expectedMessage =
                 "A notification with a BannerInlineNotification style must have a title length of 1 to " +
                     "$MAX_TITLE_LENGTH characters."
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 title = "", // empty
             )
@@ -488,7 +488,7 @@ class InAppNotificationHostStateHolderTest {
             val expectedMessage =
                 "A notification with a BannerInlineNotification style must have a title length of 1 to " +
                     "$MAX_TITLE_LENGTH characters."
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 title = "*".repeat(101),
             )
@@ -512,7 +512,7 @@ class InAppNotificationHostStateHolderTest {
             // Arrange
             val expectedMessage =
                 "A notification with a BannerInlineNotification style must have a contentText not null"
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 title = "fake title",
                 contentText = null,
@@ -538,7 +538,7 @@ class InAppNotificationHostStateHolderTest {
             val expectedMessage =
                 "A notification with a BannerInlineNotification style must have a contentText length " +
                     "of 1 to $MAX_SUPPORTING_TEXT_LENGTH characters."
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 title = "fake title",
                 contentText = "", // empty
@@ -564,7 +564,7 @@ class InAppNotificationHostStateHolderTest {
             val expectedMessage =
                 "A notification with a BannerInlineNotification style must have a contentText length of " +
                     "1 to $MAX_SUPPORTING_TEXT_LENGTH characters."
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 title = "fake title",
                 contentText = "*".repeat(201),
@@ -588,7 +588,7 @@ class InAppNotificationHostStateHolderTest {
         runTest {
             // Arrange
             val expectedMessage = "A notification with a BannerInlineNotification style must have at one or two actions"
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 contentText = "not important in this test case",
                 actions = setOf(
@@ -619,7 +619,7 @@ class InAppNotificationHostStateHolderTest {
             val expectedAction = createFakeNotificationAction()
             val expectedSeverity = NotificationSeverity.Warning
             val expectedDuration = SnackbarDuration.Long
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 contentText = expectedContentText,
                 inAppNotificationStyle = inAppNotificationStyle { snackbar(expectedDuration) },
                 actions = setOf(expectedAction),
@@ -656,7 +656,7 @@ class InAppNotificationHostStateHolderTest {
             val expectedAction = createFakeNotificationAction()
             val expectedSeverity = NotificationSeverity.Warning
             val expectedDuration = SnackbarDuration.Long
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 contentText = expectedContentText,
                 inAppNotificationStyle = inAppNotificationStyle { snackbar(expectedDuration) },
                 actions = setOf(expectedAction),
@@ -689,7 +689,7 @@ class InAppNotificationHostStateHolderTest {
     fun `showInAppNotification should not show snackbar when InAppNotification has SnackbarNotification style but SnackbarNotifications is disabled`() =
         runTest {
             // Arrange
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { snackbar() },
                 contentText = "not important in this test case",
                 actions = setOf(createFakeNotificationAction()),
@@ -714,7 +714,7 @@ class InAppNotificationHostStateHolderTest {
         runTest {
             // Arrange
             val expectedMessage = "A notification with a SnackbarNotification style must have exactly one action"
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { snackbar() },
                 contentText = "not important in this test case",
             )
@@ -737,7 +737,7 @@ class InAppNotificationHostStateHolderTest {
         runTest {
             // Arrange
             val expectedMessage = "A notification with a SnackbarNotification style must have exactly one action"
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { snackbar() },
                 actions = setOf(
                     createFakeNotificationAction(label = "fake action 1"),
@@ -763,7 +763,7 @@ class InAppNotificationHostStateHolderTest {
         runTest {
             // Arrange
             val expectedMessage = "A notification with a SnackbarNotification style must have a contentText not null"
-            val notification = FakeInAppOnlyNotification(
+            val notification = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { snackbar() },
                 contentText = null,
                 actions = setOf(createFakeNotificationAction()),
@@ -785,7 +785,7 @@ class InAppNotificationHostStateHolderTest {
     @Test
     fun `dismiss should remove bannerGlobal notification given a BannerGlobalVisual`() = runTest {
         // Arrange
-        val notification = FakeInAppOnlyNotification(
+        val notification = FakeInAppNotification(
             inAppNotificationStyle = inAppNotificationStyle { bannerGlobal() },
             actions = setOf(createFakeNotificationAction()),
         )
@@ -810,13 +810,13 @@ class InAppNotificationHostStateHolderTest {
     fun `dismiss should not remove bannerGlobal notification given multiple banner global present and lower priority notification is dimissed`() = runTest {
         // Arrange
         val lowerPriorityNotificationText = "lower priority notification"
-        val lowerPriorityNotification = FakeInAppOnlyNotification(
+        val lowerPriorityNotification = FakeInAppNotification(
             contentText = lowerPriorityNotificationText,
             severity = NotificationSeverity.Warning,
             inAppNotificationStyle = inAppNotificationStyle { bannerGlobal(priority = NotificationPriority.Min) },
         )
         val higherPriorityNotificationText = "higher priority notification"
-        val higherPriorityNotification = FakeInAppOnlyNotification(
+        val higherPriorityNotification = FakeInAppNotification(
             contentText = higherPriorityNotificationText,
             severity = NotificationSeverity.Warning,
             inAppNotificationStyle = inAppNotificationStyle { bannerGlobal(priority = NotificationPriority.Max) },
@@ -846,7 +846,7 @@ class InAppNotificationHostStateHolderTest {
         val expectedContentText = "expected text"
         val expectedAction = createFakeNotificationAction()
         val expectedSeverity = NotificationSeverity.Warning
-        val notification = FakeInAppOnlyNotification(
+        val notification = FakeInAppNotification(
             contentText = expectedContentText,
             inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
             actions = setOf(expectedAction),
@@ -888,13 +888,13 @@ class InAppNotificationHostStateHolderTest {
             }
 
             val expectedSize = 99
-            val notificationToDismiss = FakeInAppOnlyNotification(
+            val notificationToDismiss = FakeInAppNotification(
                 inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
                 actions = setOf(createFakeNotificationAction()),
             )
             val visualToDismiss = requireNotNull(BannerInlineVisual.from(notificationToDismiss))
             val notifications = List(size = expectedSize) { index ->
-                FakeInAppOnlyNotification(
+                FakeInAppNotification(
                     title = "fake title $index",
                     contentText = "fake notification $index",
                     inAppNotificationStyle = inAppNotificationStyle { bannerInline() },
@@ -943,7 +943,7 @@ class InAppNotificationHostStateHolderTest {
     @Test
     fun `dismiss should remove snackbar notification given a SnackbarVisual`() = runTest {
         // Arrange
-        val notification = FakeInAppOnlyNotification(
+        val notification = FakeInAppNotification(
             inAppNotificationStyle = inAppNotificationStyle { snackbar(SnackbarDuration.Short) },
             actions = setOf(createFakeNotificationAction()),
         )
