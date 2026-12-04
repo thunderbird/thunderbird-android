@@ -3,7 +3,7 @@ package net.thunderbird.feature.funding.common.api
 import androidx.fragment.app.FragmentManager
 
 // 3 days in milliseconds
-const val FUNDING_REMINDER_DELAY_MILLIS = 3 * 24 * 60 * 60 * 1000L
+const val FUNDING_REMINDER_DELAY_MILLIS = 2 * 24 * 60 * 60 * 1000L
 
 interface FundingReminderContract {
 
