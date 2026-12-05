@@ -2558,24 +2558,6 @@ class MessageListFragment :
             )
         }
     }
-
-    companion object Factory : MessageListFragmentBridgeContract.Factory {
-        override fun newInstance(
-            search: LocalMessageSearch,
-            isThreadDisplay: Boolean,
-            threadedList: Boolean,
-        ): MessageListFragment {
-            val searchBytes = LocalMessageSearchSerializer.serialize(search)
-
-            return MessageListFragment().apply {
-                arguments = Bundle().apply {
-                    putByteArray(ARG_SEARCH, searchBytes)
-                    putBoolean(ARG_IS_THREAD_DISPLAY, isThreadDisplay)
-                    putBoolean(ARG_THREADED_LIST, threadedList)
-                }
-            }
-        }
-    }
 }
 
 @Composable

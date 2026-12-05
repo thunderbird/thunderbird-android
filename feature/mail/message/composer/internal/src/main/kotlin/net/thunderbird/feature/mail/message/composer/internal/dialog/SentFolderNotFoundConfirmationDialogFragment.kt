@@ -48,14 +48,4 @@ internal class SentFolderNotFoundConfirmationDialogFragment : DialogFragment() {
             }
         }
     }
-
-    companion object Factory : SentFolderNotFoundConfirmationDialogFragmentFactory {
-        private const val TAG = "SentFolderNotFoundConfirmationDialogFragment"
-        override fun show(accountUuid: String, fragmentManager: FragmentManager) {
-            SentFolderNotFoundConfirmationDialogFragment().apply {
-                arguments = Bundle().apply { putString(ACCOUNT_UUID_ARG, accountUuid) }
-                show(fragmentManager, TAG)
-            }
-        }
-    }
 }

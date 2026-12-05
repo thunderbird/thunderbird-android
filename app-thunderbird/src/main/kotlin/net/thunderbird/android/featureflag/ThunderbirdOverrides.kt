@@ -1,6 +1,5 @@
 package net.thunderbird.android.featureflag
 
-import net.thunderbird.core.featureflag.model.AppVariantOverrides
 import net.thunderbird.core.featureflag.model.BaseAppVariantOverrides
 import net.thunderbird.core.featureflag.model.FlagOverrides
 
@@ -19,8 +18,4 @@ class ThunderbirdOverrides(wrapper: Map<String, FlagOverrides>) : BaseAppVariant
 
     /** Feature flag overrides for the Thunderbird beta build variant. */
     val beta by wrapper
-
-    companion object {
-        val Factory = AppVariantOverrides.Factory { wrapper -> ThunderbirdOverrides(wrapper) }
-    }
 }

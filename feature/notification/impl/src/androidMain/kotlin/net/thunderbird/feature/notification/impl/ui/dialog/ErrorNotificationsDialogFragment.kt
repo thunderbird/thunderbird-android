@@ -13,14 +13,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.ComposeView
 import androidx.fragment.app.DialogFragment
-import androidx.fragment.app.FragmentManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.collections.immutable.toPersistentSet
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.notification.api.receiver.InAppNotificationStream
 import net.thunderbird.feature.notification.api.ui.dialog.ErrorNotificationsDialog
 import net.thunderbird.feature.notification.api.ui.dialog.ErrorNotificationsDialogFragmentActionListener
-import net.thunderbird.feature.notification.api.ui.dialog.ErrorNotificationsDialogFragmentFactory
 import net.thunderbird.feature.notification.api.ui.host.visual.BannerInlineVisual
 import net.thunderbird.feature.notification.api.ui.style.InAppNotificationStyle
 import org.koin.android.ext.android.inject
@@ -72,13 +70,5 @@ internal class ErrorNotificationsDialogFragment : DialogFragment() {
     override fun onDetach() {
         super.onDetach()
         listener = null
-    }
-
-    companion object Factory : ErrorNotificationsDialogFragmentFactory {
-        private const val TAG = "ErrorNotificationsDialogFragment"
-
-        override fun show(fragmentManager: FragmentManager) {
-            ErrorNotificationsDialogFragment().show(fragmentManager, TAG)
-        }
     }
 }
