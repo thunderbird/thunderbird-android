@@ -136,7 +136,7 @@ internal fun NotificationCompat.Builder.setErrorAppearance(
     apply {
         setSilent(true)
 
-        if (!generalSettingsManager.getSettings().notification.isQuietTime) {
+        if (!generalSettingsManager.getConfig().notification.isQuietTime) {
             setLights(
                 NotificationHelper.NOTIFICATION_LED_FAILURE_COLOR,
                 NotificationHelper.NOTIFICATION_LED_FAST_ON_TIME,

@@ -176,7 +176,7 @@ class PushController internal constructor(
     private suspend fun updatePushers() {
         Log.v(TAG, "PushController.updatePushers()")
 
-        val generalSettings = generalSettingsManager.getSettings()
+        val generalSettings = generalSettingsManager.getConfig()
 
         val alarmPermissionMissing = !alarmPermissionManager.canScheduleExactAlarms()
         val backgroundSyncDisabledViaSystem = autoSyncManager.isAutoSyncDisabled
