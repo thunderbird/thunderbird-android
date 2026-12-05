@@ -10,7 +10,7 @@ import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.common.state.sideeffect.StateSideEffectHandler
 import net.thunderbird.feature.mail.message.list.internal.fakes.RecordingSuspendFunction
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.BaseSideEffectHandlerTest
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.SetMessageActiveSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.SetMessageActiveSideEffectFactory
 import net.thunderbird.feature.mail.message.list.ui.effect.MessageListEffect
 import net.thunderbird.feature.mail.message.list.ui.event.MessageItemEvent
 import net.thunderbird.feature.mail.message.list.ui.event.MessageListEvent

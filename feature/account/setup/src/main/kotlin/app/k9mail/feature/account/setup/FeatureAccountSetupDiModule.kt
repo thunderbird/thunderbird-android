@@ -27,9 +27,7 @@ import app.k9mail.feature.account.setup.ui.specialfolders.SpecialFoldersContract
 import app.k9mail.feature.account.setup.ui.specialfolders.SpecialFoldersFormUiModel
 import app.k9mail.feature.account.setup.ui.specialfolders.SpecialFoldersViewModel
 import com.fsck.k9.mail.folders.FolderFetcher
-import com.fsck.k9.mail.store.imap.DefaultImapStoreFactory
 import com.fsck.k9.mail.store.imap.ImapFolderFetcher
-import com.fsck.k9.mail.store.imap.ImapStoreFactory
 import net.thunderbird.feature.account.server.settings.featureAccountServerSettingsDiModule
 import okhttp3.OkHttpClient
 import org.koin.core.module.Module
@@ -91,8 +89,6 @@ val featureAccountSetupDiModule: Module = module {
             oAuthViewModel = get(),
         )
     }
-
-    factory<ImapStoreFactory> { DefaultImapStoreFactory() }
 
     factory<FolderFetcher> {
         ImapFolderFetcher(

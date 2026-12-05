@@ -9,7 +9,7 @@ import kotlinx.coroutines.test.runTest
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.common.state.sideeffect.StateSideEffectHandler
 import net.thunderbird.feature.mail.message.list.internal.fakes.RecordingSuspendFunction
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.ToggleMessageSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.ToggleMessageSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.ToggleMessageSideEffect
 import net.thunderbird.feature.mail.message.list.ui.event.MessageItemEvent
 import net.thunderbird.feature.mail.message.list.ui.event.MessageListEvent

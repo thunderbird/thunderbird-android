@@ -11,10 +11,10 @@ import net.thunderbird.feature.mail.message.reader.api.html.MessageReaderHtmlSet
 import net.thunderbird.feature.mail.message.reader.api.ui.MessageReaderViewContract
 import net.thunderbird.feature.mail.message.reader.api.ui.bridge.MessageReaderBottomSheet
 import net.thunderbird.feature.mail.message.reader.impl.css.DefaultCssVariableNameProvider
-import net.thunderbird.feature.mail.message.reader.impl.css.factories.DefaultGlobalCssStyleProviderFactory
-import net.thunderbird.feature.mail.message.reader.impl.css.factories.DefaultPlainTextMessagePreElementCssStyleProviderFactory
-import net.thunderbird.feature.mail.message.reader.impl.css.factories.DefaultSignatureCssStyleProviderFactory
-import net.thunderbird.feature.mail.message.reader.impl.css.factories.LegacyGlobalCssStyleProviderFactory
+import net.thunderbird.feature.mail.message.reader.impl.css.factory.DefaultGlobalCssStyleProviderFactory
+import net.thunderbird.feature.mail.message.reader.impl.css.factory.DefaultPlainTextMessagePreElementCssStyleProviderFactory
+import net.thunderbird.feature.mail.message.reader.impl.css.factory.DefaultSignatureCssStyleProviderFactory
+import net.thunderbird.feature.mail.message.reader.impl.css.factory.LegacyGlobalCssStyleProviderFactory
 import net.thunderbird.feature.mail.message.reader.impl.html.DefaultMessageReaderHtmlSettingsProvider
 import net.thunderbird.feature.mail.message.reader.impl.ui.MailPart
 import net.thunderbird.feature.mail.message.reader.impl.ui.MessageReaderViewModel

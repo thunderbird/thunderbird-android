@@ -2,6 +2,8 @@ package net.thunderbird.app.common.account
 
 import androidx.compose.ui.graphics.vector.ImageVector
 import app.k9mail.feature.account.setup.AccountSetupExternalContract
+import com.fsck.k9.mail.store.imap.DefaultImapStoreFactory
+import com.fsck.k9.mail.store.imap.ImapStoreFactory
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 import net.thunderbird.app.common.account.data.AccountDisplayOrderManager
@@ -42,6 +44,8 @@ internal val appCommonAccountDiModule = module {
             accountDefaultsProvider = get(),
         )
     }
+
+    factory<ImapStoreFactory> { DefaultImapStoreFactory() }
 
     single<LegacyAccountCache> {
         LegacyInMemoryAccountCache()

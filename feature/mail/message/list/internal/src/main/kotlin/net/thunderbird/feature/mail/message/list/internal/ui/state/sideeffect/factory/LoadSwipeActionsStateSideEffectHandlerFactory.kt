@@ -1,4 +1,4 @@
-package net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories
+package net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory
 
 import kotlinx.coroutines.CoroutineScope
 import net.thunderbird.components.core.logging.Logger

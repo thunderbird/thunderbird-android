@@ -1,16 +1,16 @@
 package net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect
 
 import net.thunderbird.core.common.inject.factoryListOf
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.AllConfigurationsReadySideEffectFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.ChangeSortCriteriaSideEffectFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadFolderInformationSideEffectFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadMessagesLegacySideEffectFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadPreferencesSideEffectFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSortCriteriaStateSideEffectHandlerFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.LoadSwipeActionsStateSideEffectHandlerFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.OpenMessageSideEffectFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.SetMessageActiveSideEffectFactory
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factories.ToggleMessageSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.AllConfigurationsReadySideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.ChangeSortCriteriaSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.LoadFolderInformationSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.LoadMessagesLegacySideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.LoadPreferencesSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.LoadSortCriteriaStateSideEffectHandlerFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.LoadSwipeActionsStateSideEffectHandlerFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.OpenMessageSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.SetMessageActiveSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.ToggleMessageSideEffectFactory
 import net.thunderbird.feature.mail.message.list.ui.MessageListContract
 import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandlerFactory
 import org.koin.dsl.module
