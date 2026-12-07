@@ -9,6 +9,7 @@ import kotlinx.coroutines.test.runTest
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.common.state.sideeffect.StateSideEffectHandler
 import net.thunderbird.feature.mail.message.list.internal.fakes.RecordingSuspendFunction
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.ToggleMessageSideEffectFactory
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.ToggleMessageSideEffect
 import net.thunderbird.feature.mail.message.list.ui.event.MessageItemEvent
 import net.thunderbird.feature.mail.message.list.ui.event.MessageListEvent
@@ -104,7 +105,7 @@ class ToggleMessageSideEffectTest : BaseSideEffectHandlerTest() {
     @Test
     fun `Factory should create a ToggleMessageSideEffect instance`() = runTest {
         // Arrange
-        val factory = ToggleMessageSideEffect.Factory(logger = TestLogger())
+        val factory = ToggleMessageSideEffectFactory(logger = TestLogger())
 
         // Act
         val result = factory.create(scope = this, dispatch = {}, dispatchUiEffect = {})

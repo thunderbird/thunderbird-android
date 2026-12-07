@@ -6,7 +6,6 @@ import com.fsck.k9.backend.imap.SystemAlarmManager
 import com.fsck.k9.mail.oauth.OAuth2TokenProviderFactory
 import com.fsck.k9.mail.store.imap.IdleRefreshManager
 import net.thunderbird.backend.api.BackendFactory
-import net.thunderbird.components.core.logging.Logger
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
@@ -32,6 +31,7 @@ internal val backendsDiModule = module {
             clientInfoAppName = get(named("ClientInfoAppName")),
             clientInfoAppVersion = get(named("ClientInfoAppVersion")),
             logger = get(),
+            imapStoreFactory = get(),
         )
     }
     single<SystemAlarmManager> { AndroidAlarmManager(context = get(), alarmManager = get(), logger = get()) }

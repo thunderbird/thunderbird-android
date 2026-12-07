@@ -1,16 +1,16 @@
 package net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect
 
 import net.thunderbird.core.common.inject.factoryListOf
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.AllConfigurationsReadySideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ChangeSortCriteriaSideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadFolderInformationSideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadPreferencesSideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadSortCriteriaStateSideEffectHandler
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.LoadSwipeActionsStateSideEffectHandler
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.legacy.LoadMessagesLegacySideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.OpenMessageSideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.SetMessageActiveSideEffect
-import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.ui.ToggleMessageSideEffect
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.AllConfigurationsReadySideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.ChangeSortCriteriaSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.LoadFolderInformationSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.LoadMessagesLegacySideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.LoadPreferencesSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.LoadSortCriteriaStateSideEffectHandlerFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.LoadSwipeActionsStateSideEffectHandlerFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.OpenMessageSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.SetMessageActiveSideEffectFactory
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.ToggleMessageSideEffectFactory
 import net.thunderbird.feature.mail.message.list.ui.MessageListContract
 import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandlerFactory
 import org.koin.dsl.module
@@ -22,34 +22,34 @@ import org.koin.dsl.module
 internal val messageListSideEffectsDiModule = module {
     factoryListOf<MessageListStateSideEffectHandlerFactory>(
         {
-            LoadPreferencesSideEffect.Factory(
+            LoadPreferencesSideEffectFactory(
                 logger = get(),
                 getMessageListPreferences = get(),
             )
         },
         {
-            LoadSwipeActionsStateSideEffectHandler.Factory(
+            LoadSwipeActionsStateSideEffectHandlerFactory(
                 logger = get(),
                 buildSwipeActions = get(),
             )
         },
         { parameters ->
             val args = parameters.get<MessageListContract.ViewModel.Args>()
-            LoadSortCriteriaStateSideEffectHandler.Factory(
+            LoadSortCriteriaStateSideEffectHandlerFactory(
                 accounts = args.accountIds,
                 logger = get(),
                 getSortCriteriaPerAccount = get(),
             )
         },
         {
-            ChangeSortCriteriaSideEffect.Factory(
+            ChangeSortCriteriaSideEffectFactory(
                 logger = get(),
                 updateSortCriteria = get(),
             )
         },
         { parameters ->
             val args = parameters.get<MessageListContract.ViewModel.Args>()
-            LoadFolderInformationSideEffect.Factory(
+            LoadFolderInformationSideEffectFactory(
                 accountIds = args.accountIds,
                 folderId = args.folderId,
                 logger = get(),
@@ -58,13 +58,13 @@ internal val messageListSideEffectsDiModule = module {
                 profileRepository = get(),
             )
         },
-        { AllConfigurationsReadySideEffect.Factory(logger = get()) },
+        { AllConfigurationsReadySideEffectFactory(logger = get()) },
         { parameters ->
             val args = parameters.get<MessageListContract.ViewModel.Args>()
-            LoadMessagesLegacySideEffect.Factory(logger = get(), legacyBridge = args.legacyMessageListBridge)
+            LoadMessagesLegacySideEffectFactory(logger = get(), legacyBridge = args.legacyMessageListBridge)
         },
-        { OpenMessageSideEffect.Factory(logger = get()) },
-        { ToggleMessageSideEffect.Factory(logger = get()) },
-        { SetMessageActiveSideEffect.Factory(logger = get()) },
+        { OpenMessageSideEffectFactory(logger = get()) },
+        { ToggleMessageSideEffectFactory(logger = get()) },
+        { SetMessageActiveSideEffectFactory(logger = get()) },
     )
 }

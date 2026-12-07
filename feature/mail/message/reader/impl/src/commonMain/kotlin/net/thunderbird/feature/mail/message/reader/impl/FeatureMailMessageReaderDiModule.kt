@@ -11,10 +11,10 @@ import net.thunderbird.feature.mail.message.reader.api.html.MessageReaderHtmlSet
 import net.thunderbird.feature.mail.message.reader.api.ui.MessageReaderViewContract
 import net.thunderbird.feature.mail.message.reader.api.ui.bridge.MessageReaderBottomSheet
 import net.thunderbird.feature.mail.message.reader.impl.css.DefaultCssVariableNameProvider
-import net.thunderbird.feature.mail.message.reader.impl.css.DefaultGlobalCssStyleProvider
-import net.thunderbird.feature.mail.message.reader.impl.css.DefaultPlainTextMessagePreElementCssStyleProvider
-import net.thunderbird.feature.mail.message.reader.impl.css.DefaultSignatureCssStyleProvider
-import net.thunderbird.feature.mail.message.reader.impl.css.LegacyGlobalCssStyleProvider
+import net.thunderbird.feature.mail.message.reader.impl.css.factory.DefaultGlobalCssStyleProviderFactory
+import net.thunderbird.feature.mail.message.reader.impl.css.factory.DefaultPlainTextMessagePreElementCssStyleProviderFactory
+import net.thunderbird.feature.mail.message.reader.impl.css.factory.DefaultSignatureCssStyleProviderFactory
+import net.thunderbird.feature.mail.message.reader.impl.css.factory.LegacyGlobalCssStyleProviderFactory
 import net.thunderbird.feature.mail.message.reader.impl.html.DefaultMessageReaderHtmlSettingsProvider
 import net.thunderbird.feature.mail.message.reader.impl.ui.MailPart
 import net.thunderbird.feature.mail.message.reader.impl.ui.MessageReaderViewModel
@@ -28,18 +28,24 @@ val featureMailMessageReaderDiModule = module {
     factory<GlobalCssStyleProvider.Factory> {
         val featureFlagProvider = get<FeatureFlagProvider>()
         if (featureFlagProvider.provide(GeneratedFeatureFlagKey.USE_NEW_MESSAGE_READER_CSS_STYLES).isEnabled()) {
-            DefaultGlobalCssStyleProvider.Factory(
+            DefaultGlobalCssStyleProviderFactory(
                 cssClassNameProvider = get(),
                 cssVariableNameProvider = get(),
             )
         } else {
             // TODO(#10498): Remove when UseNewMessageReaderCssStyles is no longer required
-            LegacyGlobalCssStyleProvider.Factory()
+            LegacyGlobalCssStyleProviderFactory()
         }
     }
-    factory<SignatureCssStyleProvider.Factory> { DefaultSignatureCssStyleProvider.Factory(get()) }
+    factory<SignatureCssStyleProvider.Factory> {
+        DefaultSignatureCssStyleProviderFactory(
+            get(),
+        )
+    }
     factory<PlainTextMessagePreElementCssStyleProvider.Factory> {
-        DefaultPlainTextMessagePreElementCssStyleProvider.Factory(cssClassNameProvider = get())
+        DefaultPlainTextMessagePreElementCssStyleProviderFactory(
+            cssClassNameProvider = get(),
+        )
     }
     factoryListOf(
         { get<GlobalCssStyleProvider.Factory>() },

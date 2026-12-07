@@ -2761,24 +2761,6 @@ class LegacyMessageListFragment :
         FolderNotFound(R.string.message_list_error_folder_not_found),
     }
 
-    object Factory : MessageListFragmentBridgeContract.Factory {
-        override fun newInstance(
-            search: LocalMessageSearch,
-            isThreadDisplay: Boolean,
-            threadedList: Boolean,
-        ): LegacyMessageListFragment {
-            val searchBytes = LocalMessageSearchSerializer.serialize(search)
-
-            return LegacyMessageListFragment().apply {
-                arguments = Bundle().apply {
-                    putByteArray(ARG_SEARCH, searchBytes)
-                    putBoolean(ARG_IS_THREAD_DISPLAY, isThreadDisplay)
-                    putBoolean(ARG_THREADED_LIST, threadedList)
-                }
-            }
-        }
-    }
-
     companion object {
         protected const val ARG_SEARCH = "searchObject"
         protected const val ARG_THREADED_LIST = "showingThreadedList"

@@ -12,6 +12,7 @@ import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.common.state.sideeffect.StateSideEffectHandler
 import net.thunderbird.feature.mail.message.list.internal.fakes.RecordingSuspendFunction
 import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.BaseSideEffectHandlerTest
+import net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect.factory.OpenMessageSideEffectFactory
 import net.thunderbird.feature.mail.message.list.ui.effect.MessageListEffect
 import net.thunderbird.feature.mail.message.list.ui.event.MessageItemEvent
 import net.thunderbird.feature.mail.message.list.ui.event.MessageListEvent
@@ -110,7 +111,7 @@ class OpenMessageSideEffectTest : BaseSideEffectHandlerTest() {
     @Test
     fun `Factory should create an OpenMessageSideEffect instance`() = runTest {
         // Arrange
-        val factory = OpenMessageSideEffect.Factory(logger = TestLogger())
+        val factory = OpenMessageSideEffectFactory(logger = TestLogger())
 
         // Act
         val result = factory.create(scope = this, dispatch = {}, dispatchUiEffect = {})

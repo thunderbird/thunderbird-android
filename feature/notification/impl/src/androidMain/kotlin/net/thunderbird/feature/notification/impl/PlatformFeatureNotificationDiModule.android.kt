@@ -11,7 +11,7 @@ import net.thunderbird.feature.notification.impl.receiver.AndroidSystemNotificat
 import net.thunderbird.feature.notification.impl.receiver.SystemNotificationNotifier
 import net.thunderbird.feature.notification.impl.ui.action.DefaultSystemNotificationActionCreator
 import net.thunderbird.feature.notification.impl.ui.action.NotificationActionCreator
-import net.thunderbird.feature.notification.impl.ui.dialog.ErrorNotificationsDialogFragment
+import net.thunderbird.feature.notification.impl.ui.dialog.DefaultErrorNotificationsDialogFragmentFactory
 import org.koin.android.ext.koin.androidApplication
 import org.koin.core.module.Module
 import org.koin.core.qualifier.named
@@ -55,5 +55,7 @@ internal actual val platformFeatureNotificationDiModule: Module = module {
         notifier?.dispose()
     }
 
-    factory<ErrorNotificationsDialogFragmentFactory> { ErrorNotificationsDialogFragment.Factory }
+    factory<ErrorNotificationsDialogFragmentFactory> {
+        DefaultErrorNotificationsDialogFragmentFactory()
+    }
 }

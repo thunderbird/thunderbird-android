@@ -1,12 +1,9 @@
 package net.thunderbird.feature.mail.message.list.internal.ui.state.sideeffect
 
-import kotlinx.coroutines.CoroutineScope
 import net.thunderbird.components.core.logging.Logger
-import net.thunderbird.feature.mail.message.list.ui.effect.MessageListEffect
 import net.thunderbird.feature.mail.message.list.ui.event.MessageListEvent
 import net.thunderbird.feature.mail.message.list.ui.state.MessageListState
 import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandler
-import net.thunderbird.feature.mail.message.list.ui.state.sideeffect.MessageListStateSideEffectHandlerFactory
 
 /**
  * A side effect handler that monitors the message list state and dispatches an event when all
@@ -29,18 +26,5 @@ internal class AllConfigurationsReadySideEffect(
     ): ConsumeResult {
         dispatch(MessageListEvent.AllConfigsReady)
         return ConsumeResult.Consumed
-    }
-
-    class Factory(
-        private val logger: Logger,
-    ) : MessageListStateSideEffectHandlerFactory {
-        override fun create(
-            scope: CoroutineScope,
-            dispatch: suspend (MessageListEvent) -> Unit,
-            dispatchUiEffect: suspend (MessageListEffect) -> Unit,
-        ): MessageListStateSideEffectHandler = AllConfigurationsReadySideEffect(
-            dispatch = dispatch,
-            logger = logger,
-        )
     }
 }

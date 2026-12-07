@@ -15,7 +15,7 @@ import net.thunderbird.components.core.logging.Logger
 /**
  * Fetches the list of folders from an IMAP server.
  */
-class ImapFolderFetcher internal constructor(
+class ImapFolderFetcher(
     private val trustedSocketFactory: TrustedSocketFactory,
     private val oAuth2TokenProviderFactory: OAuth2TokenProviderFactory?,
     private val clientInfoAppName: String,
@@ -23,20 +23,6 @@ class ImapFolderFetcher internal constructor(
     private val logger: Logger,
     private val imapStoreFactory: ImapStoreFactory,
 ) : FolderFetcher {
-    constructor(
-        trustedSocketFactory: TrustedSocketFactory,
-        oAuth2TokenProviderFactory: OAuth2TokenProviderFactory?,
-        clientInfoAppName: String,
-        clientInfoAppVersion: String,
-        logger: Logger,
-    ) : this(
-        trustedSocketFactory,
-        oAuth2TokenProviderFactory,
-        clientInfoAppName,
-        clientInfoAppVersion,
-        logger,
-        imapStoreFactory = ImapStore.Companion,
-    )
 
     @Suppress("TooGenericExceptionCaught")
     override fun getFolders(serverSettings: ServerSettings, authStateStorage: AuthStateStorage?): List<RemoteFolder> {

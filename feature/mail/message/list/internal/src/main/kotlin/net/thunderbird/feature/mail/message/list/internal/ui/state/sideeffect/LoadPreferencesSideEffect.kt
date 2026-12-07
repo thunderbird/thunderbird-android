@@ -40,20 +40,4 @@ internal class LoadPreferencesSideEffect(
             .launchIn(scope)
         return ConsumeResult.Consumed
     }
-
-    class Factory(
-        private val logger: Logger,
-        private val getMessageListPreferences: GetMessageListPreferences,
-    ) : MessageListStateSideEffectHandlerFactory {
-        override fun create(
-            scope: CoroutineScope,
-            dispatch: suspend (MessageListEvent) -> Unit,
-            dispatchUiEffect: suspend (MessageListEffect) -> Unit,
-        ): MessageListStateSideEffectHandler = LoadPreferencesSideEffect(
-            scope = scope,
-            dispatch = dispatch,
-            logger = logger,
-            getMessageListPreferences = getMessageListPreferences,
-        )
-    }
 }
