@@ -1,8 +1,13 @@
 ---
 name: PR - Update dependency guard for Dependabot PRs
 
-# Warning, this job is running on pull_request_target and therefore has access to issue content.
-# Don't add any steps that act on external code.
+# Warning, this workflow runs on pull_request_target and therefore has access to secrets.
+#
+# It is split into two jobs so that code from the PR branch never runs next to the bot credentials:
+#   - `build` executes the PR branch (Gradle build scripts and plugins). It has no environment, no
+#     secrets and a read-only token. It only produces an artifact.
+#   - `push` has the secrets. It never executes PR code (the checkout is only used as data) and
+#     treats the artifact as untrusted, only accepting dependency guard baseline files.
 on:
   pull_request_target:
     types:
@@ -22,14 +27,56 @@ concurrency:
   cancel-in-progress: true
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  pr-update-dependency-guard:
+  # Runs code from the PR branch, so it must not have access to secrets.
+  build:
     if: github.actor == 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == 'thunderbird/thunderbird-android'
     runs-on: ubuntu-latest
-    environment: botmobile
     timeout-minutes: 90
+    outputs:
+      changed: ${{ steps.collect.outputs.changed }}
+    steps:
+      - name: Checkout the repo
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Setup Gradle environment
+        uses: ./.github/actions/setup-gradle
+
+      - name: Update dependency guard
+        run: ./gradlew dependencyGuardBaseline
+
+      - name: Check for changed baseline files
+        id: collect
+        run: |
+          if [[ -n "$(git status --porcelain -- '*/dependencies/*.txt')" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload baseline files
+        if: steps.collect.outputs.changed == 'true'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-guard-baseline
+          path: '*/dependencies/*.txt'
+          if-no-files-found: error
+          retention-days: 1
+
+  # Has access to secrets, so it must not run code from the PR branch.
+  push:
+    needs: build
+    if: needs.build.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    environment: botmobile
+    timeout-minutes: 10
+    permissions:
+      contents: write
     steps:
       - name: App Token Generate
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
@@ -38,36 +85,70 @@ jobs:
         with:
           client-id: ${{ vars.BOT_CLIENT_ID }}
           private-key: ${{ secrets.BOT_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+          permission-contents: write
 
       - name: Checkout the repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha }}
           token: ${{ steps.app-token.outputs.token || github.token }}
 
-      - name: Setup Gradle environment
-        uses: ./.github/actions/setup-gradle
+      - name: Download baseline files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dependency-guard-baseline
+          path: ${{ runner.temp }}/guard-in
 
-      - name: Update dependency guard
-        run: ./gradlew dependencyGuardBaseline
+      # The artifact comes from a job that ran PR code, so it is treated as untrusted data: only the
+      # baseline files already tracked in the repo are looked up in it, and symlinks are refused.
+      - name: Apply baseline files
+        env:
+          IN_DIR: ${{ runner.temp }}/guard-in
+        run: |
+          set -euo pipefail
+
+          if [[ -n "$(find "$IN_DIR" -type l -print -quit)" ]]; then
+            echo "::error::Artifact contains symlinks"
+            exit 1
+          fi
+
+          mapfile -d '' files < <(git ls-files -z -- '*/dependencies/*.txt')
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "::error::No baseline files tracked in the repo"
+            exit 1
+          fi
+
+          for rel in "${files[@]}"; do
+            if [[ ! -f "$IN_DIR/$rel" || -L "$rel" ]]; then
+              echo "::error::Missing from artifact, or refusing to apply: $rel"
+              exit 1
+            fi
+            cp -- "$IN_DIR/$rel" "$rel"
+          done
+
+          git add -- "${files[@]}"
+          echo "Applied ${#files[@]} baseline file(s)"
 
       - name: Commit and push changes if any
         env:
           APP_SLUG: ${{ steps.app-token.outputs.app-slug || 'github-actions'}}
           APP_USER_ID: ${{ vars.BOT_USER_ID || '41898282' }}
+          HEAD_REF: ${{ github.head_ref }}
         run: |
           set -x
 
           git config --global user.name "${APP_SLUG}"
           git config --global user.email "${APP_USER_ID}+${APP_SLUG}[bot]@users.noreply.github.com"
-          git add .
           if ! git diff --cached --quiet; then
             git config user.name
             git config user.email
             git status
             git commit -m "chore(deps): Update dependency guard files on behalf of @dependabot"
             git log -n 2
-            git push
+
+            # A push is rejected if the branch moved since the build ran; the next run will redo it.
+            git push origin "HEAD:refs/heads/${HEAD_REF}"
           else
             echo "No changes to commit"
           fi
