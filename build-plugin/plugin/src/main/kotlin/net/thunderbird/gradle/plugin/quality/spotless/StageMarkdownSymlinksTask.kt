@@ -5,7 +5,6 @@ import java.nio.channels.Channels
 import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import java.nio.file.attribute.PosixFileAttributeView
 import java.nio.file.attribute.PosixFilePermission
@@ -61,8 +60,9 @@ abstract class StageMarkdownSymlinksTask @Inject constructor(
                 val snapshot = snapshotRoot.resolve(relative)
                 Files.createDirectories(staged.parent)
                 Files.createDirectories(snapshot.parent)
-                Files.copy(source, snapshot, StandardCopyOption.REPLACE_EXISTING)
-                Files.copy(snapshot, staged, StandardCopyOption.REPLACE_EXISTING)
+                // Copy only the bytes: Files.copy can carry over file flags such as macOS uchg.
+                Files.write(snapshot, Files.readAllBytes(source))
+                Files.write(staged, Files.readAllBytes(snapshot))
             }
         }
     }

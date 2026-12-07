@@ -24,6 +24,30 @@ class WriteMarkdownSymlinksTest {
     val temporaryFolder = TemporaryFolder()
 
     @Test
+    fun `given a read-only link target when staging then copies stay writable`() {
+        // Arrange
+        val fixture = fixture()
+        Files.setPosixFilePermissions(fixture.target, setOf(PosixFilePermission.OWNER_READ))
+        val project = ProjectBuilder.builder().withProjectDir(fixture.root.toFile()).build()
+        val testSubject = project.tasks.register("stage", StageMarkdownSymlinksTask::class.java).get().apply {
+            sourceDirectory.set(fixture.root.toFile())
+            sourceFiles.from(fixture.link.toFile())
+            stagedDirectory.set(fixture.staged.toFile())
+            snapshotDirectory.set(fixture.snapshot.toFile())
+        }
+
+        // Act
+        testSubject.stage()
+
+        // Assert
+        for (copy in listOf(fixture.staged, fixture.snapshot).map { it.resolve("link.md") }) {
+            assertThat(Files.readString(copy)).isEqualTo(UNFORMATTED)
+            assertThat(Files.getPosixFilePermissions(copy).contains(PosixFilePermission.OWNER_WRITE)).isTrue()
+        }
+        assertThat(Files.getPosixFilePermissions(fixture.target)).isEqualTo(setOf(PosixFilePermission.OWNER_READ))
+    }
+
+    @Test
     fun `given a hard-linked target when writing then both links retain the same inode and content`() {
         // Arrange
         val fixture = fixture()
