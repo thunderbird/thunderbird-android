@@ -1,0 +1,8 @@
+Thunderbird version 27.0b2
+
+New:
+- End of year donation appeal is shown, with support for K-9 Mail
+
+Fixed:
+- App crashed when opening some long emails
+- App crashed when an account had a blank name

@@ -2,6 +2,12 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "version": "27.0b2",
+      "versioncode": 68,
+      "date": "2026-12-07",
+      "resourceName": "changelog_release_27_0b2"
+    },
+    {
       "version": "27.0b1",
       "versioncode": 67,
       "date": "2026-11-30",

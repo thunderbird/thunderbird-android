@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "version": "27.0b2",
+  "versioncode": 68,
+  "date": "2026-12-07",
+  "notes": [
+    {
+      "type": "new",
+      "text": "End of year donation appeal is shown, with support for K-9 Mail",
+      "source": "thunderbird-notes",
+      "issues": [
+        12009
+      ]
+    },
+    {
+      "type": "fixed",
+      "text": "App crashed when opening some emails with a lot of content",
+      "source": "thunderbird-notes",
+      "issues": [
+        10956
+      ]
+    },
+    {
+      "type": "fixed",
+      "text": "App crashed on launch when an account had a blank name",
+      "source": "thunderbird-notes",
+      "issues": [
+        12018
+      ]
+    }
+  ]
+}
