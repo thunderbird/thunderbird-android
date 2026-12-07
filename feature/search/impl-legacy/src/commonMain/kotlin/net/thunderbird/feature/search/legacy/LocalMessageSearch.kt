@@ -2,7 +2,6 @@ package net.thunderbird.feature.search.legacy
 
 import kotlinx.serialization.Serializable
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
