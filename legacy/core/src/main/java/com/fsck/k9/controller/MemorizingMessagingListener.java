@@ -8,6 +8,7 @@ import java.util.Map.Entry;
 import app.k9mail.legacy.message.controller.MessagingListener;
 import app.k9mail.legacy.message.controller.SimpleMessagingListener;
 import net.thunderbird.feature.account.AccountId;
+import net.thunderbird.feature.mail.folder.FolderId;
 
 
 /**
@@ -66,7 +67,7 @@ class MemorizingMessagingListener extends SimpleMessagingListener {
     }
 
     @Override
-    public synchronized void synchronizeMailboxStarted(AccountId accountId, long folderId) {
+    public synchronized void synchronizeMailboxStarted(AccountId accountId, FolderId folderId) {
         Memory memory = getMemory(accountId, folderId);
         memory.syncingState = MemorizingState.STARTED;
         memory.folderCompleted = 0;
@@ -74,13 +75,13 @@ class MemorizingMessagingListener extends SimpleMessagingListener {
     }
 
     @Override
-    public synchronized void synchronizeMailboxFinished(AccountId accountId, long folderId) {
+    public synchronized void synchronizeMailboxFinished(AccountId accountId, FolderId folderId) {
         Memory memory = getMemory(accountId, folderId);
         memory.syncingState = MemorizingState.FINISHED;
     }
 
     @Override
-    public synchronized void synchronizeMailboxFailed(AccountId accountId, long folderId,
+    public synchronized void synchronizeMailboxFailed(AccountId accountId, FolderId folderId,
             String message) {
 
         Memory memory = getMemory(accountId, folderId);
@@ -89,14 +90,14 @@ class MemorizingMessagingListener extends SimpleMessagingListener {
     }
 
     @Override
-    public synchronized void synchronizeMailboxProgress(AccountId accountId, long folderId, int completed,
+    public synchronized void synchronizeMailboxProgress(AccountId accountId, FolderId folderId, int completed,
             int total) {
         Memory memory = getMemory(accountId, folderId);
         memory.folderCompleted = completed;
         memory.folderTotal = total;
     }
 
-    private Memory getMemory(AccountId accountId, long folderId) {
+    private Memory getMemory(AccountId accountId, FolderId folderId) {
         Memory memory = memories.get(getMemoryKey(accountId, folderId));
         if (memory == null) {
             memory = new Memory(accountId, folderId);
@@ -105,7 +106,7 @@ class MemorizingMessagingListener extends SimpleMessagingListener {
         return memory;
     }
 
-    private static String getMemoryKey(AccountId accountId, long folderId) {
+    private static String getMemoryKey(AccountId accountId, FolderId folderId) {
         return accountId + ":" + folderId;
     }
 
@@ -113,14 +114,14 @@ class MemorizingMessagingListener extends SimpleMessagingListener {
 
     private static class Memory {
         AccountId accountId;
-        long folderId;
+        FolderId folderId;
         MemorizingState syncingState = null;
         String failureMessage = null;
 
         int folderCompleted = 0;
         int folderTotal = 0;
 
-        Memory(AccountId accountId, long folderId) {
+        Memory(AccountId accountId, FolderId folderId) {
             this.accountId = accountId;
             this.folderId = folderId;
         }

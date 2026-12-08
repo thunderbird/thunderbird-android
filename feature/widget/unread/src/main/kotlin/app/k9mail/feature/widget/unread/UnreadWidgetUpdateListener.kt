@@ -4,6 +4,7 @@ import app.k9mail.legacy.message.controller.SimpleMessagingListener
 import com.fsck.k9.mail.Message
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 
 private const val TAG = "UnreadWidgetUpdateListener"
 
@@ -33,7 +34,7 @@ class UnreadWidgetUpdateListener(
         updateUnreadWidget()
     }
 
-    override fun folderStatusChanged(accountId: AccountId, folderId: Long) {
+    override fun folderStatusChanged(accountId: AccountId, folderId: FolderId) {
         updateUnreadWidget()
     }
 }

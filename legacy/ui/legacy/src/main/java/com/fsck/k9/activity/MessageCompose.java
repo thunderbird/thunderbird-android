@@ -140,6 +140,7 @@ import net.thunderbird.components.core.outcome.OutcomeKt;
 import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.android.account.LegacyAccountManager;
+import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.core.android.common.camera.CameraCaptureHandler;
 import net.thunderbird.core.android.common.startup.DatabaseUpgradeInterceptor;
@@ -2079,7 +2080,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     public MessagingListener messagingListener = new SimpleMessagingListener() {
 
         @Override
-        public void messageUidChanged(AccountId accountId, long folderId, String oldUid, String newUid) {
+        public void messageUidChanged(AccountId accountId, FolderId folderId, String oldUid, String newUid) {
             if (relatedMessageReference == null) {
                 return;
             }
@@ -2089,7 +2090,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             String sourceMessageUid = relatedMessageReference.getUid();
 
             boolean changedMessageIsCurrent = accountId.equals(sourceAccountId) &&
-                    folderId == sourceFolderId &&
+                    LegacyFolderIdFactory.INSTANCE.toLegacyId(folderId) == sourceFolderId &&
                     oldUid.equals(sourceMessageUid);
 
             if (changedMessageIsCurrent) {

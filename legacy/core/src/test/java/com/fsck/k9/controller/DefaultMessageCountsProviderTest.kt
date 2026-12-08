@@ -20,6 +20,7 @@ import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
@@ -189,11 +190,11 @@ class DefaultMessageCountsProviderTest {
         testSubject.getMessageCountsFlow(search).test {
             assertThat(awaitItem()).isEqualTo(MessageCounts(0, 0))
             currentCount = 1
-            currentListener?.folderStatusChanged(ACCOUNT_ID, 0)
+            currentListener?.folderStatusChanged(ACCOUNT_ID, LegacyFolderIdFactory.of(0))
             testScheduler.advanceUntilIdle()
             assertThat(awaitItem()).isEqualTo(MessageCounts(1, 1))
             currentCount = 2
-            currentListener?.folderStatusChanged(ACCOUNT_ID, 0)
+            currentListener?.folderStatusChanged(ACCOUNT_ID, LegacyFolderIdFactory.of(0))
             testScheduler.advanceUntilIdle()
             assertThat(awaitItem()).isEqualTo(MessageCounts(2, 2))
         }

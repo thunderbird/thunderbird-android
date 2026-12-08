@@ -8,11 +8,12 @@ import android.content.Context;
 import com.fsck.k9.mail.Message;
 import com.fsck.k9.mail.Part;
 import net.thunderbird.feature.account.AccountId;
+import net.thunderbird.feature.mail.folder.FolderId;
 
 
 public abstract class SimpleMessagingListener implements MessagingListener {
     @Override
-    public void synchronizeMailboxStarted(AccountId accountId, long folderId) {
+    public void synchronizeMailboxStarted(AccountId accountId, FolderId folderId) {
     }
 
     @Override
@@ -29,7 +30,7 @@ public abstract class SimpleMessagingListener implements MessagingListener {
     }
 
     @Override
-    public void synchronizeMailboxProgress(AccountId accountId, long folderId, int completed, int total) {
+    public void synchronizeMailboxProgress(AccountId accountId, FolderId folderId, int completed, int total) {
     }
 
     @Override
@@ -41,19 +42,19 @@ public abstract class SimpleMessagingListener implements MessagingListener {
     }
 
     @Override
-    public void synchronizeMailboxFinished(AccountId accountId, long folderId) {
+    public void synchronizeMailboxFinished(AccountId accountId, FolderId folderId) {
     }
 
     @Override
-    public void synchronizeMailboxFailed(AccountId accountId, long folderId, String message) {
+    public void synchronizeMailboxFailed(AccountId accountId, FolderId folderId, String message) {
     }
 
     @Override
-    public void loadMessageRemoteFinished(AccountId accountId, long folderId, String uid) {
+    public void loadMessageRemoteFinished(AccountId accountId, FolderId folderId, String uid) {
     }
 
     @Override
-    public void loadMessageRemoteFailed(AccountId accountId, long folderId, String uid, Throwable t) {
+    public void loadMessageRemoteFailed(AccountId accountId, FolderId folderId, String uid, Throwable t) {
     }
 
     @Override
@@ -65,11 +66,11 @@ public abstract class SimpleMessagingListener implements MessagingListener {
     }
 
     @Override
-    public void folderStatusChanged(AccountId accountId, long folderId) {
+    public void folderStatusChanged(AccountId accountId, FolderId folderId) {
     }
 
     @Override
-    public void messageUidChanged(AccountId accountId, long folderId, String oldUid, String newUid) {
+    public void messageUidChanged(AccountId accountId, FolderId folderId, String oldUid, String newUid) {
     }
 
     @Override
@@ -81,15 +82,15 @@ public abstract class SimpleMessagingListener implements MessagingListener {
     }
 
     @Override
-    public void remoteSearchStarted(long folderId) {
+    public void remoteSearchStarted(FolderId folderId) {
     }
 
     @Override
-    public void remoteSearchServerQueryComplete(long folderId, int numResults, int maxResults) {
+    public void remoteSearchServerQueryComplete(FolderId folderId, int numResults, int maxResults) {
     }
 
     @Override
-    public void remoteSearchFinished(long folderId, int numResults, int maxResults, List<String> extraResults) {
+    public void remoteSearchFinished(FolderId folderId, int numResults, int maxResults, List<String> extraResults) {
     }
 
     @Override
