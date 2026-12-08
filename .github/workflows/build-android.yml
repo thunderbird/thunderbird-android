@@ -94,7 +94,11 @@ jobs:
                     --continue
 
       - name: Check K9 R8 minification
-        run: ./gradlew :app-k9mail:minifyFossReleaseWithR8
+        if: ${{ !cancelled() }}
+        run: |
+          ./gradlew :app-k9mail:minifyFossReleaseWithR8 \
+                    :app-k9mail:minifyFullReleaseWithR8 \
+                    --continue
 
   build-thunderbird:
     name: Build - Thunderbird application
@@ -122,7 +126,11 @@ jobs:
                     --continue
 
       - name: Check Thunderbird R8 minification
-        run: ./gradlew :app-thunderbird:minifyFossReleaseWithR8
+        if: ${{ !cancelled() }}
+        run: |
+          ./gradlew :app-thunderbird:minifyFossReleaseWithR8 \
+                    :app-thunderbird:minifyFullReleaseWithR8 \
+                    --continue
 
   build-ui-catalog:
     name: Build - UI-catalog application
