@@ -5,6 +5,7 @@ import app.k9mail.legacy.message.controller.MessageCountsProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchAccount
 
@@ -31,7 +32,7 @@ internal class FakeMessageCountsProvider(
         return flowOf(messageCounts)
     }
 
-    override fun getUnreadMessageCount(accountId: AccountId, folderId: Long): Int {
+    override fun getUnreadMessageCount(accountId: AccountId, folderId: FolderId): Int {
         TODO("Not yet implemented")
     }
 }

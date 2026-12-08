@@ -175,7 +175,7 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
             throw UnsupportedOperationException()
         }
 
-        override fun getUnreadMessageCount(accountId: AccountId, folderId: Long): Int {
+        override fun getUnreadMessageCount(accountId: AccountId, folderId: FolderId): Int {
             return FOLDER_UNREAD_COUNT
         }
     }
