@@ -12,9 +12,9 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isTrue
 import com.fsck.k9.mail.Part
+import com.fsck.k9.mail.internet.MimeMessage
 import com.fsck.k9.mailstore.AttachmentViewInfo
 import com.fsck.k9.mailstore.LocalBodyPart
-import com.fsck.k9.mailstore.LocalPart
 import com.fsck.k9.provider.AttachmentTempFileProvider
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
@@ -216,8 +216,7 @@ class AttachmentControllerTest : RobolectricTest() {
             part: Part?,
             listener: MessagingListener,
         ) {
-            val localPart = part as? LocalPart
-            listener.loadAttachmentFinished(AccountIdFactory.create(), localPart?.message, part)
+            listener.loadAttachmentFinished(AccountIdFactory.create(), MimeMessage(), checkNotNull(part))
         }
     }
 

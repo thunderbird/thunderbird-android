@@ -1743,7 +1743,7 @@ class MessagingController internal constructor(
 
     @Throws(MessagingException::class)
     private fun handleSendFailure(
-        accountId: AccountId?, localFolder: LocalFolder, message: Message,
+        accountId: AccountId, localFolder: LocalFolder, message: Message,
         exception: Exception,
     ) {
         logger.error(TAG, exception) { "Failed to send message" }
@@ -1753,7 +1753,7 @@ class MessagingController internal constructor(
     }
 
     private fun notifySynchronizeMailboxFailed(
-        accountId: AccountId?, localFolder: LocalFolder,
+        accountId: AccountId, localFolder: LocalFolder,
         exception: Exception,
     ) {
         val folderId = LegacyFolderIdFactory.of(localFolder.databaseId)
@@ -2457,7 +2457,7 @@ class MessagingController internal constructor(
                     latch.countDown()
                 }
 
-                override fun synchronizeMailboxFailed(accountId: AccountId?, folderId: FolderId?, message: String?) {
+                override fun synchronizeMailboxFailed(accountId: AccountId, folderId: FolderId, message: String?) {
                     syncError.value = true
                 }
             },

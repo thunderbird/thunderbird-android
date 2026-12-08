@@ -2084,8 +2084,8 @@ class MessageListFragment :
         override fun synchronizeMailboxHeadersFinished(
             accountId: AccountId,
             folderServerId: String,
-            total: Int,
-            completed: Int,
+            totalMessagesInMailbox: Int,
+            numNewMessages: Int,
         ) {
             synchronized(lock) {
                 folderCompleted = 0
@@ -2111,14 +2111,14 @@ class MessageListFragment :
             }
         }
 
-        override fun synchronizeMailboxFailed(accountId: AccountId, folderId: FolderId, message: String) {
+        override fun synchronizeMailboxFailed(accountId: AccountId, folderId: FolderId, message: String?) {
             if (updateForMe(accountId, folderId)) {
                 handler.progress(false)
                 handler.folderLoading(LegacyFolderIdFactory.toLegacyId(folderId), false)
             }
         }
 
-        override fun checkMailFinished(context: Context?, accountId: AccountId) {
+        override fun checkMailFinished(context: Context?, accountId: AccountId?) {
             handler.progress(false)
         }
 

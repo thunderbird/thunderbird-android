@@ -5,11 +5,13 @@ import app.k9mail.legacy.message.controller.SimpleMessagingListener
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 
+private const val INITIAL_MEMORY_CAPACITY = 31
+
 /**
  * TODO: Move this sync-state tracking into the sync feature and remove this legacy listener.
  */
 internal class MemorizingMessagingListener : SimpleMessagingListener() {
-    var memories: MutableMap<String?, Memory> = HashMap<String?, Memory>(31)
+    private val memories: MutableMap<String, Memory> = HashMap(INITIAL_MEMORY_CAPACITY)
 
     @Synchronized
     fun removeAccount(accountId: AccountId) {
@@ -32,15 +34,16 @@ internal class MemorizingMessagingListener : SimpleMessagingListener() {
             var syncStarted: Memory? = null
 
             for (memory in memories.values) {
-                if (memory.syncingState != null) {
-                    when (memory.syncingState) {
-                        MemorizingState.STARTED -> syncStarted = memory
-                        MemorizingState.FINISHED -> other.synchronizeMailboxFinished(memory.accountId, memory.folderId)
-                        MemorizingState.FAILED -> other.synchronizeMailboxFailed(
-                            memory.accountId, memory.folderId,
-                            memory.failureMessage
-                        )
-                    }
+                when (memory.syncingState) {
+                    MemorizingState.STARTED -> syncStarted = memory
+                    MemorizingState.FINISHED -> other.synchronizeMailboxFinished(memory.accountId, memory.folderId)
+                    MemorizingState.FAILED -> other.synchronizeMailboxFailed(
+                        memory.accountId,
+                        memory.folderId,
+                        memory.failureMessage,
+                    )
+
+                    null -> Unit
                 }
             }
             var somethingStarted: Memory? = null
@@ -50,15 +53,17 @@ internal class MemorizingMessagingListener : SimpleMessagingListener() {
             }
             if (somethingStarted != null && somethingStarted.folderTotal > 0) {
                 other.synchronizeMailboxProgress(
-                    somethingStarted.accountId, somethingStarted.folderId,
-                    somethingStarted.folderCompleted, somethingStarted.folderTotal
+                    somethingStarted.accountId,
+                    somethingStarted.folderId,
+                    somethingStarted.folderCompleted,
+                    somethingStarted.folderTotal,
                 )
             }
         }
     }
 
     @Synchronized
-    public override fun synchronizeMailboxStarted(accountId: AccountId, folderId: FolderId?) {
+    override fun synchronizeMailboxStarted(accountId: AccountId, folderId: FolderId) {
         val memory = getMemory(accountId, folderId)
         memory.syncingState = MemorizingState.STARTED
         memory.folderCompleted = 0
@@ -66,55 +71,49 @@ internal class MemorizingMessagingListener : SimpleMessagingListener() {
     }
 
     @Synchronized
-    public override fun synchronizeMailboxFinished(accountId: AccountId, folderId: FolderId?) {
+    override fun synchronizeMailboxFinished(accountId: AccountId, folderId: FolderId) {
         val memory = getMemory(accountId, folderId)
         memory.syncingState = MemorizingState.FINISHED
     }
 
     @Synchronized
-    public override fun synchronizeMailboxFailed(
-        accountId: AccountId, folderId: FolderId?,
-        message: String?
-    ) {
+    override fun synchronizeMailboxFailed(accountId: AccountId, folderId: FolderId, message: String?) {
         val memory = getMemory(accountId, folderId)
         memory.syncingState = MemorizingState.FAILED
         memory.failureMessage = message
     }
 
     @Synchronized
-    public override fun synchronizeMailboxProgress(
-        accountId: AccountId, folderId: FolderId?, completed: Int,
-        total: Int
-    ) {
+    override fun synchronizeMailboxProgress(accountId: AccountId, folderId: FolderId, completed: Int, total: Int) {
         val memory = getMemory(accountId, folderId)
         memory.folderCompleted = completed
         memory.folderTotal = total
     }
 
-    private fun getMemory(accountId: AccountId, folderId: FolderId?): Memory {
-        var memory = memories.get(getMemoryKey(accountId, folderId))
+    private fun getMemory(accountId: AccountId, folderId: FolderId): Memory {
+        var memory = memories[getMemoryKey(accountId, folderId)]
         if (memory == null) {
             memory = Memory(accountId, folderId)
-            memories.put(getMemoryKey(memory.accountId, memory.folderId), memory)
+            memories[getMemoryKey(memory.accountId, memory.folderId)] = memory
         }
         return memory
     }
 
-    private enum class MemorizingState {
-        STARTED, FINISHED, FAILED
+    private fun getMemoryKey(accountId: AccountId, folderId: FolderId): String {
+        return "$accountId:$folderId"
     }
 
-    private class Memory(var accountId: AccountId, var folderId: FolderId?) {
+    private enum class MemorizingState {
+        STARTED,
+        FINISHED,
+        FAILED,
+    }
+
+    private class Memory(val accountId: AccountId, val folderId: FolderId) {
         var syncingState: MemorizingState? = null
         var failureMessage: String? = null
 
         var folderCompleted: Int = 0
         var folderTotal: Int = 0
-    }
-
-    companion object {
-        private fun getMemoryKey(accountId: AccountId?, folderId: FolderId?): String {
-            return accountId.toString() + ":" + folderId
-        }
     }
 }
