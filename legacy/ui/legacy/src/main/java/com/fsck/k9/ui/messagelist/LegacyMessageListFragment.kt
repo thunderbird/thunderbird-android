@@ -114,6 +114,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.avatar.AvatarMonogramCreator
 import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract
 import net.thunderbird.feature.changelog.internal.ui.RecentChangesViewModel
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.list.domain.DomainContract
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogFragmentFactory
@@ -1909,7 +1910,7 @@ class LegacyMessageListFragment :
 
                 // Send a remoteSearchFinished() message for good measure.
                 activityListener.remoteSearchFinished(
-                    currentFolder!!.databaseId,
+                    LegacyFolderIdFactory.of(currentFolder!!.databaseId),
                     0,
                     searchAccount.remoteSearchNumResults,
                     null,
@@ -2424,7 +2425,7 @@ class LegacyMessageListFragment :
             }
         }
 
-        override fun remoteSearchStarted(folderId: Long) {
+        override fun remoteSearchStarted(folderId: FolderId) {
             handler.progress(true)
             handler.updateFooter(getString(R.string.remote_search_sending_query))
         }
@@ -2434,7 +2435,7 @@ class LegacyMessageListFragment :
         }
 
         override fun remoteSearchFinished(
-            folderId: Long,
+            folderId: FolderId,
             numResults: Int,
             maxResults: Int,
             extraResults: List<String>?,
@@ -2450,7 +2451,7 @@ class LegacyMessageListFragment :
             }
         }
 
-        override fun remoteSearchServerQueryComplete(folderId: Long, numResults: Int, maxResults: Int) {
+        override fun remoteSearchServerQueryComplete(folderId: FolderId, numResults: Int, maxResults: Int) {
             handler.progress(true)
 
             val footerText = if (maxResults != 0 && numResults > maxResults) {
@@ -2472,10 +2473,10 @@ class LegacyMessageListFragment :
             handler.refreshTitle()
         }
 
-        override fun synchronizeMailboxStarted(accountId: AccountId, folderId: Long) {
+        override fun synchronizeMailboxStarted(accountId: AccountId, folderId: FolderId) {
             if (updateForMe(accountId, folderId)) {
                 handler.progress(true)
-                handler.folderLoading(folderId, true)
+                handler.folderLoading(LegacyFolderIdFactory.toLegacyId(folderId), true)
 
                 synchronized(lock) {
                     folderCompleted = 0
@@ -2514,7 +2515,7 @@ class LegacyMessageListFragment :
             informUserOfStatus()
         }
 
-        override fun synchronizeMailboxProgress(accountId: AccountId, folderId: Long, completed: Int, total: Int) {
+        override fun synchronizeMailboxProgress(accountId: AccountId, folderId: FolderId, completed: Int, total: Int) {
             synchronized(lock) {
                 folderCompleted = completed
                 folderTotal = total
@@ -2523,17 +2524,17 @@ class LegacyMessageListFragment :
             informUserOfStatus()
         }
 
-        override fun synchronizeMailboxFinished(accountId: AccountId, folderId: Long) {
+        override fun synchronizeMailboxFinished(accountId: AccountId, folderId: FolderId) {
             if (updateForMe(accountId, folderId)) {
                 handler.progress(false)
-                handler.folderLoading(folderId, false)
+                handler.folderLoading(LegacyFolderIdFactory.toLegacyId(folderId), false)
             }
         }
 
-        override fun synchronizeMailboxFailed(accountId: AccountId, folderId: Long, message: String) {
+        override fun synchronizeMailboxFailed(accountId: AccountId, folderId: FolderId, message: String) {
             if (updateForMe(accountId, folderId)) {
                 handler.progress(false)
-                handler.folderLoading(folderId, false)
+                handler.folderLoading(LegacyFolderIdFactory.toLegacyId(folderId), false)
             }
         }
 
@@ -2541,11 +2542,11 @@ class LegacyMessageListFragment :
             handler.progress(false)
         }
 
-        private fun updateForMe(accountId: AccountId?, folderId: Long): Boolean {
+        private fun updateForMe(accountId: AccountId?, folderId: FolderId): Boolean {
             if (accountId == null || accountId !in accountIds) return false
 
             val folderIds = localSearch.folderIds
-            return folderIds.isEmpty() || folderId in folderIds
+            return folderIds.isEmpty() || LegacyFolderIdFactory.toLegacyId(folderId) in folderIds
         }
 
         fun getFolderCompleted(): Int {

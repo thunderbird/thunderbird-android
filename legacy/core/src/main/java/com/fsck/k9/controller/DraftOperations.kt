@@ -166,7 +166,12 @@ internal class DraftOperations(
             localFolder.changeUid(localMessage)
 
             for (listener in messagingController.listeners) {
-                listener.messageUidChanged(accountId, localFolder.databaseId, oldUid, localMessage.uid)
+                listener.messageUidChanged(
+                    accountId,
+                    LegacyFolderIdFactory.of(localFolder.databaseId),
+                    oldUid,
+                    localMessage.uid,
+                )
             }
         }
     }

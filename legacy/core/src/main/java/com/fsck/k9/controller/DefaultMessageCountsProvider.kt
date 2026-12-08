@@ -98,7 +98,7 @@ internal class DefaultMessageCountsProvider(
             send(getMessageCounts(search))
 
             val folderStatusChangedListener = object : SimpleMessagingListener() {
-                override fun folderStatusChanged(accountId: AccountId, folderId: Long) {
+                override fun folderStatusChanged(accountId: AccountId, folderId: FolderId) {
                     trySendBlocking(getMessageCounts(search))
                 }
             }

@@ -84,7 +84,7 @@ class DefaultDisplayFolderRepository(
             send(getDisplayFolders(accountId, outboxFolderId, includeHiddenFolders))
 
             val folderStatusChangedListener = object : SimpleMessagingListener() {
-                override fun folderStatusChanged(changedAccountId: AccountId, folderId: Long) {
+                override fun folderStatusChanged(changedAccountId: AccountId, folderId: FolderId) {
                     if (changedAccountId == accountId) {
                         trySendBlocking(getDisplayFolders(accountId, outboxFolderId, includeHiddenFolders))
                     }
