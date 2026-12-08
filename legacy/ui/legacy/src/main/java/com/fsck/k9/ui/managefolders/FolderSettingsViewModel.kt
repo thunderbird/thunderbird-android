@@ -84,7 +84,7 @@ class FolderSettingsViewModel(
     }
 
     fun onClearFolderConfirmation() {
-        messagingController.clearFolder(accountId, folderId)
+        messagingController.clearFolder(accountId, LegacyFolderIdFactory.of(folderId))
     }
 
     fun getActionEvents(): LiveData<Action> = actionLiveData

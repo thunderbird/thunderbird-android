@@ -140,6 +140,7 @@ import net.thunderbird.components.core.outcome.OutcomeKt;
 import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.android.account.LegacyAccountManager;
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.core.android.common.camera.CameraCaptureHandler;
 import net.thunderbird.core.android.common.startup.DatabaseUpgradeInterceptor;
 import net.thunderbird.core.android.contact.ContactIntentHelper;
@@ -1812,7 +1813,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 logger.debug(TAG, null, () ->
                         "Setting referenced message (" + folderId + ", " + sourceMessageUid + ") flag to " + flag);
 
-                messagingController.setFlag(accountId, folderId, sourceMessageUid, flag, true);
+                messagingController.setFlag(
+                    accountId, LegacyFolderIdFactory.INSTANCE.of(folderId), sourceMessageUid, flag, true);
             }
         }
     }

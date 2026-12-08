@@ -710,7 +710,7 @@ class MessageListFragment :
 
         if (currentFolder.moreMessages && !localSearch.isManualSearch) {
             val folderId = currentFolder.databaseId
-            messagingController.loadMoreMessages(account.id, folderId)
+            messagingController.loadMoreMessages(account.id, LegacyFolderIdFactory.of(folderId))
         } else if (isRemoteSearch) {
             val additionalSearchResults = extraSearchResults ?: return
             if (additionalSearchResults.isEmpty()) return
@@ -729,7 +729,7 @@ class MessageListFragment :
 
             messagingController.loadSearchResults(
                 account.id,
-                currentFolder.databaseId,
+                LegacyFolderIdFactory.of(currentFolder.databaseId),
                 loadSearchResults,
                 activityListener,
             )
@@ -843,7 +843,7 @@ class MessageListFragment :
 
         remoteSearchFuture = messagingController.searchRemoteMessages(
             account.id,
-            folderId,
+            LegacyFolderIdFactory.of(folderId),
             queryString,
             null,
             null,
@@ -936,7 +936,7 @@ class MessageListFragment :
 
     private fun onExpunge() {
         currentFolder?.let { folderInfoHolder ->
-            account?.id?.let { messagingController.expunge(it, folderInfoHolder.databaseId) }
+            account?.id?.let { messagingController.expunge(it, LegacyFolderIdFactory.of(folderInfoHolder.databaseId)) }
         }
     }
 
@@ -1588,36 +1588,36 @@ class MessageListFragment :
                 FolderOperation.MOVE if showingThreadedList -> {
                     messagingController.moveMessagesInThread(
                         account.id,
-                        folderId,
+                        LegacyFolderIdFactory.of(folderId),
                         messagesInFolder,
-                        destinationFolderId,
+                        LegacyFolderIdFactory.of(destinationFolderId),
                     )
                 }
 
                 FolderOperation.MOVE -> {
                     messagingController.moveMessages(
                         account.id,
-                        folderId,
+                        LegacyFolderIdFactory.of(folderId),
                         messagesInFolder,
-                        destinationFolderId,
+                        LegacyFolderIdFactory.of(destinationFolderId),
                     )
                 }
 
                 FolderOperation.COPY if showingThreadedList -> {
                     messagingController.copyMessagesInThread(
                         account.id,
-                        folderId,
+                        LegacyFolderIdFactory.of(folderId),
                         messagesInFolder,
-                        destinationFolderId,
+                        LegacyFolderIdFactory.of(destinationFolderId),
                     )
                 }
 
                 FolderOperation.COPY -> {
                     messagingController.copyMessages(
                         account.id,
-                        folderId,
+                        LegacyFolderIdFactory.of(folderId),
                         messagesInFolder,
-                        destinationFolderId,
+                        LegacyFolderIdFactory.of(destinationFolderId),
                     )
                 }
             }
@@ -1625,7 +1625,9 @@ class MessageListFragment :
     }
 
     private fun onMoveToDraftsFolder(messages: List<MessageReference>) {
-        account?.id?.let { messagingController.moveToDraftsFolder(it, currentFolder!!.databaseId, messages) }
+        account?.id?.let {
+            messagingController.moveToDraftsFolder(it, LegacyFolderIdFactory.of(currentFolder!!.databaseId), messages)
+        }
         activeMessages = null
     }
 
@@ -1670,7 +1672,9 @@ class MessageListFragment :
         val unifiedFolderRole = localSearch.unifiedFolderRole
         if (isSingleAccountMode && isSingleFolderMode) {
             val folderId = currentFolder!!.databaseId
-            account?.id?.let { messagingController.synchronizeMailbox(it, folderId, false, activityListener) }
+            account?.id?.let {
+                messagingController.synchronizeMailbox(it, LegacyFolderIdFactory.of(folderId), false, activityListener)
+            }
             account?.id?.let { messagingController.sendPendingMessages(it, activityListener) }
         } else if (unifiedFolderRole != null) {
             unifiedFolderSynchronizer.synchronize(unifiedFolderRole, activityListener)
@@ -1943,7 +1947,9 @@ class MessageListFragment :
 
     private fun markAllAsRead() {
         if (isMarkAllAsReadSupported) {
-            account?.id?.let { messagingController.markAllMessagesRead(it, currentFolder!!.databaseId) }
+            account?.id?.let {
+                messagingController.markAllMessagesRead(it, LegacyFolderIdFactory.of(currentFolder!!.databaseId))
+            }
         }
     }
 

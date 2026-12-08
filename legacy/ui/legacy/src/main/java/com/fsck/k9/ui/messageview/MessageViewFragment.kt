@@ -700,7 +700,12 @@ class MessageViewFragment :
         fragmentListener.performNavigationAfterMessageRemoval()
 
         val sourceFolderId = messageReference.folderId
-        messagingController.moveMessage(account.id, sourceFolderId, messageReference, destinationFolderId)
+        messagingController.moveMessage(
+            account.id,
+            LegacyFolderIdFactory.of(sourceFolderId),
+            messageReference,
+            LegacyFolderIdFactory.of(destinationFolderId),
+        )
     }
 
     fun onReply(forceReplyAction: Boolean = false) {
@@ -794,7 +799,7 @@ class MessageViewFragment :
         val account = account
         val folderId = messageReference.folderId
         val messages = listOf(messageReference)
-        messagingController.moveToDraftsFolder(account.id, folderId, messages)
+        messagingController.moveToDraftsFolder(account.id, LegacyFolderIdFactory.of(folderId), messages)
     }
 
     fun onArchive() {
@@ -968,7 +973,13 @@ class MessageViewFragment :
         val message = checkNotNull(this.message)
 
         val newState = !message.isSet(flag)
-        messagingController.setFlag(account.id, message.folder.databaseId, listOf(message), flag, newState)
+        messagingController.setFlag(
+            account.id,
+            LegacyFolderIdFactory.of(message.folder.databaseId),
+            listOf(message),
+            flag,
+            newState,
+        )
 
         messageTopView.setHeaders(message, account, true)
 
@@ -976,11 +987,21 @@ class MessageViewFragment :
     }
 
     private fun moveMessage(reference: MessageReference, folderId: Long) {
-        messagingController.moveMessage(account.id, messageReference.folderId, reference, folderId)
+        messagingController.moveMessage(
+            account.id,
+            LegacyFolderIdFactory.of(messageReference.folderId),
+            reference,
+            LegacyFolderIdFactory.of(folderId),
+        )
     }
 
     private fun copyMessage(reference: MessageReference, folderId: Long) {
-        messagingController.copyMessage(account.id, messageReference.folderId, reference, folderId)
+        messagingController.copyMessage(
+            account.id,
+            LegacyFolderIdFactory.of(messageReference.folderId),
+            reference,
+            LegacyFolderIdFactory.of(folderId),
+        )
     }
 
     private fun showDialog(dialogId: Int) {
