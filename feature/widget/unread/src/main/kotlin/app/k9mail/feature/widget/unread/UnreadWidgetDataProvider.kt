@@ -100,7 +100,7 @@ class UnreadWidgetDataProvider(
         val title = context.getString(R.string.unread_widget_title, accountName, folderDisplayName)
 
         val unreadCount = withContext(Dispatchers.IO) {
-            messageCountsProvider.getUnreadMessageCount(accountId, folderId)
+            messageCountsProvider.getUnreadMessageCount(accountId, LegacyFolderIdFactory.of(folderId))
         }
 
         val clickIntent = getClickIntentForFolder(accountId, folderId)

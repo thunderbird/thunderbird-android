@@ -56,12 +56,13 @@ class DefaultDisplayFolderRepository(
             includeHiddenFolders = includeHiddenFolders,
             outboxFolderId = outboxFolderId,
         ) { folder ->
+            val folderId = LegacyFolderIdFactory.of(folder.id)
             DisplayFolder(
                 folder = Folder(
-                    id = LegacyFolderIdFactory.of(folder.id),
+                    id = folderId,
                     name = folder.name,
-                    type = folder.takeIf { LegacyFolderIdFactory.of(it.id) == outboxFolderId }?.type?.toFolderType()
-                        ?: FolderTypeMapper.folderTypeOf(account, folder.id),
+                    type = folder.takeIf { folderId == outboxFolderId }?.type?.toFolderType()
+                        ?: FolderTypeMapper.folderTypeOf(account, folderId),
                     isLocalOnly = folder.isLocalOnly,
                 ),
                 isInTopGroup = folder.isInTopGroup,

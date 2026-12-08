@@ -76,15 +76,14 @@ internal class DefaultMessageCountsProvider(
     }
 
     @Suppress("TooGenericExceptionCaught")
-    override fun getUnreadMessageCount(accountId: AccountId, folderId: Long): Int {
+    override fun getUnreadMessageCount(accountId: AccountId, folderId: FolderId): Int {
         return try {
             val messageStore = messageStoreManager.getMessageStore(accountId)
             val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
-            val legacyFolderId = LegacyFolderIdFactory.of(folderId)
-            return if (legacyFolderId == outboxFolderId) {
-                messageStore.getMessageCount(legacyFolderId)
+            return if (folderId == outboxFolderId) {
+                messageStore.getMessageCount(folderId)
             } else {
-                messageStore.getUnreadMessageCount(legacyFolderId)
+                messageStore.getUnreadMessageCount(folderId)
             }
         } catch (e: Exception) {
             logger.error(tag = TAG, throwable = e) {

@@ -7,9 +7,11 @@ import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
-internal fun FolderDetailsAccessor.getFolderType(account: LegacyAccount, outboxFolderId: FolderId): FolderType =
-    if (LegacyFolderIdFactory.of(id) == outboxFolderId) {
+internal fun FolderDetailsAccessor.getFolderType(account: LegacyAccount, outboxFolderId: FolderId): FolderType {
+    val folderId = LegacyFolderIdFactory.of(id)
+    return if (folderId == outboxFolderId) {
         FolderType.OUTBOX
     } else {
-        FolderTypeMapper.folderTypeOf(account, id)
+        FolderTypeMapper.folderTypeOf(account, folderId)
     }
+}
