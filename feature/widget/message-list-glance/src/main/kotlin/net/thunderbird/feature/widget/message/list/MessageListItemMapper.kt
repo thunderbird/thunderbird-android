@@ -26,7 +26,8 @@ internal class MessageListItemMapper(
         val previewResult = message.preview
         val previewText = if (previewResult.isPreviewTextAvailable) previewResult.previewText else ""
         val uniqueId = createUniqueId(account, message.id)
-        val showRecipients = DisplayAddressHelper.shouldShowRecipients(outboxFolderManager, account, message.folderId)
+        val folderId = LegacyFolderIdFactory.of(message.folderId)
+        val showRecipients = DisplayAddressHelper.shouldShowRecipients(outboxFolderManager, account, folderId)
         val displayAddress = if (showRecipients) toAddresses.firstOrNull() else fromAddresses.firstOrNull()
         val displayName = if (showRecipients) {
             val settings = messageListPreferencesManager.getConfig()
@@ -51,7 +52,7 @@ internal class MessageListItemMapper(
             accountColor = account.profile.color,
             messageReference = MessageReference(
                 account.id,
-                LegacyFolderIdFactory.of(message.folderId),
+                folderId,
                 message.messageServerId,
             ),
             uniqueId = uniqueId,

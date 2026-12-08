@@ -2371,12 +2371,15 @@ class LegacyMessageListFragment :
             SwipeAction.ToggleRead -> !isOutbox
             SwipeAction.ToggleStar -> !isOutbox
             SwipeAction.Archive, SwipeAction.ArchiveDisabled, SwipeAction.ArchiveSetupArchiveFolder -> {
-                !isOutbox && item.folderId != item.account.archiveFolderId
+                !isOutbox && item.folderId != item.account.archiveFolderId?.let(LegacyFolderIdFactory::of)
             }
 
             SwipeAction.Delete -> true
             SwipeAction.Move -> !isOutbox && messagingController.isMoveCapable(item.account.id)
-            SwipeAction.Spam -> !isOutbox && item.account.hasSpamFolder() && item.folderId != item.account.spamFolderId
+            SwipeAction.Spam -> {
+                !isOutbox && item.account.hasSpamFolder() &&
+                    item.folderId != item.account.spamFolderId?.let(LegacyFolderIdFactory::of)
+            }
         }
     }
 

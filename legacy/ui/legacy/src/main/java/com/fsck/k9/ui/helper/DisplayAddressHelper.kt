@@ -2,15 +2,16 @@ package com.fsck.k9.ui.helper
 
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.core.android.account.LegacyAccount
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 
 object DisplayAddressHelper {
     fun shouldShowRecipients(
         outboxFolderManager: OutboxFolderManager,
         account: LegacyAccount,
-        folderId: Long,
+        folderId: FolderId,
     ): Boolean {
-        return when (folderId) {
+        return when (LegacyFolderIdFactory.toLegacyId(folderId)) {
             account.inboxFolderId -> false
             account.archiveFolderId -> false
             account.spamFolderId -> false

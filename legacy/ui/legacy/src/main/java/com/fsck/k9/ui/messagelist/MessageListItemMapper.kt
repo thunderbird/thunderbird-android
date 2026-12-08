@@ -8,6 +8,7 @@ import com.fsck.k9.helper.MessageHelper
 import com.fsck.k9.ui.helper.DisplayAddressHelper
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 
 class MessageListItemMapper(
@@ -25,7 +26,8 @@ class MessageListItemMapper(
         val isMessageEncrypted = previewResult.previewType == PreviewType.ENCRYPTED
         val previewText = if (previewResult.isPreviewTextAvailable) previewResult.previewText else ""
         val uniqueId = createUniqueId(account, message.id)
-        val showRecipients = DisplayAddressHelper.shouldShowRecipients(outboxFolderManager, account, message.folderId)
+        val folderId = LegacyFolderIdFactory.of(message.folderId)
+        val showRecipients = DisplayAddressHelper.shouldShowRecipients(outboxFolderManager, account, folderId)
         val displayAddress = if (showRecipients) toAddresses.firstOrNull() else fromAddresses.firstOrNull()
         val messageListSettings = messageListPreferencesManager.getConfig()
         val displayName = if (showRecipients) {
@@ -56,7 +58,7 @@ class MessageListItemMapper(
             message.isForwarded,
             message.hasAttachments,
             uniqueId,
-            message.folderId,
+            folderId,
             message.messageServerId,
             message.id,
             message.threadRoot,

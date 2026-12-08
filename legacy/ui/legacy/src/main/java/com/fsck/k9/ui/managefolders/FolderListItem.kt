@@ -4,15 +4,17 @@ import android.view.View
 import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import com.fsck.k9.ui.R
+import com.fsck.k9.ui.helper.toItemIdentifier
 import com.google.android.material.textview.MaterialTextView
 import com.mikepenz.fastadapter.items.AbstractItem
+import net.thunderbird.feature.mail.folder.FolderId
 
 class FolderListItem(
-    val folderId: Long,
+    val folderId: FolderId,
     private val folderIconResource: Int,
     val displayName: String,
 ) : AbstractItem<FolderListViewHolder>() {
-    override var identifier: Long = folderId
+    override var identifier: Long = folderId.toItemIdentifier()
     override val layoutRes = R.layout.folder_list_item
     override val type: Int = 1
 

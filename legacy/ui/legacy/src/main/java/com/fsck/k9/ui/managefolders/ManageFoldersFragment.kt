@@ -25,7 +25,7 @@ import com.mikepenz.fastadapter.adapters.ItemAdapter
 import java.util.Locale
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.core.parameter.parametersOf
@@ -104,20 +104,19 @@ class ManageFoldersFragment : Fragment() {
 
     private fun updateFolderList(displayFolders: List<DisplayFolder>) {
         val folderListItems = displayFolders.map { displayFolder ->
-            val databaseId = LegacyFolderIdFactory.toLegacyId(displayFolder.folder.id)
             val folderIconResource = folderIconProvider.getFolderIcon(displayFolder.folder.type)
             val displayName = folderNameFormatter.displayName(displayFolder.folder)
 
-            FolderListItem(databaseId, folderIconResource, displayName)
+            FolderListItem(displayFolder.folder.id, folderIconResource, displayName)
         }
 
         itemAdapter.set(folderListItems)
     }
 
-    private fun openFolderSettings(folderId: Long) {
+    private fun openFolderSettings(folderId: FolderId) {
         val folderSettingsArguments = Bundle().apply {
             putString(FolderSettingsFragment.EXTRA_ACCOUNT, accountId.toString())
-            putLong(FolderSettingsFragment.EXTRA_FOLDER_ID, folderId)
+            putString(FolderSettingsFragment.EXTRA_FOLDER_ID, folderId.toString())
         }
         findNavController().navigate(R.id.action_manageFoldersScreen_to_folderSettingsScreen, folderSettingsArguments)
     }

@@ -4,7 +4,7 @@ import androidx.annotation.ColorInt
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.mail.Address
 import net.thunderbird.core.android.account.LegacyAccount
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
 
 data class MessageListItem(
     val account: LegacyAccount,
@@ -23,7 +23,7 @@ data class MessageListItem(
     val isForwarded: Boolean,
     val hasAttachments: Boolean,
     val uniqueId: Long,
-    val folderId: Long,
+    val folderId: FolderId,
     val messageUid: String,
     val databaseId: Long,
     val threadRoot: Long,
@@ -31,5 +31,5 @@ data class MessageListItem(
     val contactColor: Int,
 ) {
     val messageReference: MessageReference
-        get() = MessageReference(account.id, LegacyFolderIdFactory.of(folderId), messageUid)
+        get() = MessageReference(account.id, folderId, messageUid)
 }
