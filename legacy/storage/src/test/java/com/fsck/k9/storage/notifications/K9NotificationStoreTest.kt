@@ -13,6 +13,7 @@ import com.fsck.k9.storage.messages.createDatabase
 import com.fsck.k9.storage.messages.createLockableDatabaseMock
 import com.fsck.k9.storage.messages.createMessage
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -120,6 +121,10 @@ class K9NotificationStoreTest : RobolectricTest() {
     }
 
     private fun createMessageReference(uid: String): MessageReference {
-        return MessageReference(accountId = AccountIdFactory.of("00000000-0000-4000-0000-000000000000"), FOLDER_ID, uid)
+        return MessageReference(
+            accountId = AccountIdFactory.of("00000000-0000-4000-0000-000000000000"),
+            LegacyFolderIdFactory.of(FOLDER_ID),
+            uid,
+        )
     }
 }

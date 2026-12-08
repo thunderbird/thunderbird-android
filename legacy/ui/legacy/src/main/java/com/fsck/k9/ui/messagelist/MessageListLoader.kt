@@ -18,6 +18,7 @@ import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
@@ -147,7 +148,7 @@ class MessageListLoader(
         if (selectActive && activeMessage != null) {
             query.append("(${MessageColumns.UID} = ? AND ${MessageColumns.FOLDER_ID} = ?) OR (")
             queryArgs.add(activeMessage.uid)
-            queryArgs.add(activeMessage.folderId.toString())
+            queryArgs.add(LegacyFolderIdFactory.toLegacyId(activeMessage.folderId).toString())
         }
 
         val whereClause = SqlWhereClause.Builder()

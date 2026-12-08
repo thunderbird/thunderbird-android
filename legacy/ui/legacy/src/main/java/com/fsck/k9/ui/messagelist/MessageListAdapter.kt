@@ -25,6 +25,7 @@ import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.account.avatar.AvatarMonogramCreator
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.notification.api.content.InAppNotification
 import net.thunderbird.feature.notification.api.ui.action.NotificationAction
 
@@ -186,7 +187,7 @@ class MessageListAdapter internal constructor(
             .filterMessageListItem()
             .firstOrNull {
                 it.account.id == messageReference.accountId &&
-                    it.folderId == messageReference.folderId &&
+                    it.folderId == LegacyFolderIdFactory.toLegacyId(messageReference.folderId) &&
                     it.messageUid == messageReference.uid
             }
     }
@@ -204,7 +205,7 @@ class MessageListAdapter internal constructor(
             .map { (it as? MessageListViewItem.Message)?.item }
             .indexOfFirst {
                 it != null &&
-                    messageReference.equals(it.account.id, it.folderId, it.messageUid)
+                    messageReference.equals(it.account.id, LegacyFolderIdFactory.of(it.folderId), it.messageUid)
             }
             .takeIf { it != -1 }
     }
@@ -303,7 +304,7 @@ class MessageListAdapter internal constructor(
         val activeMessage = this.activeMessage ?: return false
 
         return item.account.id == activeMessage.accountId &&
-            item.folderId == activeMessage.folderId &&
+            item.folderId == LegacyFolderIdFactory.toLegacyId(activeMessage.folderId) &&
             item.messageUid == activeMessage.uid
     }
 

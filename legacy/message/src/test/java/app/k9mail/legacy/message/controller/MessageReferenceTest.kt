@@ -1,12 +1,16 @@
 package app.k9mail.legacy.message.controller
 
+import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.junit.Test
 
 class MessageReferenceTest {
@@ -15,7 +19,7 @@ class MessageReferenceTest {
 
     @Test
     fun checkIdentityStringFromMessageReference() {
-        val messageReference = MessageReference(accountId, 2, "10101010")
+        val messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(2), "10101010")
 
         val serialized = messageReference.toIdentityString()
 
@@ -28,7 +32,7 @@ class MessageReferenceTest {
 
         assertThat(result).isNotNull().given { messageReference ->
             assertThat(messageReference.accountId).isEqualTo(accountId)
-            assertThat(messageReference.folderId).isEqualTo(2)
+            assertThat(messageReference.folderId).isEqualTo(LegacyFolderIdFactory.of(2))
             assertThat(messageReference.uid).isEqualTo("10101010")
         }
     }
@@ -48,6 +52,24 @@ class MessageReferenceTest {
     }
 
     @Test
+    fun parseIdentityStringContainingNegativeFolderId() {
+        val messageReference = MessageReference.parse(
+            "#:MDFhMGU4ZDctODdkYy03NGE0LWE1MmMtM2Y1MDdjNmRjMDJj:LTE=:MTAxMDEwMTA=",
+        )
+
+        assertThat(messageReference).isNull()
+    }
+
+    @Test
+    fun checkIdentityStringFromMessageReferenceWithFolderIdNotBackedByLegacyStorage() {
+        val messageReference = MessageReference(accountId, FolderIdFactory.create(), "10101010")
+
+        assertFailure {
+            messageReference.toIdentityString()
+        }.isInstanceOf<IllegalArgumentException>()
+    }
+
+    @Test
     fun parseNullIdentityString() {
         val messageReference = MessageReference.parse(null)
 
@@ -56,20 +78,20 @@ class MessageReferenceTest {
 
     @Test
     fun checkMessageReferenceWithChangedUid() {
-        val messageReferenceOne = MessageReference(accountId, 1, "uid")
+        val messageReferenceOne = MessageReference(accountId, LegacyFolderIdFactory.of(1), "uid")
 
         val messageReference = messageReferenceOne.withModifiedUid("---")
 
         assertThat(messageReference.accountId).isEqualTo(accountId)
-        assertThat(messageReference.folderId).isEqualTo(1)
+        assertThat(messageReference.folderId).isEqualTo(LegacyFolderIdFactory.of(1))
         assertThat(messageReference.uid).isEqualTo("---")
     }
 
     @Test
     fun alternativeEquals() {
-        val messageReference = MessageReference(accountId, 1, "uid")
+        val messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(1), "uid")
 
-        val equalsResult = messageReference.equals(accountId, 1, "uid")
+        val equalsResult = messageReference.equals(accountId, LegacyFolderIdFactory.of(1), "uid")
 
         assertThat(equalsResult).isTrue()
     }

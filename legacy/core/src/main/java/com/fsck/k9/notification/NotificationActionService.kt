@@ -83,7 +83,7 @@ class NotificationActionService : Service() {
         val messageReferences = MessageReferenceHelper.toMessageReferenceList(messageReferenceStrings, logger)
 
         for (messageReference in messageReferences) {
-            val folderId = LegacyFolderIdFactory.of(messageReference.folderId)
+            val folderId = messageReference.folderId
             val uid = messageReference.uid
             messagingController.setFlag(accountId, folderId, uid, Flag.SEEN, true)
         }
@@ -131,7 +131,7 @@ class NotificationActionService : Service() {
             }
 
             !interactionSettings.isConfirmSpam && messagingController.isMoveCapable(accountId) -> {
-                val sourceFolderId = LegacyFolderIdFactory.of(messageReference.folderId)
+                val sourceFolderId = messageReference.folderId
                 messagingController.moveMessage(accountId, sourceFolderId, messageReference, spamFolderId)
             }
         }
@@ -144,7 +144,7 @@ class NotificationActionService : Service() {
         val messageReferences = MessageReferenceHelper.toMessageReferenceList(messageReferenceStrings, logger)
 
         for (messageReference in messageReferences) {
-            val folderId = LegacyFolderIdFactory.of(messageReference.folderId)
+            val folderId = messageReference.folderId
             val uid = messageReference.uid
             messagingController.setFlag(accountId, folderId, uid, Flag.FLAGGED, true)
         }

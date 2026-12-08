@@ -24,6 +24,7 @@ import com.fsck.k9.mailstore.LockableDatabase.DbCallback;
 import app.k9mail.legacy.message.extractors.PreviewResult.PreviewType;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.components.core.logging.Logger;
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
 
@@ -395,7 +396,7 @@ public class LocalMessage extends MimeMessage {
         if (messageReference == null) {
             AccountId accountId = getFolder().getAccountId();
             long folderId = getFolder().getDatabaseId();
-            messageReference = new MessageReference(accountId, folderId, mUid);
+            messageReference = new MessageReference(accountId, LegacyFolderIdFactory.INSTANCE.of(folderId), mUid);
         }
         return messageReference;
     }

@@ -18,7 +18,6 @@ import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.notification.api.NotificationId
 import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.Test
-import org.mockito.ArgumentMatchers.anyLong
 import org.mockito.Mockito.verify
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
@@ -177,7 +176,7 @@ class SyncNotificationControllerTest : RobolectricTest() {
     private fun createActionBuilder(contentIntent: PendingIntent): NotificationActionCreator {
         return mock {
             on {
-                createViewFolderPendingIntent(eq(accountId), anyLong())
+                createViewFolderPendingIntent(eq(accountId), any())
             } doReturn contentIntent
         }
     }

@@ -141,7 +141,6 @@ import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.android.account.LegacyAccountManager;
 import net.thunderbird.feature.mail.folder.FolderId;
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.core.android.common.camera.CameraCaptureHandler;
 import net.thunderbird.core.android.common.startup.DatabaseUpgradeInterceptor;
 import net.thunderbird.core.android.contact.ContactIntentHelper;
@@ -1808,14 +1807,14 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         private void addFlagToReferencedMessage() {
             if (messageReference != null && flag != null) {
                 AccountId accountId = messageReference.getAccountId();
-                long folderId = messageReference.getFolderId();
+                FolderId folderId = messageReference.getFolderId();
                 String sourceMessageUid = messageReference.getUid();
 
                 logger.debug(TAG, null, () ->
                         "Setting referenced message (" + folderId + ", " + sourceMessageUid + ") flag to " + flag);
 
                 messagingController.setFlag(
-                    accountId, LegacyFolderIdFactory.INSTANCE.of(folderId), sourceMessageUid, flag, true);
+                    accountId, folderId, sourceMessageUid, flag, true);
             }
         }
     }
@@ -2086,11 +2085,11 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             }
 
             AccountId sourceAccountId = relatedMessageReference.getAccountId();
-            long sourceFolderId = relatedMessageReference.getFolderId();
+            FolderId sourceFolderId = relatedMessageReference.getFolderId();
             String sourceMessageUid = relatedMessageReference.getUid();
 
             boolean changedMessageIsCurrent = accountId.equals(sourceAccountId) &&
-                    LegacyFolderIdFactory.INSTANCE.toLegacyId(folderId) == sourceFolderId &&
+                    folderId.equals(sourceFolderId) &&
                     oldUid.equals(sourceMessageUid);
 
             if (changedMessageIsCurrent) {

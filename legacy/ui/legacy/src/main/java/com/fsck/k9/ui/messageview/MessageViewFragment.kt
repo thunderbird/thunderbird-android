@@ -702,7 +702,7 @@ class MessageViewFragment :
         val sourceFolderId = messageReference.folderId
         messagingController.moveMessage(
             account.id,
-            LegacyFolderIdFactory.of(sourceFolderId),
+            sourceFolderId,
             messageReference,
             LegacyFolderIdFactory.of(destinationFolderId),
         )
@@ -767,7 +767,7 @@ class MessageViewFragment :
         chooseFolderForMoveLauncher.launch(
             input = ChooseFolderResultContract.Input(
                 accountId = account.id,
-                currentFolderId = messageReference.folderId,
+                currentFolderId = LegacyFolderIdFactory.toLegacyId(messageReference.folderId),
                 scrollToFolderId = lastSelectedFolderStore.get(account.id),
                 messageReference = messageReference,
             ),
@@ -786,7 +786,7 @@ class MessageViewFragment :
         chooseFolderForCopyLauncher.launch(
             input = ChooseFolderResultContract.Input(
                 accountId = account.id,
-                currentFolderId = messageReference.folderId,
+                currentFolderId = LegacyFolderIdFactory.toLegacyId(messageReference.folderId),
                 scrollToFolderId = lastSelectedFolderStore.get(account.id),
                 messageReference = messageReference,
             ),
@@ -799,7 +799,7 @@ class MessageViewFragment :
         val account = account
         val folderId = messageReference.folderId
         val messages = listOf(messageReference)
-        messagingController.moveToDraftsFolder(account.id, LegacyFolderIdFactory.of(folderId), messages)
+        messagingController.moveToDraftsFolder(account.id, folderId, messages)
     }
 
     fun onArchive() {
@@ -989,7 +989,7 @@ class MessageViewFragment :
     private fun moveMessage(reference: MessageReference, folderId: Long) {
         messagingController.moveMessage(
             account.id,
-            LegacyFolderIdFactory.of(messageReference.folderId),
+            messageReference.folderId,
             reference,
             LegacyFolderIdFactory.of(folderId),
         )
@@ -998,7 +998,7 @@ class MessageViewFragment :
     private fun copyMessage(reference: MessageReference, folderId: Long) {
         messagingController.copyMessage(
             account.id,
-            LegacyFolderIdFactory.of(messageReference.folderId),
+            messageReference.folderId,
             reference,
             LegacyFolderIdFactory.of(folderId),
         )
@@ -1084,9 +1084,7 @@ class MessageViewFragment :
     override fun dialogCancelled(dialogId: Int) = Unit
 
     private val isOutbox: Boolean
-        get() = messageReference.folderId == LegacyFolderIdFactory.toLegacyId(
-            outboxFolderManager.getOutboxFolderIdSync(account.id),
-        )
+        get() = messageReference.folderId == outboxFolderManager.getOutboxFolderIdSync(account.id)
 
     private val isMessageRead: Boolean
         get() = message?.isSet(Flag.SEEN) == true
@@ -1099,12 +1097,12 @@ class MessageViewFragment :
 
     private fun canMessageBeArchived(): Boolean {
         val archiveFolderId = account.archiveFolderId ?: return false
-        return messageReference.folderId != archiveFolderId
+        return LegacyFolderIdFactory.toLegacyId(messageReference.folderId) != archiveFolderId
     }
 
     private fun canMessageBeMovedToSpam(): Boolean {
         val spamFolderId = account.spamFolderId ?: return false
-        return messageReference.folderId != spamFolderId
+        return LegacyFolderIdFactory.toLegacyId(messageReference.folderId) != spamFolderId
     }
 
     private fun canMessageBeUnsubscribed(): Boolean {

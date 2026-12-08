@@ -66,12 +66,12 @@ public class LocalMessageLoader extends AsyncTaskLoader<LocalMessage> {
 
     private LocalMessage loadMessageMetadataFromDatabase() throws MessagingException {
         return controller.loadMessageMetadata(accountId,
-            LegacyFolderIdFactory.INSTANCE.of(messageReference.getFolderId()), messageReference.getUid());
+            messageReference.getFolderId(), messageReference.getUid());
     }
 
     private LocalMessage loadMessageFromDatabase() throws MessagingException {
         return controller.loadMessage(accountId,
-            LegacyFolderIdFactory.INSTANCE.of(messageReference.getFolderId()), messageReference.getUid());
+            messageReference.getFolderId(), messageReference.getUid());
     }
 
     public boolean isCreatedFor(MessageReference messageReference) {

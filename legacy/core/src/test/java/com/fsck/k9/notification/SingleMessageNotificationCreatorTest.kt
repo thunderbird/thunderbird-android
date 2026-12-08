@@ -19,6 +19,7 @@ import net.thunderbird.core.android.testing.RobolectricTest
 import net.thunderbird.core.preference.notification.NotificationPreference
 import net.thunderbird.core.preference.notification.NotificationPreferenceManager
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.junit.Before
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -133,7 +134,7 @@ class SingleMessageNotificationCreatorTest : RobolectricTest() {
             isSilent = true,
             timestamp = 9000,
             content = NotificationContent(
-                messageReference = MessageReference(accountId, 1, "uid"),
+                messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(1), "uid"),
                 sender = Address("alice@example.com", "Alice"),
                 subject = "Subject",
                 preview = "Preview",

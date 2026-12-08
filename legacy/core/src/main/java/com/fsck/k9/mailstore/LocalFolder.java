@@ -36,6 +36,7 @@ import com.fsck.k9.message.extractors.AttachmentInfoExtractor;
 
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.feature.account.AccountId;
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
 import org.apache.commons.io.IOUtils;
 import org.apache.james.mime4j.util.MimeUtil;
@@ -597,7 +598,7 @@ public class LocalFolder {
             if (!accountId.equals(messageReference.getAccountId())) {
                 throw new IllegalArgumentException("all message references must belong to this Account!");
             }
-            if (folderId != messageReference.getFolderId()) {
+            if (folderId != LegacyFolderIdFactory.INSTANCE.toLegacyId(messageReference.getFolderId())) {
                 throw new IllegalArgumentException("all message references must belong to this LocalFolder!");
             }
 

@@ -23,6 +23,7 @@ import net.thunderbird.core.preference.interaction.InteractionSettingsPreference
 import net.thunderbird.core.preference.notification.NotificationPreference
 import net.thunderbird.core.preference.notification.NotificationPreferenceManager
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
@@ -286,7 +287,7 @@ class SingleMessageNotificationDataCreatorTest {
     }
 
     private fun createNotificationContent() = NotificationContent(
-        messageReference = MessageReference(accountId, 1, "irrelevant"),
+        messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(1), "irrelevant"),
         sender = Address("irrelevant", "irrelevant"),
         subject = "irrelevant",
         preview = "irrelevant",
