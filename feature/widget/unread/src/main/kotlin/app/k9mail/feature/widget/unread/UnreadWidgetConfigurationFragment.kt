@@ -21,6 +21,7 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.UnifiedAccountId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.koin.android.ext.android.inject
 
 @Suppress("TooManyFunctions")
@@ -39,7 +40,7 @@ class UnreadWidgetConfigurationFragment : PreferenceFragmentCompat() {
         registerForActivityResult(ChooseFolderResultContract(action = ChooseFolderActivity.Action.CHOOSE)) { result ->
             if (result != null) {
                 handleChooseFolder(
-                    folderId = result.folderId,
+                    folderId = LegacyFolderIdFactory.toLegacyId(result.folderId),
                     folderDisplayName = result.folderDisplayName,
                 )
             }

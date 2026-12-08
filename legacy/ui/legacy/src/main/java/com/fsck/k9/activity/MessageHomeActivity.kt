@@ -71,6 +71,8 @@ import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.account.usecase.GetDefaultAccountId
 import net.thunderbird.feature.funding.api.FundingManager
 import net.thunderbird.feature.funding.api.FundingType
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
@@ -574,9 +576,10 @@ open class MessageHomeActivity :
                 if (searchAccountIdRaw != null) {
                     search.addAccountId(AccountIdFactory.of(searchAccountIdRaw))
                     // searches started from a folder list activity will provide an account, but no folder
-                    if (appData.containsKey(EXTRA_SEARCH_FOLDER)) {
-                        val folderId = appData.getLong(EXTRA_SEARCH_FOLDER)
-                        search.addAllowedFolder(folderId)
+                    val folderId = appData.getString(EXTRA_SEARCH_FOLDER)
+                        ?.let { runCatching { FolderIdFactory.of(it) }.getOrNull() }
+                    if (folderId != null) {
+                        search.addAllowedFolder(LegacyFolderIdFactory.toLegacyId(folderId))
                     }
                 } else if (BuildConfig.DEBUG) {
                     throw AssertionError("Invalid app data in search intent")
@@ -1222,13 +1225,13 @@ open class MessageHomeActivity :
         return true
     }
 
-    override fun startSearch(query: String, accountId: AccountId?, folderId: Long?): Boolean {
+    override fun startSearch(query: String, accountId: AccountId?, folderId: FolderId?): Boolean {
         // If this search was started from a MessageList of a single folder, pass along that folder info
         // so that we can enable remote search.
         val appData = if (accountId != null && folderId != null) {
             Bundle().apply {
                 putString(EXTRA_SEARCH_ACCOUNT, accountId.toString())
-                putLong(EXTRA_SEARCH_FOLDER, folderId)
+                putString(EXTRA_SEARCH_FOLDER, folderId.toString())
             }
         } else {
             // TODO Handle the case where we're searching from within a search result.
