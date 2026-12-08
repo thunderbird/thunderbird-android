@@ -1,129 +1,120 @@
-package com.fsck.k9.controller;
+package com.fsck.k9.controller
 
-
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Map.Entry;
-import app.k9mail.legacy.message.controller.MessagingListener;
-import app.k9mail.legacy.message.controller.SimpleMessagingListener;
-import net.thunderbird.feature.account.AccountId;
-import net.thunderbird.feature.mail.folder.FolderId;
-
+import app.k9mail.legacy.message.controller.MessagingListener
+import app.k9mail.legacy.message.controller.SimpleMessagingListener
+import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 
 /**
  * TODO: Move this sync-state tracking into the sync feature and remove this legacy listener.
  */
-class MemorizingMessagingListener extends SimpleMessagingListener {
-    Map<String, Memory> memories = new HashMap<>(31);
+internal class MemorizingMessagingListener : SimpleMessagingListener() {
+    var memories: MutableMap<String?, Memory> = HashMap<String?, Memory>(31)
 
-    synchronized void removeAccount(AccountId accountId) {
-        Iterator<Entry<String, Memory>> memIt = memories.entrySet().iterator();
+    @Synchronized
+    fun removeAccount(accountId: AccountId) {
+        val memIt = memories.entries.iterator()
 
         while (memIt.hasNext()) {
-            Entry<String, Memory> memoryEntry = memIt.next();
+            val memoryEntry = memIt.next()
 
-            String uuidForMemory = memoryEntry.getValue().accountId.toString();
+            val uuidForMemory = memoryEntry.value.accountId.toString()
 
-            if (uuidForMemory.equals(accountId.toString())) {
-                memIt.remove();
+            if (uuidForMemory == accountId.toString()) {
+                memIt.remove()
             }
         }
     }
 
-    synchronized void refreshOther(MessagingListener other) {
+    @Synchronized
+    fun refreshOther(other: MessagingListener?) {
         if (other != null) {
+            var syncStarted: Memory? = null
 
-            Memory syncStarted = null;
-
-            for (Memory memory : memories.values()) {
-
+            for (memory in memories.values) {
                 if (memory.syncingState != null) {
-                    switch (memory.syncingState) {
-                        case STARTED:
-                            syncStarted = memory;
-                            break;
-                        case FINISHED:
-                            other.synchronizeMailboxFinished(memory.accountId, memory.folderId);
-                            break;
-                        case FAILED:
-                            other.synchronizeMailboxFailed(memory.accountId, memory.folderId,
-                                    memory.failureMessage);
-                            break;
+                    when (memory.syncingState) {
+                        MemorizingState.STARTED -> syncStarted = memory
+                        MemorizingState.FINISHED -> other.synchronizeMailboxFinished(memory.accountId, memory.folderId)
+                        MemorizingState.FAILED -> other.synchronizeMailboxFailed(
+                            memory.accountId, memory.folderId,
+                            memory.failureMessage
+                        )
                     }
                 }
             }
-            Memory somethingStarted = null;
+            var somethingStarted: Memory? = null
             if (syncStarted != null) {
-                other.synchronizeMailboxStarted(syncStarted.accountId, syncStarted.folderId);
-                somethingStarted = syncStarted;
+                other.synchronizeMailboxStarted(syncStarted.accountId, syncStarted.folderId)
+                somethingStarted = syncStarted
             }
             if (somethingStarted != null && somethingStarted.folderTotal > 0) {
-                other.synchronizeMailboxProgress(somethingStarted.accountId, somethingStarted.folderId,
-                        somethingStarted.folderCompleted, somethingStarted.folderTotal);
+                other.synchronizeMailboxProgress(
+                    somethingStarted.accountId, somethingStarted.folderId,
+                    somethingStarted.folderCompleted, somethingStarted.folderTotal
+                )
             }
-
         }
     }
 
-    @Override
-    public synchronized void synchronizeMailboxStarted(AccountId accountId, FolderId folderId) {
-        Memory memory = getMemory(accountId, folderId);
-        memory.syncingState = MemorizingState.STARTED;
-        memory.folderCompleted = 0;
-        memory.folderTotal = 0;
+    @Synchronized
+    public override fun synchronizeMailboxStarted(accountId: AccountId, folderId: FolderId?) {
+        val memory = getMemory(accountId, folderId)
+        memory.syncingState = MemorizingState.STARTED
+        memory.folderCompleted = 0
+        memory.folderTotal = 0
     }
 
-    @Override
-    public synchronized void synchronizeMailboxFinished(AccountId accountId, FolderId folderId) {
-        Memory memory = getMemory(accountId, folderId);
-        memory.syncingState = MemorizingState.FINISHED;
+    @Synchronized
+    public override fun synchronizeMailboxFinished(accountId: AccountId, folderId: FolderId?) {
+        val memory = getMemory(accountId, folderId)
+        memory.syncingState = MemorizingState.FINISHED
     }
 
-    @Override
-    public synchronized void synchronizeMailboxFailed(AccountId accountId, FolderId folderId,
-            String message) {
-
-        Memory memory = getMemory(accountId, folderId);
-        memory.syncingState = MemorizingState.FAILED;
-        memory.failureMessage = message;
+    @Synchronized
+    public override fun synchronizeMailboxFailed(
+        accountId: AccountId, folderId: FolderId?,
+        message: String?
+    ) {
+        val memory = getMemory(accountId, folderId)
+        memory.syncingState = MemorizingState.FAILED
+        memory.failureMessage = message
     }
 
-    @Override
-    public synchronized void synchronizeMailboxProgress(AccountId accountId, FolderId folderId, int completed,
-            int total) {
-        Memory memory = getMemory(accountId, folderId);
-        memory.folderCompleted = completed;
-        memory.folderTotal = total;
+    @Synchronized
+    public override fun synchronizeMailboxProgress(
+        accountId: AccountId, folderId: FolderId?, completed: Int,
+        total: Int
+    ) {
+        val memory = getMemory(accountId, folderId)
+        memory.folderCompleted = completed
+        memory.folderTotal = total
     }
 
-    private Memory getMemory(AccountId accountId, FolderId folderId) {
-        Memory memory = memories.get(getMemoryKey(accountId, folderId));
+    private fun getMemory(accountId: AccountId, folderId: FolderId?): Memory {
+        var memory = memories.get(getMemoryKey(accountId, folderId))
         if (memory == null) {
-            memory = new Memory(accountId, folderId);
-            memories.put(getMemoryKey(memory.accountId, memory.folderId), memory);
+            memory = Memory(accountId, folderId)
+            memories.put(getMemoryKey(memory.accountId, memory.folderId), memory)
         }
-        return memory;
+        return memory
     }
 
-    private static String getMemoryKey(AccountId accountId, FolderId folderId) {
-        return accountId + ":" + folderId;
+    private enum class MemorizingState {
+        STARTED, FINISHED, FAILED
     }
 
-    private enum MemorizingState { STARTED, FINISHED, FAILED }
+    private class Memory(var accountId: AccountId, var folderId: FolderId?) {
+        var syncingState: MemorizingState? = null
+        var failureMessage: String? = null
 
-    private static class Memory {
-        AccountId accountId;
-        FolderId folderId;
-        MemorizingState syncingState = null;
-        String failureMessage = null;
+        var folderCompleted: Int = 0
+        var folderTotal: Int = 0
+    }
 
-        int folderCompleted = 0;
-        int folderTotal = 0;
-
-        Memory(AccountId accountId, FolderId folderId) {
-            this.accountId = accountId;
-            this.folderId = folderId;
+    companion object {
+        private fun getMemoryKey(accountId: AccountId?, folderId: FolderId?): String {
+            return accountId.toString() + ":" + folderId
         }
     }
 }

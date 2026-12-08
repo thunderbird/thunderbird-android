@@ -1,108 +1,95 @@
+package app.k9mail.legacy.message.controller
 
-package app.k9mail.legacy.message.controller;
+import android.content.Context
+import com.fsck.k9.mail.Message
+import com.fsck.k9.mail.Part
+import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 
-
-import java.util.List;
-
-import android.content.Context;
-import com.fsck.k9.mail.Message;
-import com.fsck.k9.mail.Part;
-import net.thunderbird.feature.account.AccountId;
-import net.thunderbird.feature.mail.folder.FolderId;
-
-
-public abstract class SimpleMessagingListener implements MessagingListener {
-    @Override
-    public void synchronizeMailboxStarted(AccountId accountId, FolderId folderId) {
+abstract class SimpleMessagingListener : MessagingListener {
+    override fun synchronizeMailboxStarted(accountId: AccountId?, folderId: FolderId?) {
     }
 
-    @Override
-    public void synchronizeMailboxHeadersStarted(AccountId accountId, String folderServerId) {
+    override fun synchronizeMailboxHeadersStarted(accountId: AccountId?, folderServerId: String?) {
     }
 
-    @Override
-    public void synchronizeMailboxHeadersProgress(AccountId accountId, String folderServerId, int completed, int total) {
+    override fun synchronizeMailboxHeadersProgress(
+        accountId: AccountId?,
+        folderServerId: String?,
+        completed: Int,
+        total: Int
+    ) {
     }
 
-    @Override
-    public void synchronizeMailboxHeadersFinished(AccountId accountId, String folderServerId, int totalMessagesInMailbox,
-            int numNewMessages) {
+    override fun synchronizeMailboxHeadersFinished(
+        accountId: AccountId?, folderServerId: String?, totalMessagesInMailbox: Int,
+        numNewMessages: Int
+    ) {
     }
 
-    @Override
-    public void synchronizeMailboxProgress(AccountId accountId, FolderId folderId, int completed, int total) {
+    override fun synchronizeMailboxProgress(accountId: AccountId?, folderId: FolderId?, completed: Int, total: Int) {
     }
 
-    @Override
-    public void synchronizeMailboxNewMessage(AccountId accountId, String folderServerId, Message message) {
+    override fun synchronizeMailboxNewMessage(accountId: AccountId?, folderServerId: String?, message: Message?) {
     }
 
-    @Override
-    public void synchronizeMailboxRemovedMessage(AccountId accountId, String folderServerId, String messageServerId) {
+    override fun synchronizeMailboxRemovedMessage(
+        accountId: AccountId?,
+        folderServerId: String?,
+        messageServerId: String?
+    ) {
     }
 
-    @Override
-    public void synchronizeMailboxFinished(AccountId accountId, FolderId folderId) {
+    override fun synchronizeMailboxFinished(accountId: AccountId?, folderId: FolderId?) {
     }
 
-    @Override
-    public void synchronizeMailboxFailed(AccountId accountId, FolderId folderId, String message) {
+    override fun synchronizeMailboxFailed(accountId: AccountId?, folderId: FolderId?, message: String?) {
     }
 
-    @Override
-    public void loadMessageRemoteFinished(AccountId accountId, FolderId folderId, String uid) {
+    override fun loadMessageRemoteFinished(accountId: AccountId?, folderId: FolderId?, uid: String?) {
     }
 
-    @Override
-    public void loadMessageRemoteFailed(AccountId accountId, FolderId folderId, String uid, Throwable t) {
+    override fun loadMessageRemoteFailed(accountId: AccountId?, folderId: FolderId?, uid: String?, t: Throwable?) {
     }
 
-    @Override
-    public void checkMailStarted(Context context, AccountId accountId) {
+    override fun checkMailStarted(context: Context?, accountId: AccountId?) {
     }
 
-    @Override
-    public void checkMailFinished(Context context, AccountId accountId) {
+    override fun checkMailFinished(context: Context?, accountId: AccountId?) {
     }
 
-    @Override
-    public void folderStatusChanged(AccountId accountId, FolderId folderId) {
+    override fun folderStatusChanged(accountId: AccountId?, folderId: FolderId?) {
     }
 
-    @Override
-    public void messageUidChanged(AccountId accountId, FolderId folderId, String oldUid, String newUid) {
+    override fun messageUidChanged(accountId: AccountId?, folderId: FolderId?, oldUid: String?, newUid: String?) {
     }
 
-    @Override
-    public void loadAttachmentFinished(AccountId accountId, Message message, Part part) {
+    override fun loadAttachmentFinished(accountId: AccountId?, message: Message?, part: Part?) {
     }
 
-    @Override
-    public void loadAttachmentFailed(AccountId accountId, Message message, Part part, String reason) {
+    override fun loadAttachmentFailed(accountId: AccountId?, message: Message?, part: Part?, reason: String?) {
     }
 
-    @Override
-    public void remoteSearchStarted(FolderId folderId) {
+    override fun remoteSearchStarted(folderId: FolderId?) {
     }
 
-    @Override
-    public void remoteSearchServerQueryComplete(FolderId folderId, int numResults, int maxResults) {
+    override fun remoteSearchServerQueryComplete(folderId: FolderId?, numResults: Int, maxResults: Int) {
     }
 
-    @Override
-    public void remoteSearchFinished(FolderId folderId, int numResults, int maxResults, List<String> extraResults) {
+    override fun remoteSearchFinished(
+        folderId: FolderId?,
+        numResults: Int,
+        maxResults: Int,
+        extraResults: MutableList<String?>?
+    ) {
     }
 
-    @Override
-    public void remoteSearchFailed(String folderServerId, String err) {
+    override fun remoteSearchFailed(folderServerId: String?, err: String?) {
     }
 
-    @Override
-    public void enableProgressIndicator(boolean enable) {
+    override fun enableProgressIndicator(enable: Boolean) {
     }
 
-    @Override
-    public void updateProgress(int progress) {
-
+    override fun updateProgress(progress: Int) {
     }
 }
