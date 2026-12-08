@@ -1,46 +1,45 @@
+package app.k9mail.legacy.message.controller
 
-package app.k9mail.legacy.message.controller;
+import android.content.Context
+import com.fsck.k9.mail.Message
+import com.fsck.k9.mail.Part
+import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 
+interface MessagingListener {
+    fun synchronizeMailboxStarted(accountId: AccountId?, folderId: FolderId?)
+    fun synchronizeMailboxHeadersStarted(accountId: AccountId?, folderServerId: String?)
+    fun synchronizeMailboxHeadersProgress(accountId: AccountId?, folderServerId: String?, completed: Int, total: Int)
+    fun synchronizeMailboxHeadersFinished(
+        accountId: AccountId?, folderServerId: String?, totalMessagesInMailbox: Int,
+        numNewMessages: Int
+    )
 
-import java.util.List;
-import android.content.Context;
-import com.fsck.k9.mail.Message;
-import com.fsck.k9.mail.Part;
-import net.thunderbird.feature.account.AccountId;
-import net.thunderbird.feature.mail.folder.FolderId;
+    fun synchronizeMailboxProgress(accountId: AccountId?, folderId: FolderId?, completed: Int, total: Int)
+    fun synchronizeMailboxNewMessage(accountId: AccountId?, folderServerId: String?, message: Message?)
+    fun synchronizeMailboxRemovedMessage(accountId: AccountId?, folderServerId: String?, messageServerId: String?)
+    fun synchronizeMailboxFinished(accountId: AccountId?, folderId: FolderId?)
+    fun synchronizeMailboxFailed(accountId: AccountId?, folderId: FolderId?, message: String?)
 
+    fun loadMessageRemoteFinished(accountId: AccountId?, folderId: FolderId?, uid: String?)
+    fun loadMessageRemoteFailed(accountId: AccountId?, folderId: FolderId?, uid: String?, t: Throwable?)
 
-public interface MessagingListener {
-    void synchronizeMailboxStarted(AccountId accountId, FolderId folderId);
-    void synchronizeMailboxHeadersStarted(AccountId accountId, String folderServerId);
-    void synchronizeMailboxHeadersProgress(AccountId accountId, String folderServerId, int completed, int total);
-    void synchronizeMailboxHeadersFinished(AccountId accountId, String folderServerId, int totalMessagesInMailbox,
-            int numNewMessages);
-    void synchronizeMailboxProgress(AccountId accountId, FolderId folderId, int completed, int total);
-    void synchronizeMailboxNewMessage(AccountId accountId, String folderServerId, Message message);
-    void synchronizeMailboxRemovedMessage(AccountId accountId, String folderServerId, String messageServerId);
-    void synchronizeMailboxFinished(AccountId accountId, FolderId folderId);
-    void synchronizeMailboxFailed(AccountId accountId, FolderId folderId, String message);
+    fun checkMailStarted(context: Context?, accountId: AccountId?)
+    fun checkMailFinished(context: Context?, accountId: AccountId?)
 
-    void loadMessageRemoteFinished(AccountId accountId, FolderId folderId, String uid);
-    void loadMessageRemoteFailed(AccountId accountId, FolderId folderId, String uid, Throwable t);
+    fun folderStatusChanged(accountId: AccountId?, folderId: FolderId?)
 
-    void checkMailStarted(Context context, AccountId accountId);
-    void checkMailFinished(Context context, AccountId accountId);
+    fun messageUidChanged(accountId: AccountId?, folderId: FolderId?, oldUid: String?, newUid: String?)
 
-    void folderStatusChanged(AccountId accountId, FolderId folderId);
+    fun loadAttachmentFinished(accountId: AccountId?, message: Message?, part: Part?)
+    fun loadAttachmentFailed(accountId: AccountId?, message: Message?, part: Part?, reason: String?)
 
-    void messageUidChanged(AccountId accountId, FolderId folderId, String oldUid, String newUid);
+    fun remoteSearchStarted(folderId: FolderId?)
+    fun remoteSearchServerQueryComplete(folderId: FolderId?, numResults: Int, maxResults: Int)
+    fun remoteSearchFinished(folderId: FolderId?, numResults: Int, maxResults: Int, extraResults: MutableList<String?>?)
+    fun remoteSearchFailed(folderServerId: String?, err: String?)
 
-    void loadAttachmentFinished(AccountId accountId, Message message, Part part);
-    void loadAttachmentFailed(AccountId accountId, Message message, Part part, String reason);
+    fun enableProgressIndicator(enable: Boolean)
 
-    void remoteSearchStarted(FolderId folderId);
-    void remoteSearchServerQueryComplete(FolderId folderId, int numResults, int maxResults);
-    void remoteSearchFinished(FolderId folderId, int numResults, int maxResults, List<String> extraResults);
-    void remoteSearchFailed(String folderServerId, String err);
-
-    void enableProgressIndicator(boolean enable);
-
-    void updateProgress(int progress);
+    fun updateProgress(progress: Int)
 }
