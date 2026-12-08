@@ -6,6 +6,7 @@ import androidx.loader.content.AsyncTaskLoader;
 
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.components.core.logging.Logger;
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import app.k9mail.legacy.message.controller.MessageReference;
 import com.fsck.k9.controller.MessagingController;
 import net.thunderbird.core.common.exception.MessagingException;
@@ -64,11 +65,13 @@ public class LocalMessageLoader extends AsyncTaskLoader<LocalMessage> {
     }
 
     private LocalMessage loadMessageMetadataFromDatabase() throws MessagingException {
-        return controller.loadMessageMetadata(accountId, messageReference.getFolderId(), messageReference.getUid());
+        return controller.loadMessageMetadata(accountId,
+            LegacyFolderIdFactory.INSTANCE.of(messageReference.getFolderId()), messageReference.getUid());
     }
 
     private LocalMessage loadMessageFromDatabase() throws MessagingException {
-        return controller.loadMessage(accountId, messageReference.getFolderId(), messageReference.getUid());
+        return controller.loadMessage(accountId,
+            LegacyFolderIdFactory.INSTANCE.of(messageReference.getFolderId()), messageReference.getUid());
     }
 
     public boolean isCreatedFor(MessageReference messageReference) {

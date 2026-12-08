@@ -16,6 +16,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.preference.interaction.InteractionSettingsPreferenceManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
 
@@ -82,7 +83,7 @@ class NotificationActionService : Service() {
         val messageReferences = MessageReferenceHelper.toMessageReferenceList(messageReferenceStrings, logger)
 
         for (messageReference in messageReferences) {
-            val folderId = messageReference.folderId
+            val folderId = LegacyFolderIdFactory.of(messageReference.folderId)
             val uid = messageReference.uid
             messagingController.setFlag(accountId, folderId, uid, Flag.SEEN, true)
         }
@@ -118,7 +119,7 @@ class NotificationActionService : Service() {
         }
 
         val account = accountManager.findById(accountId)
-        val spamFolderId = account?.spamFolderId
+        val spamFolderId = account?.spamFolderId?.let(LegacyFolderIdFactory::of)
 
         when {
             account == null -> {
@@ -130,7 +131,7 @@ class NotificationActionService : Service() {
             }
 
             !interactionSettings.isConfirmSpam && messagingController.isMoveCapable(accountId) -> {
-                val sourceFolderId = messageReference.folderId
+                val sourceFolderId = LegacyFolderIdFactory.of(messageReference.folderId)
                 messagingController.moveMessage(accountId, sourceFolderId, messageReference, spamFolderId)
             }
         }
@@ -143,7 +144,7 @@ class NotificationActionService : Service() {
         val messageReferences = MessageReferenceHelper.toMessageReferenceList(messageReferenceStrings, logger)
 
         for (messageReference in messageReferences) {
-            val folderId = messageReference.folderId
+            val folderId = LegacyFolderIdFactory.of(messageReference.folderId)
             val uid = messageReference.uid
             messagingController.setFlag(accountId, folderId, uid, Flag.FLAGGED, true)
         }

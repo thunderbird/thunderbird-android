@@ -82,6 +82,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
@@ -249,18 +250,18 @@ class MessagingController internal constructor(
         }
     }
 
-    private fun getFolderServerId(accountId: AccountId, folderId: Long): String {
+    private fun getFolderServerId(accountId: AccountId, folderId: FolderId): String {
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        return checkNotNull(messageStore.getFolderServerId(LegacyFolderIdFactory.of(folderId))) {
+        return checkNotNull(messageStore.getFolderServerId(folderId)) {
             "Folder not found (ID: $folderId)"
         }
     }
 
-    private fun getFolderId(accountId: AccountId, folderServerId: String): Long {
+    private fun getFolderId(accountId: AccountId, folderServerId: String): FolderId {
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val folderId = messageStore.getFolderId(folderServerId)
         checkNotNull(folderId) { "Folder not found (server ID: $folderServerId)" }
-        return LegacyFolderIdFactory.toLegacyId(folderId)
+        return folderId
     }
 
     override fun addListener(listener: MessagingListener) {
@@ -373,7 +374,7 @@ class MessagingController internal constructor(
     }
 
     fun searchRemoteMessages(
-        accountId: AccountId, folderId: Long, query: String?, requiredFlags: Set<Flag>?,
+        accountId: AccountId, folderId: FolderId, query: String?, requiredFlags: Set<Flag>?,
         forbiddenFlags: Set<Flag>?, listener: MessagingListener?,
     ): Future<*>? {
         logger.info(TAG) { "searchRemoteMessages (acct = $accountId, folderId = $folderId, query = $query)" }
@@ -392,18 +393,18 @@ class MessagingController internal constructor(
 
     @VisibleForTesting
     fun searchRemoteMessagesSynchronous(
-        accountId: AccountId, folderId: Long, query: String?, requiredFlags: Set<Flag>?,
+        accountId: AccountId, folderId: FolderId, query: String?, requiredFlags: Set<Flag>?,
         forbiddenFlags: Set<Flag>?, listener: MessagingListener?,
     ) {
         val account = accountManager.findById(accountId)
 
-        listener?.remoteSearchStarted(folderId)
+        listener?.remoteSearchStarted(folderId.toLegacyId())
 
         var extraResults: List<String> = ArrayList()
         try {
             val localStore = localStoreProvider.getInstance(accountId)
 
-            val localFolder = localStore.getFolder(folderId)
+            val localFolder = localStore.getFolder(folderId.toLegacyId())
             if (!localFolder.exists()) {
                 throw MessagingException("Folder not found")
             }
@@ -425,7 +426,7 @@ class MessagingController internal constructor(
             messageServerIds = localFolder.extractNewMessages(messageServerIds)
 
             listener?.remoteSearchServerQueryComplete(
-                folderId, messageServerIds.size,
+                folderId.toLegacyId(), messageServerIds.size,
                 account.remoteSearchNumResults,
             )
 
@@ -445,19 +446,19 @@ class MessagingController internal constructor(
                 logger.error(TAG, e) { "Remote search failed for account $accountId, folder $folderId" }
             }
         } finally {
-            listener?.remoteSearchFinished(folderId, 0, account!!.remoteSearchNumResults, extraResults)
+            listener?.remoteSearchFinished(folderId.toLegacyId(), 0, account!!.remoteSearchNumResults, extraResults)
         }
     }
 
     fun loadSearchResults(
-        accountId: AccountId, folderId: Long, messageServerIds: List<String>,
+        accountId: AccountId, folderId: FolderId, messageServerIds: List<String>,
         listener: MessagingListener?,
     ) {
         threadPool.execute {
             listener?.enableProgressIndicator(true)
             try {
                 val localStore = localStoreProvider.getInstance(accountId)
-                val localFolder = localStore.getFolder(folderId)
+                val localFolder = localStore.getFolder(folderId.toLegacyId())
                 if (!localFolder.exists()) {
                     throw MessagingException("Folder not found")
                 }
@@ -490,16 +491,16 @@ class MessagingController internal constructor(
         }
     }
 
-    fun loadMoreMessages(accountId: AccountId, folderId: Long) {
+    fun loadMoreMessages(accountId: AccountId, folderId: FolderId) {
         putBackground("loadMoreMessages", null) { loadMoreMessagesSynchronous(accountId, folderId) }
     }
 
-    fun loadMoreMessagesSynchronous(accountId: AccountId, folderId: Long) {
+    fun loadMoreMessagesSynchronous(accountId: AccountId, folderId: FolderId) {
         val account = accountManager.findById(accountId) ?: return
 
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val visibleLimit = messageStore.getFolder(
-            LegacyFolderIdFactory.of(folderId),
+            folderId,
             FolderDetailsAccessor::visibleLimit,
         )
         if (visibleLimit == null) {
@@ -509,7 +510,7 @@ class MessagingController internal constructor(
 
         if (visibleLimit > 0) {
             val newVisibleLimit = visibleLimit + account.displayCount
-            messageStore.setVisibleLimit(LegacyFolderIdFactory.of(folderId), newVisibleLimit)
+            messageStore.setVisibleLimit(folderId, newVisibleLimit)
         }
 
         synchronizeMailboxSynchronous(accountId, folderId, false, null, NotificationState())
@@ -519,7 +520,7 @@ class MessagingController internal constructor(
      * Start background synchronization of the specified folder.
      */
     fun synchronizeMailbox(
-        accountId: AccountId, folderId: Long, notify: Boolean,
+        accountId: AccountId, folderId: FolderId, notify: Boolean,
         listener: MessagingListener?,
     ) {
         putBackground(
@@ -548,7 +549,7 @@ class MessagingController internal constructor(
     }
 
     private fun synchronizeMailboxSynchronous(
-        accountId: AccountId, folderId: Long, notify: Boolean,
+        accountId: AccountId, folderId: FolderId, notify: Boolean,
         listener: MessagingListener?, notificationState: NotificationState,
     ) {
         refreshFolderListIfStale(accountId)
@@ -572,7 +573,7 @@ class MessagingController internal constructor(
     }
 
     private fun syncFolder(
-        accountId: AccountId, folderId: Long, notify: Boolean, listener: MessagingListener?,
+        accountId: AccountId, folderId: FolderId, notify: Boolean, listener: MessagingListener?,
         backend: Backend,
         notificationState: NotificationState,
     ) {
@@ -596,7 +597,7 @@ class MessagingController internal constructor(
         if (notify) {
             val messageStore = messageStoreManager.getMessageStore(accountId)
             val lastChecked = messageStore.getFolder(
-                LegacyFolderIdFactory.of(folderId),
+                folderId,
                 FolderDetailsAccessor::lastChecked,
             )
             suppressNotifications = lastChecked == null
@@ -616,18 +617,18 @@ class MessagingController internal constructor(
             syncDebugLogger.error("MessagingException", null) { rootMessage.orEmpty() }
             logger.error(TAG) { "Root cause failure in $accountId:$folderServerId was '$rootMessage'" }
             updateFolderStatus(accountId, folderId, rootMessage)
-            listener?.synchronizeMailboxFailed(accountId, folderId, rootMessage)
+            listener?.synchronizeMailboxFailed(accountId, folderId.toLegacyId(), rootMessage)
         }
     }
 
     /**
      * Returns `null` when the local folder couldn't be loaded or is a local-only folder, which can't be synced.
      */
-    private fun loadSyncableLocalFolder(accountId: AccountId, folderId: Long): LocalFolder? {
+    private fun loadSyncableLocalFolder(accountId: AccountId, folderId: FolderId): LocalFolder? {
         val localFolder: LocalFolder
         try {
             val localStore = localStoreProvider.getInstance(accountId)
-            localFolder = localStore.getFolder(folderId)
+            localFolder = localStore.getFolder(folderId.toLegacyId())
             localFolder.open()
         } catch (e: MessagingException) {
             syncDebugLogger.error("MessagingException", null) { e.message.orEmpty() }
@@ -652,9 +653,9 @@ class MessagingController internal constructor(
         )
     }
 
-    private fun updateFolderStatus(accountId: AccountId, folderId: Long, status: String?) {
+    private fun updateFolderStatus(accountId: AccountId, folderId: FolderId, status: String?) {
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        messageStore.setStatus(LegacyFolderIdFactory.of(folderId), status)
+        messageStore.setStatus(folderId, status)
     }
 
     fun handleAuthenticationFailure(accountId: AccountId, incoming: Boolean) {
@@ -886,22 +887,24 @@ class MessagingController internal constructor(
     }
 
     private fun queueMoveOrCopy(
-        accountId: AccountId, srcFolderId: Long, destFolderId: Long,
+        accountId: AccountId, srcFolderId: FolderId, destFolderId: FolderId,
         operation: MoveOrCopyFlavor,
         uidMap: Map<String?, String?>?,
     ) {
+        val source = srcFolderId.toLegacyId()
+        val destination = destFolderId.toLegacyId()
         val command: PendingCommand = when (operation) {
-            MoveOrCopyFlavor.MOVE -> PendingMoveOrCopy.create(srcFolderId, destFolderId, false, uidMap)
-            MoveOrCopyFlavor.COPY -> PendingMoveOrCopy.create(srcFolderId, destFolderId, true, uidMap)
-            MoveOrCopyFlavor.MOVE_AND_MARK_AS_READ -> PendingMoveAndMarkAsRead.create(srcFolderId, destFolderId, uidMap)
+            MoveOrCopyFlavor.MOVE -> PendingMoveOrCopy.create(source, destination, false, uidMap)
+            MoveOrCopyFlavor.COPY -> PendingMoveOrCopy.create(source, destination, true, uidMap)
+            MoveOrCopyFlavor.MOVE_AND_MARK_AS_READ -> PendingMoveAndMarkAsRead.create(source, destination, uidMap)
         }
         queuePendingCommand(accountId, command)
     }
 
     @Throws(MessagingException::class)
     fun processPendingMoveOrCopy(command: PendingMoveOrCopy, accountId: AccountId) {
-        val srcFolder = command.srcFolderId
-        val destFolder = command.destFolderId
+        val srcFolder = LegacyFolderIdFactory.of(command.srcFolderId)
+        val destFolder = LegacyFolderIdFactory.of(command.destFolderId)
         val operation = if (command.isCopy) MoveOrCopyFlavor.COPY else MoveOrCopyFlavor.MOVE
 
         val newUidMap = command.newUidMap
@@ -912,8 +915,8 @@ class MessagingController internal constructor(
 
     @Throws(MessagingException::class)
     fun processPendingMoveAndRead(command: PendingMoveAndMarkAsRead, accountId: AccountId) {
-        val srcFolder = command.srcFolderId
-        val destFolder = command.destFolderId
+        val srcFolder = LegacyFolderIdFactory.of(command.srcFolderId)
+        val destFolder = LegacyFolderIdFactory.of(command.destFolderId)
         val newUidMap = command.newUidMap
         val uids = ArrayList(newUidMap.keys)
 
@@ -926,18 +929,18 @@ class MessagingController internal constructor(
     @VisibleForTesting
     @Throws(MessagingException::class)
     internal fun processPendingMoveOrCopy(
-        accountId: AccountId, srcFolderId: Long, destFolderId: Long, uids: List<String>,
+        accountId: AccountId, srcFolderId: FolderId, destFolderId: FolderId, uids: List<String>,
         operation: MoveOrCopyFlavor, newUidMap: Map<String, String>,
     ) {
         requireNotNull(newUidMap)
 
         val localStore = localStoreProvider.getInstance(accountId)
 
-        val localSourceFolder = localStore.getFolder(srcFolderId)
+        val localSourceFolder = localStore.getFolder(srcFolderId.toLegacyId())
         localSourceFolder.open()
         val srcFolderServerId = localSourceFolder.serverId
 
-        val localDestFolder = localStore.getFolder(destFolderId)
+        val localDestFolder = localStore.getFolder(destFolderId.toLegacyId())
         localDestFolder.open()
         val destFolderServerId = localDestFolder.serverId
 
@@ -976,7 +979,7 @@ class MessagingController internal constructor(
                 localMessage.uid = newUid
                 localDestFolder.changeUid(localMessage)
                 for (l in listeners) {
-                    l.messageUidChanged(accountId, destFolderId, localUid, newUid)
+                    l.messageUidChanged(accountId, destFolderId.toLegacyId(), localUid, newUid)
                 }
             } else {
                 // New server ID wasn't provided. Remove local message.
@@ -1007,12 +1010,12 @@ class MessagingController internal constructor(
 
     private fun queueSetFlag(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
         newState: Boolean,
         flag: Flag,
         uids: List<String>?,
     ) {
-        val command = PendingSetFlag.create(folderId, newState, flag, uids)
+        val command = PendingSetFlag.create(folderId.toLegacyId(), newState, flag, uids)
         queuePendingCommand(accountId, command)
     }
 
@@ -1022,18 +1025,18 @@ class MessagingController internal constructor(
     @Throws(MessagingException::class)
     fun processPendingSetFlag(command: PendingSetFlag, accountId: AccountId) {
         val backend = getBackend(accountId)
-        val folderServerId = getFolderServerId(accountId, command.folderId)
+        val folderServerId = getFolderServerId(accountId, LegacyFolderIdFactory.of(command.folderId))
         backend.setFlag(folderServerId, command.uids, command.flag, command.newState)
     }
 
-    private fun queueDelete(accountId: AccountId, folderId: Long, uids: List<String>?) {
-        val command = PendingDelete.create(folderId, uids)
+    private fun queueDelete(accountId: AccountId, folderId: FolderId, uids: List<String>?) {
+        val command = PendingDelete.create(folderId.toLegacyId(), uids)
         queuePendingCommand(accountId, command)
     }
 
     @Throws(MessagingException::class)
     fun processPendingDelete(command: PendingDelete, accountId: AccountId) {
-        val folderId = command.folderId
+        val folderId = LegacyFolderIdFactory.of(command.folderId)
         val uids = command.uids
 
         val backend = getBackend(accountId)
@@ -1041,20 +1044,20 @@ class MessagingController internal constructor(
         backend.deleteMessages(folderServerId, uids)
 
         val localStore = localStoreProvider.getInstance(accountId)
-        val localFolder = localStore.getFolder(folderId)
+        val localFolder = localStore.getFolder(command.folderId)
         localFolder.open()
         destroyPlaceholderMessages(localFolder, uids)
     }
 
-    private fun queueExpunge(accountId: AccountId, folderId: Long) {
-        val command = PendingExpunge.create(folderId)
+    private fun queueExpunge(accountId: AccountId, folderId: FolderId) {
+        val command = PendingExpunge.create(folderId.toLegacyId())
         queuePendingCommand(accountId, command)
     }
 
     @Throws(MessagingException::class)
     fun processPendingExpunge(command: PendingExpunge, accountId: AccountId) {
         val backend = getBackend(accountId)
-        val folderServerId = getFolderServerId(accountId, command.folderId)
+        val folderServerId = getFolderServerId(accountId, LegacyFolderIdFactory.of(command.folderId))
         backend.expunge(folderServerId)
     }
 
@@ -1087,8 +1090,8 @@ class MessagingController internal constructor(
         }
     }
 
-    fun markAllMessagesRead(accountId: AccountId, folderId: Long) {
-        val command = PendingMarkAllAsRead.create(folderId)
+    fun markAllMessagesRead(accountId: AccountId, folderId: FolderId) {
+        val command = PendingMarkAllAsRead.create(folderId.toLegacyId())
         queuePendingCommand(accountId, command)
         processPendingCommands(accountId)
     }
@@ -1159,7 +1162,7 @@ class MessagingController internal constructor(
             }
 
             if (flag == Flag.SEEN && newState) {
-                cancelNotificationsForMessages(accountId, folderId, uids)
+                cancelNotificationsForMessages(accountId, LegacyFolderIdFactory.of(folderId), uids)
             }
 
             if (accountSupportsFlags) {
@@ -1168,7 +1171,7 @@ class MessagingController internal constructor(
                     localFolder.open()
                     if (!localFolder.isLocalOnly) {
                         // Send flag change to server
-                        queueSetFlag(accountId, folderId, newState, flag, uids)
+                        queueSetFlag(accountId, LegacyFolderIdFactory.of(folderId), newState, flag, uids)
                         processPendingCommands(accountId)
                     }
                 } catch (e: MessagingException) {
@@ -1178,9 +1181,9 @@ class MessagingController internal constructor(
         }
     }
 
-    private fun cancelNotificationsForMessages(accountId: AccountId, folderId: Long, uids: List<String>) {
+    private fun cancelNotificationsForMessages(accountId: AccountId, folderId: FolderId, uids: List<String>) {
         for (uid in uids) {
-            val messageReference = MessageReference(accountId, folderId, uid)
+            val messageReference = MessageReference(accountId, folderId.toLegacyId(), uid)
             notificationController.removeNewMailNotification(accountId, messageReference)
         }
     }
@@ -1191,21 +1194,21 @@ class MessagingController internal constructor(
      * The [Message] objects passed in are updated to reflect the new flag state.
      */
     fun setFlag(
-        accountId: AccountId, folderId: Long, messages: List<LocalMessage>, flag: Flag,
+        accountId: AccountId, folderId: FolderId, messages: List<LocalMessage>, flag: Flag,
         newState: Boolean,
     ) {
         // TODO: Put this into the background, but right now some callers depend on the message
         //       objects being modified right after this method returns.
         try {
             val localStore = localStoreProvider.getInstance(accountId)
-            val localFolder = localStore.getFolder(folderId)
+            val localFolder = localStore.getFolder(folderId.toLegacyId())
             localFolder.open()
 
             // Update the messages in the local store
             localFolder.setFlags(messages, setOf(flag), newState)
 
             for (l in listeners) {
-                l.folderStatusChanged(accountId, folderId)
+                l.folderStatusChanged(accountId, folderId.toLegacyId())
             }
 
             // Handle the remote side
@@ -1222,10 +1225,10 @@ class MessagingController internal constructor(
     /**
      * Set or remove a flag for a message referenced by message UID.
      */
-    fun setFlag(accountId: AccountId, folderId: Long, uid: String?, flag: Flag, newState: Boolean) {
+    fun setFlag(accountId: AccountId, folderId: FolderId, uid: String?, flag: Flag, newState: Boolean) {
         try {
             val localStore = localStoreProvider.getInstance(accountId)
-            val localFolder = localStore.getFolder(folderId)
+            val localFolder = localStore.getFolder(folderId.toLegacyId())
             localFolder.open()
 
             val message = localFolder.getMessage(uid)
@@ -1238,7 +1241,7 @@ class MessagingController internal constructor(
     }
 
     fun loadMessageRemotePartial(
-        accountId: AccountId, folderId: Long, uid: String,
+        accountId: AccountId, folderId: FolderId, uid: String,
         listener: MessagingListener?,
     ) {
         put(
@@ -1248,7 +1251,7 @@ class MessagingController internal constructor(
     }
 
     //TODO: Fix the callback mess. See GH-782
-    fun loadMessageRemote(accountId: AccountId, folderId: Long, uid: String, listener: MessagingListener?) {
+    fun loadMessageRemote(accountId: AccountId, folderId: FolderId, uid: String, listener: MessagingListener?) {
         put(
             "loadMessageRemote",
             listener,
@@ -1256,7 +1259,7 @@ class MessagingController internal constructor(
     }
 
     private fun loadMessageRemoteSynchronous(
-        accountId: AccountId, folderId: Long, messageServerId: String,
+        accountId: AccountId, folderId: FolderId, messageServerId: String,
         listener: MessagingListener?, loadPartialFromSearch: Boolean,
     ) {
         try {
@@ -1276,11 +1279,11 @@ class MessagingController internal constructor(
             }
 
             for (l in getListeners(listener)) {
-                l.loadMessageRemoteFinished(accountId, folderId, messageServerId)
+                l.loadMessageRemoteFinished(accountId, folderId.toLegacyId(), messageServerId)
             }
         } catch (e: Exception) {
             for (l in getListeners(listener)) {
-                l.loadMessageRemoteFailed(accountId, folderId, messageServerId, e)
+                l.loadMessageRemoteFailed(accountId, folderId.toLegacyId(), messageServerId, e)
             }
 
             notifyUserIfCertificateProblem(accountId, e, true)
@@ -1290,9 +1293,9 @@ class MessagingController internal constructor(
     }
 
     @Throws(MessagingException::class)
-    fun loadMessage(accountId: AccountId, folderId: Long, uid: String?): LocalMessage {
+    fun loadMessage(accountId: AccountId, folderId: FolderId, uid: String?): LocalMessage {
         val localStore = localStoreProvider.getInstance(accountId)
-        val localFolder = localStore.getFolder(folderId)
+        val localFolder = localStore.getFolder(folderId.toLegacyId())
         localFolder.open()
 
         val message = localFolder.getMessage(uid)
@@ -1309,9 +1312,9 @@ class MessagingController internal constructor(
     }
 
     @Throws(MessagingException::class)
-    fun loadMessageMetadata(accountId: AccountId, folderId: Long, uid: String?): LocalMessage {
+    fun loadMessageMetadata(accountId: AccountId, folderId: FolderId, uid: String?): LocalMessage {
         val localStore = localStoreProvider.getInstance(accountId)
-        val localFolder = localStore.getFolder(folderId)
+        val localFolder = localStore.getFolder(folderId.toLegacyId())
         localFolder.open()
 
         val message = localFolder.getMessage(uid)
@@ -1331,7 +1334,7 @@ class MessagingController internal constructor(
         threadPool.execute {
             notificationController.removeNewMailNotification(
                 accountId,
-                message.makeMessageReference()
+                message.makeMessageReference(),
             )
         }
 
@@ -1444,9 +1447,7 @@ class MessagingController internal constructor(
         listener: MessagingListener?,
     ) {
         try {
-            val outboxFolderId = outboxFolderManager
-                .getOutboxFolderIdSync(accountId)
-                .let(LegacyFolderIdFactory::toLegacyId)
+            val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
 
             message.setFlag(Flag.SEEN, true)
 
@@ -1454,7 +1455,7 @@ class MessagingController internal constructor(
             val messageData = saveMessageDataCreator.createSaveMessageData(
                 message, MessageDownloadState.FULL, plaintextSubject,
             )
-            val messageId = messageStore.saveLocalMessage(LegacyFolderIdFactory.of(outboxFolderId), messageData, null)
+            val messageId = messageStore.saveLocalMessage(outboxFolderId, messageData, null)
 
             val localStore = localStoreProvider.getInstance(accountId)
             val outboxStateRepository = localStore.outboxStateRepository
@@ -1510,12 +1511,10 @@ class MessagingController internal constructor(
     }
 
     private fun messagesPendingSend(accountId: AccountId): Boolean {
-        val outboxFolderId = outboxFolderManager
-            .getOutboxFolderIdSync(accountId)
-            .let(LegacyFolderIdFactory::toLegacyId)
+        val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
 
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        return messageStore.getMessageCount(LegacyFolderIdFactory.of(outboxFolderId)) > 0
+        return messageStore.getMessageCount(outboxFolderId) > 0
     }
 
     /**
@@ -1811,8 +1810,8 @@ class MessagingController internal constructor(
     }
 
     fun moveMessages(
-        srcAccountId: AccountId, srcFolderId: Long,
-        messageReferences: List<MessageReference>, destFolderId: Long,
+        srcAccountId: AccountId, srcFolderId: FolderId,
+        messageReferences: List<MessageReference>, destFolderId: FolderId,
     ) {
         actOnMessageGroup(
             srcAccountId, srcFolderId, messageReferences,
@@ -1831,8 +1830,8 @@ class MessagingController internal constructor(
     }
 
     fun moveMessagesInThread(
-        srcAccountId: AccountId, srcFolderId: Long,
-        messageReferences: List<MessageReference>, destFolderId: Long,
+        srcAccountId: AccountId, srcFolderId: FolderId,
+        messageReferences: List<MessageReference>, destFolderId: FolderId,
     ) {
         actOnMessageGroup(
             srcAccountId, srcFolderId, messageReferences,
@@ -1852,15 +1851,15 @@ class MessagingController internal constructor(
         }
     }
 
-    fun moveMessage(accountId: AccountId, srcFolderId: Long, message: MessageReference, destFolderId: Long) {
+    fun moveMessage(accountId: AccountId, srcFolderId: FolderId, message: MessageReference, destFolderId: FolderId) {
         moveMessages(accountId, srcFolderId, listOf(message), destFolderId)
     }
 
     fun copyMessages(
         srcAccountId: AccountId,
-        srcFolderId: Long,
+        srcFolderId: FolderId,
         messageReferences: List<MessageReference>,
-        destFolderId: Long,
+        destFolderId: FolderId,
     ) {
         actOnMessageGroup(
             srcAccountId, srcFolderId, messageReferences,
@@ -1879,9 +1878,9 @@ class MessagingController internal constructor(
 
     fun copyMessagesInThread(
         srcAccountId: AccountId,
-        srcFolderId: Long,
+        srcFolderId: FolderId,
         messageReferences: List<MessageReference>,
-        destFolderId: Long,
+        destFolderId: FolderId,
     ) {
         actOnMessageGroup(
             srcAccountId, srcFolderId, messageReferences,
@@ -1900,13 +1899,13 @@ class MessagingController internal constructor(
         }
     }
 
-    fun copyMessage(accountId: AccountId, srcFolderId: Long, message: MessageReference, destFolderId: Long) {
+    fun copyMessage(accountId: AccountId, srcFolderId: FolderId, message: MessageReference, destFolderId: FolderId) {
         copyMessages(accountId, srcFolderId, listOf(message), destFolderId)
     }
 
     internal fun moveOrCopyMessageSynchronous(
-        accountId: AccountId, srcFolderId: Long, inMessages: List<LocalMessage>,
-        destFolderId: Long, operation: MoveOrCopyFlavor,
+        accountId: AccountId, srcFolderId: FolderId, inMessages: List<LocalMessage>,
+        destFolderId: FolderId, operation: MoveOrCopyFlavor,
     ) {
         try {
             val localStore = localStoreProvider.getInstance(accountId)
@@ -1917,10 +1916,10 @@ class MessagingController internal constructor(
                 return
             }
 
-            val localSrcFolder = localStore.getFolder(srcFolderId)
+            val localSrcFolder = localStore.getFolder(srcFolderId.toLegacyId())
             localSrcFolder.open()
 
-            val localDestFolder = localStore.getFolder(destFolderId)
+            val localDestFolder = localStore.getFolder(destFolderId.toLegacyId())
             localDestFolder.open()
 
             var unreadCountAffected = false
@@ -1956,7 +1955,7 @@ class MessagingController internal constructor(
 
     @Throws(MessagingException::class)
     private fun moveOrCopyLocalMessages(
-        accountId: AccountId, srcFolderId: Long, destFolderId: Long, messages: List<LocalMessage>,
+        accountId: AccountId, srcFolderId: FolderId, destFolderId: FolderId, messages: List<LocalMessage>,
         operation: MoveOrCopyFlavor, unreadCountAffected: Boolean,
     ) {
         logger.info(TAG) {
@@ -1976,17 +1975,17 @@ class MessagingController internal constructor(
 
         val resultIdMapping: Map<Long, Long>?
         if (operation == MoveOrCopyFlavor.COPY) {
-            resultIdMapping = messageStore.copyMessages(messageIds, LegacyFolderIdFactory.of(destFolderId))
+            resultIdMapping = messageStore.copyMessages(messageIds, destFolderId)
 
             if (unreadCountAffected) {
                 // If this copy operation changes the unread count in the destination
                 // folder, notify the listeners.
                 for (l in listeners) {
-                    l.folderStatusChanged(accountId, destFolderId)
+                    l.folderStatusChanged(accountId, destFolderId.toLegacyId())
                 }
             }
         } else {
-            resultIdMapping = messageStore.moveMessages(messageIds, LegacyFolderIdFactory.of(destFolderId))
+            resultIdMapping = messageStore.moveMessages(messageIds, destFolderId)
 
             unsuppressMessages(accountId, messages)
 
@@ -1994,8 +1993,8 @@ class MessagingController internal constructor(
                 // If this move operation changes the unread count, notify the listeners
                 // that the unread count changed in both the source and destination folder.
                 for (l in listeners) {
-                    l.folderStatusChanged(accountId, srcFolderId)
-                    l.folderStatusChanged(accountId, destFolderId)
+                    l.folderStatusChanged(accountId, srcFolderId.toLegacyId())
+                    l.folderStatusChanged(accountId, destFolderId.toLegacyId())
                 }
             }
         }
@@ -2013,12 +2012,12 @@ class MessagingController internal constructor(
         queueMoveOrCopy(accountId, srcFolderId, destFolderId, operation, uidMap)
     }
 
-    fun moveToDraftsFolder(accountId: AccountId, folderId: Long, messages: List<MessageReference>) {
+    fun moveToDraftsFolder(accountId: AccountId, folderId: FolderId, messages: List<MessageReference>) {
         putBackground("moveToDrafts", null) { moveToDraftsFolderInBackground(accountId, folderId, messages) }
     }
 
     private fun moveToDraftsFolderInBackground(
-        accountId: AccountId, folderId: Long,
+        accountId: AccountId, folderId: FolderId,
         messages: List<MessageReference>,
     ) {
         for ((_, _, uid) in messages) {
@@ -2032,7 +2031,7 @@ class MessagingController internal constructor(
                 }
 
                 for (listener in listeners) {
-                    listener.folderStatusChanged(accountId, folderId)
+                    listener.folderStatusChanged(accountId, folderId.toLegacyId())
                 }
             } catch (e: MessagingException) {
                 logger.error(TAG, e) { "Error loading message. Draft was not saved." }
@@ -2052,7 +2051,7 @@ class MessagingController internal constructor(
         archiveOperations.archiveMessage(message)
     }
 
-    fun expunge(accountId: AccountId, folderId: Long) {
+    fun expunge(accountId: AccountId, folderId: FolderId) {
         putBackground("expunge", null) {
             queueExpunge(accountId, folderId)
             processPendingCommands(accountId)
@@ -2095,7 +2094,7 @@ class MessagingController internal constructor(
             putBackground("deleteThreads", null) {
                 deleteThreadsSynchronous(
                     accountId,
-                    messageFolder.databaseId,
+                    LegacyFolderIdFactory.of(messageFolder.databaseId),
                     accountMessages,
                     false,
                 )
@@ -2104,7 +2103,7 @@ class MessagingController internal constructor(
     }
 
     private fun deleteThreadsSynchronous(
-        accountId: AccountId, folderId: Long, messages: List<LocalMessage>,
+        accountId: AccountId, folderId: FolderId, messages: List<LocalMessage>,
         skipTrashFolder: Boolean,
     ) {
         try {
@@ -2148,7 +2147,7 @@ class MessagingController internal constructor(
             putBackground("deleteMessages", null) {
                 deleteMessagesSynchronous(
                     accountId,
-                    messageFolder.databaseId,
+                    LegacyFolderIdFactory.of(messageFolder.databaseId),
                     accountMessages,
                     skipTrashFolder,
                 )
@@ -2157,7 +2156,7 @@ class MessagingController internal constructor(
     }
 
     private fun deleteMessagesSynchronous(
-        accountId: AccountId, folderId: Long, messages: List<LocalMessage>,
+        accountId: AccountId, folderId: FolderId, messages: List<LocalMessage>,
         skipTrashFolder: Boolean,
     ) {
         try {
@@ -2179,7 +2178,7 @@ class MessagingController internal constructor(
             val backend = getBackend(accountId)
 
             val localStore = localStoreProvider.getInstance(accountId)
-            val localFolder = localStore.getFolder(folderId)
+            val localFolder = localStore.getFolder(folderId.toLegacyId())
             localFolder.open()
 
             var uidMap: HashMap<String?, String?>? = null
@@ -2188,9 +2187,9 @@ class MessagingController internal constructor(
                 logger.warn(TAG) { "Account not found $accountId" }
                 return
             }
-            val trashFolderId = account.trashFolderId
+            val trashFolderId = account.trashFolderId?.let(LegacyFolderIdFactory::of)
             val doNotMoveToTrashFolder = skipTrashFolder ||
-                localDeleteOperationDecider.isDeleteImmediately(accountId, folderId)
+                localDeleteOperationDecider.isDeleteImmediately(accountId, folderId.toLegacyId())
 
             var localTrashFolder: LocalFolder? = null
             if (doNotMoveToTrashFolder) {
@@ -2204,15 +2203,15 @@ class MessagingController internal constructor(
                 }
             } else {
                 logger.debug(TAG) { "Deleting messages in normal folder, moving" }
-                localTrashFolder = localStore.getFolder(trashFolderId!!)
+                localTrashFolder = localStore.getFolder(trashFolderId!!.toLegacyId())
 
                 uidMap = moveMessagesToTrash(accountId, account, messages, trashFolderId)
             }
 
             for (l in listeners) {
-                l.folderStatusChanged(accountId, folderId)
+                l.folderStatusChanged(accountId, folderId.toLegacyId())
                 if (localTrashFolder != null) {
-                    l.folderStatusChanged(accountId, trashFolderId!!)
+                    l.folderStatusChanged(accountId, trashFolderId!!.toLegacyId())
                 }
             }
 
@@ -2231,7 +2230,7 @@ class MessagingController internal constructor(
 
     @Throws(MessagingException::class)
     private fun moveMessagesToTrash(
-        accountId: AccountId, account: LegacyAccount, messages: List<LocalMessage>, trashFolderId: Long,
+        accountId: AccountId, account: LegacyAccount, messages: List<LocalMessage>, trashFolderId: FolderId,
     ): HashMap<String?, String?> {
         val messageStore = messageStoreManager.getMessageStore(accountId)
 
@@ -2244,7 +2243,7 @@ class MessagingController internal constructor(
         }
 
         val moveMessageIdMapping: Map<Long, Long> =
-            messageStore.moveMessages(messageIds, LegacyFolderIdFactory.of(trashFolderId))
+            messageStore.moveMessages(messageIds, trashFolderId)
 
         val destinationMapping: Map<Long, String> =
             messageStore.getMessageServerIds(moveMessageIdMapping.values)
@@ -2266,19 +2265,18 @@ class MessagingController internal constructor(
     @Throws(MessagingException::class)
     private fun queueRemoteDelete(
         accountId: AccountId, account: LegacyAccount, backend: Backend, localFolder: LocalFolder,
-        trashFolderId: Long?, syncedMessageUids: List<String>, uidMap: HashMap<String?, String?>?,
+        trashFolderId: FolderId?, syncedMessageUids: List<String>, uidMap: HashMap<String?, String?>?,
         doNotMoveToTrashFolder: Boolean,
     ) {
-        val folderId = localFolder.databaseId
+        val folderId = LegacyFolderIdFactory.of(localFolder.databaseId)
         val outboxFolderId = outboxFolderManager
             .getOutboxFolderIdSync(accountId)
-            .let(LegacyFolderIdFactory::toLegacyId)
 
         if (folderId == outboxFolderId && supportsUpload(accountId)) {
             for (destinationUid in uidMap!!.values) {
                 // If the message was in the Outbox, then it has been copied to local Trash, and has
                 // to be copied to remote trash
-                val command = PendingAppend.create(trashFolderId!!, destinationUid)
+                val command = PendingAppend.create(trashFolderId!!.toLegacyId(), destinationUid)
                 queuePendingCommand(accountId, command)
             }
             processPendingCommands(accountId)
@@ -2301,7 +2299,7 @@ class MessagingController internal constructor(
                 }
                 processPendingCommands(accountId)
             } else if (account.deletePolicy == DeletePolicy.MARK_AS_READ) {
-                queueSetFlag(accountId, localFolder.databaseId, true, Flag.SEEN, syncedMessageUids)
+                queueSetFlag(accountId, folderId, true, Flag.SEEN, syncedMessageUids)
                 processPendingCommands(accountId)
             } else {
                 logger.debug(TAG) { "Delete policy ${account.deletePolicy} prevents delete from server" }
@@ -2422,14 +2420,14 @@ class MessagingController internal constructor(
         }
     }
 
-    fun clearFolder(accountId: AccountId, folderId: Long) {
+    fun clearFolder(accountId: AccountId, folderId: FolderId) {
         putBackground("clearFolder", null) { clearFolderSynchronous(accountId, folderId) }
     }
 
     @VisibleForTesting
-    fun clearFolderSynchronous(accountId: AccountId, folderId: Long) {
+    fun clearFolderSynchronous(accountId: AccountId, folderId: FolderId) {
         try {
-            val localFolder = localStoreProvider.getInstance(accountId).getFolder(folderId)
+            val localFolder = localStoreProvider.getInstance(accountId).getFolder(folderId.toLegacyId())
             localFolder.open()
             localFolder.clearAllMessages()
         } catch (e: Exception) {
@@ -2628,7 +2626,13 @@ class MessagingController internal constructor(
         try {
             showFetchingMailNotificationIfNecessary(accountId, folder)
             try {
-                synchronizeMailboxSynchronous(accountId, folder.databaseId, notify, listener, notificationState)
+                synchronizeMailboxSynchronous(
+                    accountId = accountId,
+                    folderId = LegacyFolderIdFactory.of(folder.databaseId),
+                    notify = notify,
+                    listener = listener,
+                    notificationState = notificationState,
+                )
             } finally {
                 showEmptyFetchingMailNotificationIfNecessary(accountId)
             }
@@ -2811,7 +2815,7 @@ class MessagingController internal constructor(
 
         for ((accountId, folderMap) in accountMap)
             for ((folderId, messageList) in folderMap) {
-                actOnMessageGroup(accountId, folderId, messageList, actor)
+                actOnMessageGroup(accountId, LegacyFolderIdFactory.of(folderId), messageList, actor)
             }
     }
 
@@ -2824,10 +2828,10 @@ class MessagingController internal constructor(
     }
 
     private fun actOnMessageGroup(
-        accountId: AccountId, folderId: Long, messageReferences: List<MessageReference>, actor: MessageActor,
+        accountId: AccountId, folderId: FolderId, messageReferences: List<MessageReference>, actor: MessageActor,
     ) {
         try {
-            val messageFolder = localStoreProvider.getInstance(accountId).getFolder(folderId)
+            val messageFolder = localStoreProvider.getInstance(accountId).getFolder(folderId.toLegacyId())
             val localMessages = messageFolder.getMessagesByReference(messageReferences)
             actor.act(accountId, messageFolder, localMessages)
         } catch (e: MessagingException) {
@@ -2852,7 +2856,7 @@ class MessagingController internal constructor(
         override fun syncStarted(folderServerId: String) {
             val folderId = getFolderId(accountId, folderServerId)
             for (messagingListener in getListeners(listener)) {
-                messagingListener.synchronizeMailboxStarted(accountId, folderId)
+                messagingListener.synchronizeMailboxStarted(accountId, folderId.toLegacyId())
             }
         }
 
@@ -2888,7 +2892,7 @@ class MessagingController internal constructor(
         override fun syncProgress(folderServerId: String, completed: Int, total: Int) {
             val folderId = getFolderId(accountId, folderServerId)
             for (messagingListener in getListeners(listener)) {
-                messagingListener.synchronizeMailboxProgress(accountId, folderId, completed, total)
+                messagingListener.synchronizeMailboxProgress(accountId, folderId.toLegacyId(), completed, total)
             }
         }
 
@@ -2922,7 +2926,7 @@ class MessagingController internal constructor(
             }
 
             val folderId = getFolderId(accountId, folderServerId)
-            val messageReference = MessageReference(accountId, folderId, messageServerId)
+            val messageReference = MessageReference(accountId, folderId.toLegacyId(), messageServerId)
             notificationController.removeNewMailNotification(accountId, messageReference)
         }
 
@@ -2948,7 +2952,7 @@ class MessagingController internal constructor(
         override fun syncFinished(folderServerId: String) {
             val folderId = getFolderId(accountId, folderServerId)
             for (messagingListener in getListeners(listener)) {
-                messagingListener.synchronizeMailboxFinished(accountId, folderId)
+                messagingListener.synchronizeMailboxFinished(accountId, folderId.toLegacyId())
             }
         }
 
@@ -2963,14 +2967,14 @@ class MessagingController internal constructor(
 
             val folderId = getFolderId(accountId, folderServerId)
             for (messagingListener in getListeners(listener)) {
-                messagingListener.synchronizeMailboxFailed(accountId, folderId, message)
+                messagingListener.synchronizeMailboxFailed(accountId, folderId.toLegacyId(), message)
             }
         }
 
         override fun folderStatusChanged(folderServerId: String) {
             val folderId = getFolderId(accountId, folderServerId)
             for (messagingListener in getListeners(listener)) {
-                messagingListener.folderStatusChanged(accountId, folderId)
+                messagingListener.folderStatusChanged(accountId, folderId.toLegacyId())
             }
         }
 

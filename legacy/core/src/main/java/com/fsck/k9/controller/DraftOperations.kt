@@ -16,6 +16,7 @@ import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import org.jetbrains.annotations.NotNull
 import org.koin.core.component.KoinComponent
@@ -41,7 +42,8 @@ internal class DraftOperations(
     ): Long? {
         val account = accountManager.findById(accountId) ?: return null
         return try {
-            val draftsFolderId = account.draftsFolderId ?: error("No Drafts folder configured")
+            val draftsFolderId = account.draftsFolderId?.let(LegacyFolderIdFactory::of)
+                ?: error("No Drafts folder configured")
 
             val messageId = if (messagingController.supportsUpload(accountId)) {
                 saveAndUploadDraft(accountId, message, draftsFolderId, existingDraftId, plaintextSubject)
@@ -59,20 +61,20 @@ internal class DraftOperations(
     private fun saveAndUploadDraft(
         accountId: AccountId,
         message: Message,
-        folderId: Long,
+        folderId: FolderId,
         existingDraftId: Long?,
         subject: String?,
     ): Long {
         val messageStore = messageStoreManager.getMessageStore(accountId)
 
         val messageId = messageStore.saveLocalMessage(
-            folderId = LegacyFolderIdFactory.of(folderId),
+            folderId = folderId,
             messageData = message.toSaveMessageData(subject),
         )
 
         val previousDraftMessage = existingDraftId?.let {
             val localStore = messagingController.getLocalStoreOrThrow(accountId)
-            val localFolder = localStore.getFolder(folderId)
+            val localFolder = localStore.getFolder(folderId.toLegacyId())
             localFolder.open()
 
             localFolder.getMessage(existingDraftId)
@@ -82,12 +84,12 @@ internal class DraftOperations(
             previousDraftMessage.delete()
 
             val deleteMessageId = previousDraftMessage.databaseId
-            val command = PendingReplace.create(folderId, messageId, deleteMessageId)
+            val command = PendingReplace.create(folderId.toLegacyId(), messageId, deleteMessageId)
             messagingController.queuePendingCommand(accountId, command)
         } else {
             val fakeMessageServerId = messageStore.getMessageServerId(messageId)
             if (fakeMessageServerId != null) {
-                val command = PendingAppend.create(folderId, fakeMessageServerId)
+                val command = PendingAppend.create(folderId.toLegacyId(), fakeMessageServerId)
                 messagingController.queuePendingCommand(accountId, command)
             }
         }
@@ -100,14 +102,14 @@ internal class DraftOperations(
     private fun saveDraftLocally(
         accountId: AccountId,
         message: Message,
-        folderId: Long,
+        folderId: FolderId,
         existingDraftId: Long?,
         plaintextSubject: String?,
     ): Long {
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val messageData = message.toSaveMessageData(plaintextSubject)
 
-        return messageStore.saveLocalMessage(LegacyFolderIdFactory.of(folderId), messageData, existingDraftId)
+        return messageStore.saveLocalMessage(folderId, messageData, existingDraftId)
     }
 
     fun processPendingReplace(command: PendingReplace, accountId: AccountId) {
