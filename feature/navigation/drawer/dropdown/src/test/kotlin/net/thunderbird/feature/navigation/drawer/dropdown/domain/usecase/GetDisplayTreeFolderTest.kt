@@ -15,6 +15,7 @@ import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayTreeFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayFolder
+import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.PlaceholderDisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.UnifiedDisplayFolder
 
 class GetDisplayTreeFolderTest {
@@ -158,11 +159,7 @@ class GetDisplayTreeFolderTest {
             starredMessageCount = 3,
         )
         val folders = listOf(flatFolder, noNameFolder, weirdFolder, nestedWeird)
-        var nextPlaceholderId = 0L
-        val testSubject = GetDisplayTreeFolder(
-            logger = TestLogger(),
-            createFolderId = { LegacyFolderIdFactory.of(++nextPlaceholderId) },
-        )
+        val testSubject = GetDisplayTreeFolder(logger = TestLogger())
 
         // act
         val result = testSubject(folders, maxDepth = 2)
@@ -218,20 +215,7 @@ class GetDisplayTreeFolderTest {
                     totalStarredCount = 4,
                     children = persistentListOf(
                         DisplayTreeFolder(
-                            displayFolder = MailDisplayFolder(
-                                accountId = ACCOUNT_ID,
-                                folder = Folder(
-                                    id = LegacyFolderIdFactory.of(1),
-                                    name = "(Unnamed)/(Unnamed)",
-                                    type = FolderType.REGULAR,
-                                    isLocalOnly = false,
-                                ),
-                                isInTopGroup = true,
-                                unreadMessageCount = 0,
-                                starredMessageCount = 0,
-                                pathDelimiter = "/",
-                                isPlaceholder = true,
-                            ),
+                            displayFolder = createPlaceholderFolder(path = "(Unnamed)/(Unnamed)"),
                             displayName = "(Unnamed)",
                             totalUnreadCount = 1,
                             totalStarredCount = 2,
@@ -260,39 +244,13 @@ class GetDisplayTreeFolderTest {
                     ),
                 ),
                 DisplayTreeFolder(
-                    displayFolder = MailDisplayFolder(
-                        accountId = ACCOUNT_ID,
-                        folder = Folder(
-                            id = LegacyFolderIdFactory.of(2),
-                            name = "valid1",
-                            type = FolderType.REGULAR,
-                            isLocalOnly = false,
-                        ),
-                        isInTopGroup = true,
-                        unreadMessageCount = 0,
-                        starredMessageCount = 0,
-                        pathDelimiter = "/",
-                        isPlaceholder = true,
-                    ),
+                    displayFolder = createPlaceholderFolder(path = "valid1"),
                     displayName = "valid1",
                     totalUnreadCount = 6,
                     totalStarredCount = 3,
                     children = persistentListOf(
                         DisplayTreeFolder(
-                            displayFolder = MailDisplayFolder(
-                                accountId = ACCOUNT_ID,
-                                folder = Folder(
-                                    id = LegacyFolderIdFactory.of(3),
-                                    name = "valid1/(Unnamed)",
-                                    type = FolderType.REGULAR,
-                                    isLocalOnly = false,
-                                ),
-                                isInTopGroup = true,
-                                unreadMessageCount = 0,
-                                starredMessageCount = 0,
-                                pathDelimiter = "/",
-                                isPlaceholder = true,
-                            ),
+                            displayFolder = createPlaceholderFolder(path = "valid1/(Unnamed)"),
                             displayName = "(Unnamed)",
                             totalUnreadCount = 6,
                             totalStarredCount = 3,
@@ -342,11 +300,7 @@ class GetDisplayTreeFolderTest {
             starredMessageCount = 1,
         )
         val folders = listOf(folder1, folder2)
-        var nextPlaceholderId = 0L
-        val testSubject = GetDisplayTreeFolder(
-            logger = TestLogger(),
-            createFolderId = { LegacyFolderIdFactory.of(++nextPlaceholderId) },
-        )
+        val testSubject = GetDisplayTreeFolder(logger = TestLogger())
 
         // act
         val result = testSubject(folders, maxDepth = 3)
@@ -357,14 +311,7 @@ class GetDisplayTreeFolderTest {
             totalStarredCount = 3,
             children = persistentListOf(
                 createDisplayTreeFolder(
-                    displayFolder = createDisplayAccountFolder(
-                        accountId = ACCOUNT_ID,
-                        folderId = 1L,
-                        folderName = "folderLevel1",
-                        unreadMessageCount = 0,
-                        starredMessageCount = 0,
-                        isPlaceholder = true,
-                    ),
+                    displayFolder = createPlaceholderFolder(path = "folderLevel1"),
                     displayName = "folderLevel1",
                     totalUnreadCount = 8,
                     totalStarredCount = 3,
@@ -406,11 +353,7 @@ class GetDisplayTreeFolderTest {
             starredMessageCount = 1,
         )
         val folders = listOf(deepFolder, deeperFolder)
-        var nextPlaceholderId = 0L
-        val testSubject = GetDisplayTreeFolder(
-            logger = TestLogger(),
-            createFolderId = { LegacyFolderIdFactory.of(++nextPlaceholderId) },
-        )
+        val testSubject = GetDisplayTreeFolder(logger = TestLogger())
 
         // act
         val result = testSubject(folders, maxDepth = 2)
@@ -421,27 +364,13 @@ class GetDisplayTreeFolderTest {
             totalStarredCount = 5,
             children = persistentListOf(
                 createDisplayTreeFolder(
-                    displayFolder = createDisplayAccountFolder(
-                        accountId = ACCOUNT_ID,
-                        folderId = 1L,
-                        folderName = "level1",
-                        unreadMessageCount = 0,
-                        starredMessageCount = 0,
-                        isPlaceholder = true,
-                    ),
+                    displayFolder = createPlaceholderFolder(path = "level1"),
                     displayName = "level1",
                     totalUnreadCount = 12,
                     totalStarredCount = 5,
                     children = persistentListOf(
                         createDisplayTreeFolder(
-                            displayFolder = createDisplayAccountFolder(
-                                accountId = ACCOUNT_ID,
-                                folderId = 2L,
-                                folderName = "level1/level2",
-                                unreadMessageCount = 0,
-                                starredMessageCount = 0,
-                                isPlaceholder = true,
-                            ),
+                            displayFolder = createPlaceholderFolder(path = "level1/level2"),
                             displayName = "level2",
                             totalUnreadCount = 12,
                             totalStarredCount = 5,
@@ -477,7 +406,6 @@ class GetDisplayTreeFolderTest {
             unreadMessageCount: Int,
             starredMessageCount: Int,
             accountId: AccountId = ACCOUNT_ID,
-            isPlaceholder: Boolean = false,
         ): MailDisplayFolder {
             return MailDisplayFolder(
                 accountId = accountId,
@@ -491,7 +419,14 @@ class GetDisplayTreeFolderTest {
                 unreadMessageCount = unreadMessageCount,
                 starredMessageCount = starredMessageCount,
                 pathDelimiter = "/",
-                isPlaceholder = isPlaceholder,
+            )
+        }
+
+        fun createPlaceholderFolder(path: String): PlaceholderDisplayFolder {
+            return PlaceholderDisplayFolder(
+                accountId = ACCOUNT_ID,
+                path = path,
+                pathDelimiter = "/",
             )
         }
 
