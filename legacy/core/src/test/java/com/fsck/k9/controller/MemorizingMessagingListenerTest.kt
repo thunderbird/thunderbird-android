@@ -1,12 +1,10 @@
 package com.fsck.k9.controller
 
 import app.k9mail.legacy.message.controller.SimpleMessagingListener
-import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEmpty
-import assertk.assertions.isInstanceOf
 import kotlin.test.Test
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
@@ -36,6 +34,22 @@ class MemorizingMessagingListenerTest {
 
         // Assert
         assertThat(other.events).isEmpty()
+    }
+
+    @Test
+    fun `refreshOther should replay a started sync after the finished ones`() {
+        // Arrange
+        testSubject.synchronizeMailboxStarted(ACCOUNT_ID, OTHER_FOLDER_ID)
+        testSubject.synchronizeMailboxFinished(ACCOUNT_ID, FOLDER_ID)
+
+        // Act
+        testSubject.refreshOther(other)
+
+        // Assert
+        assertThat(other.events).containsExactly(
+            Event.Finished(ACCOUNT_ID, FOLDER_ID),
+            Event.Started(ACCOUNT_ID, OTHER_FOLDER_ID),
+        )
     }
 
     @Test
@@ -136,42 +150,31 @@ class MemorizingMessagingListenerTest {
         assertThat(other.events).containsExactly(Event.Finished(OTHER_ACCOUNT_ID, FOLDER_ID))
     }
 
-    @Test
-    fun `removeAccount should fail when a sync failure without an account was observed`() {
-        // Arrange
-        testSubject.synchronizeMailboxFailed(null, FOLDER_ID, FAILURE_MESSAGE)
-
-        // Act & Assert
-        assertFailure {
-            testSubject.removeAccount(ACCOUNT_ID)
-        }.isInstanceOf<NullPointerException>()
-    }
-
     private sealed interface Event {
-        data class Started(val accountId: AccountId?, val folderId: FolderId?) : Event
-        data class Progress(val accountId: AccountId?, val folderId: FolderId?, val completed: Int, val total: Int) :
+        data class Started(val accountId: AccountId, val folderId: FolderId) : Event
+        data class Progress(val accountId: AccountId, val folderId: FolderId, val completed: Int, val total: Int) :
             Event
 
-        data class Finished(val accountId: AccountId?, val folderId: FolderId?) : Event
-        data class Failed(val accountId: AccountId?, val folderId: FolderId?, val message: String?) : Event
+        data class Finished(val accountId: AccountId, val folderId: FolderId) : Event
+        data class Failed(val accountId: AccountId, val folderId: FolderId, val message: String?) : Event
     }
 
     private class RecordingMessagingListener : SimpleMessagingListener() {
         val events = mutableListOf<Event>()
 
-        override fun synchronizeMailboxStarted(accountId: AccountId?, folderId: FolderId?) {
+        override fun synchronizeMailboxStarted(accountId: AccountId, folderId: FolderId) {
             events += Event.Started(accountId, folderId)
         }
 
-        override fun synchronizeMailboxProgress(accountId: AccountId?, folderId: FolderId?, completed: Int, total: Int) {
+        override fun synchronizeMailboxProgress(accountId: AccountId, folderId: FolderId, completed: Int, total: Int) {
             events += Event.Progress(accountId, folderId, completed, total)
         }
 
-        override fun synchronizeMailboxFinished(accountId: AccountId?, folderId: FolderId?) {
+        override fun synchronizeMailboxFinished(accountId: AccountId, folderId: FolderId) {
             events += Event.Finished(accountId, folderId)
         }
 
-        override fun synchronizeMailboxFailed(accountId: AccountId?, folderId: FolderId?, message: String?) {
+        override fun synchronizeMailboxFailed(accountId: AccountId, folderId: FolderId, message: String?) {
             events += Event.Failed(accountId, folderId, message)
         }
     }

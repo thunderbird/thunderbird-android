@@ -2531,7 +2531,7 @@ class LegacyMessageListFragment :
             }
         }
 
-        override fun synchronizeMailboxFailed(accountId: AccountId, folderId: FolderId, message: String) {
+        override fun synchronizeMailboxFailed(accountId: AccountId, folderId: FolderId, message: String?) {
             if (updateForMe(accountId, folderId)) {
                 handler.progress(false)
                 handler.folderLoading(LegacyFolderIdFactory.toLegacyId(folderId), false)
