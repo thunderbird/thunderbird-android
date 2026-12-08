@@ -92,6 +92,7 @@ import net.thunderbird.core.ui.contract.mvi.observe
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.core.ui.theme.api.Theme
 import net.thunderbird.core.ui.theme.manager.ThemeManager
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.export.MessageExporter
 import net.thunderbird.feature.mail.message.export.MessageFileNameSuggester
@@ -166,7 +167,7 @@ class MessageViewFragment :
      * Used to temporarily store the destination folder for refile operations if a confirmation
      * dialog is shown.
      */
-    private var destinationFolderId: Long? = null
+    private var destinationFolderId: FolderId? = null
     private lateinit var fragmentListener: MessageViewFragmentListener
 
     private lateinit var account: LegacyAccount
@@ -678,7 +679,7 @@ class MessageViewFragment :
         invalidateMenu()
     }
 
-    private fun onRefile(destinationFolderId: Long?) {
+    private fun onRefile(destinationFolderId: FolderId?) {
         if (destinationFolderId == null || !messagingController.isMoveCapable(account.id)) {
             return
         }
@@ -688,7 +689,8 @@ class MessageViewFragment :
             return
         }
 
-        if (destinationFolderId == account.spamFolderId && interactionSettings.isConfirmSpam) {
+        val spamFolderId = account.spamFolderId?.let(LegacyFolderIdFactory::of)
+        if (destinationFolderId == spamFolderId && interactionSettings.isConfirmSpam) {
             this.destinationFolderId = destinationFolderId
             showDialog(R.id.dialog_confirm_spam)
         } else {
@@ -696,7 +698,7 @@ class MessageViewFragment :
         }
     }
 
-    private fun refileMessage(destinationFolderId: Long) {
+    private fun refileMessage(destinationFolderId: FolderId) {
         fragmentListener.performNavigationAfterMessageRemoval()
 
         val sourceFolderId = messageReference.folderId
@@ -704,7 +706,7 @@ class MessageViewFragment :
             account.id,
             sourceFolderId,
             messageReference,
-            LegacyFolderIdFactory.of(destinationFolderId),
+            destinationFolderId,
         )
     }
 
@@ -767,7 +769,7 @@ class MessageViewFragment :
         chooseFolderForMoveLauncher.launch(
             input = ChooseFolderResultContract.Input(
                 accountId = account.id,
-                currentFolderId = LegacyFolderIdFactory.toLegacyId(messageReference.folderId),
+                currentFolderId = messageReference.folderId,
                 scrollToFolderId = lastSelectedFolderStore.get(account.id),
                 messageReference = messageReference,
             ),
@@ -786,7 +788,7 @@ class MessageViewFragment :
         chooseFolderForCopyLauncher.launch(
             input = ChooseFolderResultContract.Input(
                 accountId = account.id,
-                currentFolderId = LegacyFolderIdFactory.toLegacyId(messageReference.folderId),
+                currentFolderId = messageReference.folderId,
                 scrollToFolderId = lastSelectedFolderStore.get(account.id),
                 messageReference = messageReference,
             ),
@@ -815,7 +817,7 @@ class MessageViewFragment :
     }
 
     private fun onSpam() {
-        onRefile(account.spamFolderId)
+        onRefile(account.spamFolderId?.let(LegacyFolderIdFactory::of))
     }
 
     @Deprecated("Switch to Activity Result API")
@@ -912,7 +914,7 @@ class MessageViewFragment :
         copyMessage(messageReference, destinationFolderId)
     }
 
-    private fun setLastSelectedFolderId(folderId: Long) {
+    private fun setLastSelectedFolderId(folderId: FolderId) {
         lastSelectedFolderStore.set(account.id, folderId)
     }
 
@@ -986,21 +988,21 @@ class MessageViewFragment :
         invalidateMenu()
     }
 
-    private fun moveMessage(reference: MessageReference, folderId: Long) {
+    private fun moveMessage(reference: MessageReference, folderId: FolderId) {
         messagingController.moveMessage(
             account.id,
             messageReference.folderId,
             reference,
-            LegacyFolderIdFactory.of(folderId),
+            folderId,
         )
     }
 
-    private fun copyMessage(reference: MessageReference, folderId: Long) {
+    private fun copyMessage(reference: MessageReference, folderId: FolderId) {
         messagingController.copyMessage(
             account.id,
             messageReference.folderId,
             reference,
-            LegacyFolderIdFactory.of(folderId),
+            folderId,
         )
     }
 

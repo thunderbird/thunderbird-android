@@ -3,6 +3,7 @@ package com.fsck.k9.activity
 import app.k9mail.legacy.ui.folder.FolderNameFormatter
 import com.fsck.k9.mailstore.LocalFolder
 import net.thunderbird.core.android.account.LegacyAccount
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.FolderType
@@ -15,7 +16,7 @@ class FolderInfoHolder(
     account: LegacyAccount,
 ) {
     @JvmField
-    val databaseId = localFolder.databaseId
+    val folderId: FolderId = LegacyFolderIdFactory.of(localFolder.databaseId)
 
     @JvmField
     val displayName = getDisplayName(account, localFolder)
@@ -27,9 +28,8 @@ class FolderInfoHolder(
     var moreMessages = localFolder.hasMoreMessages()
 
     private fun getDisplayName(account: LegacyAccount, localFolder: LocalFolder): String {
-        val folderId = localFolder.databaseId
         val folder = Folder(
-            id = LegacyFolderIdFactory.of(folderId),
+            id = folderId,
             name = localFolder.name,
             type = getFolderType(outboxFolderManager, account, folderId),
             isLocalOnly = localFolder.isLocalOnly,
@@ -42,9 +42,9 @@ class FolderInfoHolder(
         fun getFolderType(
             outboxFolderManager: OutboxFolderManager,
             account: LegacyAccount,
-            folderId: Long,
+            folderId: FolderId,
         ): FolderType {
-            return when (folderId) {
+            return when (LegacyFolderIdFactory.toLegacyId(folderId)) {
                 account.inboxFolderId -> FolderType.INBOX
                 LegacyFolderIdFactory.toLegacyId(
                     outboxFolderManager.getOutboxFolderIdSync(account.id),
