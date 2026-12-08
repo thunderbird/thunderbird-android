@@ -1,6 +1,5 @@
 package com.fsck.k9.mailstore
 
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import app.k9mail.legacy.mailstore.MessageStoreManager
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.mail.Address
@@ -19,13 +18,13 @@ class MessageRepository(
 ) {
     fun getHeaders(messageReference: MessageReference): List<Header> {
         val messageStore = messageStoreManager.getMessageStore(messageReference.accountId)
-        return messageStore.getHeaders(LegacyFolderIdFactory.of(messageReference.folderId), messageReference.uid)
+        return messageStore.getHeaders(messageReference.folderId, messageReference.uid)
     }
 
     fun getMessageDetails(messageReference: MessageReference): MessageDetails {
         val messageStore = messageStoreManager.getMessageStore(messageReference.accountId)
         val headers = messageStore.getHeaders(
-            LegacyFolderIdFactory.of(messageReference.folderId),
+            messageReference.folderId,
             messageReference.uid,
             MESSAGE_DETAILS_HEADERS,
         )

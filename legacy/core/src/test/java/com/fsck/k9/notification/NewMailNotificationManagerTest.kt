@@ -36,6 +36,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -530,7 +531,7 @@ class NewMailNotificationManagerTest {
     }
 
     private fun createMessageReference(messageUid: String): MessageReference {
-        return MessageReference(accountId, FOLDER_ID, messageUid)
+        return MessageReference(accountId, LegacyFolderIdFactory.of(FOLDER_ID), messageUid)
     }
 
     private fun createNotificationRepository(): NotificationRepository {

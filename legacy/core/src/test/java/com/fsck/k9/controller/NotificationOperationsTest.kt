@@ -11,6 +11,7 @@ import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.Test
@@ -70,5 +71,9 @@ class NotificationOperationsTest {
         FakeLegacyAccount.create(id = AccountIdFactory.create())
             .copy(inboxFolderId = inboxFolderId, spamFolderId = spamFolderId)
 
-    private fun LegacyAccount.message(folderId: Long) = MessageReference(id, folderId, uid = "uid-$folderId")
+    private fun LegacyAccount.message(folderId: Long) = MessageReference(
+        id,
+        LegacyFolderIdFactory.of(folderId),
+        uid = "uid-$folderId",
+    )
 }

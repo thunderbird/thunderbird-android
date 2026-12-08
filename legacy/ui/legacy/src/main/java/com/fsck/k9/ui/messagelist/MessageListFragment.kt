@@ -1411,7 +1411,7 @@ class MessageListFragment :
         if (!checkCopyOrMovePossible(messages, FolderOperation.MOVE)) return
 
         val folderId = when {
-            isThreadDisplay -> messages.first().folderId
+            isThreadDisplay -> LegacyFolderIdFactory.toLegacyId(messages.first().folderId)
             isSingleFolderMode -> currentFolder!!.databaseId
             else -> null
         }
@@ -1432,7 +1432,7 @@ class MessageListFragment :
         if (!checkCopyOrMovePossible(messages, FolderOperation.COPY)) return
 
         val folderId = when {
-            isThreadDisplay -> messages.first().folderId
+            isThreadDisplay -> LegacyFolderIdFactory.toLegacyId(messages.first().folderId)
             isSingleFolderMode -> currentFolder!!.databaseId
             else -> null
         }
@@ -1573,7 +1573,7 @@ class MessageListFragment :
         if (!checkCopyOrMovePossible(messages, operation)) return
 
         val folderMap = messages.asSequence()
-            .filterNot { it.folderId == destinationFolderId }
+            .filterNot { LegacyFolderIdFactory.toLegacyId(it.folderId) == destinationFolderId }
             .groupBy { it.folderId }
 
         for ((folderId, messagesInFolder) in folderMap) {
@@ -1589,7 +1589,7 @@ class MessageListFragment :
                 FolderOperation.MOVE if showingThreadedList -> {
                     messagingController.moveMessagesInThread(
                         account.id,
-                        LegacyFolderIdFactory.of(folderId),
+                        folderId,
                         messagesInFolder,
                         LegacyFolderIdFactory.of(destinationFolderId),
                     )
@@ -1598,7 +1598,7 @@ class MessageListFragment :
                 FolderOperation.MOVE -> {
                     messagingController.moveMessages(
                         account.id,
-                        LegacyFolderIdFactory.of(folderId),
+                        folderId,
                         messagesInFolder,
                         LegacyFolderIdFactory.of(destinationFolderId),
                     )
@@ -1607,7 +1607,7 @@ class MessageListFragment :
                 FolderOperation.COPY if showingThreadedList -> {
                     messagingController.copyMessagesInThread(
                         account.id,
-                        LegacyFolderIdFactory.of(folderId),
+                        folderId,
                         messagesInFolder,
                         LegacyFolderIdFactory.of(destinationFolderId),
                     )
@@ -1616,7 +1616,7 @@ class MessageListFragment :
                 FolderOperation.COPY -> {
                     messagingController.copyMessages(
                         account.id,
-                        LegacyFolderIdFactory.of(folderId),
+                        folderId,
                         messagesInFolder,
                         LegacyFolderIdFactory.of(destinationFolderId),
                     )

@@ -18,6 +18,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 
 /**
@@ -42,14 +43,17 @@ internal class K9NotificationActionCreator(
     override fun createViewMessagePendingIntent(messageReference: MessageReference): PendingIntent {
         val openInUnifiedInbox =
             generalSettingsManager.getConfig().display.inboxSettings.isShowUnifiedInbox &&
-                isInInbox(messageReference.accountId, listOf(messageReference.folderId))
+                isInInbox(
+                    messageReference.accountId,
+                    listOf(LegacyFolderIdFactory.toLegacyId(messageReference.folderId)),
+                )
         val intent = createMessageViewIntent(messageReference, openInUnifiedInbox)
 
         return createActivityPendingIntent(intent)
     }
 
-    override fun createViewFolderPendingIntent(accountId: AccountId, folderId: Long): PendingIntent {
-        val intent = createMessageListIntent(accountId, folderId)
+    override fun createViewFolderPendingIntent(accountId: AccountId, folderId: FolderId): PendingIntent {
+        val intent = createMessageListIntent(accountId, LegacyFolderIdFactory.toLegacyId(folderId))
         return createActivityPendingIntent(intent)
     }
 
@@ -270,7 +274,7 @@ internal class K9NotificationActionCreator(
     }
 
     private fun extractFolderIds(messageReferences: List<MessageReference>): Set<Long> {
-        return messageReferences.asSequence().map { it.folderId }.toSet()
+        return messageReferences.asSequence().map { LegacyFolderIdFactory.toLegacyId(it.folderId) }.toSet()
     }
 
     private fun isInInbox(accountId: AccountId, folderIds: Collection<Long>): Boolean {

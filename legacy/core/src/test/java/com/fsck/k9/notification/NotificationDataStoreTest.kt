@@ -29,6 +29,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.notification.api.NotificationId
 
 private const val FOLDER_ID = 42L
@@ -346,7 +347,7 @@ class NotificationDataStoreTest : RobolectricTest() {
     }
 
     private fun createMessageReference(uid: String): MessageReference {
-        return MessageReference(accountId, FOLDER_ID, uid)
+        return MessageReference(accountId, LegacyFolderIdFactory.of(FOLDER_ID), uid)
     }
 
     private fun createNotificationContent(uid: String): NotificationContent {

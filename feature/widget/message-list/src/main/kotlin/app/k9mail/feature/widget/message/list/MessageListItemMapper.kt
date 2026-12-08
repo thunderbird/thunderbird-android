@@ -9,6 +9,7 @@ import java.util.Calendar
 import java.util.Locale
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 
 internal class MessageListItemMapper(
@@ -48,7 +49,11 @@ internal class MessageListItemMapper(
             hasAttachments = message.hasAttachments,
             threadCount = message.threadCount,
             accountColor = account.profile.color,
-            messageReference = MessageReference(account.id, message.folderId, message.messageServerId),
+            messageReference = MessageReference(
+                account.id,
+                LegacyFolderIdFactory.of(message.folderId),
+                message.messageServerId,
+            ),
             uniqueId = uniqueId,
             sortSubject = message.subject,
             sortMessageDate = message.messageDate,

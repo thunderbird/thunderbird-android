@@ -30,7 +30,7 @@ internal class SyncNotificationController(
         val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
         val showMessageListPendingIntent = actionBuilder.createViewFolderPendingIntent(
             accountId,
-            LegacyFolderIdFactory.toLegacyId(outboxFolderId),
+            outboxFolderId,
         )
 
         val notificationBuilder = notificationHelper
@@ -73,7 +73,10 @@ internal class SyncNotificationController(
         val text = accountName + resourceProvider.checkingMailSeparator() + folderName
 
         val notificationId = getNotificationId(accountId)
-        val showMessageListPendingIntent = actionBuilder.createViewFolderPendingIntent(accountId, folderId)
+        val showMessageListPendingIntent = actionBuilder.createViewFolderPendingIntent(
+            accountId,
+            LegacyFolderIdFactory.of(folderId),
+        )
 
         val notificationBuilder = notificationHelper
             .createNotificationBuilder(

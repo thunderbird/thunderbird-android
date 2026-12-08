@@ -26,6 +26,7 @@ import com.fsck.k9.mailstore.LocalMessage;
 import com.fsck.k9.mailstore.LocalStore;
 import com.fsck.k9.mailstore.LocalStoreProvider;
 import net.thunderbird.feature.account.AccountId;
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import org.openintents.openpgp.util.OpenPgpApi.OpenPgpDataSource;
 import net.thunderbird.components.core.logging.Logger;
 
@@ -174,7 +175,7 @@ public class RawMessageProvider extends ContentProvider {
 
     private LocalMessage loadMessage(MessageReference messageReference) {
         AccountId accountId = messageReference.getAccountId();
-        long folderId = messageReference.getFolderId();
+        long folderId = LegacyFolderIdFactory.INSTANCE.toLegacyId(messageReference.getFolderId());
         String uid = messageReference.getUid();
 
         try {

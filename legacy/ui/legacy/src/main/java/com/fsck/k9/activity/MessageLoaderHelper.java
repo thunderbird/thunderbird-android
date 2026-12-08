@@ -37,7 +37,6 @@ import com.fsck.k9.ui.message.LocalMessageExtractorLoader;
 import com.fsck.k9.ui.message.LocalMessageLoader;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.mail.folder.FolderId;
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import org.openintents.openpgp.OpenPgpDecryptionResult;
 import com.fsck.k9.crypto.MessageCryptoStructureDetector;
 import com.fsck.k9.mail.internet.MessageExtractor;
@@ -487,11 +486,11 @@ public class MessageLoaderHelper {
     private void startDownloadingMessageBody(boolean downloadComplete) {
         if (downloadComplete) {
             MessagingController.getInstance().loadMessageRemote(
-                account.getId(), LegacyFolderIdFactory.INSTANCE.of(messageReference.getFolderId()),
+                account.getId(), messageReference.getFolderId(),
                 messageReference.getUid(), downloadMessageListener);
         } else {
             MessagingController.getInstance().loadMessageRemotePartial(
-                account.getId(), LegacyFolderIdFactory.INSTANCE.of(messageReference.getFolderId()),
+                account.getId(), messageReference.getFolderId(),
                 messageReference.getUid(), downloadMessageListener);
         }
     }
@@ -524,8 +523,7 @@ public class MessageLoaderHelper {
         @Override
         public void loadMessageRemoteFinished(final AccountId accountId, final FolderId folderId, final String uid) {
             handler.post(() -> {
-                long legacyFolderId = LegacyFolderIdFactory.INSTANCE.toLegacyId(folderId);
-                if (!messageReference.equals(accountId, legacyFolderId, uid)) {
+                if (!messageReference.equals(accountId, folderId, uid)) {
                     return;
                 }
                 onMessageDownloadFinished();

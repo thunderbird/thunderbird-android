@@ -21,6 +21,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
@@ -217,7 +218,7 @@ class NotificationContentCreatorTest : RobolectricTest() {
     private fun createFakeContentRepository(): ContactRepository = mock()
 
     private fun createMessageReference(): MessageReference {
-        return MessageReference(accountId, FOLDER_ID, UID)
+        return MessageReference(accountId, LegacyFolderIdFactory.of(FOLDER_ID), UID)
     }
 
     private fun createFakeLocalMessage(messageReference: MessageReference): LocalMessage {

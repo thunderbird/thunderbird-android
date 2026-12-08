@@ -1183,7 +1183,7 @@ class MessagingController internal constructor(
 
     private fun cancelNotificationsForMessages(accountId: AccountId, folderId: FolderId, uids: List<String>) {
         for (uid in uids) {
-            val messageReference = MessageReference(accountId, folderId.toLegacyId(), uid)
+            val messageReference = MessageReference(accountId, folderId, uid)
             notificationController.removeNewMailNotification(accountId, messageReference)
         }
     }
@@ -2079,7 +2079,7 @@ class MessagingController internal constructor(
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val messageServerId = messageStore.getMessageServerId(messageId)
         if (messageServerId != null) {
-            val messageReference = MessageReference(accountId, folderId, messageServerId)
+            val messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(folderId), messageServerId)
             deleteMessages(listOf(messageReference), skipTrashFolder)
         }
     }
@@ -2813,13 +2813,13 @@ class MessagingController internal constructor(
 
         for ((accountId, folderMap) in accountMap)
             for ((folderId, messageList) in folderMap) {
-                actOnMessageGroup(accountId, LegacyFolderIdFactory.of(folderId), messageList, actor)
+                actOnMessageGroup(accountId, folderId, messageList, actor)
             }
     }
 
     private fun groupMessagesByAccountAndFolder(
         messages: List<MessageReference>,
-    ): Map<AccountId, Map<Long, List<MessageReference>>> {
+    ): Map<AccountId, Map<FolderId, List<MessageReference>>> {
         return messages
             .groupBy { it.accountId }
             .mapValues { (_, accountMessages) -> accountMessages.groupBy { it.folderId } }
@@ -2924,7 +2924,7 @@ class MessagingController internal constructor(
             }
 
             val folderId = getFolderId(accountId, folderServerId)
-            val messageReference = MessageReference(accountId, folderId.toLegacyId(), messageServerId)
+            val messageReference = MessageReference(accountId, folderId, messageServerId)
             notificationController.removeNewMailNotification(accountId, messageReference)
         }
 

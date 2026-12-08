@@ -9,6 +9,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 
@@ -48,7 +49,9 @@ internal class NotificationOperations(
 
     private fun clearNotifications(accountId: AccountId, folderId: Long) {
         notificationController.clearNewMailNotifications(accountId) { messageReferences ->
-            messageReferences.filter { messageReference -> messageReference.folderId == folderId }
+            messageReferences.filter { messageReference ->
+                LegacyFolderIdFactory.toLegacyId(messageReference.folderId) == folderId
+            }
         }
     }
 

@@ -1122,7 +1122,7 @@ open class MessageHomeActivity :
 
     override fun openMessage(messageReference: MessageReference) {
         val account = accountManager.findById(messageReference.accountId) ?: error("Account not found")
-        val folderId = messageReference.folderId
+        val folderId = LegacyFolderIdFactory.toLegacyId(messageReference.folderId)
 
         val draftsFolderId = account.draftsFolderId
         if (draftsFolderId != null && folderId == draftsFolderId) {
@@ -1474,7 +1474,7 @@ open class MessageHomeActivity :
     private fun MessageReference.toLocalSearch(): LocalMessageSearch {
         return LocalMessageSearch().apply {
             addAccountId(accountId)
-            addAllowedFolder(folderId)
+            addAllowedFolder(LegacyFolderIdFactory.toLegacyId(folderId))
         }
     }
 
