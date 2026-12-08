@@ -16,12 +16,13 @@ import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayFolder
+import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.PlaceholderDisplayFolder
 
 internal class FolderListItemTest : ComposeTest() {
 
     @Test
     fun `clicking a folder should open it`() {
-        val folder = createFolder(isPlaceholder = false)
+        val folder = createFolder()
         val clickedFolders = mutableListOf<DisplayFolder>()
         setFolderListItem(folder, onClick = { clickedFolders += it })
 
@@ -33,14 +34,14 @@ internal class FolderListItemTest : ComposeTest() {
     @Test
     fun `clicking a placeholder folder should not open it`() {
         val clickedFolders = mutableListOf<DisplayFolder>()
-        setFolderListItem(createFolder(isPlaceholder = true), onClick = { clickedFolders += it })
+        setFolderListItem(createPlaceholderFolder(), onClick = { clickedFolders += it })
 
         onNodeWithText(FOLDER_NAME).performClick()
 
         assertThat(clickedFolders).isEmpty()
     }
 
-    private fun setFolderListItem(folder: MailDisplayFolder, onClick: (DisplayFolder) -> Unit) {
+    private fun setFolderListItem(folder: DisplayFolder, onClick: (DisplayFolder) -> Unit) {
         setContentWithTheme {
             FolderListItem(
                 displayFolder = folder,
@@ -52,7 +53,7 @@ internal class FolderListItemTest : ComposeTest() {
         }
     }
 
-    private fun createFolder(isPlaceholder: Boolean) = MailDisplayFolder(
+    private fun createFolder() = MailDisplayFolder(
         accountId = ACCOUNT_ID,
         folder = Folder(
             id = LegacyFolderIdFactory.of(1),
@@ -64,7 +65,12 @@ internal class FolderListItemTest : ComposeTest() {
         unreadMessageCount = 0,
         starredMessageCount = 0,
         pathDelimiter = "/",
-        isPlaceholder = isPlaceholder,
+    )
+
+    private fun createPlaceholderFolder() = PlaceholderDisplayFolder(
+        accountId = ACCOUNT_ID,
+        path = FOLDER_NAME,
+        pathDelimiter = "/",
     )
 
     private companion object {
