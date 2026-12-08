@@ -711,7 +711,7 @@ open class MessageHomeActivity :
             parent = this,
             openAccount = { accountId -> openRealAccount(accountId) },
             openAddAccount = { launchAddAccountScreen() },
-            openFolder = { accountId, folderId -> openFolder(accountId, LegacyFolderIdFactory.toLegacyId(folderId)) },
+            openFolder = { accountId, folderId -> openFolder(accountId, folderId) },
             openUnifiedFolder = { role -> openUnifiedFolder(role) },
             openSettings = { SettingsActivity.launch(this) },
             createDrawerListener = { createDrawerListener() },
@@ -737,7 +737,7 @@ open class MessageHomeActivity :
         }
     }
 
-    private fun openFolder(accountId: AccountId, folderId: Long) {
+    private fun openFolder(accountId: AccountId, folderId: FolderId) {
         if (displayMode == DisplayMode.SPLIT_VIEW) {
             removeMessageViewContainerFragment()
             showMessageViewPlaceHolder()
@@ -745,12 +745,12 @@ open class MessageHomeActivity :
 
         val search = LocalMessageSearch()
         search.addAccountId(accountId)
-        search.addAllowedFolder(folderId)
+        search.addAllowedFolder(LegacyFolderIdFactory.toLegacyId(folderId))
 
         performSearch(search)
     }
 
-    private fun openFolderImmediately(accountId: AccountId, folderId: Long) {
+    private fun openFolderImmediately(accountId: AccountId, folderId: FolderId) {
         openFolder(accountId, folderId)
         commitOpenFolderTransaction()
     }
@@ -862,7 +862,7 @@ open class MessageHomeActivity :
                 val defaultFolderId = defaultFolderProvider.getDefaultFolder(currentAccount.id)
                 val currentFolder = if (singleFolderMode) currentSearch?.folderIds?.firstOrNull() else null
                 if (currentFolder == null || defaultFolderId != currentFolder) {
-                    openFolderImmediately(currentAccount.id, defaultFolderId)
+                    openFolderImmediately(currentAccount.id, LegacyFolderIdFactory.of(defaultFolderId))
                 } else {
                     dispatchOnBackPressed(callback)
                 }
