@@ -4,11 +4,6 @@ import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorMod
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.RichTextBlock
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.RichTextDocument
 
-internal data class BlockPosition(
-    val blockIndex: Int,
-    val offset: Int,
-)
-
 /** Maps an offset into [lines] joined by single line breaks to a line and an offset inside that line. */
 internal fun locatePosition(lines: List<String>, offset: Int): BlockPosition {
     var remaining = offset.coerceAtLeast(0)
