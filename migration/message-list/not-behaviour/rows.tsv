@@ -1,0 +1,8 @@
+site_id	reason
+fun:MessageListAdapter:251	Only reached when use_compose_for_message_list_items is on; that flag is off in all builds, so the Compose holder is never created (out of scope per README).
+legacy-test:MessageListAdapterTest:394	Test fixture building FontSizes for the adapter tests; asserts nothing itself.
+legacy-test:MessageListAdapterTest:408	Test fixture constructing the adapter with a fixed appearance; asserts nothing itself.
+legacy-test:MessageListAdapterTest:449	Test fixture building a MessageListItem with default values; asserts nothing itself.
+legacy-test:MessageListAdapterTest:542	Test helper that binds one item and returns the row view; asserts nothing itself.
+legacy-test:MessageListAdapterTest:549	Test helper building the expected second-line string; the format it encodes is covered by the second-line row.
+xml:message_list_item:167	The start_keyline guideline is declared but no view constrains to it, so it doesn't affect layout.
