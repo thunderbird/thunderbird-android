@@ -48,6 +48,8 @@ import com.fsck.k9.message.extractors.AttachmentInfoExtractor;
 import kotlin.time.Clock;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.feature.account.AccountId;
+import net.thunderbird.feature.mail.folder.FolderId;
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
 import net.thunderbird.feature.search.legacy.LocalMessageSearch;
 import net.thunderbird.feature.search.legacy.api.SearchAttribute;
@@ -228,6 +230,13 @@ public class LocalStore {
 
     public LocalFolder getFolder(long folderId) {
         return new LocalFolder(this, folderId, generalSettingsManager, localMessageUidPrefixProvider, logger);
+    }
+
+    public LocalFolder getFolder(FolderId folderId) {
+        if (!LegacyFolderIdFactory.INSTANCE.isLegacy(folderId)) {
+            throw new IllegalArgumentException("Folder ID is not backed by legacy storage");
+        }
+        return getFolder(LegacyFolderIdFactory.INSTANCE.toLegacyId(folderId));
     }
 
     public LocalFolder getFolder(String serverId, String name, FolderType type) {

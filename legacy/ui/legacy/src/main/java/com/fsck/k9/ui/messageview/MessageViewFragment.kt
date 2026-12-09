@@ -1,6 +1,5 @@
 package com.fsck.k9.ui.messageview
 
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import android.content.ActivityNotFoundException
 import android.content.ContentResolver
 import android.content.Context
@@ -977,7 +976,7 @@ class MessageViewFragment :
         val newState = !message.isSet(flag)
         messagingController.setFlag(
             account.id,
-            LegacyFolderIdFactory.of(message.folder.databaseId),
+            message.folder.folderId,
             listOf(message),
             flag,
             newState,

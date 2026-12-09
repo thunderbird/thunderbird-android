@@ -1,6 +1,5 @@
 package com.fsck.k9.ui.messagelist
 
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
@@ -919,7 +918,7 @@ class LegacyMessageListFragment :
 
     private fun getFolderInfoHolder(account: LegacyAccount, folderId: FolderId): FolderInfoHolder {
         val localStore = localStoreProvider.getInstance(account.id)
-        val localFolder = localStore.getFolder(LegacyFolderIdFactory.toLegacyId(folderId))
+        val localFolder = localStore.getFolder(folderId)
         localFolder.open()
         return FolderInfoHolder(folderNameFormatter, outboxFolderManager, localFolder, account)
     }
