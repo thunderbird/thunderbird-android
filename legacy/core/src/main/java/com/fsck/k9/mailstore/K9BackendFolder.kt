@@ -1,6 +1,6 @@
 package com.fsck.k9.mailstore
 
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
 import app.k9mail.legacy.mailstore.MessageStore
 import com.fsck.k9.backend.api.BackendFolder
 import com.fsck.k9.backend.api.BackendFolder.MoreMessages
@@ -15,13 +15,12 @@ class K9BackendFolder(
     private val saveMessageDataCreator: SaveMessageDataCreator,
     folderServerId: String,
 ) : BackendFolder {
-    private val databaseId: String
-    private val folderId: Long
+    private val folderId: FolderId
     override val name: String
     override val visibleLimit: Int
 
     init {
-        data class Init(val folderId: Long, val name: String, val visibleLimit: Int)
+        data class Init(val folderId: FolderId, val name: String, val visibleLimit: Int)
 
         val init = messageStore.getFolder(folderServerId) { folder ->
             Init(
@@ -31,84 +30,83 @@ class K9BackendFolder(
             )
         } ?: error("Couldn't find folder $folderServerId")
 
-        databaseId = init.folderId.toString()
         folderId = init.folderId
         name = init.name
         visibleLimit = init.visibleLimit
     }
 
     override fun getMessageServerIds(): Set<String> {
-        return messageStore.getMessageServerIds(LegacyFolderIdFactory.of(folderId))
+        return messageStore.getMessageServerIds(folderId)
     }
 
     override fun getAllMessagesAndEffectiveDates(): Map<String, Long?> {
-        return messageStore.getAllMessagesAndEffectiveDates(LegacyFolderIdFactory.of(folderId))
+        return messageStore.getAllMessagesAndEffectiveDates(folderId)
     }
 
     override fun destroyMessages(messageServerIds: List<String>) {
-        messageStore.destroyMessages(LegacyFolderIdFactory.of(folderId), messageServerIds)
+        messageStore.destroyMessages(folderId, messageServerIds)
     }
 
     override fun clearAllMessages() {
-        val messageServerIds = messageStore.getMessageServerIds(LegacyFolderIdFactory.of(folderId))
-        messageStore.destroyMessages(LegacyFolderIdFactory.of(folderId), messageServerIds)
+        val messageServerIds = messageStore.getMessageServerIds(folderId)
+        messageStore.destroyMessages(folderId, messageServerIds)
     }
 
     override fun getMoreMessages(): MoreMessages {
-        return messageStore.getFolder(LegacyFolderIdFactory.of(folderId)) { folder ->
+        return messageStore.getFolder(folderId) { folder ->
             folder.moreMessages.toMoreMessages()
         } ?: MoreMessages.UNKNOWN
     }
 
     override fun setMoreMessages(moreMessages: MoreMessages) {
-        messageStore.setMoreMessages(LegacyFolderIdFactory.of(folderId), moreMessages.toStoreMoreMessages())
+        messageStore.setMoreMessages(folderId, moreMessages.toStoreMoreMessages())
     }
 
     override fun setLastChecked(timestamp: Long) {
-        messageStore.setLastChecked(LegacyFolderIdFactory.of(folderId), timestamp)
+        messageStore.setLastChecked(folderId, timestamp)
     }
 
     override fun setStatus(status: String?) {
-        messageStore.setStatus(LegacyFolderIdFactory.of(folderId), status)
+        messageStore.setStatus(folderId, status)
     }
 
     override fun isMessagePresent(messageServerId: String): Boolean {
-        return messageStore.isMessagePresent(LegacyFolderIdFactory.of(folderId), messageServerId)
+        return messageStore.isMessagePresent(folderId, messageServerId)
     }
 
     override fun getMessageFlags(messageServerId: String): Set<Flag> {
-        return messageStore.getMessageFlags(LegacyFolderIdFactory.of(folderId), messageServerId)
+        return messageStore.getMessageFlags(folderId, messageServerId)
     }
 
     override fun setMessageFlag(messageServerId: String, flag: Flag, value: Boolean) {
-        messageStore.setMessageFlag(LegacyFolderIdFactory.of(folderId), messageServerId, flag, value)
+        messageStore.setMessageFlag(folderId, messageServerId, flag, value)
     }
 
     override suspend fun saveMessage(message: LegacyMessage, downloadState: MessageDownloadState) {
         requireMessageServerId(message)
 
         val messageData = saveMessageDataCreator.createSaveMessageData(message, downloadState)
-        messageStore.saveRemoteMessage(LegacyFolderIdFactory.of(folderId), message.uid, messageData)
+        messageStore.saveRemoteMessage(folderId, message.uid, messageData)
     }
 
     override fun getOldestMessageDate(): Date? {
-        return messageStore.getOldestMessageDate(LegacyFolderIdFactory.of(folderId))
+        return messageStore.getOldestMessageDate(folderId)
     }
 
     override fun getFolderExtraString(name: String): String? {
-        return messageStore.getFolderExtraString(LegacyFolderIdFactory.of(folderId), name)
+        return messageStore.getFolderExtraString(folderId, name)
     }
 
     override fun setFolderExtraString(name: String, value: String?) {
-        messageStore.setFolderExtraString(LegacyFolderIdFactory.of(folderId), name, value)
+        messageStore.setFolderExtraString(folderId, name, value)
     }
 
     override fun getFolderExtraNumber(name: String): Long? {
-        return messageStore.getFolderExtraNumber(LegacyFolderIdFactory.of(folderId), name)
+        return messageStore.getFolderExtraNumber(folderId, name)
     }
 
     override fun setFolderExtraNumber(name: String, value: Long) {
-        messageStore.setFolderExtraNumber(LegacyFolderIdFactory.of(folderId), name, value)
+        messageStore.setFolderExtraNumber(folderId, name, value)
     }
 
     private fun StoreMoreMessages.toMoreMessages(): MoreMessages = when (this) {

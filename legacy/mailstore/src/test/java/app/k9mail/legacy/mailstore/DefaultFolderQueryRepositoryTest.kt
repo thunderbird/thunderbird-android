@@ -26,7 +26,7 @@ import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.FolderType
@@ -36,12 +36,9 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
-private const val OUTBOX_FOLDER_ID_RAW = 100L
-private const val INBOX_FOLDER_ID_RAW = 1L
-private const val REGULAR_FOLDER_ID_RAW = 42L
-private val OUTBOX_FOLDER_ID = LegacyFolderIdFactory.of(OUTBOX_FOLDER_ID_RAW)
-private val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(INBOX_FOLDER_ID_RAW)
-private val REGULAR_FOLDER_ID = LegacyFolderIdFactory.of(REGULAR_FOLDER_ID_RAW)
+private val OUTBOX_FOLDER_ID = FolderIdFactory.create()
+private val INBOX_FOLDER_ID = FolderIdFactory.create()
+private val REGULAR_FOLDER_ID = FolderIdFactory.create()
 
 @Suppress("MaxLineLength")
 class DefaultFolderQueryRepositoryTest {
@@ -100,7 +97,7 @@ class DefaultFolderQueryRepositoryTest {
         // Arrange
         stubGetFolder<Folder?>(
             REGULAR_FOLDER_ID,
-            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID_RAW, name = "Regular"),
+            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID, name = "Regular"),
         )
 
         // Act
@@ -122,7 +119,7 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `findById should map folder type to INBOX when folder id matches account inbox folder id`() = runTest {
         // Arrange
-        stubGetFolder<Folder?>(INBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = INBOX_FOLDER_ID_RAW, name = "Inbox"))
+        stubGetFolder<Folder?>(INBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = INBOX_FOLDER_ID, name = "Inbox"))
 
         // Act
         val result = testSubject.findById(accountId, INBOX_FOLDER_ID)
@@ -135,7 +132,7 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `findById should map folder type to OUTBOX when folder id matches the outbox folder id`() = runTest {
         // Arrange
-        stubGetFolder<Folder?>(OUTBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = OUTBOX_FOLDER_ID_RAW, name = "Outbox"))
+        stubGetFolder<Folder?>(OUTBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = OUTBOX_FOLDER_ID, name = "Outbox"))
 
         // Act
         val result = testSubject.findById(accountId, OUTBOX_FOLDER_ID)
@@ -184,7 +181,7 @@ class DefaultFolderQueryRepositoryTest {
         // Arrange
         stubGetFolder<FolderServerId?>(
             REGULAR_FOLDER_ID,
-            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID_RAW, serverId = "serverId"),
+            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID, serverId = "serverId"),
         )
 
         // Act
@@ -199,7 +196,7 @@ class DefaultFolderQueryRepositoryTest {
         // Arrange
         stubGetFolder<FolderServerId?>(
             REGULAR_FOLDER_ID,
-            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID_RAW, serverId = null),
+            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID, serverId = null),
         )
 
         // Act

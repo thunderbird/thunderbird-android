@@ -12,7 +12,6 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
@@ -125,7 +124,7 @@ class DefaultFolderDetailsRepository(
 
     private fun partialUpdate(messageStore: MessageStore, folderDetails: PartialUpdatableFolderDetails) {
         val folderId = folderDetails.folderId
-        logger.verbose(TAG) { "$LOG_ID executing partial update of folder '${folderId.toLegacyId()}'" }
+        logger.verbose(TAG) { "$LOG_ID executing partial update of folder '$folderId'" }
         messageStore.apply {
             val syncEnabled = folderDetails.syncEnabled
             val visible = folderDetails.visible
@@ -152,10 +151,5 @@ class DefaultFolderDetailsRepository(
                 setPushEnabled(folderId = folderId, enable = pushEnabled)
             }
         }
-    }
-
-    private fun FolderId.toLegacyId(): Long {
-        require(LegacyFolderIdFactory.isLegacy(this)) { "Folder ID is not backed by legacy storage" }
-        return LegacyFolderIdFactory.toLegacyId(this)
     }
 }
