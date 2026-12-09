@@ -75,6 +75,7 @@ internal val controllerDiModule = module {
             messageStoreManager = get(),
             messagingControllerRegistry = get(),
             outboxFolderManager = get(),
+            displayInboxSettingsPreferenceManager = get(),
             logger = get(),
         )
     }

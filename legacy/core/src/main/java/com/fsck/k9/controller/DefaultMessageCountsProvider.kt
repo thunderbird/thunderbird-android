@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flowOn
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
+import net.thunderbird.core.preference.display.inboxSettings.DisplayInboxSettingsPreferenceManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -36,6 +37,7 @@ internal class DefaultMessageCountsProvider(
     private val messageStoreManager: MessageStoreManager,
     private val messagingControllerRegistry: MessagingControllerRegistry,
     private val outboxFolderManager: OutboxFolderManager,
+    private val displayInboxSettingsPreferenceManager: DisplayInboxSettingsPreferenceManager,
     private val logger: Logger,
     private val coroutineContext: CoroutineContext = Dispatchers.IO,
 ) : MessageCountsProvider {
@@ -50,8 +52,28 @@ internal class DefaultMessageCountsProvider(
             excludeSpecialFolders(account, outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId))
             limitToDisplayableFolders()
         }
+        val unreadSearch = inboxOnlySearch(account) ?: search
 
-        return getMessageCounts(accountId, search.conditions)
+        return getMessageCounts(
+            accountId = accountId,
+            unreadConditions = unreadSearch.conditions,
+            starredConditions = search.conditions,
+        )
+    }
+
+    /**
+     * Returns a search for the account's Inbox alone when the "count only Inbox" setting is on and the Inbox is
+     * known, `null` otherwise.
+     */
+    private fun inboxOnlySearch(account: LegacyAccount): LocalMessageSearch? {
+        val inboxFolderId = account.inboxFolderId
+        if (inboxFolderId == null || !displayInboxSettingsPreferenceManager.getConfig().isCountOnlyInbox) {
+            return null
+        }
+
+        return LocalMessageSearch().apply {
+            and(MessageSearchField.FOLDER, inboxFolderId.toString(), SearchAttribute.EQUALS)
+        }
     }
 
     override fun getMessageCounts(searchAccount: SearchAccount): MessageCounts {
@@ -65,7 +87,11 @@ internal class DefaultMessageCountsProvider(
         var starredCount = 0
         for (account in accounts) {
             val conditions = search.conditionsFor(account, outboxFolderManager) ?: continue
-            val accountMessageCount = getMessageCounts(account.id, conditions)
+            val accountMessageCount = getMessageCounts(
+                accountId = account.id,
+                unreadConditions = conditions,
+                starredConditions = conditions,
+            )
             unreadCount += accountMessageCount.unread
             starredCount += accountMessageCount.starred
         }
@@ -111,12 +137,16 @@ internal class DefaultMessageCountsProvider(
     }
 
     @Suppress("TooGenericExceptionCaught")
-    private fun getMessageCounts(accountId: AccountId, conditions: SearchConditionTreeNode?): MessageCounts {
+    private fun getMessageCounts(
+        accountId: AccountId,
+        unreadConditions: SearchConditionTreeNode?,
+        starredConditions: SearchConditionTreeNode?,
+    ): MessageCounts {
         return try {
             val messageStore = messageStoreManager.getMessageStore(accountId)
             return MessageCounts(
-                unread = messageStore.getUnreadMessageCount(conditions),
-                starred = messageStore.getStarredMessageCount(conditions),
+                unread = messageStore.getUnreadMessageCount(unreadConditions),
+                starred = messageStore.getStarredMessageCount(starredConditions),
             )
         } catch (e: Exception) {
             logger.error(tag = TAG, throwable = e) { "Unable to getMessageCounts for account: $accountId" }
