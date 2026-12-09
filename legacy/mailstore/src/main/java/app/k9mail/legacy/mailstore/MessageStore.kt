@@ -115,6 +115,13 @@ interface MessageStore {
     fun isMessagePresent(folderId: FolderId, messageServerId: String): Boolean
 
     /**
+     * Retrieve the database ID of a message.
+     *
+     * @return The message's database ID, or `null` if the message isn't in the store.
+     */
+    fun getMessageId(folderId: FolderId, messageServerId: String): Long?
+
+    /**
      * Get the flags associated with a message.
      */
     fun getMessageFlags(folderId: FolderId, messageServerId: String): Set<Flag>
