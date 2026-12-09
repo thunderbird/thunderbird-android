@@ -133,6 +133,7 @@ private fun BlockPrefix(
 ) {
     val prefix = when (document.blocks[blockIndex].type) {
         BlockType.BulletListItem -> "•"
+
         BlockType.NumberedListItem -> {
             val number = document.blocks.take(blockIndex + 1)
                 .takeLastWhile { it.type == BlockType.NumberedListItem }

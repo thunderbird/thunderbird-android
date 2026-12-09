@@ -28,8 +28,11 @@ internal data class RichTextDocument(
                 is BlockType.Heading,
                 BlockType.CodeBlock,
                 -> block.text
+
                 BlockType.BulletListItem -> "• ${block.text}"
+
                 BlockType.NumberedListItem -> "$orderedCounter. ${block.text}"
+
                 BlockType.Blockquote -> block.text.lines().joinToString("\n") { line -> "> $line" }
             }
         }
