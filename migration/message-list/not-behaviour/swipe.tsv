@@ -1,0 +1,2 @@
+site_id	reason
+override:MessageListSwipeCallback:126	onMove: drag-to-reorder is not supported (throws); no user-visible behaviour
