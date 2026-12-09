@@ -117,6 +117,10 @@ class K9MessageStore(
         return retrieveMessageOperations.isMessagePresent(folderId.toLegacyId(), messageServerId)
     }
 
+    override fun getMessageId(folderId: FolderId, messageServerId: String): Long? {
+        return retrieveMessageOperations.getMessageId(folderId.toLegacyId(), messageServerId)
+    }
+
     override fun getMessageFlags(folderId: FolderId, messageServerId: String): Set<Flag> {
         return retrieveMessageOperations.getMessageFlags(folderId.toLegacyId(), messageServerId)
     }
