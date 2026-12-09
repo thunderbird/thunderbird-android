@@ -11,11 +11,6 @@ import androidx.compose.ui.text.style.TextDecoration
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.InlineStyle
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.RichTextBlock
 
-internal data class EditorSpanColors(
-    val link: Color,
-    val codeBackground: Color,
-)
-
 /**
  * Styles each run of equally formatted text once, so that underline and strikethrough can be combined.
  */
