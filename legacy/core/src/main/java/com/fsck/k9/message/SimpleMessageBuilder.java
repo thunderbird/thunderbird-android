@@ -2,6 +2,7 @@ package com.fsck.k9.message;
 
 
 import android.content.Intent;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 
 import com.fsck.k9.CoreResourceProvider;
@@ -12,6 +13,7 @@ import com.fsck.k9.mail.internet.MessageIdGenerator;
 import com.fsck.k9.mail.internet.MimeMessage;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.components.core.logging.Logger;
+import net.thunderbird.feature.mail.message.composer.html.HtmlMessageBodySanitizer;
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
 
 
@@ -23,8 +25,16 @@ public class SimpleMessageBuilder extends MessageBuilder {
         CoreResourceProvider resourceProvider = DI.get(CoreResourceProvider.class);
         GeneralSettingsManager settingsManager = DI.get(GeneralSettingsManager.class);
         final HtmlSignatureSanitizer htmlSignatureSanitizer = DI.get(HtmlSignatureSanitizer.class);
-        return new SimpleMessageBuilder(messageIdGenerator, boundaryGenerator, resourceProvider, settingsManager,
-            htmlSignatureSanitizer, logger);
+        final HtmlMessageBodySanitizer htmlMessageBodySanitizer = DI.get(HtmlMessageBodySanitizer.class);
+        return new SimpleMessageBuilder(
+            messageIdGenerator,
+            boundaryGenerator,
+            resourceProvider,
+            settingsManager,
+            htmlSignatureSanitizer,
+            logger,
+            htmlMessageBodySanitizer
+        );
     }
 
     @VisibleForTesting
@@ -36,7 +46,36 @@ public class SimpleMessageBuilder extends MessageBuilder {
         HtmlSignatureSanitizer htmlSignatureSanitizer,
         Logger logger
         ) {
-        super(messageIdGenerator, boundaryGenerator, resourceProvider, settingsManager, htmlSignatureSanitizer, logger);
+        this(
+            messageIdGenerator,
+            boundaryGenerator,
+            resourceProvider,
+            settingsManager,
+            htmlSignatureSanitizer,
+            logger,
+            null
+        );
+    }
+
+    @VisibleForTesting
+    SimpleMessageBuilder(
+        MessageIdGenerator messageIdGenerator,
+        BoundaryGenerator boundaryGenerator,
+        CoreResourceProvider resourceProvider,
+        GeneralSettingsManager settingsManager,
+        HtmlSignatureSanitizer htmlSignatureSanitizer,
+        Logger logger,
+        @Nullable HtmlMessageBodySanitizer htmlMessageBodySanitizer
+        ) {
+        super(
+            messageIdGenerator,
+            boundaryGenerator,
+            resourceProvider,
+            settingsManager,
+            htmlSignatureSanitizer,
+            logger,
+            htmlMessageBodySanitizer
+        );
     }
 
     @Override

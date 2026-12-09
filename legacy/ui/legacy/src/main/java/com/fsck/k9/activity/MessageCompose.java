@@ -44,6 +44,7 @@ import android.view.View.OnFocusChangeListener;
 import android.view.ViewStub;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.PopupMenu;
@@ -140,6 +141,7 @@ import net.thunderbird.components.core.outcome.OutcomeKt;
 import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.android.account.LegacyAccountManager;
+import net.thunderbird.core.android.account.MessageFormat;
 import net.thunderbird.core.android.common.camera.CameraCaptureHandler;
 import net.thunderbird.core.android.common.startup.DatabaseUpgradeInterceptor;
 import net.thunderbird.core.android.contact.ContactIntentHelper;
@@ -154,6 +156,11 @@ import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
 import net.thunderbird.feature.account.usecase.GetDefaultAccountId;
 import net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundConfirmationDialogFragmentFactory;
+import net.thunderbird.feature.mail.message.composer.editor.ComposedBodyContent;
+import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorController;
+import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorListener;
+import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorMode;
+import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorViewFactory;
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
 import net.thunderbird.feature.mail.message.composer.signature.SignaturePreviewWebView;
 import net.thunderbird.feature.notification.api.command.outcome.CommandExecutionFailed;
@@ -320,6 +327,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private EditText signatureView;
     private MessageWebView signatureHtmlPreview;
     private EditText messageContentView;
+    @Nullable
+    private MessageBodyEditorController messageBodyEditorController;
+    private boolean lastKnownHasRichFormatting = false;
     private LinearLayout attachmentsView;
 
     private String referencedMessageIds;
@@ -430,6 +440,47 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         messageContentView.getInputExtras(true).putBoolean("allowEmoji", true);
         applyIncognitoKeyboardSetting(messageContentView);
 
+        boolean isHtmlComposerEnabled = featureFlagProvider
+                .provide(GeneratedFeatureFlagKey.ENABLE_HTML_MESSAGE_COMPOSER)
+                .isEnabled();
+        if (isHtmlComposerEnabled) {
+            FrameLayout messageContentHtmlContainer = findViewById(R.id.message_content_html_container);
+            MessageBodyEditorViewFactory editorViewFactory = DI.get(MessageBodyEditorViewFactory.class);
+            messageBodyEditorController = editorViewFactory.create(this, new MessageBodyEditorListener() {
+                @Override
+                public void onContentChanged(boolean hasRichFormatting) {
+                    changesMadeSinceLastSave = true;
+                    if (recipientPresenter.isRecipientExpanderExpanded()) {
+                        triggerNonRecipientFieldFocused();
+                    }
+                    if (hasRichFormatting != lastKnownHasRichFormatting) {
+                        lastKnownHasRichFormatting = hasRichFormatting;
+                        updateMessageFormat();
+                    }
+                }
+
+                @Override
+                public void onEditorFocusChanged(boolean hasFocus) {
+                    if (hasFocus) {
+                        triggerNonRecipientFieldFocused();
+                    }
+                }
+            });
+            messageBodyEditorController.setIncognitoKeyboardEnabled(
+                    generalSettingsManager.getConfig().getPrivacy().isIncognitoKeyboardEnabled());
+            messageBodyEditorController.setUseFixedWidthFont(
+                    generalSettingsManager.getConfig().getDisplay().getVisualSettings()
+                            .isUseMessageViewFixedWidthFont());
+            messageContentHtmlContainer.addView(
+                    messageBodyEditorController.getView(),
+                    new FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT,
+                            FrameLayout.LayoutParams.WRAP_CONTENT));
+            messageContentHtmlContainer.setVisibility(View.VISIBLE);
+            messageContentView.setVisibility(View.GONE);
+            quotedMessageMvpView.setMessageBodyEditorController(messageBodyEditorController);
+        }
+
         attachmentsView = findViewById(R.id.attachments);
 
         TextWatcher draftNeedsChangingTextWatcher = new SimpleTextWatcher() {
@@ -496,8 +547,13 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             }
         }
 
-        if (intentData.getExtraText() != null && messageContentView.getText().length() == 0) {
-            messageContentView.setText(CrLfConverter.toLf(intentData.getExtraText()));
+        if (isMessageContentEmpty()) {
+            String extraHtmlText = intentData.getExtraHtmlText();
+            if (messageBodyEditorController != null && extraHtmlText != null && !extraHtmlText.isEmpty()) {
+                messageBodyEditorController.setHtmlContent(extraHtmlText);
+            } else if (intentData.getExtraText() != null) {
+                setMessageContentPlainText(intentData.getExtraText());
+            }
         }
 
         List<Uri> uriList = intentData.getExtraStream();
@@ -792,6 +848,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         recipientPresenter.onSaveInstanceState(outState);
         quotedMessagePresenter.onSaveInstanceState(outState);
         attachmentPresenter.onSaveInstanceState(outState);
+        if (messageBodyEditorController != null) {
+            messageBodyEditorController.saveInstanceState(outState);
+        }
         cameraCaptureHandler.saveInstanceState(outState);
     }
 
@@ -815,6 +874,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         recipientPresenter.onRestoreInstanceState(savedInstanceState);
         quotedMessagePresenter.onRestoreInstanceState(savedInstanceState);
         attachmentPresenter.onRestoreInstanceState(savedInstanceState);
+        if (messageBodyEditorController != null) {
+            messageBodyEditorController.restoreInstanceState(savedInstanceState);
+        }
 
         if (savedInstanceState.containsKey(STATE_KEY_DRAFT_ID)) {
             draftMessageId = savedInstanceState.getLong(STATE_KEY_DRAFT_ID);
@@ -877,17 +939,25 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                 .setIdentity(identity)
                 .setReplyTo(replyToPresenter.getAddresses())
                 .setMessageFormat(currentMessageFormat)
-                .setText(CrLfConverter.toCrLf(messageContentView.getText()))
                 .setAttachments(attachmentPresenter.getAttachments())
                 .setInlineAttachments(attachmentPresenter.getInlineAttachments())
                 .setSignature(CrLfConverter.toCrLf(signatureView.getText()))
                 .setSignatureBeforeQuotedText(account.isSignatureBeforeQuotedText())
                 .setIdentityChanged(identityChanged)
                 .setSignatureChanged(signatureChanged)
-                .setCursorPosition(messageContentView.getSelectionStart())
                 .setMessageReference(relatedMessageReference)
                 .setDraft(isDraft)
                 .setIsPgpInlineEnabled(cryptoStatus.isPgpInlineModeEnabled());
+
+        if (messageBodyEditorController != null) {
+            ComposedBodyContent content = messageBodyEditorController.getContent();
+            builder.setText(CrLfConverter.toCrLf(content.getPlainText()))
+                    .setHtmlText(content.getHtmlFragment())
+                    .setCursorPosition(content.getCursorPosition());
+        } else {
+            builder.setText(CrLfConverter.toCrLf(messageContentView.getText()))
+                    .setCursorPosition(messageContentView.getSelectionStart());
+        }
 
         quotedMessagePresenter.builderSetProperties(builder);
 
@@ -1256,11 +1326,13 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     @Override
     public void onOpenPgpInlineChange(boolean enabled) {
         recipientPresenter.onCryptoPgpInlineChanged(enabled);
+        updateMessageFormat();
     }
 
     @Override
     public void onOpenPgpSignOnlyChange(boolean enabled) {
         recipientPresenter.onCryptoPgpSignOnlyDisabled();
+        updateMessageFormat();
     }
 
     @Override
@@ -1396,7 +1468,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     }
 
     private boolean draftIsNotEmpty() {
-        if (messageContentView.getText().length() != 0) {
+        if (!isMessageContentEmpty()) {
             return true;
         }
         if (!attachmentPresenter.createAttachmentList().isEmpty()) {
@@ -1522,6 +1594,8 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
         if (currentMessageViewInfo != null) {
             loadLocalMessageForDisplay(currentMessageViewInfo, action);
+        } else {
+            updateMessageFormat();
         }
     }
 
@@ -1839,22 +1913,65 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
         String body = mailTo.getBody();
         if (body != null && !body.isEmpty()) {
-            messageContentView.setText(CrLfConverter.toLf(body));
+            setMessageContentPlainText(body);
+        }
+    }
+
+    private boolean isMessageContentEmpty() {
+        if (messageBodyEditorController != null) {
+            return messageBodyEditorController.isEmpty();
+        }
+        return messageContentView.getText().length() == 0;
+    }
+
+    private void setMessageContentPlainText(@Nullable CharSequence text) {
+        String normalizedText = CrLfConverter.toLf(text);
+        if (messageBodyEditorController != null) {
+            messageBodyEditorController.setPlainText(normalizedText != null ? normalizedText : "");
+        } else {
+            messageContentView.setText(normalizedText);
+        }
+    }
+
+    private void requestMessageContentFocus() {
+        if (messageBodyEditorController != null) {
+            messageBodyEditorController.requestEditorFocus();
+        } else {
+            messageContentView.requestFocus();
         }
     }
 
     private void setCurrentMessageFormat(SimpleMessageFormat format) {
-        // This method will later be used to enable/disable the rich text editing mode.
-
         currentMessageFormat = format;
+        updateEditorMode();
+    }
+
+    private void updateEditorMode() {
+        if (messageBodyEditorController == null || account == null) {
+            return;
+        }
+        boolean isPlainTextForced = account.getMessageFormat() == MessageFormat.TEXT
+                || recipientPresenter.isForceTextMessageFormat()
+                || (quotedMessagePresenter.isForcePlainText() && quotedMessagePresenter.includeQuotedText());
+        MessageBodyEditorMode editorMode = isPlainTextForced
+                ? MessageBodyEditorMode.PLAIN_TEXT_LOCKED
+                : MessageBodyEditorMode.RICH_HTML_AVAILABLE;
+        messageBodyEditorController.setEditorMode(editorMode);
     }
 
     public void updateMessageFormat() {
+        if (account == null || identity == null || action == null) {
+            return;
+        }
+        boolean hasRichBodyFormatting = messageBodyEditorController != null
+                && messageBodyEditorController.getContent().getHasRichFormatting();
+        lastKnownHasRichFormatting = hasRichBodyFormatting;
         SimpleMessageFormat messageFormat = messageFormatDecider.decide(
                 account.getMessageFormat(),
                 identity,
                 action,
-                recipientPresenter.isForceTextMessageFormat()
+                recipientPresenter.isForceTextMessageFormat(),
+                hasRichBodyFormatting
         );
         setCurrentMessageFormat(messageFormat);
     }
@@ -1983,7 +2100,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
             } else if (subjectView.getText().length() == 0) {
                 subjectView.requestFocus();
             } else {
-                messageContentView.requestFocus();
+                requestMessageContentFocus();
             }
         }
 

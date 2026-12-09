@@ -259,9 +259,16 @@ public class QuotedMessagePresenter implements QuotedTextState {
             // we'll display the whole message (including the quoted part) in the
             // composition window. If that's the case, try and convert it to text to
             // match the behavior in text mode.
-            view.setMessageContentCharacters(
-                    bodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.TEXT));
-            forcePlainText = true;
+            if (view.isHtmlEditorActive()
+                    && account.getMessageFormat() != MessageFormat.TEXT
+                    && MimeUtility.findFirstPartByMimeType(messageViewInfo.rootPart, "text/html") != null) {
+                view.setMessageContentHtml(
+                        bodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.HTML));
+            } else {
+                view.setMessageContentCharacters(
+                        bodyTextExtractor.getBodyTextFromMessage(messageViewInfo.rootPart, SimpleMessageFormat.TEXT));
+                forcePlainText = true;
+            }
 
             showOrHideQuotedText(quotedMode);
             return;
@@ -282,7 +289,7 @@ public class QuotedMessagePresenter implements QuotedTextState {
                             ". Text length is " + text.length() + ".";
                     logger.debug(TAG, null, () -> loadingMessage);
 
-                    if (bodyOffset + bodyLength > text.length()) {
+                    if (bodyOffset < 0 || bodyLength < 0 || bodyOffset + bodyLength > text.length()) {
                         // The draft was edited outside of K-9 Mail?
                         logger.debug(TAG, null, () ->
                                 "The identity field from the draft contains an invalid LENGTH/OFFSET");
@@ -292,23 +299,29 @@ public class QuotedMessagePresenter implements QuotedTextState {
                     // Grab our reply text.
                     bodyText = text.substring(bodyOffset, bodyOffset + bodyLength);
                 }
-                view.setMessageContentCharacters(HtmlConverter.htmlToText(bodyText));
+                if (view.isHtmlEditorActive()) {
+                    view.setMessageContentHtml(bodyText);
+                } else {
+                    view.setMessageContentCharacters(HtmlConverter.htmlToText(bodyText));
+                }
 
-                // Regenerate the quoted html without our user content in it.
-                StringBuilder quotedHTML = new StringBuilder();
-                quotedHTML.append(text.substring(0, bodyOffset));   // stuff before the reply
-                quotedHTML.append(text.substring(bodyOffset + bodyLength));
-                if (quotedHTML.length() > 0) {
-                    quotedHtmlContent = new InsertableHtmlContent();
-                    quotedHtmlContent.setQuotedContent(quotedHTML);
-                    // We don't know if bodyOffset refers to the header or to the footer
-                    quotedHtmlContent.setHeaderInsertionPoint(bodyOffset);
-                    if (bodyFooterOffset != null) {
-                        quotedHtmlContent.setFooterInsertionPoint(bodyFooterOffset);
-                    } else {
-                        quotedHtmlContent.setFooterInsertionPoint(bodyOffset);
+                if (text != null) {
+                    // Regenerate the quoted html without our user content in it.
+                    StringBuilder quotedHTML = new StringBuilder();
+                    quotedHTML.append(text.substring(0, bodyOffset));   // stuff before the reply
+                    quotedHTML.append(text.substring(bodyOffset + bodyLength));
+                    if (quotedHTML.length() > 0) {
+                        quotedHtmlContent = new InsertableHtmlContent();
+                        quotedHtmlContent.setQuotedContent(quotedHTML);
+                        // We don't know if bodyOffset refers to the header or to the footer
+                        quotedHtmlContent.setHeaderInsertionPoint(bodyOffset);
+                        if (bodyFooterOffset != null) {
+                            quotedHtmlContent.setFooterInsertionPoint(bodyFooterOffset);
+                        } else {
+                            quotedHtmlContent.setFooterInsertionPoint(bodyOffset);
+                        }
+                        view.setQuotedHtml(quotedHtmlContent.getQuotedContent(), messageViewInfo.attachmentResolver);
                     }
-                    view.setQuotedHtml(quotedHtmlContent.getQuotedContent(), messageViewInfo.attachmentResolver);
                 }
             }
             if (bodyPlainOffset != null && bodyPlainLength != null) {

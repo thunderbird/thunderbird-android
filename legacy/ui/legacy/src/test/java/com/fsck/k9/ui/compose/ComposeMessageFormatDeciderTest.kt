@@ -116,7 +116,110 @@ class ComposeMessageFormatDeciderTest {
         val testSubject = ComposeMessageFormatDecider(SHOWN_HTML_QUOTE)
 
         // Act
-        val result = testSubject.decide(MessageFormat.HTML, createIdentity(htmlSignature = true), Action.REPLY, true)
+        val result = testSubject.decide(
+            accountMessageFormat = MessageFormat.HTML,
+            identity = createIdentity(htmlSignature = true),
+            action = Action.REPLY,
+            isForceTextMessageFormat = true,
+        )
+
+        // Assert
+        assertThat(result).isEqualTo(TEXT)
+    }
+
+    @Test
+    fun `auto mode compose with rich body formatting should use HTML`() {
+        assertAutoFormat(
+            action = Action.COMPOSE,
+            quote = NO_QUOTE,
+            htmlSignature = false,
+            expected = HTML,
+            hasRichBodyFormatting = true,
+        )
+    }
+
+    @Test
+    fun `auto mode reply to shown text quote with rich body formatting should use HTML`() {
+        assertAutoFormat(
+            action = Action.REPLY,
+            quote = SHOWN_TEXT_QUOTE,
+            htmlSignature = false,
+            expected = HTML,
+            hasRichBodyFormatting = true,
+        )
+    }
+
+    @Test
+    fun `auto mode reply with hidden text quote and rich body formatting should use HTML`() {
+        assertAutoFormat(
+            action = Action.REPLY,
+            quote = HIDDEN_TEXT_QUOTE,
+            htmlSignature = false,
+            expected = HTML,
+            hasRichBodyFormatting = true,
+        )
+    }
+
+    @Test
+    fun `auto mode edited quote should use text even with rich body formatting`() {
+        assertAutoFormat(
+            action = Action.REPLY,
+            quote = EDITED_QUOTE,
+            htmlSignature = false,
+            expected = TEXT,
+            hasRichBodyFormatting = true,
+        )
+    }
+
+    @Test
+    fun `text account format should use text even with rich body formatting`() {
+        // Arrange
+        val testSubject = ComposeMessageFormatDecider(NO_QUOTE)
+
+        // Act
+        val result = testSubject.decide(
+            accountMessageFormat = MessageFormat.TEXT,
+            identity = createIdentity(htmlSignature = false),
+            action = Action.COMPOSE,
+            isForceTextMessageFormat = false,
+            hasRichBodyFormatting = true,
+        )
+
+        // Assert
+        assertThat(result).isEqualTo(TEXT)
+    }
+
+    @Test
+    fun `HTML account format with rich body formatting should use HTML`() {
+        // Arrange
+        val testSubject = ComposeMessageFormatDecider(NO_QUOTE)
+
+        // Act
+        val result = testSubject.decide(
+            accountMessageFormat = MessageFormat.HTML,
+            identity = createIdentity(htmlSignature = false),
+            action = Action.COMPOSE,
+            isForceTextMessageFormat = false,
+            hasRichBodyFormatting = true,
+        )
+
+        // Assert
+        assertThat(result).isEqualTo(HTML)
+    }
+
+    @Test
+    fun `forced text message format should use text even with rich body formatting`() {
+        // Arrange
+        val testSubject = ComposeMessageFormatDecider(NO_QUOTE)
+
+        // Act
+        val result = testSubject.decide(
+            accountMessageFormat = MessageFormat.AUTO,
+            identity = createIdentity(htmlSignature = false),
+            action = Action.COMPOSE,
+            isForceTextMessageFormat = true,
+            hasRichBodyFormatting = true,
+        )
 
         // Assert
         assertThat(result).isEqualTo(TEXT)
@@ -127,12 +230,19 @@ class ComposeMessageFormatDeciderTest {
         quote: QuotedTextState,
         htmlSignature: Boolean,
         expected: SimpleMessageFormat,
+        hasRichBodyFormatting: Boolean = false,
     ) {
         // Arrange
         val testSubject = ComposeMessageFormatDecider(quote)
 
         // Act
-        val result = testSubject.decide(MessageFormat.AUTO, createIdentity(htmlSignature), action, false)
+        val result = testSubject.decide(
+            accountMessageFormat = MessageFormat.AUTO,
+            identity = createIdentity(htmlSignature),
+            action = action,
+            isForceTextMessageFormat = false,
+            hasRichBodyFormatting = hasRichBodyFormatting,
+        )
 
         // Assert
         assertThat(result).isEqualTo(expected)

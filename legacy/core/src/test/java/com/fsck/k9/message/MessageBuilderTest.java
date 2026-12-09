@@ -18,6 +18,7 @@ import net.thunderbird.core.android.testing.RobolectricPendingWorkRule;
 import net.thunderbird.core.android.testing.RobolectricTest;
 import net.thunderbird.core.android.account.QuoteStyle;
 import com.fsck.k9.CoreResourceProvider;
+import com.fsck.k9.K9;
 import net.thunderbird.core.android.account.Identity;
 import com.fsck.k9.TestCoreResourceProvider;
 import com.fsck.k9.mail.Address;
@@ -30,8 +31,10 @@ import com.fsck.k9.mail.internet.MessageIdGenerator;
 import com.fsck.k9.mail.internet.MimeHeader;
 import com.fsck.k9.mail.internet.MimeMessage;
 import com.fsck.k9.mail.internet.MimeMultipart;
+import com.fsck.k9.mail.internet.TextBody;
 import com.fsck.k9.message.MessageBuilder.Callback;
 import com.fsck.k9.message.quote.InsertableHtmlContent;
+import net.thunderbird.feature.mail.message.composer.html.HtmlMessageBodySanitizer;
 import net.thunderbird.components.core.logging.testing.TestLogger;
 import net.thunderbird.core.preference.GeneralSettings;
 import net.thunderbird.core.preference.GeneralSettingsManager;
@@ -49,6 +52,8 @@ import org.mockito.ArgumentCaptor;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
@@ -367,6 +372,49 @@ public class MessageBuilderTest extends RobolectricTest {
     }
 
     @Test
+    public void build_usingHtmlFormatWithHtmlText_shouldEmbedSanitizedHtmlAndPlainAlternative() {
+        MessageBuilder messageBuilder = createHtmlMessageBuilder(
+                html -> html.replace("<script>bad()</script>", ""))
+                .setHtmlText("<p>Hello <b>world</b></p><script>bad()</script>");
+
+        messageBuilder.buildAsync(callback);
+        pendingWork.runAllTasks();
+
+        MimeMessage message = getMessageFromCallback();
+        List<BodyPart> parts = ((MimeMultipart) message.getBody()).getBodyParts();
+        TextBody plainBody = (TextBody) parts.get(0).getBody();
+        TextBody htmlBody = (TextBody) parts.get(1).getBody();
+        assertEquals(TEST_MESSAGE_TEXT, plainBody.getRawText());
+        assertTrue(htmlBody.getRawText().contains("<p>Hello <b>world</b></p>"));
+        assertFalse(htmlBody.getRawText().contains("<script>"));
+    }
+
+    @Test
+    public void build_usingHtmlFormatWithPlainQuotedTextAndNoQuotedHtml_shouldPreserveQuotedTextInHtml() {
+        MessageBuilder messageBuilder = createHtmlMessageBuilder(html -> html)
+                .setQuotedHtmlContent(null)
+                .setQuotedText("> original text")
+                .setQuotedTextMode(QuotedTextMode.SHOW)
+                .setDraft(true);
+
+        messageBuilder.buildAsync(callback);
+        pendingWork.runAllTasks();
+
+        ArgumentCaptor<MimeMessage> mimeMessageCaptor = ArgumentCaptor.forClass(MimeMessage.class);
+        verify(callback).onMessageBuildSuccess(mimeMessageCaptor.capture(), eq(true));
+        verifyNoMoreInteractions(callback);
+
+        MimeMessage message = mimeMessageCaptor.getValue();
+        List<BodyPart> parts = ((MimeMultipart) message.getBody()).getBodyParts();
+        TextBody htmlBody = (TextBody) parts.get(1).getBody();
+        assertTrue(htmlBody.getRawText().contains("<blockquote class=\"gmail_quote\""));
+        assertTrue(htmlBody.getRawText().contains("&gt; original text"));
+        String[] identityHeaders = message.getHeader(K9.IDENTITY_HEADER);
+        assertEquals(1, identityHeaders.length);
+        assertTrue(identityHeaders[0].contains("fo="));
+    }
+
+    @Test
     public void build_withMessageAttachment_shouldAttachAsMessageRfc822() throws Exception {
         MessageBuilder messageBuilder = createSimpleMessageBuilder();
         Attachment attachment = createAttachmentWithContent(
@@ -490,9 +538,29 @@ public class MessageBuilderTest extends RobolectricTest {
     }
 
     private MessageBuilder createSimpleMessageBuilder() {
+        return createMessageBuilder(SimpleMessageFormat.TEXT, null);
+    }
+
+    private MessageBuilder createHtmlMessageBuilder() {
+        return createMessageBuilder(SimpleMessageFormat.HTML, null);
+    }
+
+    private MessageBuilder createHtmlMessageBuilder(HtmlMessageBodySanitizer htmlMessageBodySanitizer) {
+        return createMessageBuilder(SimpleMessageFormat.HTML, htmlMessageBodySanitizer);
+    }
+
+    private MessageBuilder createMessageBuilder(
+            SimpleMessageFormat format,
+            HtmlMessageBodySanitizer htmlMessageBodySanitizer) {
         Identity identity = createIdentity();
-        return new SimpleMessageBuilder(messageIdGenerator, boundaryGenerator, resourceProvider, fakeSettingsManager,
-                html -> html, new TestLogger())
+        return new SimpleMessageBuilder(
+                messageIdGenerator,
+                boundaryGenerator,
+                resourceProvider,
+                fakeSettingsManager,
+                html -> html,
+                new TestLogger(),
+                htmlMessageBodySanitizer)
                 .setSubject(TEST_SUBJECT)
                 .setSentDate(SENT_DATE)
                 .setHideTimeZone(true)
@@ -504,7 +572,7 @@ public class MessageBuilderTest extends RobolectricTest {
                 .setReferences("references")
                 .setRequestReadReceipt(false)
                 .setIdentity(identity)
-                .setMessageFormat(SimpleMessageFormat.TEXT)
+                .setMessageFormat(format)
                 .setText(TEST_MESSAGE_TEXT)
                 .setAttachments(new ArrayList<>())
                 .setSignature("signature")
@@ -519,10 +587,6 @@ public class MessageBuilderTest extends RobolectricTest {
                 .setCursorPosition(0)
                 .setMessageReference(null)
                 .setDraft(false);
-    }
-
-    private MessageBuilder createHtmlMessageBuilder() {
-        return createSimpleMessageBuilder().setMessageFormat(SimpleMessageFormat.HTML);
     }
 
     private Identity createIdentity() {

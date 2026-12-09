@@ -10,6 +10,7 @@ import android.webkit.WebViewClient;
 import android.widget.EditText;
 import android.graphics.Typeface;
 import android.os.Build;
+import androidx.annotation.Nullable;
 
 import app.k9mail.legacy.di.DI;
 import com.fsck.k9.FontSizes;
@@ -19,12 +20,14 @@ import com.fsck.k9.mailstore.AttachmentResolver;
 import com.fsck.k9.message.QuotedTextMode;
 import com.fsck.k9.message.SimpleMessageFormat;
 import com.fsck.k9.message.html.DisplayHtml;
+import com.fsck.k9.message.html.HtmlConverter;
 import com.fsck.k9.ui.R;
 import com.fsck.k9.ui.helper.DisplayHtmlUiFactory;
 import com.fsck.k9.view.MessageWebView;
 import com.fsck.k9.view.WebViewConfigProvider;
 import com.google.android.material.button.MaterialButton;
 import net.thunderbird.core.preference.GeneralSettingsManager;
+import net.thunderbird.feature.mail.message.composer.editor.MessageBodyEditorController;
 
 
 public class QuotedMessageMvpView {
@@ -39,6 +42,8 @@ public class QuotedMessageMvpView {
     private final MessageWebView mQuotedHTML;
     private final EditText mMessageContentView;
     private final View mQuotedTextDelete;
+    @Nullable
+    private MessageBodyEditorController messageBodyEditorController;
 
 
     public QuotedMessageMvpView(MessageCompose messageCompose) {
@@ -148,11 +153,37 @@ public class QuotedMessageMvpView {
         return CrLfConverter.toCrLf(mQuotedText.getText());
     }
 
+    public void setMessageBodyEditorController(@Nullable MessageBodyEditorController controller) {
+        this.messageBodyEditorController = controller;
+    }
+
+    public boolean isHtmlEditorActive() {
+        return messageBodyEditorController != null;
+    }
+
     public void setMessageContentCharacters(String text) {
-        mMessageContentView.setText(CrLfConverter.toLf(text));
+        String normalizedText = CrLfConverter.toLf(text);
+        if (messageBodyEditorController != null) {
+            messageBodyEditorController.setPlainText(normalizedText != null ? normalizedText : "");
+        } else {
+            mMessageContentView.setText(normalizedText);
+        }
+    }
+
+    public void setMessageContentHtml(String html) {
+        String safeHtml = html != null ? html : "";
+        if (messageBodyEditorController != null) {
+            messageBodyEditorController.setHtmlContent(safeHtml);
+        } else {
+            mMessageContentView.setText(CrLfConverter.toLf(HtmlConverter.htmlToText(safeHtml)));
+        }
     }
 
     public void setMessageContentCursorPosition(int messageContentCursorPosition) {
-        mMessageContentView.setSelection(messageContentCursorPosition);
+        if (messageBodyEditorController != null) {
+            messageBodyEditorController.setCursorPosition(messageContentCursorPosition);
+        } else {
+            mMessageContentView.setSelection(messageContentCursorPosition);
+        }
     }
 }

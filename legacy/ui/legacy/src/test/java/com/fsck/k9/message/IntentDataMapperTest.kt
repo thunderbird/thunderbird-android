@@ -4,6 +4,7 @@ import android.content.Intent
 import android.net.Uri
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import com.fsck.k9.K9RobolectricTest
 import com.fsck.k9.activity.MessageCompose
@@ -53,6 +54,7 @@ class IntentDataMapperTest : K9RobolectricTest() {
 
         assertThat(result.subject).isEqualTo(subject)
         assertThat(result.extraText).isEqualTo(text)
+        assertThat(result.extraHtmlText).isNull()
         assertThat(result.intentType).isEqualTo("text/plain")
         assertThat(result.extraStream).isEqualTo(listOf(streamUri))
         assertThat(result.startedByExternalIntent).isTrue()
@@ -99,5 +101,40 @@ class IntentDataMapperTest : K9RobolectricTest() {
         val result = intentDataMapper.initFromIntent(intent)
 
         assertThat(result).isEqualTo(IntentData())
+    }
+
+    @Test
+    fun `initFromIntent should extract extraHtmlText from ACTION_SEND`() {
+        // Arrange
+        val plainText = "Plain body"
+        val htmlText = "<p>Rich <b>body</b></p>"
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/html"
+            putExtra(Intent.EXTRA_TEXT, plainText)
+            putExtra(Intent.EXTRA_HTML_TEXT, htmlText)
+        }
+
+        // Act
+        val result = intentDataMapper.initFromIntent(intent)
+
+        // Assert
+        assertThat(result.extraText).isEqualTo(plainText)
+        assertThat(result.extraHtmlText).isEqualTo(htmlText)
+    }
+
+    @Test
+    fun `initFromIntent should extract extraHtmlText from ACTION_SENDTO`() {
+        // Arrange
+        val htmlText = "<p>Mailto <i>HTML</i></p>"
+        val intent = Intent(Intent.ACTION_SENDTO).apply {
+            data = Uri.parse("mailto:test@example.com")
+            putExtra(Intent.EXTRA_HTML_TEXT, htmlText)
+        }
+
+        // Act
+        val result = intentDataMapper.initFromIntent(intent)
+
+        // Assert
+        assertThat(result.extraHtmlText).isEqualTo(htmlText)
     }
 }

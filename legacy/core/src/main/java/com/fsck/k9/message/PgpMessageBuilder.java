@@ -39,6 +39,7 @@ import com.fsck.k9.mail.internet.TextBody;
 import com.fsck.k9.mailstore.BinaryMemoryBody;
 import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.preference.GeneralSettingsManager;
+import net.thunderbird.feature.mail.message.composer.html.HtmlMessageBodySanitizer;
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
 import org.apache.commons.io.IOUtils;
 import org.apache.james.mime4j.util.MimeUtil;
@@ -73,8 +74,10 @@ public class PgpMessageBuilder extends MessageBuilder {
         CoreResourceProvider resourceProvider = DI.get(CoreResourceProvider.class);
         GeneralSettingsManager settingsManager = DI.get(GeneralSettingsManager.class);
         final HtmlSignatureSanitizer htmlSignatureSanitizer = DI.get(HtmlSignatureSanitizer.class);
+        final HtmlMessageBodySanitizer htmlMessageBodySanitizer = DI.get(HtmlMessageBodySanitizer.class);
         return new PgpMessageBuilder(messageIdGenerator, boundaryGenerator, autocryptOperations,
-                autocryptOpenPgpApiInteractor, resourceProvider, settingsManager, logger, htmlSignatureSanitizer);
+                autocryptOpenPgpApiInteractor, resourceProvider, settingsManager, logger, htmlSignatureSanitizer,
+                htmlMessageBodySanitizer);
     }
 
     @VisibleForTesting
@@ -82,7 +85,18 @@ public class PgpMessageBuilder extends MessageBuilder {
             AutocryptOperations autocryptOperations, AutocryptOpenPgpApiInteractor autocryptOpenPgpApiInteractor,
             CoreResourceProvider resourceProvider, GeneralSettingsManager settingsManager, Logger logger,
             HtmlSignatureSanitizer htmlSignatureSanitizer) {
-        super(messageIdGenerator, boundaryGenerator, resourceProvider, settingsManager, htmlSignatureSanitizer, logger);
+        this(messageIdGenerator, boundaryGenerator, autocryptOperations, autocryptOpenPgpApiInteractor,
+                resourceProvider, settingsManager, logger, htmlSignatureSanitizer, null);
+    }
+
+    @VisibleForTesting
+    PgpMessageBuilder(MessageIdGenerator messageIdGenerator, BoundaryGenerator boundaryGenerator,
+            AutocryptOperations autocryptOperations, AutocryptOpenPgpApiInteractor autocryptOpenPgpApiInteractor,
+            CoreResourceProvider resourceProvider, GeneralSettingsManager settingsManager, Logger logger,
+            HtmlSignatureSanitizer htmlSignatureSanitizer,
+            @Nullable HtmlMessageBodySanitizer htmlMessageBodySanitizer) {
+        super(messageIdGenerator, boundaryGenerator, resourceProvider, settingsManager, htmlSignatureSanitizer,
+                logger, htmlMessageBodySanitizer);
 
         this.autocryptOperations = autocryptOperations;
         this.autocryptOpenPgpApiInteractor = autocryptOpenPgpApiInteractor;
