@@ -1,1 +1,3 @@
 site_id	reason
+override:MessageListHandler:53	Runnable that hops footer text onto the UI thread; the visible footer text is in ML-REFRESH-008..011, and the hop is only skipped once the fragment is garbage-collected
+override:MessageListHandler:63	Runnable body for the same UI-thread hop as MessageListHandler:53; no visible effect of its own

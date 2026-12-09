@@ -11,7 +11,7 @@ Defects are always split into their own row, so the behaviour row and the defect
 | T3 | Any other confirmed defect: wrong text or counts, controls that do nothing, state lost after a cancelled or failed action | `bug-port`: replicate, mark `BUG(port)` in code, assert the defect in the e2e test, fix after parity |
 | T4 | Rows tagged `animation` that describe only in-motion behaviour (drag limits, timing, easing, intermediate frames) | `accepted-difference` |
 | T5 | Rows tagged `animation` that also describe a start or end state | `keep`. Tests assert start and end states only |
-| T6 | Rows tagged with an open decision from the design docs (currently `B`, pagination) | `blocked`. Re-run the rules on these rows once the decision is made |
+| T6 | Rows tagged with an open decision from the design docs (currently `B`, pagination: only rows that describe the loading strategy itself, since an in-memory list and DB pagination both limit results) | `blocked`. Re-run the rules on these rows once the decision is made |
 | T7 | Rows tagged `host` (behaviour owned by `MessageHomeActivity`) | `keep`. The new list must keep the bridge behaviour the host relies on |
 | T8 | Rows tagged `flag:display_in_app_notifications` | `keep` |
 | T9 | Everything else: behaviour with no confirmed defect | `keep` |
