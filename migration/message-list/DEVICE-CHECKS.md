@@ -17,7 +17,8 @@ Open questions from the inventory, run on API 37 emulators by `android-tester` a
 | ML-HOST-018 | confirmed | Back exits the app after rotation, or after closing a thread display, in Unified Sent |
 | ML-HOST-002 | refuted | Drawer correct after rotation; separate stale-drawer bug found (EXTERNAL-BUGS.md) |
 | ML-OP-007 | settled | Multi-account archive skips messages of accounts without an archive folder, silently |
-| ML-OP-001 | confirmed defect | Thread delete only deletes members in the clicked row's folder (new row ML-OP-024) |
+| ML-OP-001 | settled | Thread delete only acts on the thread's messages in the row's folder; threads are per folder, so this is the threading model, not a defect (ML-OP-024) |
+| ML-OP-007, ML-OP-011 | settled | Archive, move and copy of a threaded row act only on that folder's members; the Sent reply is untouched |
 | ML-SWIPE-002 | inconclusive | Not reachable through the UI (add-account lands on the new account); no crash |
 | ML-CHROME-009 | confirmed / refuted | Date-format change flips search results to threaded; an all-accounts sort change doesn't |
 | ML-VIEW-010 | refuted | Threading toggle during a thread display changes nothing visible |
