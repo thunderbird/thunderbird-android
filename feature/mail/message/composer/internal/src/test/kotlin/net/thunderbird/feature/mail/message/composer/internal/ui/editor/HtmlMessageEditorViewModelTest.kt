@@ -3,6 +3,7 @@ package net.thunderbird.feature.mail.message.composer.internal.ui.editor
 import app.cash.turbine.test
 import assertk.assertThat
 import assertk.assertions.containsExactly
+import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
@@ -50,7 +51,7 @@ class HtmlMessageEditorViewModelTest {
 
         // Assert
         assertThat(testSubject.spans()).containsExactly(InlineSpan(0, 5, InlineStyle.Bold))
-        assertThat(testSubject.state.value.activeInlineStyles).containsExactly(InlineStyle.Bold)
+        assertThat(testSubject.state.value.activeInlineStyles).containsExactlyInAnyOrder(InlineStyle.Bold)
 
         // Act
         testSubject.event(Event.ToggleInlineStyle(InlineStyle.Bold))
@@ -68,7 +69,7 @@ class HtmlMessageEditorViewModelTest {
         testSubject.event(Event.ToggleInlineStyle(InlineStyle.Italic))
 
         // Assert
-        assertThat(testSubject.state.value.pendingInlineStyles).containsExactly(InlineStyle.Italic)
+        assertThat(testSubject.state.value.pendingInlineStyles).containsExactlyInAnyOrder(InlineStyle.Italic)
         assertThat(testSubject.spans()).isEmpty()
 
         // Act
