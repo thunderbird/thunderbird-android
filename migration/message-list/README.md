@@ -20,6 +20,7 @@ Exception: `display_in_app_notifications` is off in release but on in Thunderbir
 | `sweep.py` | Lists every behaviour site (handlers, branches, strings, preference reads, timing, dimensions, bridge members, host hotkeys, legacy tests) |
 | `sites.tsv` | Output of `python3 sweep.py <repo-root> > sites.tsv`. This list defines done |
 | `inventory.tsv` | One row per user-observable behaviour |
+| `TRIAGE.md` | Triage rules; rows no rule decides go to a maintainer |
 | `not-behaviour.tsv` | Sites that are deliberately not behaviour, with a reason |
 | `coverage.py` | `python3 coverage.py sites.tsv inventory.tsv not-behaviour.tsv` reports covered/total per file |
 
@@ -39,7 +40,8 @@ The inventory is complete when every site in `sites.tsv` is covered by an invent
 | `new_state_status` | What the new-state list does: present, partial, missing, or unchecked |
 | `decision_sensitive` | Rows whose behaviour depends on an open decision: `B` (pagination), `host` (owned by `MessageHomeActivity`), `animation` |
 | `proposed_triage` | The agent's suggestion |
-| `triage` | Human decision: `keep`, `port`, `bug-port`, `skip`, `accepted-difference`, `unknown` |
+| `triage` | `keep`, `port`, `bug-port`, `skip`, `accepted-difference`, `unknown`, assigned by rule (see `TRIAGE.md`) |
+| `triaged_by` | The `TRIAGE.md` rule that produced `triage`, or `human` |
 | `status` | `proposed`, `confirmed` (passed skeptic review), `unknown`, later `done` |
 | `notes` | Open questions (`UNKNOWN: ...`), bug candidates, gotchas |
 
