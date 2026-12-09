@@ -7,7 +7,7 @@ These prompts are adapted from `prompts/02-gap-inventory.md` in Anthropic's [cod
 1. **Sweep.** `python3 sweep.py <repo-root> > sites.tsv`. Commit `sites.tsv` together with the commit it was generated at; every agent cites lines at that commit.
 2. **Extract** (`extract.md`), one agent per area, in waves. Each writes only its own shards: `inventory/<area>.tsv` and `not-behaviour/<area>.tsv`.
 3. **Merge.** `python3 merge.py`, then `python3 coverage.py sites.tsv inventory.tsv not-behaviour.tsv`. The receipt is the printed counts, not a narrated total.
-4. **Skeptics** (`skeptic.md`): two per area, each given a disjoint half of the area's rows.
+4. **Skeptics** (`skeptic.md`): two per area, one Opus and one Sonnet, each reviewing all of the area's rows. The models miss different things (see the A/B test below), so they review the same rows rather than disjoint halves.
 5. **Revise once.** The orchestrator applies confirmed findings to the area's shard and sets `status` to `confirmed`. A row a skeptic refutes with evidence is revised once and re-reviewed. If it's still contested, it becomes `status` `unknown` with the question in `notes`.
 6. **Maintainer gate,** once per wave:
    - rows with `unknown` triage, `UNKNOWN` notes or disputed triage;
@@ -19,7 +19,9 @@ Agents never edit `TRIAGE.md`, `DECISIONS.md` or `areas.tsv`; they propose chang
 
 ## Model plan
 
-Proposed, pending maintainer sign-off: Opus for extractors and skeptics, as in the pilot. A cheaper skeptic model would roughly halve the review cost; try it on one area and compare findings before switching.
+Signed off 2026-12-09: Opus for extractors; one Opus and one Sonnet skeptic per area.
+
+A/B test (19 refresh and notification rows, same prompt, separate contexts): both found the shared defects and settled the same number of open questions, with no false refutations. Each also found several real problems the other missed, so the pair catches more than either model alone. Token use was the same (87k vs 93k); Sonnet is cheaper per token.
 
 ## Cost log
 
