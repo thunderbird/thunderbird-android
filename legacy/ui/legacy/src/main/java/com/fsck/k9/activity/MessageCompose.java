@@ -141,6 +141,7 @@ import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.android.account.LegacyAccountManager;
 import net.thunderbird.feature.mail.folder.FolderId;
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.core.android.common.camera.CameraCaptureHandler;
 import net.thunderbird.core.android.common.startup.DatabaseUpgradeInterceptor;
 import net.thunderbird.core.android.contact.ContactIntentHelper;
@@ -1388,7 +1389,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     }
 
     private void openDefaultFolder() {
-        long folderId = defaultFolderProvider.getDefaultFolder(account.getId());
+        FolderId folderId = LegacyFolderIdFactory.INSTANCE.of(defaultFolderProvider.getDefaultFolder(account.getId()));
         LocalMessageSearch search = new LocalMessageSearch();
         search.addAccountId(account.getId());
         search.addAllowedFolder(folderId);

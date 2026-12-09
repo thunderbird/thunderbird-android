@@ -10,6 +10,8 @@ import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
@@ -126,13 +128,28 @@ class LocalMessageSearchTest {
     fun `should add allowed folder`() {
         // Arrange
         val testSubject = LocalMessageSearch()
-        val folderId = 123L
+        val folderId = LegacyFolderIdFactory.of(123L)
 
         // Act
         testSubject.addAllowedFolder(folderId)
 
         // Assert
         assertThat(testSubject.folderIds.toList()).containsExactly(folderId)
+    }
+
+    @Test
+    fun `should name an allowed folder by its folder ID in the conditions`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        val folderId = FolderIdFactory.create()
+
+        // Act
+        testSubject.addAllowedFolder(folderId)
+
+        // Assert
+        assertThat(testSubject.conditions.condition).isEqualTo(
+            SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, folderId.toString()),
+        )
     }
 
     @Test

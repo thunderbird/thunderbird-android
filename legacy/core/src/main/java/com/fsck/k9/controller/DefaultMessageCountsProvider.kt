@@ -150,24 +150,24 @@ internal class DefaultMessageCountsProvider(
      * The Inbox will always be included even if one of the special folders is configured to point to the Inbox.
      */
     private fun LocalMessageSearch.excludeSpecialFolders(account: LegacyAccount, outboxFolderId: FolderId) {
-        this.excludeSpecialFolder(account.trashFolderId)
-        this.excludeSpecialFolder(account.draftsFolderId)
-        this.excludeSpecialFolder(account.spamFolderId)
-        this.excludeSpecialFolder(LegacyFolderIdFactory.toLegacyId(outboxFolderId))
-        this.excludeSpecialFolder(account.sentFolderId)
+        this.excludeSpecialFolder(account.trashFolderId?.let(LegacyFolderIdFactory::of))
+        this.excludeSpecialFolder(account.draftsFolderId?.let(LegacyFolderIdFactory::of))
+        this.excludeSpecialFolder(account.spamFolderId?.let(LegacyFolderIdFactory::of))
+        this.excludeSpecialFolder(outboxFolderId)
+        this.excludeSpecialFolder(account.sentFolderId?.let(LegacyFolderIdFactory::of))
 
         account.inboxFolderId?.let { inboxFolderId ->
             or(
                 SearchCondition(
                     MessageSearchField.FOLDER,
                     SearchAttribute.EQUALS,
-                    inboxFolderId.toString(),
+                    LegacyFolderIdFactory.of(inboxFolderId).toString(),
                 ),
             )
         }
     }
 
-    private fun LocalMessageSearch.excludeSpecialFolder(folderId: Long?) {
+    private fun LocalMessageSearch.excludeSpecialFolder(folderId: FolderId?) {
         if (folderId != null) {
             and(
                 MessageSearchField.FOLDER,

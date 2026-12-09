@@ -40,7 +40,7 @@ fun LocalMessageSearch.conditionsFor(
     account: LegacyAccount,
     outboxFolderManager: OutboxFolderManager,
 ): SearchConditionTreeNode? = conditionsForAccount { role ->
-    account.folderIdFor(role, outboxFolderManager)
+    account.folderIdFor(role, outboxFolderManager)?.let(LegacyFolderIdFactory::of)
 }
 
 /**

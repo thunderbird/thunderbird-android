@@ -1,9 +1,12 @@
 package net.thunderbird.feature.search.legacy.sql
 
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
+import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
 import net.thunderbird.feature.search.legacy.api.SearchFieldType
+import net.thunderbird.feature.search.legacy.parseFolderConditionValue
 
 /**
  * Builds a SQL query string based on a search condition tree and creates the selection arguments.
@@ -115,7 +118,11 @@ class SqlWhereClause private constructor(
             query: StringBuilder,
             selectionArgs: MutableList<String>,
         ) {
-            val value = condition.value
+            val value = if (condition.field == MessageSearchField.FOLDER) {
+                toLegacyFolderValue(condition.value)
+            } else {
+                condition.value
+            }
             val field = condition.field
 
             query.append(" ")
@@ -148,6 +155,17 @@ class SqlWhereClause private constructor(
             }
 
             selectionArgs.add(selectionArg)
+        }
+
+        /**
+         * The legacy database stores a folder by its legacy number, so a folder is converted to it here.
+         *
+         * A value that names no folder is kept, so the condition matches no messages as before.
+         */
+        private fun toLegacyFolderValue(value: String): String {
+            val folderId = parseFolderConditionValue(value) ?: return value
+            require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
+            return LegacyFolderIdFactory.toLegacyId(folderId).toString()
         }
     }
 
