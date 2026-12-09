@@ -9,7 +9,7 @@ import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.core.app.AlarmManagerCompat
 import androidx.core.content.ContextCompat
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 
 private const val TAG = "AlarmPermissionManagerApi31"
 
@@ -20,6 +20,7 @@ private const val TAG = "AlarmPermissionManagerApi31"
 internal class AlarmPermissionManagerApi31(
     private val context: Context,
     private val alarmManager: AlarmManager,
+    private val logger: Logger,
 ) : AlarmPermissionManager {
     private var isRegistered = false
     private var listener: AlarmPermissionListener? = null
@@ -42,7 +43,7 @@ internal class AlarmPermissionManagerApi31(
     @Synchronized
     override fun registerListener(listener: AlarmPermissionListener) {
         if (!isRegistered) {
-            Log.v(TAG, "Registering alarm permission listener")
+            logger.verbose(tag = TAG) { "Registering alarm permission listener" }
             isRegistered = true
             this.listener = listener
             ContextCompat.registerReceiver(context, receiver, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED)
@@ -52,7 +53,7 @@ internal class AlarmPermissionManagerApi31(
     @Synchronized
     override fun unregisterListener() {
         if (isRegistered) {
-            Log.v(TAG, "Unregistering alarm permission listener")
+            logger.verbose(tag = TAG) { "Unregistering alarm permission listener" }
             isRegistered = false
             listener = null
             context.unregisterReceiver(receiver)

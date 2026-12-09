@@ -19,6 +19,7 @@ import org.robolectric.RuntimeEnvironment;
 
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
+import net.thunderbird.components.core.logging.testing.TestLogger;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -44,7 +45,7 @@ public class AttachmentInfoExtractorTest extends RobolectricTest {
     public void setUp() throws Exception {
         AttachmentProvider.CONTENT_URI = Uri.parse("content://test.attachmentprovider");
         context = RuntimeEnvironment.getApplication();
-        attachmentInfoExtractor = new AttachmentInfoExtractor(context);
+        attachmentInfoExtractor = new AttachmentInfoExtractor(context, new TestLogger());
     }
 
     @Test(expected = IllegalArgumentException.class)
@@ -196,7 +197,7 @@ public class AttachmentInfoExtractorTest extends RobolectricTest {
 
     @Test
     public void extractInfo__withDeferredFileBody() throws Exception {
-        attachmentInfoExtractor = new AttachmentInfoExtractor(context) {
+        attachmentInfoExtractor = new AttachmentInfoExtractor(context, new TestLogger()) {
             @Nullable
             @Override
             protected Uri getDecryptedFileProviderUri(DeferredFileBody decryptedTempFileBody, String mimeType) {

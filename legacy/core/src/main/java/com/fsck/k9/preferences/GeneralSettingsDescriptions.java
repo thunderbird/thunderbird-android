@@ -50,6 +50,7 @@ import net.thunderbird.core.preference.interaction.PostRemoveNavigation;
 import net.thunderbird.core.preference.network.NetworkSettingsKt;
 import net.thunderbird.core.preference.storage.Storage;
 import net.thunderbird.core.preference.display.visualSettings.message.list.UiDensity;
+import net.thunderbird.components.core.logging.Logger;
 
 import static net.thunderbird.core.preference.display.inboxSettings.DisplayInboxSettingsKt.DISPLAY_SETTINGS_DEFAULT_IS_MESSAGE_LIST_SENDER_ABOVE_SUBJECT;
 import static net.thunderbird.core.preference.display.inboxSettings.DisplayInboxSettingsKt.DISPLAY_SETTINGS_DEFAULT_IS_SHOW_COMPOSE_BUTTON_ON_MESSAGE_LIST;
@@ -369,16 +370,17 @@ class GeneralSettingsDescriptions {
         UPGRADERS = Collections.unmodifiableMap(u);
     }
 
-    static Map<String, Object> validate(int version, Map<String, String> importedSettings) {
-        return Settings.validate(version, SETTINGS, importedSettings, false);
+    static Map<String, Object> validate(int version, Map<String, String> importedSettings, Logger logger) {
+        return Settings.validate(version, SETTINGS, importedSettings, false, logger);
     }
 
-    public static Map<String, Object> upgrade(int version, Map<String, Object> validatedSettings) {
-        return SettingsUpgradeHelper.upgrade(version, UPGRADERS, SETTINGS, validatedSettings, generalSettingManager);
+    public static Map<String, Object> upgrade(int version, Map<String, Object> validatedSettings, Logger logger) {
+        return SettingsUpgradeHelper.upgrade(version, UPGRADERS, SETTINGS, validatedSettings, generalSettingManager,
+                logger);
     }
 
-    public static Map<String, String> convert(Map<String, Object> settings) {
-        return Settings.convert(settings, SETTINGS);
+    public static Map<String, String> convert(Map<String, Object> settings, Logger logger) {
+        return Settings.convert(settings, SETTINGS, logger);
     }
 
     static Map<String, String> getGlobalSettings(Storage storage) {

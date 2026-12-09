@@ -7,6 +7,7 @@ import com.fsck.k9.mail.internet.MimeMultipart;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
 import org.junit.Test;
+import net.thunderbird.components.core.logging.testing.TestLogger;
 
 import static org.junit.Assert.*;
 import static org.mockito.Mockito.mock;
@@ -26,7 +27,7 @@ public class LocalStoreTest {
 
     @Test
     public void findPartById__withRootLocalMessage() throws Exception {
-        LocalMessage searchRoot = new LocalMessage(null, "uid", null, mock(), mock());
+        LocalMessage searchRoot = new LocalMessage(null, "uid", null, mock(), mock(), new TestLogger());
         searchRoot.setMessagePartId(123L);
 
         Part part = LocalStore.findPartById(searchRoot, 123L);

@@ -9,14 +9,16 @@ import com.fsck.k9.preferences.ServerSettingsDescriptions.PORT
 import com.fsck.k9.preferences.ServerSettingsDescriptions.USERNAME
 import com.fsck.k9.preferences.ServerTypeConverter.toServerSettingsType
 import com.fsck.k9.preferences.Settings.InvalidSettingValueException
+import net.thunderbird.components.core.logging.Logger
 
 internal class ServerSettingsValidator(
+    private val logger: Logger,
     private val settingsDescriptions: SettingsDescriptions = ServerSettingsDescriptions.SETTINGS,
 ) {
     fun validate(contentVersion: Int, server: SettingsFile.Server): ValidatedSettings.Server {
         val settings = convertServerSettingsToMap(server)
 
-        val validatedSettings = Settings.validate(contentVersion, settingsDescriptions, settings, true)
+        val validatedSettings = Settings.validate(contentVersion, settingsDescriptions, settings, true, logger)
 
         if (validatedSettings[AUTHENTICATION_TYPE] !is String) {
             throw InvalidSettingValueException("Missing '$AUTHENTICATION_TYPE' value")

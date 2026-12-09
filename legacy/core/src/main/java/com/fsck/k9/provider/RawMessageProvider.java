@@ -19,7 +19,6 @@ import androidx.annotation.Nullable;
 import app.k9mail.legacy.di.DI;
 import app.k9mail.legacy.message.controller.MessageReference;
 import com.fsck.k9.mail.FetchProfile;
-import kotlin.Lazy;
 import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mail.filter.CountingOutputStream;
 import com.fsck.k9.mailstore.LocalFolder;
@@ -29,9 +28,8 @@ import com.fsck.k9.mailstore.LocalStoreProvider;
 import net.thunderbird.feature.account.AccountId;
 import org.openintents.openpgp.util.OpenPgpApi.OpenPgpDataSource;
 import net.thunderbird.components.core.logging.Logger;
-import net.thunderbird.legacy.logging.Log;
 
-import static org.koin.java.KoinJavaComponent.inject;
+import static org.koin.java.KoinJavaComponent.get;
 
 
 /**
@@ -39,7 +37,7 @@ import static org.koin.java.KoinJavaComponent.inject;
  */
 public class RawMessageProvider extends ContentProvider {
     private static final String TAG = "RawMessageProvider";
-    private final Lazy<Logger> logger = inject(Logger.class);
+    private final Logger logger = get(Logger.class);
 
     private static String AUTHORITY;
     private static Uri CONTENT_URI;
@@ -108,7 +106,7 @@ public class RawMessageProvider extends ContentProvider {
             message.writeTo(countingOutputStream);
             return countingOutputStream.getCount();
         } catch (IOException | MessagingException e) {
-            Log.w(TAG, e, "Unable to compute message size");
+            logger.warn(TAG, e, () -> "Unable to compute message size");
             return 0;
         }
     }
@@ -148,9 +146,9 @@ public class RawMessageProvider extends ContentProvider {
             if (openPgpDataSource == null) {
                 return null;
             }
-            return openPgpDataSource.startPumpThread(logger.getValue());
+            return openPgpDataSource.startPumpThread(logger);
         } catch (IOException e) {
-            Log.e(TAG, e, "Error creating ParcelFileDescriptor");
+            logger.error(TAG, e, () -> "Error creating ParcelFileDescriptor");
             return null;
         }
     }
@@ -186,7 +184,7 @@ public class RawMessageProvider extends ContentProvider {
 
             LocalMessage message = localFolder.getMessage(uid);
             if (message == null || message.getDatabaseId() == 0) {
-                Log.w(TAG, "Message not found: folder=%s, uid=%s", folderId, uid);
+                logger.warn(TAG, null, () -> "Message not found: folder=" + folderId + ", uid=" + uid);
                 return null;
             }
 
@@ -196,7 +194,7 @@ public class RawMessageProvider extends ContentProvider {
 
             return message;
         } catch (MessagingException e) {
-            Log.e(TAG, e, "Error loading message: folder=%d, uid=%s", folderId, uid);
+            logger.error(TAG, e, () -> "Error loading message: folder=" + folderId + ", uid=" + uid);
             return null;
         }
     }

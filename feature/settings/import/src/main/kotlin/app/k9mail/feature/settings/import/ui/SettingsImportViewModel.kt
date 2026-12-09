@@ -47,7 +47,7 @@ internal class SettingsImportViewModel(
     viewModelScope: CoroutineScope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob()),
 ) : ViewModel(viewModelScope) {
     private val uiModelLiveData = MutableLiveData<SettingsImportUiModel>()
-    private val actionLiveData = SingleLiveEvent<Action>()
+    private val actionLiveData = SingleLiveEvent<Action>(logger)
 
     private var isInitialized = false
     private var action = SettingsImportAction.Overview

@@ -21,6 +21,7 @@ import java.util.UUID
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.AccountDefaultsProvider
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.preference.storage.StorageProvider
@@ -66,6 +67,7 @@ class SettingsImporterTest : K9RobolectricTest() {
             accountSettingsUpgrader = get(),
             generalSettingsWriter = get(),
             unifiedInboxConfigurator = unifiedInboxConfigurator,
+            logger = TestLogger(),
         )
     }
 
@@ -192,6 +194,7 @@ class SettingsImporterTest : K9RobolectricTest() {
             folderQueryRepository = get<FolderQueryRepository>(),
             notificationSettingsUpdater = mock(),
             filePrefixProvider = mock(),
+            logger = TestLogger(),
         ).exportPreferences(output, includeGlobals = false, accountUuids = setOf(accountUuid), includePasswords = false)
         assertThat(output.toString()).contains("key=\"notifyNewMail\"")
 

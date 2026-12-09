@@ -4,41 +4,44 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import java.util.concurrent.atomic.AtomicBoolean
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 
 private const val TAG = "PushServiceManager"
 
 /**
  * Manages starting and stopping [PushService].
  */
-internal class PushServiceManager(private val context: Context) {
+internal class PushServiceManager(
+    private val context: Context,
+    private val logger: Logger,
+) {
     private var isServiceStarted = AtomicBoolean(false)
 
     fun start() {
-        Log.v(TAG, "PushServiceManager.start()")
+        logger.verbose(tag = TAG) { "PushServiceManager.start()" }
         if (isServiceStarted.compareAndSet(false, true)) {
             startService()
         } else {
-            Log.v(TAG, "..PushService already running")
+            logger.verbose(tag = TAG) { "..PushService already running" }
         }
     }
 
     fun stop() {
-        Log.v(TAG, "PushServiceManager.stop()")
+        logger.verbose(tag = TAG) { "PushServiceManager.stop()" }
         if (isServiceStarted.compareAndSet(true, false)) {
             stopService()
         } else {
-            Log.v(TAG, "..PushService is not running")
+            logger.verbose(tag = TAG) { "..PushService is not running" }
         }
     }
 
     fun setServiceStarted() {
-        Log.v(TAG, "PushServiceManager.setServiceStarted()")
+        logger.verbose(tag = TAG) { "PushServiceManager.setServiceStarted()" }
         isServiceStarted.set(true)
     }
 
     fun setServiceStopped() {
-        Log.v(TAG, "PushServiceManager.setServiceStopped()")
+        logger.verbose(tag = TAG) { "PushServiceManager.setServiceStopped()" }
         isServiceStarted.set(false)
     }
 
@@ -51,7 +54,7 @@ internal class PushServiceManager(private val context: Context) {
                 context.startService(intent)
             }
         } catch (e: Exception) {
-            Log.e(TAG, e, "Exception while trying to start PushService")
+            logger.error(tag = TAG, throwable = e) { "Exception while trying to start PushService" }
         }
     }
 
@@ -60,7 +63,7 @@ internal class PushServiceManager(private val context: Context) {
             val intent = Intent(context, PushService::class.java)
             context.stopService(intent)
         } catch (e: Exception) {
-            Log.w(TAG, e, "Exception while trying to stop PushService")
+            logger.warn(tag = TAG, throwable = e) { "Exception while trying to stop PushService" }
         }
     }
 }

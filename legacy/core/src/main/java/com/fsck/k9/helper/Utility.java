@@ -10,7 +10,7 @@ import java.util.regex.Pattern;
 import android.database.Cursor;
 import android.text.TextUtils;
 
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 public class Utility {
     private static final String TAG = "Utility";
@@ -159,17 +159,17 @@ public class Utility {
      * @param message Content to evaluate
      * @return True if it has external images; false otherwise.
      */
-    public static boolean hasExternalImages(final String message) {
+    public static boolean hasExternalImages(final String message, Logger logger) {
         Matcher imgMatches = IMG_PATTERN.matcher(message);
         while (imgMatches.find()) {
             String uriScheme = imgMatches.group(1);
             if (uriScheme.equals("http") || uriScheme.equals("https")) {
-                Log.d(TAG, "External images found");
+                logger.debug(TAG, null, () -> "External images found");
                 return true;
             }
         }
 
-        Log.d(TAG, "No external images.");
+        logger.debug(TAG, null, () -> "No external images.");
         return false;
     }
 

@@ -14,6 +14,7 @@ import com.fsck.k9.mail.testing.assertk.bodyParts
 import com.fsck.k9.mail.testing.assertk.mimeType
 import com.fsck.k9.mail.testing.crlf
 import java.io.ByteArrayInputStream
+import net.thunderbird.components.core.logging.testing.TestLogger
 import org.junit.Test
 
 class MimePartStreamParserTest {
@@ -33,6 +34,7 @@ class MimePartStreamParserTest {
         val bodyPart = MimePartStreamParser.parse(
             null,
             ByteArrayInputStream(messageContent.toByteArray(Charsets.UTF_8)),
+            TestLogger(),
         )
         val filename = MimeUtility.getHeaderParameter(bodyPart.disposition, "filename")
 
@@ -65,7 +67,11 @@ class MimePartStreamParserTest {
             --1--
             """.trimIndent().crlf()
 
-        val bodyPart = MimePartStreamParser.parse(null, ByteArrayInputStream(messageContent.toByteArray()))
+        val bodyPart = MimePartStreamParser.parse(
+            null,
+            ByteArrayInputStream(messageContent.toByteArray()),
+            TestLogger(),
+        )
 
         assertThat(bodyPart.body).isInstanceOf<MimeMultipart>().all {
             bodyParts().hasSize(2)
@@ -102,7 +108,11 @@ class MimePartStreamParserTest {
             --1--
             """.trimIndent().crlf()
 
-        val bodyPart = MimePartStreamParser.parse(null, ByteArrayInputStream(messageContent.toByteArray()))
+        val bodyPart = MimePartStreamParser.parse(
+            null,
+            ByteArrayInputStream(messageContent.toByteArray()),
+            TestLogger(),
+        )
 
         assertThat(bodyPart.body).isInstanceOf<MimeMultipart>().all {
             bodyParts().hasSize(2)

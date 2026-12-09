@@ -6,6 +6,7 @@ import assertk.assertions.isFalse
 import assertk.assertions.isSameInstanceAs
 import assertk.assertions.isTrue
 import com.fsck.k9.mail.Address
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.testing.RobolectricTest
 import org.junit.Test
@@ -20,14 +21,14 @@ private const val REPLY_TO_ADDRESS_3 = "reply-to3@example.com"
 
 class ReplyToPresenterTest : RobolectricTest() {
     private val view = mock<ReplyToView>()
-    private val replyToPresenter = ReplyToPresenter(view)
+    private val replyToPresenter = ReplyToPresenter(view, TestLogger())
 
     @Test
     fun testInstanceState_expectStoreVisibility() {
         val initialView = mock<ReplyToView> {
             on { isVisible } doReturn true
         }
-        val initialPresenter = ReplyToPresenter(initialView)
+        val initialPresenter = ReplyToPresenter(initialView, TestLogger())
         val state = Bundle()
         initialPresenter.onSaveInstanceState(state)
 

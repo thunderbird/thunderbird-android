@@ -17,7 +17,7 @@ import com.fsck.k9.ui.base.BaseActivity
 import com.fsck.k9.view.StatusIndicator
 import com.google.android.material.textview.MaterialTextView
 import kotlinx.coroutines.delay
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 import org.koin.android.ext.android.inject
 import org.koin.core.parameter.parametersOf
 import org.openintents.openpgp.util.OpenPgpIntentStarter
@@ -27,6 +27,7 @@ private const val TAG = "AutocryptKeyTransferActivity"
 @Suppress("TooManyFunctions")
 class AutocryptKeyTransferActivity : BaseActivity() {
     private val presenter: AutocryptKeyTransferPresenter by inject { parametersOf(this, this) }
+    private val logger: Logger by inject()
 
     private lateinit var transferSendButton: View
     private lateinit var transferButtonShowCode: View
@@ -167,7 +168,7 @@ class AutocryptKeyTransferActivity : BaseActivity() {
         try {
             OpenPgpIntentStarter.startIntentSender(this, pendingIntent.intentSender)
         } catch (e: SendIntentException) {
-            Log.e(TAG, e, "Error starting PendingIntent")
+            logger.error(tag = TAG, throwable = e) { "Error starting PendingIntent" }
         }
     }
 

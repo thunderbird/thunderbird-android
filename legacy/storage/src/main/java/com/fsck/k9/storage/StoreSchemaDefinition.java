@@ -8,7 +8,7 @@ import com.fsck.k9.core.BuildConfig;
 import com.fsck.k9.mailstore.LockableDatabase.SchemaDefinition;
 import com.fsck.k9.mailstore.MigrationsHelper;
 import com.fsck.k9.storage.migrations.Migrations;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 
 class StoreSchemaDefinition implements SchemaDefinition {
@@ -17,10 +17,12 @@ class StoreSchemaDefinition implements SchemaDefinition {
     static final int DB_VERSION = 92;
 
     private final MigrationsHelper migrationsHelper;
+    private final Logger logger;
 
 
-    StoreSchemaDefinition(MigrationsHelper migrationsHelper) {
+    StoreSchemaDefinition(MigrationsHelper migrationsHelper, Logger logger) {
         this.migrationsHelper = migrationsHelper;
+        this.logger = logger;
     }
 
     @Override
@@ -37,14 +39,15 @@ class StoreSchemaDefinition implements SchemaDefinition {
                 throw new Error("Exception while upgrading database", e);
             }
 
-            Log.e(TAG, e, "Exception while upgrading database. Resetting the DB to v0");
+            logger.error(TAG, e, () -> "Exception while upgrading database. Resetting the DB to v0");
             db.setVersion(0);
             upgradeDatabase(db);
         }
     }
 
     private void upgradeDatabase(final SQLiteDatabase db) {
-        Log.i(TAG, "Upgrading database from version %d to version %d", db.getVersion(), DB_VERSION);
+        int oldVersion = db.getVersion();
+        logger.info(TAG, null, () -> "Upgrading database from version " + oldVersion + " to version " + DB_VERSION);
 
         db.beginTransaction();
         try {
@@ -59,7 +62,7 @@ class StoreSchemaDefinition implements SchemaDefinition {
             if (db.getVersion() < 61) {
                 dbCreateDatabaseFromScratch(db);
             } else {
-                Migrations.upgradeDatabase(db, migrationsHelper);
+                Migrations.upgradeDatabase(db, migrationsHelper, logger);
             }
 
             db.setVersion(DB_VERSION);

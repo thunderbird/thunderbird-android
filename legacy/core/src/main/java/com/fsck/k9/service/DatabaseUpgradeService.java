@@ -1,5 +1,6 @@
 package com.fsck.k9.service;
 
+import static org.koin.java.KoinJavaComponent.get;
 
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -17,7 +18,7 @@ import com.fsck.k9.mailstore.LocalStoreProvider;
 import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.android.account.LegacyAccountManager;
 import net.thunderbird.feature.account.AccountId;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 /**
  * Service used to upgrade the accounts' databases and/or track the progress of the upgrade.
@@ -95,6 +96,7 @@ public class DatabaseUpgradeService extends Service {
      * Stores whether or not this service was already running when
      * {@link #onStartCommand(Intent, int, int)} is executed.
      */
+    private final Logger logger = get(Logger.class);
     private AtomicBoolean mRunning = new AtomicBoolean(false);
 
     private LocalBroadcastManager mLocalBroadcastManager;
@@ -122,7 +124,7 @@ public class DatabaseUpgradeService extends Service {
         boolean success = mRunning.compareAndSet(false, true);
         if (success) {
             // The service wasn't running yet.
-            Log.i(TAG, "DatabaseUpgradeService started");
+            logger.info(TAG, null, () -> "DatabaseUpgradeService started");
 
             acquireWakelock();
 
@@ -158,7 +160,7 @@ public class DatabaseUpgradeService extends Service {
      */
     private void stopService() {
         stopSelf();
-        Log.i(TAG, "DatabaseUpgradeService stopped");
+        logger.info(TAG, null, () -> "DatabaseUpgradeService stopped");
 
         releaseWakelock();
         mRunning.set(false);
@@ -197,7 +199,7 @@ public class DatabaseUpgradeService extends Service {
                 // Account.getLocalStore() is blocking and will upgrade the database if necessary
                 DI.get(LocalStoreProvider.class).getInstance(account.getId());
             } catch (Exception e) {
-                Log.e(TAG, e, "Error while upgrading database");
+                logger.error(TAG, e, () -> "Error while upgrading database");
             }
 
             mProgress++;

@@ -1,14 +1,20 @@
 package com.fsck.k9.preferences
 
 import com.fsck.k9.preferences.Settings.InvalidSettingValueException
+import net.thunderbird.components.core.logging.Logger
 
-internal class AccountSettingsValidator {
-    private val identitySettingsValidator = IdentitySettingsValidator()
-    private val folderSettingsValidator = FolderSettingsValidator()
-    private val serverSettingsValidator = ServerSettingsValidator()
+internal class AccountSettingsValidator(private val logger: Logger) {
+    private val identitySettingsValidator = IdentitySettingsValidator(logger)
+    private val folderSettingsValidator = FolderSettingsValidator(logger)
+    private val serverSettingsValidator = ServerSettingsValidator(logger)
 
     fun validate(contentVersion: Int, account: SettingsFile.Account): ValidatedSettings.Account {
-        val validatedSettings = AccountSettingsDescriptions.validate(contentVersion, account.settings.orEmpty(), true)
+        val validatedSettings = AccountSettingsDescriptions.validate(
+            contentVersion,
+            account.settings.orEmpty(),
+            true,
+            logger,
+        )
 
         val incomingServer = validateIncomingServer(contentVersion, account.incoming)
         val outgoingServer = validateOutgoingServer(contentVersion, account.outgoing)

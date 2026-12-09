@@ -12,6 +12,8 @@ internal val activityDiModule = module {
             messageReaderHtmlSettingsProvider = get(),
             messageComposerHtmlSettingsProvider = get(),
             accountManager = get(),
+            messageExtractor = get(),
+            messageCryptoStructureDetector = get(),
             logger = get(),
         )
     }

@@ -3,11 +3,17 @@ package com.fsck.k9.activity.compose
 import android.os.Bundle
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mail.Message
+import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.Identity
 
+private const val TAG = "ReplyToPresenter"
 private const val STATE_KEY_REPLY_TO_SHOWN = "com.fsck.k9.activity.compose.ReplyToPresenter.replyToShown"
 
-class ReplyToPresenter(private val view: ReplyToView) {
+class ReplyToPresenter(
+    private val view: ReplyToView,
+    private val logger: Logger,
+) {
     private lateinit var identity: Identity
     private var identityReplyTo: Array<Address>? = null
 
@@ -40,7 +46,13 @@ class ReplyToPresenter(private val view: ReplyToView) {
     }
 
     private fun addIdentityReplyTo() {
-        identityReplyTo = Address.parse(identity.replyTo).takeIf { it.isNotEmpty() }
+        identityReplyTo = Address.tryParse(identity.replyTo).fold(
+            onSuccess = { it },
+            onFailure = { error ->
+                logger.error(tag = TAG, throwable = error) { "Failed to parse address list" }
+                emptyArray()
+            },
+        ).takeIf { it.isNotEmpty() }
         identityReplyTo?.let { addresses ->
             view.silentlyAddAddresses(addresses)
         }

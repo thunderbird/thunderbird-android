@@ -58,11 +58,11 @@ val legacyCoreDiModule = module {
     }
     single { get<Context>().resources }
     single { get<Context>().contentResolver }
-    single { LocalStoreProvider() }
+    single { LocalStoreProvider(logger = get()) }
     single { Contacts() }
-    single { LocalKeyStore(directoryProvider = get()) }
-    single { TrustManagerFactory.createInstance(get()) }
+    single { LocalKeyStore(directoryProvider = get(), logger = get()) }
+    single { TrustManagerFactory.createInstance(get(), get()) }
     single { LocalKeyStoreManager(get()) }
-    single<TrustedSocketFactory> { DefaultTrustedSocketFactory(get(), get()) }
+    single<TrustedSocketFactory> { DefaultTrustedSocketFactory(get(), get(), get()) }
     factory { EmailAddressValidator() }
 }

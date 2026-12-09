@@ -9,8 +9,6 @@ import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.preference.GeneralSettings
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer
-import net.thunderbird.legacy.logging.Log
-import org.junit.Before
 import org.junit.Test
 
 /**
@@ -20,11 +18,6 @@ import org.junit.Test
  * path; these cases add coverage for [TextBodyBuilder.setSignatureIsHtml].
  */
 class TextBodyBuilderHtmlSignatureTest {
-
-    @Before
-    fun setUp() {
-        Log.logger = TestLogger()
-    }
 
     @Test
     fun `buildTextHtml should embed signature when signature is html`() {
@@ -108,6 +101,7 @@ class TextBodyBuilderHtmlSignatureTest {
             messageContent,
             FakeGeneralSettingsManager(),
             FakeHtmlSignatureSanitizer(sanitizedSignature),
+            TestLogger(),
         ).apply {
             setAppendSignature(true)
             setIncludeQuotedText(false)

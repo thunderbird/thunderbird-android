@@ -2,12 +2,12 @@ package com.fsck.k9.notification
 
 import android.app.Application
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationCompat.Builder as NotificationBuilder
 import androidx.core.app.NotificationCompat.WearableExtender
 import androidx.core.graphics.drawable.IconCompat
 import com.fsck.k9.notification.NotificationChannelManager.ChannelType
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.preference.notification.NotificationPreferenceManager
-import androidx.core.app.NotificationCompat.Builder as NotificationBuilder
 
 private const val TAG = "SingleMessageNotificationCreator"
 
@@ -18,6 +18,7 @@ internal class SingleMessageNotificationCreator(
     private val lockScreenNotificationCreator: LockScreenNotificationCreator,
     private val notificationPreferenceManager: NotificationPreferenceManager,
     private val application: Application,
+    private val logger: Logger,
 ) {
     fun createSingleNotification(
         baseNotificationData: BaseNotificationData,
@@ -55,12 +56,9 @@ internal class SingleMessageNotificationCreator(
             .build()
 
         if (isGroupSummary) {
-            Log.v(
-                TAG,
-                "Creating single summary notification (silent=%b): %s",
-                singleNotificationData.isSilent,
-                notification,
-            )
+            logger.verbose(tag = TAG) {
+                "Creating single summary notification (silent=${singleNotificationData.isSilent}): $notification"
+            }
         }
         notificationHelper.notify(accountId, notificationId, notification)
     }

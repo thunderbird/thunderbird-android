@@ -12,8 +12,6 @@ import com.fsck.k9.storage.RobolectricTest
 import com.fsck.k9.storage.messages.createDatabase
 import com.fsck.k9.storage.messages.createLockableDatabaseMock
 import com.fsck.k9.storage.messages.createMessage
-import net.thunderbird.legacy.logging.Log
-import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountIdFactory
 import org.junit.After
 import org.junit.Before
@@ -29,7 +27,6 @@ class K9NotificationStoreTest : RobolectricTest() {
 
     @Before
     fun setUp() {
-        Log.logger = TestLogger()
 
         sqliteDatabase = createDatabase()
         val lockableDatabase = createLockableDatabaseMock(sqliteDatabase)

@@ -3,6 +3,7 @@ package com.fsck.k9.backend.jmap
 import com.fsck.k9.mail.Message
 import com.squareup.moshi.Moshi
 import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.common.exception.MessagingException
 import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
@@ -40,7 +41,7 @@ class CommandUpload(
 
         val request = Request.Builder()
             .url(uploadUrl)
-            .post(MessageRequestBody(message))
+            .post(MessageRequestBody(message, logger))
             .apply {
                 httpAuthentication.authenticate(this)
             }
@@ -86,13 +87,22 @@ class CommandUpload(
     }
 }
 
-private class MessageRequestBody(private val message: Message) : RequestBody() {
+private class MessageRequestBody(
+    private val message: Message,
+    private val logger: Logger,
+) : RequestBody() {
     override fun contentType(): MediaType? {
         return "message/rfc822".toMediaType()
     }
 
     override fun contentLength(): Long {
-        return message.calculateSize()
+        return message.calculateSize().fold(
+            onSuccess = { it },
+            onFailure = { error ->
+                logger.error(tag = TAG, throwable = error) { "Failed to calculate a message size" }
+                0L
+            },
+        )
     }
 
     override fun writeTo(sink: BufferedSink) {

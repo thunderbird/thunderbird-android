@@ -13,11 +13,12 @@ import com.fsck.k9.preferences.SettingsFile.Account
 import com.fsck.k9.preferences.SettingsFile.Identity
 import com.fsck.k9.preferences.SettingsFile.Server
 import java.util.UUID
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.testing.RobolectricTest
 import org.junit.Test
 
 class SettingsFileParserTest : RobolectricTest() {
-    private val parser = SettingsFileParser()
+    private val parser = SettingsFileParser(logger = TestLogger())
 
     @Test
     fun `parseSettings() should return accounts`() {

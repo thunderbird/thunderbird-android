@@ -31,7 +31,7 @@ private const val FOLDER_SERVER_ID = "INBOX"
 class Pop3SyncTest {
     private val logger = TestLogger()
     private val socketFactory = FakeSocketFactory()
-    private val backendStorage = InMemoryBackendStorage().apply {
+    private val backendStorage = InMemoryBackendStorage(logger).apply {
         createFolderUpdater().use { updater ->
             updater.createFolders(listOf(FolderInfo(FOLDER_SERVER_ID, "Inbox", FolderType.INBOX)))
         }

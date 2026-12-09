@@ -1,8 +1,8 @@
 package com.fsck.k9.preferences
 
 import com.fsck.k9.preferences.Settings.SettingsDescription
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.preference.GeneralSettingsManager
-import net.thunderbird.legacy.logging.Log
 
 private const val TAG = "SettingsUpgradeHelper"
 
@@ -28,6 +28,7 @@ internal object SettingsUpgradeHelper {
         settingsDescriptions: SettingsDescriptions,
         settings: Map<String, Any?>,
         generalSettingsManager: GeneralSettingsManager,
+        logger: Logger,
     ): Map<String, Any?> {
         return upgradeToVersion(
             Settings.VERSION,
@@ -36,6 +37,7 @@ internal object SettingsUpgradeHelper {
             settingsDescriptions,
             settings,
             generalSettingsManager,
+            logger,
         )
     }
 
@@ -46,13 +48,14 @@ internal object SettingsUpgradeHelper {
         settingsDescriptions: SettingsDescriptions,
         settings: Map<String, Any?>,
         generalSettingsManager: GeneralSettingsManager,
+        logger: Logger,
     ): Map<String, Any?> {
         val upgradedSettings = settings.toMutableMap()
 
         for (toVersion in version + 1..targetVersion) {
             upgraders[toVersion]?.upgrade(upgradedSettings)
 
-            upgradeSettingsGeneric(settingsDescriptions, upgradedSettings, toVersion, generalSettingsManager)
+            upgradeSettingsGeneric(settingsDescriptions, upgradedSettings, toVersion, generalSettingsManager, logger)
         }
 
         return upgradedSettings
@@ -63,6 +66,7 @@ internal object SettingsUpgradeHelper {
         mutableSettings: MutableMap<String, Any?>,
         toVersion: Int,
         generalSettingsManager: GeneralSettingsManager,
+        logger: Logger,
     ) {
         for ((settingName, versionedSettingsDescriptions) in settingsDescriptions) {
             val isNewlyAddedSetting = versionedSettingsDescriptions.firstKey() == toVersion
@@ -75,7 +79,13 @@ internal object SettingsUpgradeHelper {
                 val settingDescription = versionedSettingsDescriptions[toVersion]
                     ?: throw AssertionError("First version of a setting must be non-null!")
 
-                upgradeSettingInsertDefault(mutableSettings, settingName, settingDescription, generalSettingsManager)
+                upgradeSettingInsertDefault(
+                    mutableSettings,
+                    settingName,
+                    settingDescription,
+                    generalSettingsManager,
+                    logger,
+                )
             }
 
             val highestVersion = versionedSettingsDescriptions.lastKey()
@@ -84,7 +94,7 @@ internal object SettingsUpgradeHelper {
 
             if (isRemovedSetting) {
                 mutableSettings.remove(settingName)
-                Log.v(TAG, "Removed setting '%s'", settingName)
+                logger.verbose(tag = TAG) { "Removed setting '$settingName'" }
             }
         }
     }
@@ -94,13 +104,14 @@ internal object SettingsUpgradeHelper {
         settingName: String,
         settingDescription: SettingsDescription<T>,
         generalSettingsManager: GeneralSettingsManager,
+        logger: Logger,
     ) {
         val defaultValue = settingDescription.getDefaultValue()
         mutableSettings[settingName] = defaultValue
 
         if (generalSettingsManager.getConfig().debugging.isDebugLoggingEnabled) {
             val prettyValue = settingDescription.toPrettyString(defaultValue)
-            Log.v(TAG, "Added new setting '%s' with default value '%s'", settingName, prettyValue)
+            logger.verbose(tag = TAG) { "Added new setting '$settingName' with default value '$prettyValue'" }
         }
     }
 }

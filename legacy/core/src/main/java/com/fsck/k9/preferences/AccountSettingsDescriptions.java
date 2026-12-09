@@ -39,6 +39,7 @@ import net.thunderbird.feature.account.storage.legacy.serializer.ServerSettingsD
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto;
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection;
 import net.thunderbird.feature.notification.NotificationLight;
+import net.thunderbird.components.core.logging.Logger;
 import static com.fsck.k9.preferences.upgrader.AccountSettingsUpgraderTo53.FOLDER_NONE;
 import static net.thunderbird.core.android.account.AccountDefaultsProvider.DEFAULT_MESSAGE_FORMAT_AUTO;
 import static net.thunderbird.core.android.account.AccountDefaultsProvider.DEFAULT_MESSAGE_READ_RECEIPT;
@@ -332,12 +333,13 @@ class AccountSettingsDescriptions {
         UPGRADERS = Collections.unmodifiableMap(u);
     }
 
-    static Map<String, Object> validate(int version, Map<String, String> importedSettings, boolean useDefaultValues) {
-        return Settings.validate(version, SETTINGS, importedSettings, useDefaultValues);
+    static Map<String, Object> validate(int version, Map<String, String> importedSettings, boolean useDefaultValues,
+            Logger logger) {
+        return Settings.validate(version, SETTINGS, importedSettings, useDefaultValues, logger);
     }
 
-    public static Map<String, String> convert(Map<String, Object> settings) {
-        return Settings.convert(settings, SETTINGS);
+    public static Map<String, String> convert(Map<String, Object> settings, Logger logger) {
+        return Settings.convert(settings, SETTINGS, logger);
     }
 
     private static class IntegerResourceSetting extends PseudoEnumSetting<Integer> {

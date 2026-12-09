@@ -105,7 +105,7 @@ public class CharsetSupportTest {
         InputStream inputStream = new ByteArrayInputStream("input".getBytes());
         String charset = "unsupported";
 
-        String result = CharsetSupport.readToString(inputStream, charset);
+        String result = CharsetSupport.readToString(inputStream, charset, MimeDecodingIssueReporter.NONE);
 
         assertEquals("input", result);
     }
@@ -115,7 +115,7 @@ public class CharsetSupportTest {
         InputStream inputStream = new ByteArrayInputStream("input".getBytes());
         String charset = "invalid\n";
 
-        String result = CharsetSupport.readToString(inputStream, charset);
+        String result = CharsetSupport.readToString(inputStream, charset, MimeDecodingIssueReporter.NONE);
 
         assertEquals("input", result);
     }

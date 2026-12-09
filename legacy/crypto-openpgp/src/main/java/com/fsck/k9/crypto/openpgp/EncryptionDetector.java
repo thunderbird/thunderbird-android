@@ -17,10 +17,12 @@ import static com.fsck.k9.mail.internet.MimeUtility.isSameMimeType;
 //FIXME: Make this only detect OpenPGP messages. Move support for S/MIME messages to separate module.
 public class EncryptionDetector {
     private final TextPartFinder textPartFinder;
+    private final MessageCryptoStructureDetector messageCryptoStructureDetector;
 
 
-    EncryptionDetector(TextPartFinder textPartFinder) {
+    EncryptionDetector(TextPartFinder textPartFinder, MessageCryptoStructureDetector messageCryptoStructureDetector) {
         this.textPartFinder = textPartFinder;
+        this.messageCryptoStructureDetector = messageCryptoStructureDetector;
     }
 
     public boolean isEncrypted(@NonNull Message message) {
@@ -33,7 +35,7 @@ public class EncryptionDetector {
 
     private boolean containsInlinePgpEncryptedText(Message message) {
         Part textPart = textPartFinder.findFirstTextPart(message);
-        return MessageCryptoStructureDetector.isPartPgpInlineEncrypted(textPart);
+        return messageCryptoStructureDetector.isPartPgpInlineEncrypted(textPart);
     }
 
     private boolean containsPartWithMimeType(Part part, String... wantedMimeTypes) {

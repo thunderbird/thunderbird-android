@@ -7,6 +7,7 @@ import com.fsck.k9.mailstore.LockableDatabase
 import com.fsck.k9.mailstore.MigrationsHelper
 import com.fsck.k9.storage.K9SchemaDefinitionFactory
 import java.io.File
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.common.database.getIntOrNull
 import net.thunderbird.core.android.common.database.getLongOrNull
 import net.thunderbird.core.android.common.database.getStringOrNull
@@ -29,7 +30,7 @@ fun createDatabase(): SQLiteDatabase {
     val migrationsHelper = mock<MigrationsHelper>()
 
     val sqliteDatabase = SQLiteDatabase.create(null)
-    val schemaDefinitionFactory = K9SchemaDefinitionFactory()
+    val schemaDefinitionFactory = K9SchemaDefinitionFactory(TestLogger())
     val schemaDefinition = schemaDefinitionFactory.createSchemaDefinition(migrationsHelper)
 
     schemaDefinition.doDbUpgrade(sqliteDatabase)

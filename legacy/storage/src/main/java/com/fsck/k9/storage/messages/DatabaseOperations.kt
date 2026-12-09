@@ -2,13 +2,14 @@ package com.fsck.k9.storage.messages
 
 import com.fsck.k9.mailstore.LockableDatabase
 import com.fsck.k9.mailstore.StorageFilesProvider
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 
 private const val TAG = "DatabaseOperations"
 
 internal class DatabaseOperations(
     private val lockableDatabase: LockableDatabase,
     private val storageFilesProvider: StorageFilesProvider,
+    private val logger: Logger,
 ) {
     fun getSize(): Long {
         val attachmentDirectory = storageFilesProvider.getAttachmentDirectory()
@@ -29,12 +30,14 @@ internal class DatabaseOperations(
     }
 
     fun compact() {
-        Log.i(TAG, "Before compaction size = %d", getSize())
+        val sizeBefore = getSize()
+        logger.info(tag = TAG) { "Before compaction size = $sizeBefore" }
 
         lockableDatabase.execute(false) { database ->
             database.execSQL("VACUUM")
         }
 
-        Log.i(TAG, "After compaction size = %d", getSize())
+        val sizeAfter = getSize()
+        logger.info(tag = TAG) { "After compaction size = $sizeAfter" }
     }
 }

@@ -24,6 +24,7 @@ import java.util.Locale
 import kotlin.math.max
 import kotlin.math.min
 import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.protocols.imap.folder.attributeName
@@ -633,7 +634,7 @@ internal class RealImapFolder(
                 if (fetchProfile.contains(FetchProfile.Item.BODY) ||
                     fetchProfile.contains(FetchProfile.Item.BODY_SANE)
                 ) {
-                    callback = FetchBodyCallback(messageMap)
+                    callback = FetchBodyCallback(messageMap, logger)
                 }
 
                 var response: ImapResponse
@@ -657,7 +658,7 @@ internal class RealImapFolder(
                             when (literal) {
                                 is String -> {
                                     val bodyStream: InputStream = literal.toByteArray().inputStream()
-                                    message.parse(bodyStream)
+                                    message.parse(bodyStream, logger)
                                 }
 
                                 is Int -> {
@@ -1026,7 +1027,13 @@ internal class RealImapFolder(
         return try {
             val uidMap: MutableMap<String, String> = HashMap()
             for (message in messages) {
-                val messageSize = message.calculateSize()
+                val messageSize = message.calculateSize().fold(
+                    onSuccess = { it },
+                    onFailure = { error ->
+                        logger.error(tag = TAG, throwable = error) { "Failed to calculate a message size" }
+                        0L
+                    },
+                )
 
                 val escapedFolderName = ImapUtility.encodeString(encodedName)
                 val canCreateForwardedFlag = canCreateKeywords ||

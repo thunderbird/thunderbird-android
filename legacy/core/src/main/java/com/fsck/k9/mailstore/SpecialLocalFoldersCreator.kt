@@ -1,11 +1,11 @@
 package com.fsck.k9.mailstore
 
 import com.fsck.k9.mail.FolderType
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 
@@ -15,11 +15,12 @@ class SpecialLocalFoldersCreator(
     private val accountManager: LegacyAccountManager,
     private val localStoreProvider: LocalStoreProvider,
     private val outboxFolderManager: OutboxFolderManager,
+    private val logger: Logger,
 ) {
     // TODO: When rewriting the account setup code make sure this method is only called once. Until then this can be
     //  called multiple times and we have to make sure folders are only created once.
     suspend fun createSpecialLocalFolders(accountId: AccountId) {
-        Log.d(TAG, "Creating special local folders")
+        logger.debug(tag = TAG) { "Creating special local folders" }
 
         var account = accountManager.findById(accountId) ?: return
         val localStore = localStoreProvider.getInstance(accountId)
@@ -34,7 +35,7 @@ class SpecialLocalFoldersCreator(
                     draftsFolderSelection = SpecialFolderSelection.MANUAL,
                 )
             } else {
-                Log.d(TAG, "Drafts folder was already set up")
+                logger.debug(tag = TAG) { "Drafts folder was already set up" }
             }
 
             if (account.sentFolderId == null) {
@@ -44,7 +45,7 @@ class SpecialLocalFoldersCreator(
                     sentFolderSelection = SpecialFolderSelection.MANUAL,
                 )
             } else {
-                Log.d(TAG, "Sent folder was already set up")
+                logger.debug(tag = TAG) { "Sent folder was already set up" }
             }
 
             if (account.trashFolderId == null) {
@@ -54,7 +55,7 @@ class SpecialLocalFoldersCreator(
                     trashFolderSelection = SpecialFolderSelection.MANUAL,
                 )
             } else {
-                Log.d(TAG, "Trash folder was already set up")
+                logger.debug(tag = TAG) { "Trash folder was already set up" }
             }
 
             saveLocalSpecialFolders(account)

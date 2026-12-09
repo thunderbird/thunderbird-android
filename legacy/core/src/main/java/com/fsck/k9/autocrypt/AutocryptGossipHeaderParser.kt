@@ -4,12 +4,12 @@ import androidx.annotation.VisibleForTesting
 import com.fsck.k9.mail.Part
 import com.fsck.k9.mail.internet.MimeUtility
 import java.util.Collections
-import net.thunderbird.legacy.logging.Log
+import net.thunderbird.components.core.logging.Logger
 import okio.ByteString.Companion.decodeBase64
 
 private const val TAG = "AutocryptGossipHeaderParser"
 
-internal object AutocryptGossipHeaderParser {
+internal class AutocryptGossipHeaderParser(private val logger: Logger) {
 
     fun getAllAutocryptGossipHeaders(part: Part): List<AutocryptGossipHeader> {
         val headers = part.getHeader(AutocryptGossipHeader.AUTOCRYPT_GOSSIP_HEADER)
@@ -28,22 +28,22 @@ internal object AutocryptGossipHeaderParser {
 
         return when {
             type != null && type != AutocryptHeader.AUTOCRYPT_TYPE_1 -> {
-                Log.e(TAG, "autocrypt: unsupported type parameter %s", type)
+                logger.error(tag = TAG) { "autocrypt: unsupported type parameter $type" }
                 null
             }
 
             base64KeyData == null -> {
-                Log.e(TAG, "autocrypt: missing key parameter")
+                logger.error(tag = TAG) { "autocrypt: missing key parameter" }
                 null
             }
 
             decodedKey == null -> {
-                Log.e(TAG, "autocrypt: error parsing base64 data")
+                logger.error(tag = TAG) { "autocrypt: error parsing base64 data" }
                 null
             }
 
             addr == null -> {
-                Log.e(TAG, "autocrypt: no to header!")
+                logger.error(tag = TAG) { "autocrypt: no to header!" }
                 null
             }
 
@@ -64,7 +64,7 @@ internal object AutocryptGossipHeaderParser {
     private fun parseAllAutocryptGossipHeaders(headers: Array<String>): List<AutocryptGossipHeader> {
         return headers.mapNotNull { header ->
             parseAutocryptGossipHeader(header) ?: run {
-                Log.e(TAG, "Encountered malformed autocrypt-gossip header - skipping!")
+                logger.error(tag = TAG) { "Encountered malformed autocrypt-gossip header - skipping!" }
                 null
             }
         }

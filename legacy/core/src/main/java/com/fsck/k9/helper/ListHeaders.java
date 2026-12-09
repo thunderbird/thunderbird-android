@@ -10,6 +10,7 @@ import java.util.regex.Pattern;
 
 import com.fsck.k9.mail.Address;
 import com.fsck.k9.mail.Message;
+import net.thunderbird.components.core.logging.Logger;
 
 
 /**
@@ -36,7 +37,7 @@ public class ListHeaders {
     private static final Pattern MAILTO_CONTAINER_PATTERN = Pattern.compile("<(mailto:.+)>");
 
 
-    public static Address[] getListPostAddresses(Message message) {
+    public static Address[] getListPostAddresses(Message message, Logger logger) {
         String[] headerValues = message.getHeader(LIST_POST_HEADER);
         if (headerValues.length < 1) {
             return new Address[0];
@@ -44,7 +45,7 @@ public class ListHeaders {
 
         List<Address> listPostAddresses = new ArrayList<>();
         for (String headerValue : headerValues) {
-            Address address = extractAddress(headerValue);
+            Address address = extractAddress(headerValue, logger);
             if (address != null) {
                 listPostAddresses.add(address);
             }
@@ -53,7 +54,7 @@ public class ListHeaders {
         return listPostAddresses.toArray(new Address[listPostAddresses.size()]);
     }
 
-    private static Address extractAddress(String headerValue) {
+    private static Address extractAddress(String headerValue, Logger logger) {
         if (headerValue == null || headerValue.isEmpty()) {
             return null;
         }
@@ -64,7 +65,7 @@ public class ListHeaders {
         }
 
         Uri mailToUri = Uri.parse(matcher.group(1));
-        Address[] emailAddress = MailTo.parse(mailToUri).getTo();
+        Address[] emailAddress = MailTo.parse(mailToUri, logger).getTo();
         return emailAddress.length >= 1 ? emailAddress[0] : null;
     }
 }

@@ -15,8 +15,6 @@ import com.fsck.k9.mail.FolderType
 import com.fsck.k9.mailstore.FolderNotFoundException
 import com.fsck.k9.mailstore.toDatabaseFolderType
 import com.fsck.k9.storage.RobolectricTest
-import net.thunderbird.legacy.logging.Log
-import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import org.junit.After
 import org.junit.Before
@@ -28,7 +26,6 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
 
     @Before
     fun setUp() {
-        Log.logger = TestLogger()
         sqliteDatabase = createDatabase()
         val lockableDatabase = createLockableDatabaseMock(sqliteDatabase)
         retrieveFolderOperations = RetrieveFolderOperations(lockableDatabase)

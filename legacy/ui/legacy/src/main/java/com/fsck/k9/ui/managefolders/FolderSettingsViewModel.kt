@@ -9,6 +9,7 @@ import com.fsck.k9.helper.SingleLiveEvent
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -16,7 +17,6 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderDetailsRepository
-import net.thunderbird.legacy.logging.Log
 
 private const val TAG = "FolderSettingsViewModel"
 
@@ -26,9 +26,10 @@ class FolderSettingsViewModel(
     private val accountManager: LegacyAccountManager,
     private val folderDetailsRepository: FolderDetailsRepository,
     private val messagingController: MessagingController,
+    private val logger: Logger,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
-    private val actionLiveData = SingleLiveEvent<Action>()
+    private val actionLiveData = SingleLiveEvent<Action>(logger)
     private var folderSettingsLiveData: LiveData<FolderSettingsResult>? = null
 
     private lateinit var accountId: AccountId
@@ -50,7 +51,7 @@ class FolderSettingsViewModel(
         return liveData(context = viewModelScope.coroutineContext) {
             val folderDetails = folderDetailsRepository.loadFolderDetails(accountId, folderId)
             if (folderDetails == null) {
-                Log.w(TAG, "Folder with ID $folderId not found")
+                logger.warn(tag = TAG) { "Folder with ID $folderId not found" }
                 emit(FolderNotFound)
                 return@liveData
             }

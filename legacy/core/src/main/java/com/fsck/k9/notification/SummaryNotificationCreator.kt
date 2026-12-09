@@ -2,11 +2,11 @@ package com.fsck.k9.notification
 
 import android.app.PendingIntent
 import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationCompat.Builder as NotificationBuilder
 import androidx.core.app.NotificationCompat.WearableExtender
 import com.fsck.k9.notification.NotificationChannelManager.ChannelType
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.legacy.logging.Log
-import androidx.core.app.NotificationCompat.Builder as NotificationBuilder
 
 private const val TAG = "SummaryNotificationCreator"
 
@@ -16,6 +16,7 @@ internal class SummaryNotificationCreator(
     private val lockScreenNotificationCreator: LockScreenNotificationCreator,
     private val singleMessageNotificationCreator: SingleMessageNotificationCreator,
     private val resourceProvider: NotificationResourceProvider,
+    private val logger: Logger,
 ) {
     fun createSummaryNotification(
         baseNotificationData: BaseNotificationData,
@@ -78,7 +79,9 @@ internal class SummaryNotificationCreator(
             .setLockScreenNotification(baseNotificationData)
             .build()
 
-        Log.v(TAG, "Creating inbox-style summary notification (silent=%b): %s", notificationData.isSilent, notification)
+        logger.verbose(tag = TAG) {
+            "Creating inbox-style summary notification (silent=${notificationData.isSilent}): $notification"
+        }
         notificationHelper.notify(accountId, notificationData.notificationId, notification)
     }
 

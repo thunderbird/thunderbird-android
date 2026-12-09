@@ -17,15 +17,20 @@ internal val viewDiModule = module {
         @OptIn(ExperimentalTime::class)
         RelativeDateTimeFormatter(context = get(), clock = get())
     }
-    factory { ReplyToParser() }
+    factory { ReplyToParser(get()) }
     factory<ReplyActionStrategy<LegacyAccount, Message>> {
         LegacyReplyActionStrategy(
             replyRoParser = get(),
         )
     }
     factory { (attachmentResolver: AttachmentResolver?, onPageFinishedListener: OnPageFinishedListener?) ->
-        K9WebViewClient(clipboardManager = get(), attachmentResolver, onPageFinishedListener)
+        K9WebViewClient(
+            clipboardManager = get(),
+            attachmentResolver = attachmentResolver,
+            onPageFinishedListener = onPageFinishedListener,
+            logger = get(),
+        )
     }
     factory { WebViewClientFactory() }
-    factory { UserInputEmailAddressParser() }
+    factory { UserInputEmailAddressParser(logger = get()) }
 }

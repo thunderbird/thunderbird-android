@@ -22,9 +22,7 @@ import androidx.core.content.FileProvider;
 import android.text.TextUtils;
 
 import app.k9mail.legacy.di.DI;
-import kotlin.Lazy;
 import net.thunderbird.components.core.logging.Logger;
-import net.thunderbird.legacy.logging.Log;
 
 import com.fsck.k9.K9;
 import com.fsck.k9.mailstore.util.FileFactory;
@@ -34,12 +32,12 @@ import org.apache.james.mime4j.codec.QuotedPrintableInputStream;
 import org.apache.james.mime4j.util.MimeUtil;
 import org.openintents.openpgp.util.ParcelFileDescriptorUtil;
 
-import static org.koin.java.KoinJavaComponent.inject;
+import static org.koin.java.KoinJavaComponent.get;
 
 
 public class DecryptedFileProvider extends FileProvider {
     private static final String TAG = "DecryptedFileProvider";
-    private final Lazy<Logger> logger = inject(Logger.class);
+    private static final Logger logger = get(Logger.class);
 
     private static final String DECRYPTED_CACHE_DIRECTORY = "decrypted";
     private static final long FILE_DELETE_THRESHOLD_MILLISECONDS = 3 * 60 * 1000;
@@ -96,7 +94,7 @@ public class DecryptedFileProvider extends FileProvider {
             if (lastModified < deletionThreshold) {
                 boolean fileDeleted = tempFile.delete();
                 if (!fileDeleted) {
-                    Log.e(TAG, "Failed to delete temporary file");
+                    logger.error(TAG, null, () -> "Failed to delete temporary file");
                     // TODO really do this? might cause our service to stay up indefinitely if a file can't be deleted
                     allFilesDeleted = false;
                 }
@@ -104,7 +102,7 @@ public class DecryptedFileProvider extends FileProvider {
                 if (generalSettingManager.getConfig().getDebugging().isDebugLoggingEnabled()) {
                     String timeLeftStr = String.format(
                             Locale.ENGLISH, "%.2f", (lastModified - deletionThreshold) / 1000 / 60.0);
-                    Log.e(TAG, "Not deleting temp file (for another %s minutes)", timeLeftStr);
+                    logger.error(TAG, null, () -> "Not deleting temp file (for another " + timeLeftStr + " minutes)");
                 }
                 allFilesDeleted = false;
             }
@@ -117,7 +115,7 @@ public class DecryptedFileProvider extends FileProvider {
         File directory = new File(context.getCacheDir(), DECRYPTED_CACHE_DIRECTORY);
         if (!directory.exists()) {
             if (!directory.mkdir()) {
-                Log.e(TAG, "Error creating directory: %s", directory.getAbsolutePath());
+                logger.error(TAG, null, () -> "Error creating directory: " + directory.getAbsolutePath());
             }
         }
 
@@ -149,13 +147,13 @@ public class DecryptedFileProvider extends FileProvider {
             decodedInputStream = new QuotedPrintableInputStream(inputStream);
         } else { // no or unknown encoding
             if (!TextUtils.isEmpty(encoding)) {
-                Log.e(TAG, "unsupported encoding, returning raw stream");
+                logger.error(TAG, null, () -> "unsupported encoding, returning raw stream");
             }
             return pfd;
         }
 
         try {
-            return ParcelFileDescriptorUtil.pipeFrom(decodedInputStream, logger.getValue());
+            return ParcelFileDescriptorUtil.pipeFrom(decodedInputStream, logger);
         } catch (IOException e) {
             // not strictly a FileNotFoundException, but failure to create a pipe is basically "can't access right now"
             throw new FileNotFoundException();
@@ -189,7 +187,7 @@ public class DecryptedFileProvider extends FileProvider {
                 return;
             }
 
-            Log.d(TAG, "Unregistering temp file cleanup receiver");
+            logger.debug(TAG, null, () -> "Unregistering temp file cleanup receiver");
             context.unregisterReceiver(cleanupReceiver);
             cleanupReceiver = null;
         }
@@ -201,7 +199,7 @@ public class DecryptedFileProvider extends FileProvider {
                 return;
             }
 
-            Log.d(TAG, "Registering temp file cleanup receiver");
+            logger.debug(TAG, null, () -> "Registering temp file cleanup receiver");
             cleanupReceiver = new DecryptedFileProviderCleanupReceiver();
 
             IntentFilter intentFilter = new IntentFilter();
@@ -218,7 +216,7 @@ public class DecryptedFileProvider extends FileProvider {
                 throw new IllegalArgumentException("onReceive called with action that isn't screen off!");
             }
 
-            Log.d(TAG, "Cleaning up temp files");
+            logger.debug(TAG, null, () -> "Cleaning up temp files");
 
             boolean allFilesDeleted = deleteOldTemporaryFiles(context);
             if (allFilesDeleted) {

@@ -11,22 +11,16 @@ import assertk.assertions.isNull
 import com.fsck.k9.mail.filter.Base64
 import com.fsck.k9.mail.testing.crlf
 import com.fsck.k9.mailstore.MimePartStreamParser
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.components.core.logging.testing.TestLogger
-import org.junit.Before
 import org.junit.Test
 
 class AutocryptGossipHeaderParserTest {
-
-    @Before
-    fun setUp() {
-        Log.logger = TestLogger()
-    }
+    private val autocryptGossipHeaderParser = AutocryptGossipHeaderParser(TestLogger())
 
     @Test
     fun parseFromPart() {
-        val gossipPart = MimePartStreamParser.parse(null, GOSSIP_PART.byteInputStream())
-        val allAutocryptGossipHeaders = AutocryptGossipHeaderParser.getAllAutocryptGossipHeaders(gossipPart)
+        val gossipPart = MimePartStreamParser.parse(null, GOSSIP_PART.byteInputStream(), TestLogger())
+        val allAutocryptGossipHeaders = autocryptGossipHeaderParser.getAllAutocryptGossipHeaders(gossipPart)
 
         assertThat(gossipPart.mimeType).isEqualTo("text/plain")
         assertThat(allAutocryptGossipHeaders).all {
@@ -40,7 +34,7 @@ class AutocryptGossipHeaderParserTest {
 
     @Test
     fun parseString() {
-        val gossipHeader = AutocryptGossipHeaderParser.parseAutocryptGossipHeader(GOSSIP_HEADER_BOB)
+        val gossipHeader = autocryptGossipHeaderParser.parseAutocryptGossipHeader(GOSSIP_HEADER_BOB)
 
         assertThat(gossipHeader).isNotNull().all {
             transform { it.keyData }.isEqualTo(GOSSIP_DATA_BOB)
@@ -50,7 +44,7 @@ class AutocryptGossipHeaderParserTest {
 
     @Test
     fun parseHeader_missingKeydata() {
-        val gossipHeader = AutocryptGossipHeaderParser.parseAutocryptGossipHeader(
+        val gossipHeader = autocryptGossipHeaderParser.parseAutocryptGossipHeader(
             "addr=CDEF",
         )
 
@@ -59,7 +53,7 @@ class AutocryptGossipHeaderParserTest {
 
     @Test
     fun parseHeader_unknownCritical() {
-        val gossipHeader = AutocryptGossipHeaderParser.parseAutocryptGossipHeader(
+        val gossipHeader = autocryptGossipHeaderParser.parseAutocryptGossipHeader(
             "addr=bawb; somecritical=value; keydata=aGk",
         )
 
@@ -68,7 +62,7 @@ class AutocryptGossipHeaderParserTest {
 
     @Test
     fun parseHeader_unknownNonCritical() {
-        val gossipHeader = AutocryptGossipHeaderParser.parseAutocryptGossipHeader(
+        val gossipHeader = autocryptGossipHeaderParser.parseAutocryptGossipHeader(
             "addr=bawb; _somenoncritical=value; keydata=aGk",
         )
 
@@ -77,7 +71,7 @@ class AutocryptGossipHeaderParserTest {
 
     @Test
     fun parseHeader_brokenBase64() {
-        val gossipHeader = AutocryptGossipHeaderParser.parseAutocryptGossipHeader(
+        val gossipHeader = autocryptGossipHeaderParser.parseAutocryptGossipHeader(
             "addr=bawb; _somenoncritical=value; keydata=X",
         )
 

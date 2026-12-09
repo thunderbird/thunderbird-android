@@ -6,6 +6,7 @@ import com.fsck.k9.mailstore.LocalStoreProvider
 import com.fsck.k9.mailstore.NotifierMessageStore
 import com.fsck.k9.mailstore.StorageFilesProviderFactory
 import com.fsck.k9.message.extractors.BasicPartInfoExtractor
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountId
@@ -18,6 +19,7 @@ class DefaultMessageStoreFactory(
     private val basicPartInfoExtractor: BasicPartInfoExtractor,
     private val generalSettingsManager: GeneralSettingsManager,
     private val localMessageUidPrefixProvider: LocalMessageUidPrefixProvider,
+    private val logger: Logger,
 ) : MessageStoreFactory {
 
     override fun create(accountId: AccountId): ListenableMessageStore {
@@ -37,6 +39,7 @@ class DefaultMessageStoreFactory(
             generalSettingsManager,
             account.id,
             localMessageUidPrefixProvider,
+            logger,
         )
         val notifierMessageStore = NotifierMessageStore(messageStore, localStore)
         return ListenableMessageStore(notifierMessageStore)

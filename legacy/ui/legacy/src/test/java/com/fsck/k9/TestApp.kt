@@ -19,7 +19,6 @@ import net.thunderbird.core.preference.storage.StoragePersister
 import net.thunderbird.feature.mail.message.reader.api.css.CssClassNameProvider
 import net.thunderbird.feature.mail.message.reader.api.css.CssStyleProvider
 import net.thunderbird.feature.mail.message.reader.api.css.CssVariableNameProvider
-import net.thunderbird.legacy.logging.Log
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.mockito.kotlin.mock
@@ -30,7 +29,6 @@ class TestApp : Application() {
 
         super.onCreate()
 
-        Log.logger = logger
         DI.start(
             application = this,
             modules = legacyCoreDiModule + legacyCommonDiModule +

@@ -13,18 +13,20 @@ import com.fsck.k9.mail.Part
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.mail.folder.api.FolderPathDelimiter
 
 class DemoBackend(
     private val backendStorage: BackendStorage,
+    private val logger: Logger,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : Backend {
-    private val demoStore by lazy { DemoStore() }
+    private val demoStore by lazy { DemoStore(DemoDataLoader(logger)) }
 
     private val commandSync by lazy { CommandSync(backendStorage, demoStore) }
     private val commandRefreshFolderList by lazy { CommandRefreshFolderList(backendStorage, demoStore) }
-    private val commandSendMessage by lazy { CommandSendMessage(backendStorage, demoStore) }
+    private val commandSendMessage by lazy { CommandSendMessage(backendStorage, demoStore, logger) }
 
     override val supportsFlags: Boolean = true
     override val supportsExpunge: Boolean = false

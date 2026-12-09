@@ -1,6 +1,8 @@
 package com.fsck.k9.ui.crypto;
 
 
+import com.fsck.k9.crypto.MessageCryptoStructureDetector;
+import com.fsck.k9.mail.internet.MessageExtractor;
 import java.io.InputStream;
 import java.io.OutputStream;
 
@@ -20,7 +22,6 @@ import com.fsck.k9.mailstore.CryptoResultAnnotation.CryptoError;
 import com.fsck.k9.mailstore.MessageCryptoAnnotations;
 import net.thunderbird.core.android.testing.RobolectricPendingWorkRule;
 import net.thunderbird.core.android.testing.RobolectricTest;
-import net.thunderbird.legacy.logging.Log;
 import net.thunderbird.components.core.logging.testing.TestLogger;
 import org.junit.Before;
 import org.junit.Rule;
@@ -67,7 +68,6 @@ public class MessageCryptoHelperTest extends RobolectricTest {
 
     @Before
     public void setUp() {
-        Log.logger = new TestLogger();
         openPgpApi = mock(OpenPgpApi.class);
         autocryptOperations = mock(AutocryptOperations.class);
 
@@ -75,8 +75,10 @@ public class MessageCryptoHelperTest extends RobolectricTest {
         when(openPgpApiFactory.createOpenPgpApi(any(Context.class), nullable(IOpenPgpService2.class)))
                 .thenReturn(openPgpApi);
 
+        MessageExtractor messageExtractor = new MessageExtractor(new TestLogger());
         messageCryptoHelper = new MessageCryptoHelper(RuntimeEnvironment.getApplication(), openPgpApiFactory,
-                autocryptOperations, "org.example.dummy");
+                autocryptOperations, "org.example.dummy", messageExtractor,
+                new MessageCryptoStructureDetector(messageExtractor), new TestLogger());
         messageCryptoCallback = mock(MessageCryptoCallback.class);
     }
 

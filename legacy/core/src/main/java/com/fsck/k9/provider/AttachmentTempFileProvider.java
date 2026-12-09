@@ -19,12 +19,14 @@ import androidx.annotation.WorkerThread;
 import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import app.k9mail.legacy.di.DI;
-import net.thunderbird.legacy.logging.Log;
 
 import com.fsck.k9.K9;
+import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import okio.ByteString;
 import org.apache.commons.io.IOUtils;
+
+import static org.koin.java.KoinJavaComponent.get;
 
 
 public class AttachmentTempFileProvider extends FileProvider {
@@ -35,6 +37,7 @@ public class AttachmentTempFileProvider extends FileProvider {
     private static final Object tempFileWriteMonitor = new Object();
     private static final Object cleanupReceiverMonitor = new Object();
     private static final GeneralSettingsManager generalSettingsManager = DI.get(GeneralSettingsManager.class);
+    private static final Logger logger = get(Logger.class);
 
     private static String AUTHORITY;
     private static AttachmentTempFileProviderCleanupReceiver cleanupReceiver = null;
@@ -111,7 +114,7 @@ public class AttachmentTempFileProvider extends FileProvider {
             if (lastModified < deletionThreshold) {
                 boolean fileDeleted = tempFile.delete();
                 if (!fileDeleted) {
-                    Log.e(TAG, "Failed to delete temporary file");
+                    logger.error(TAG, null, () -> "Failed to delete temporary file");
                     // TODO really do this? might cause our service to stay up indefinitely if a file can't be deleted
                     allFilesDeleted = false;
                 }
@@ -119,7 +122,7 @@ public class AttachmentTempFileProvider extends FileProvider {
                 if (generalSettingsManager.getConfig().getDebugging().isDebugLoggingEnabled()) {
                     String timeLeftStr = String.format(
                             Locale.ENGLISH, "%.2f", (lastModified - deletionThreshold) / 1000 / 60.0);
-                    Log.e(TAG, "Not deleting temp file (for another %s minutes)", timeLeftStr);
+                    logger.error(TAG, null, () -> "Not deleting temp file (for another " + timeLeftStr + " minutes)");
                 }
                 allFilesDeleted = false;
             }
@@ -132,7 +135,7 @@ public class AttachmentTempFileProvider extends FileProvider {
         File directory = new File(context.getCacheDir(), CACHE_DIRECTORY);
         if (!directory.exists()) {
             if (!directory.mkdir()) {
-                Log.e(TAG, "Error creating directory: %s", directory.getAbsolutePath());
+                logger.error(TAG, null, () -> "Error creating directory: " + directory.getAbsolutePath());
             }
         }
 
@@ -177,7 +180,7 @@ public class AttachmentTempFileProvider extends FileProvider {
                 return;
             }
 
-            Log.d(TAG, "Unregistering temp file cleanup receiver");
+            logger.debug(TAG, null, () -> "Unregistering temp file cleanup receiver");
             context.unregisterReceiver(cleanupReceiver);
             cleanupReceiver = null;
         }
@@ -189,7 +192,7 @@ public class AttachmentTempFileProvider extends FileProvider {
                 return;
             }
 
-            Log.d(TAG, "Registering temp file cleanup receiver");
+            logger.debug(TAG, null, () -> "Registering temp file cleanup receiver");
             cleanupReceiver = new AttachmentTempFileProviderCleanupReceiver();
 
             IntentFilter intentFilter = new IntentFilter();
@@ -206,7 +209,7 @@ public class AttachmentTempFileProvider extends FileProvider {
                 throw new IllegalArgumentException("onReceive called with action that isn't screen off!");
             }
 
-            Log.d(TAG, "Cleaning up temp files");
+            logger.debug(TAG, null, () -> "Cleaning up temp files");
 
             boolean allFilesDeleted = deleteOldTemporaryFiles(context);
             if (allFilesDeleted) {

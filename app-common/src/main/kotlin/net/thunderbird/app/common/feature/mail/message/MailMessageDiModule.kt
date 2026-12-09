@@ -45,6 +45,7 @@ internal val mailMessageDiModule = module {
         DefaultMessageDataMapper(
             logger = get(),
             attachmentResolver = get(),
+            messageExtractor = get(),
             context = get(),
         )
     }

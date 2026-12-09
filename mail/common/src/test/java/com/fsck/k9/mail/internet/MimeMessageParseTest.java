@@ -14,7 +14,6 @@ import com.fsck.k9.mail.Body;
 import com.fsck.k9.mail.BodyPart;
 import com.fsck.k9.mail.Message.RecipientType;
 import com.fsck.k9.mail.Multipart;
-import net.thunderbird.legacy.logging.Log;
 import net.thunderbird.components.core.logging.testing.TestLogger;
 import org.apache.commons.io.IOUtils;
 import org.junit.Before;
@@ -26,7 +25,6 @@ import static org.junit.Assert.assertEquals;
 public class MimeMessageParseTest {
     @Before
     public void setup() {
-        Log.logger = new TestLogger();
         BinaryTempFileBody.setTempDirectory(new File(System.getProperty("java.io.tmpdir")));
     }
 
@@ -46,7 +44,7 @@ public class MimeMessageParseTest {
         checkAddresses(msg.getRecipients(RecipientType.TO), "eva@example.org");
         assertEquals("Testmail", msg.getSubject());
         assertEquals("text/plain", msg.getContentType());
-        assertEquals("this is some test text.", streamToString(MimeUtility.decodeBody(msg.getBody())));
+        assertEquals("this is some test text.", streamToString(MimeUtility.decodeBody(msg.getBody(), new TestLogger())));
     }
 
     @Test
@@ -75,7 +73,7 @@ public class MimeMessageParseTest {
         checkAddresses(msg.getRecipients(RecipientType.TO), "eva@example.org");
         assertEquals("Testmail", msg.getSubject());
         assertEquals("text/plain; encoding=ISO-8859-1", msg.getContentType());
-        assertEquals("gefährliche Umlaute", streamToString(MimeUtility.decodeBody(msg.getBody())));
+        assertEquals("gefährliche Umlaute", streamToString(MimeUtility.decodeBody(msg.getBody(), new TestLogger())));
     }
 
     @Test
@@ -94,7 +92,7 @@ public class MimeMessageParseTest {
         checkAddresses(msg.getRecipients(RecipientType.TO), "eva@example.org");
         assertEquals("Testmail", msg.getSubject());
         assertEquals("text/plain", msg.getContentType());
-        assertEquals("this is some more test text.", streamToString(MimeUtility.decodeBody(msg.getBody())));
+        assertEquals("this is some more test text.", streamToString(MimeUtility.decodeBody(msg.getBody(), new TestLogger())));
     }
 
     @Test
@@ -147,7 +145,7 @@ public class MimeMessageParseTest {
                         "\r\n" +
                         "dGhpcyBpcyBzb21lIG1vcmUgdGVzdCB0ZXh0Lg==\r\n"));
 
-        InputStream inputStream = MimeUtility.decodeBody(msg.getBody());
+        InputStream inputStream = MimeUtility.decodeBody(msg.getBody(), new TestLogger());
 
         assertEquals("dGhpcyBpcyBzb21lIG1vcmUgdGVzdCB0ZXh0Lg==\r\n", streamToString(inputStream));
     }
@@ -234,11 +232,11 @@ public class MimeMessageParseTest {
     }
 
     private static MimeMessage parseWithoutRecurse(InputStream data) throws Exception {
-        return MimeMessage.parseMimeMessage(data, false);
+        return MimeMessage.parseMimeMessage(data, false, new TestLogger());
     }
 
     private static MimeMessage parseWithRecurse(InputStream data) throws Exception {
-        return MimeMessage.parseMimeMessage(data, true);
+        return MimeMessage.parseMimeMessage(data, true, new TestLogger());
     }
 
     private static void checkAddresses(Address[] actual, String... expected) {
@@ -267,7 +265,7 @@ public class MimeMessageParseTest {
     private static void checkLeafParts(MimeMessage msg, String... expectedParts) throws Exception {
         List<String> actual = new ArrayList<>();
         for (Body leaf : getLeafParts(msg.getBody())) {
-            actual.add(streamToString(MimeUtility.decodeBody(leaf)));
+            actual.add(streamToString(MimeUtility.decodeBody(leaf, new TestLogger())));
         }
         assertEquals(Arrays.asList(expectedParts), actual);
     }

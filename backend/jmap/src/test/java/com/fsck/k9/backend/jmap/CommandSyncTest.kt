@@ -29,7 +29,7 @@ import rs.ltt.jmap.client.JmapClient
 import rs.ltt.jmap.client.http.BasicAuthHttpAuthentication
 
 class CommandSyncTest {
-    private val backendStorage = InMemoryBackendStorage()
+    private val backendStorage = InMemoryBackendStorage(TestLogger())
     private val okHttpClient = OkHttpClient.Builder().build()
     private val syncListener = LoggingSyncListener()
     private val syncConfig = SyncConfig(

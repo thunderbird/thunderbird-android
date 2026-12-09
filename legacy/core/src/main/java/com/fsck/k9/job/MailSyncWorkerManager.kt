@@ -7,12 +7,12 @@ import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.workDataOf
+import java.util.Date
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
 import kotlin.time.ExperimentalTime
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
-import net.thunderbird.legacy.logging.Log
 import net.thunderbird.core.preference.BackgroundOps
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountId
@@ -26,10 +26,11 @@ constructor(
     val clock: Clock,
     val syncDebugLogger: Logger,
     val generalSettingsManager: GeneralSettingsManager,
+    private val logger: Logger,
 ) {
 
     fun cancelMailSync(account: LegacyAccount) {
-        Log.v(TAG, "Canceling mail sync worker for %s", account)
+        logger.verbose(tag = TAG) { "Canceling mail sync worker for $account" }
         val uniqueWorkName = createUniqueWorkName(account.id)
         workManager.cancelUniqueWork(uniqueWorkName)
     }
@@ -38,8 +39,8 @@ constructor(
         if (isNeverSyncInBackground()) return
 
         getSyncIntervalIfEnabled(account)?.let { syncIntervalMinutes ->
-            Log.v(TAG, "Scheduling mail sync worker for %s", account)
-            Log.v(TAG, "  sync interval: %d minutes", syncIntervalMinutes)
+            logger.verbose(tag = TAG) { "Scheduling mail sync worker for $account" }
+            logger.verbose(tag = TAG) { "  sync interval: $syncIntervalMinutes minutes" }
             syncDebugLogger.info(TAG, null) { "Scheduling mail sync worker $account" }
             syncDebugLogger.info(TAG, null) { "  sync interval: $syncIntervalMinutes minutes\"" }
 
@@ -49,11 +50,11 @@ constructor(
                 .build()
 
             val lastSyncTime = account.lastSyncTime
-            Log.v(TAG, "  last sync time: %tc", lastSyncTime)
+            logger.verbose(tag = TAG) { "  last sync time: ${Date(lastSyncTime)}" }
             syncDebugLogger.info(TAG, null) { "last sync time: $lastSyncTime" }
 
             val initialDelay = calculateInitialDelay(lastSyncTime, syncIntervalMinutes)
-            Log.v(TAG, "  initial delay: %d ms", initialDelay)
+            logger.verbose(tag = TAG) { "  initial delay: $initialDelay ms" }
             syncDebugLogger.info(TAG, null) { "  initial delay: $initialDelay ms" }
 
             val data = workDataOf(MailSyncWorker.EXTRA_ACCOUNT_UUID to account.id.toString())

@@ -29,7 +29,7 @@ import com.fsck.k9.message.extractors.AttachmentInfoExtractor;
 import com.fsck.k9.message.html.HtmlConverter;
 import app.k9mail.html.cleaner.HtmlProcessor;
 import org.openintents.openpgp.util.OpenPgpUtils;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 import static com.fsck.k9.mail.internet.MimeUtility.getHeaderParameter;
 import static com.fsck.k9.mail.internet.Viewable.Alternative;
@@ -53,32 +53,39 @@ public class MessageViewInfoExtractor {
     private final AttachmentInfoExtractor attachmentInfoExtractor;
     private final HtmlProcessor htmlProcessor;
     private final CoreResourceProvider resourceProvider;
+    private final MessageExtractor messageExtractor;
+    private final MessageCryptoStructureDetector messageCryptoStructureDetector;
+    private final Logger logger;
 
 
     MessageViewInfoExtractor(AttachmentInfoExtractor attachmentInfoExtractor, HtmlProcessor htmlProcessor,
-            CoreResourceProvider resourceProvider) {
+            CoreResourceProvider resourceProvider, MessageExtractor messageExtractor,
+            MessageCryptoStructureDetector messageCryptoStructureDetector, Logger logger) {
         this.attachmentInfoExtractor = attachmentInfoExtractor;
         this.htmlProcessor = htmlProcessor;
         this.resourceProvider = resourceProvider;
+        this.messageExtractor = messageExtractor;
+        this.messageCryptoStructureDetector = messageCryptoStructureDetector;
+        this.logger = logger;
     }
 
     @WorkerThread
     public MessageViewInfo extractMessageForView(Message message, @Nullable MessageCryptoAnnotations cryptoAnnotations,
             boolean openPgpProviderConfigured) throws MessagingException {
         ArrayList<Part> extraParts = new ArrayList<>();
-        Part cryptoContentPart = MessageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, extraParts);
+        Part cryptoContentPart = messageCryptoStructureDetector.findPrimaryEncryptedOrSignedPart(message, extraParts);
 
         if (cryptoContentPart == null) {
             if (cryptoAnnotations != null && !cryptoAnnotations.isEmpty()) {
-                Log.e(TAG, "Got crypto message cryptoContentAnnotations but no crypto root part!");
+                logger.error(TAG, null, () -> "Got crypto message cryptoContentAnnotations but no crypto root part!");
             }
             MessageViewInfo messageViewInfo = extractSimpleMessageForView(message, message);
             return messageViewInfo.withSubject(message.getSubject(), false);
         }
 
-        boolean isOpenPgpEncrypted = (MessageCryptoStructureDetector.isPartMultipartEncrypted(cryptoContentPart) &&
-                        MessageCryptoStructureDetector.isMultipartEncryptedOpenPgpProtocol(cryptoContentPart)) ||
-                        MessageCryptoStructureDetector.isPartPgpInlineEncrypted(cryptoContentPart);
+        boolean isOpenPgpEncrypted = (messageCryptoStructureDetector.isPartMultipartEncrypted(cryptoContentPart) &&
+                        messageCryptoStructureDetector.isMultipartEncryptedOpenPgpProtocol(cryptoContentPart)) ||
+                        messageCryptoStructureDetector.isPartPgpInlineEncrypted(cryptoContentPart);
         if (!openPgpProviderConfigured && isOpenPgpEncrypted) {
             CryptoResultAnnotation noProviderAnnotation = CryptoResultAnnotation.createErrorAnnotation(
                     CryptoError.OPENPGP_ENCRYPTED_NO_PROVIDER, null);
@@ -146,9 +153,9 @@ public class MessageViewInfoExtractor {
         List<AttachmentViewInfo> attachmentInfos = new ArrayList<>();
         ViewableExtractedText viewable = extractViewableAndAttachments(
                 Collections.singletonList(contentPart), attachmentInfos);
-        AttachmentResolver attachmentResolver = AttachmentResolver.createFromPart(contentPart);
+        AttachmentResolver attachmentResolver = AttachmentResolver.createFromPart(contentPart, logger);
         boolean isMessageIncomplete =
-                !message.isSet(Flag.X_DOWNLOADED_FULL) || MessageExtractor.hasMissingParts(message);
+                !message.isSet(Flag.X_DOWNLOADED_FULL) || messageExtractor.hasMissingParts(message);
 
         UnsubscribeUri preferredUnsubscribeUri = ListUnsubscribeHelper.INSTANCE.getPreferredListUnsubscribeUri(message);
 
@@ -163,7 +170,7 @@ public class MessageViewInfoExtractor {
         ArrayList<Part> attachments = new ArrayList<>();
 
         for (Part part : parts) {
-            MessageExtractor.findViewablesAndAttachments(part, viewableParts, attachments);
+            messageExtractor.findViewablesAndAttachments(part, viewableParts, attachments);
         }
 
         attachmentInfos.addAll(attachmentInfoExtractor.extractAttachmentInfoForView(attachments));
@@ -357,7 +364,7 @@ public class MessageViewInfoExtractor {
     }
 
     private String getTextFromPart(Part part) {
-        String textFromPart = MessageExtractor.getTextFromPart(part);
+        String textFromPart = messageExtractor.getTextFromPart(part);
 
         String extractedClearsignedMessage = OpenPgpUtils.extractClearsignedMessage(textFromPart);
         if (extractedClearsignedMessage != null) {

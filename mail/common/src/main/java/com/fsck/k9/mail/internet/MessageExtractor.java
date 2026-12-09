@@ -16,7 +16,7 @@ import com.fsck.k9.mail.Message;
 import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mail.Multipart;
 import com.fsck.k9.mail.Part;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 import org.apache.commons.io.input.BoundedInputStream;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -35,13 +35,17 @@ public class MessageExtractor {
     public static final long NO_TEXT_SIZE_LIMIT = -1L;
 
 
-    private MessageExtractor() {}
+    private final Logger logger;
 
-    public static String getTextFromPart(Part part) {
+    public MessageExtractor(Logger logger) {
+        this.logger = logger;
+    }
+
+    public String getTextFromPart(Part part) {
         return getTextFromPart(part, NO_TEXT_SIZE_LIMIT);
     }
 
-    public static String getTextFromPart(Part part, long textSizeLimit) {
+    public String getTextFromPart(Part part, long textSizeLimit) {
         if (part == null) {
             throw new IllegalArgumentException("Argument 'part' must not be null");
         }
@@ -49,7 +53,7 @@ public class MessageExtractor {
         try {
             Body body = part.getBody();
             if (body == null) {
-                Log.v(TAG, "No body present for this message part");
+                logger.verbose(TAG, null, () -> "No body present for this message part");
                 return null;
             }
 
@@ -64,15 +68,15 @@ public class MessageExtractor {
                 return getTextFromTextPart(part, body, mimeType, textSizeLimit);
             }
 
-            Log.w(TAG, "Provided non-text part: %s", mimeType);
+            logger.warn(TAG, null, () -> "Provided non-text part: " + mimeType);
         } catch (IOException | MessagingException e) {
-            Log.e(TAG, e, "Unable to getTextFromPart");
+            logger.error(TAG, e, () -> "Unable to getTextFromPart");
         }
 
         return null;
     }
 
-    private static String getTextFromTextPart(Part part, Body body, String mimeType, long textSizeLimit)
+    private String getTextFromTextPart(Part part, Body body, String mimeType, long textSizeLimit)
             throws IOException, MessagingException {
         /*
          * We've got a text part, so let's see if it needs to be processed further.
@@ -82,7 +86,7 @@ public class MessageExtractor {
          * determine the charset from HTML message.
          */
         if (isSameMimeType(mimeType, "text/html") && charset == null) {
-            InputStream in = MimeUtility.decodeBody(body);
+            InputStream in = MimeUtility.decodeBody(body, logger);
             try {
                 byte[] buf = new byte[256];
                 in.read(buf, 0, buf.length);
@@ -107,13 +111,14 @@ public class MessageExtractor {
          * Now we read the part into a buffer for further processing. Because
          * the stream is now wrapped we'll remove any transfer encoding at this point.
          */
-        InputStream in = MimeUtility.decodeBody(body);
+        InputStream in = MimeUtility.decodeBody(body, logger);
         InputStream possiblyLimitedIn =
                 textSizeLimit != NO_TEXT_SIZE_LIMIT ? new BoundedInputStream(in, textSizeLimit) : in;
 
         String text;
         try {
-            text = CharsetSupport.readToString(possiblyLimitedIn, charset);
+            text = CharsetSupport.readToString(possiblyLimitedIn, charset,
+                    MimeDecodingIssueReporter.logging(logger));
         } finally {
             try {
                 MimeUtility.closeInputStreamWithoutDeletingTemporaryFiles(in);
@@ -128,7 +133,7 @@ public class MessageExtractor {
         }
     }
 
-    public static boolean hasMissingParts(Part part) {
+    public boolean hasMissingParts(Part part) {
         Body body = part.getBody();
         if (body == null) {
             return true;
@@ -146,7 +151,7 @@ public class MessageExtractor {
 
 
     /** Traverse the MIME tree of a message and extract viewable parts. */
-    public static void findViewablesAndAttachments(Part part,
+    public void findViewablesAndAttachments(Part part,
                 @Nullable List<Viewable> outputViewableParts, @Nullable List<Part> outputNonViewableParts)
             throws MessagingException {
         boolean skipSavingNonViewableParts = outputNonViewableParts == null;
@@ -227,7 +232,7 @@ public class MessageExtractor {
         }
     }
 
-    public static Set<Part> getTextParts(Part part) throws MessagingException {
+    public Set<Part> getTextParts(Part part) throws MessagingException {
         List<Viewable> viewableParts = new ArrayList<>();
         List<Part> nonViewableParts = new ArrayList<>();
         findViewablesAndAttachments(part, viewableParts, nonViewableParts);
@@ -239,7 +244,7 @@ public class MessageExtractor {
      * @return A set of viewable parts of the message.
      * @throws MessagingException In case of an error.
      */
-    public static Set<Part> collectTextParts(Message message) throws MessagingException {
+    public Set<Part> collectTextParts(Message message) throws MessagingException {
         try {
             return getTextParts(message);
         } catch (Exception e) {

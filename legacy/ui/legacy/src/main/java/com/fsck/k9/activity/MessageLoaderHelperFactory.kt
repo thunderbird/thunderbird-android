@@ -4,6 +4,8 @@ import android.content.Context
 import androidx.fragment.app.FragmentManager
 import androidx.loader.app.LoaderManager
 import com.fsck.k9.activity.MessageLoaderHelper.MessageLoaderCallbacks
+import com.fsck.k9.crypto.MessageCryptoStructureDetector
+import com.fsck.k9.mail.internet.MessageExtractor
 import com.fsck.k9.mailstore.MessageViewInfoExtractorFactory
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -15,6 +17,8 @@ class MessageLoaderHelperFactory(
     private val messageReaderHtmlSettingsProvider: MessageReaderHtmlSettingsProvider,
     private val messageComposerHtmlSettingsProvider: MessageComposerHtmlSettingsProvider,
     private val accountManager: LegacyAccountManager,
+    private val messageExtractor: MessageExtractor,
+    private val messageCryptoStructureDetector: MessageCryptoStructureDetector,
     private val logger: Logger,
 ) {
     fun createForMessageView(
@@ -32,6 +36,8 @@ class MessageLoaderHelperFactory(
             callback,
             messageViewInfoExtractor,
             accountManager,
+            messageExtractor,
+            messageCryptoStructureDetector,
             logger,
         )
     }
@@ -51,6 +57,8 @@ class MessageLoaderHelperFactory(
             callback,
             messageViewInfoExtractor,
             accountManager,
+            messageExtractor,
+            messageCryptoStructureDetector,
             logger,
         )
     }

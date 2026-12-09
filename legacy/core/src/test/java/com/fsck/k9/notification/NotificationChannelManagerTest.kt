@@ -9,6 +9,7 @@ import assertk.assertions.prop
 import com.fsck.k9.FakeLegacyAccount
 import com.fsck.k9.K9RobolectricTest
 import kotlinx.coroutines.test.TestScope
+import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import org.junit.Test
@@ -73,5 +74,6 @@ class NotificationChannelManagerTest : K9RobolectricTest() {
         resourceProvider = TestNotificationResourceProvider(),
         notificationLightDecoder = NotificationLightDecoder(),
         coroutineScope = TestScope(),
+        logger = TestLogger(),
     )
 }

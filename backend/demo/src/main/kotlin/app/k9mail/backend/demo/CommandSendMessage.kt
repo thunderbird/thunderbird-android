@@ -7,10 +7,12 @@ import com.fsck.k9.mail.MessageDownloadState
 import com.fsck.k9.mail.internet.MimeMessage
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
+import net.thunderbird.components.core.logging.Logger
 
 internal class CommandSendMessage(
     private val backendStorage: BackendStorage,
     private val demoStore: DemoStore,
+    private val logger: Logger,
 ) {
 
     suspend fun sendMessage(message: Message) {
@@ -25,7 +27,7 @@ internal class CommandSendMessage(
         val outputStream = ByteArrayOutputStream()
         writeTo(outputStream)
         val inputStream = ByteArrayInputStream(outputStream.toByteArray())
-        return MimeMessage.parseMimeMessage(inputStream, false).apply {
+        return MimeMessage.parseMimeMessage(inputStream, false, logger).apply {
             this.uid = uid
         }
     }

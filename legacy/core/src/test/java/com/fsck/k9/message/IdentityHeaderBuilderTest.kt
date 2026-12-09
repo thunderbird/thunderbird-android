@@ -12,23 +12,16 @@ import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.QuoteStyle
 import net.thunderbird.core.android.testing.RobolectricTest
 import net.thunderbird.components.core.logging.testing.TestLogger
-import net.thunderbird.legacy.logging.Log
-import org.junit.Before
 import org.junit.Test
 
 private const val IDENTITY_HEADER = "X-K9mail-Identity"
 
 class IdentityHeaderBuilderTest : RobolectricTest() {
-    @Before
-    fun setUp() {
-        Log.logger = TestLogger()
-    }
-
     @Test
     fun `valid unstructured header field value`() {
         val signature = "a".repeat(1000)
 
-        val identityHeader = IdentityHeaderBuilder()
+        val identityHeader = IdentityHeaderBuilder(TestLogger())
             .setCursorPosition(0)
             .setIdentity(createIdentity(signatureUse = true))
             .setIdentityChanged(false)
@@ -49,7 +42,7 @@ class IdentityHeaderBuilderTest : RobolectricTest() {
 
     @Test
     fun `identity header without identity name`() {
-        val identityHeader = IdentityHeaderBuilder()
+        val identityHeader = IdentityHeaderBuilder(TestLogger())
             .setIdentity(createIdentity(email = "test@domain.example", name = null))
             .setIdentityChanged(true)
             .setBody(TextBody("irrelevant"))
@@ -65,7 +58,7 @@ class IdentityHeaderBuilderTest : RobolectricTest() {
     @Test
     fun `HTML signature format should survive identity header round trip`() {
         // Arrange
-        val testSubject = IdentityHeaderBuilder()
+        val testSubject = IdentityHeaderBuilder(TestLogger())
             .setIdentity(createIdentity(signatureUse = true, signatureIsHtml = true))
             .setSignature("<strong>Signature</strong>")
             .setSignatureChanged(true)
@@ -76,7 +69,7 @@ class IdentityHeaderBuilderTest : RobolectricTest() {
 
         // Act
         val identityHeader = testSubject.build()
-        val result = IdentityHeaderParser.parse(identityHeader)
+        val result = IdentityHeaderParser.parse(identityHeader, TestLogger())
         val signatureIsHtml = result[IdentityField.SIGNATURE_IS_HTML]
 
         // Assert

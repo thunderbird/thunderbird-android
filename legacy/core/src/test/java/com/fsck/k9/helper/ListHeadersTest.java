@@ -1,5 +1,6 @@
 package com.fsck.k9.helper;
 
+import net.thunderbird.components.core.logging.testing.TestLogger;
 import net.thunderbird.core.android.testing.RobolectricTest;
 import com.fsck.k9.mail.Address;
 import com.fsck.k9.mail.Message;
@@ -40,7 +41,7 @@ public class ListHeadersTest extends RobolectricTest {
             String headerValue = "<mailto:" + emailAddress + ">";
             Message message = buildMimeMessageWithListPostValue(headerValue);
 
-            Address[] result = ListHeaders.getListPostAddresses(message);
+            Address[] result = ListHeaders.getListPostAddresses(message, new TestLogger());
 
             assertExtractedAddressMatchesEmail(emailAddress, result);
         }
@@ -52,7 +53,7 @@ public class ListHeadersTest extends RobolectricTest {
             String headerValue = "<mailto:" + emailAddress + "> (Postings are Moderated)";
             Message message = buildMimeMessageWithListPostValue(headerValue);
 
-            Address[] result = ListHeaders.getListPostAddresses(message);
+            Address[] result = ListHeaders.getListPostAddresses(message, new TestLogger());
 
             assertExtractedAddressMatchesEmail(emailAddress, result);
         }
@@ -64,7 +65,7 @@ public class ListHeadersTest extends RobolectricTest {
             String headerValue = "<mailto:" + emailAddress + "?subject=list%20posting>";
             Message message = buildMimeMessageWithListPostValue(headerValue);
 
-            Address[] result = ListHeaders.getListPostAddresses(message);
+            Address[] result = ListHeaders.getListPostAddresses(message, new TestLogger());
 
             assertExtractedAddressMatchesEmail(emailAddress, result);
         }
@@ -74,7 +75,7 @@ public class ListHeadersTest extends RobolectricTest {
     public void getListPostAddresses_withMessageWithNo_shouldReturnEmptyList() throws Exception {
         MimeMessage message = buildMimeMessageWithListPostValue("NO (posting not allowed on this list)");
 
-        Address[] result = ListHeaders.getListPostAddresses(message);
+        Address[] result = ListHeaders.getListPostAddresses(message, new TestLogger());
 
         assertEquals(0, result.length);
     }
@@ -84,7 +85,7 @@ public class ListHeadersTest extends RobolectricTest {
         MimeMessage message = buildMimeMessageWithListPostValue(
                 "<mailto:list1@example.org>", "<mailto:list2@example.org>");
 
-        Address[] result = ListHeaders.getListPostAddresses(message);
+        Address[] result = ListHeaders.getListPostAddresses(message, new TestLogger());
 
         assertNotNull(result);
         assertEquals(2, result.length);
@@ -98,7 +99,7 @@ public class ListHeadersTest extends RobolectricTest {
     public void getListPostAddresses_withoutMailtoUriInBrackets_shouldReturnEmptyList() throws Exception {
         MimeMessage message = buildMimeMessageWithListPostValue("<x-mailto:something>");
 
-        Address[] result = ListHeaders.getListPostAddresses(message);
+        Address[] result = ListHeaders.getListPostAddresses(message, new TestLogger());
 
         assertEquals(0, result.length);
     }

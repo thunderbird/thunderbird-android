@@ -6,10 +6,11 @@ import android.net.Uri;
 import com.fsck.k9.mail.Address;
 import com.fsck.k9.mail.internet.MessageIdParser;
 import com.fsck.k9.mail.internet.MimeHeaderParserException;
-import net.thunderbird.legacy.logging.Log;
+import net.thunderbird.components.core.logging.Logger;
 
 import java.util.ArrayList;
 import java.util.List;
+import net.thunderbird.components.core.outcome.OutcomeKt;
 
 
 public final class MailTo {
@@ -38,7 +39,7 @@ public final class MailTo {
         return uri != null && MAILTO_SCHEME.equals(uri.getScheme());
     }
 
-    public static MailTo parse(Uri uri) throws NullPointerException, IllegalArgumentException {
+    public static MailTo parse(Uri uri, Logger logger) throws NullPointerException, IllegalArgumentException {
         if (uri == null || uri.toString() == null) {
             throw new NullPointerException("Argument 'uri' must not be null");
         }
@@ -67,9 +68,9 @@ public final class MailTo {
         List<String> ccList = params.getQueryParameters(CC);
         List<String> bccList = params.getQueryParameters(BCC);
 
-        Address[] toAddresses = toAddressArray(toList);
-        Address[] ccAddresses = toAddressArray(ccList);
-        Address[] bccAddresses = toAddressArray(bccList);
+        Address[] toAddresses = toAddressArray(toList, logger);
+        Address[] ccAddresses = toAddressArray(ccList, logger);
+        Address[] bccAddresses = toAddressArray(bccList, logger);
 
         String subject = getFirstParameterValue(params, SUBJECT);
         String body = getFirstParameterValue(params, BODY);
@@ -81,7 +82,7 @@ public final class MailTo {
                 List<String> inReplyToMessageIds = MessageIdParser.parseList(inReplyTo);
                 inReplyToMessageId = inReplyToMessageIds.get(0);
             } catch (MimeHeaderParserException e) {
-                Log.w(TAG, e, "Ignoring invalid in-reply-to value within the mailto: link.");
+                logger.warn(TAG, e, () -> "Ignoring invalid in-reply-to value within the mailto: link.");
             }
         }
 
@@ -94,13 +95,19 @@ public final class MailTo {
         return (paramValues.isEmpty()) ? null : paramValues.get(0);
     }
 
-    private static Address[] toAddressArray(List<String> recipients) {
+    private static Address[] toAddressArray(List<String> recipients, Logger logger) {
         if (recipients.isEmpty()) {
             return EMPTY_ADDRESS_LIST;
         }
 
         String addressList = toCommaSeparatedString(recipients);
-        return Address.parse(addressList);
+        return OutcomeKt.fold(
+                Address.tryParse(addressList),
+                addresses -> addresses,
+                error -> {
+                    logger.error(TAG, error, () -> "Failed to parse address list");
+                    return EMPTY_ADDRESS_LIST;
+                });
     }
 
     private static String toCommaSeparatedString(List<String> list) {

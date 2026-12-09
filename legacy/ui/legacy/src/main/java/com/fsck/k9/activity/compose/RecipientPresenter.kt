@@ -29,11 +29,12 @@ import com.fsck.k9.message.MessageBuilder
 import com.fsck.k9.message.PgpMessageBuilder
 import com.fsck.k9.ui.R
 import com.fsck.k9.view.RecipientSelectView.Recipient
+import net.thunderbird.components.core.logging.Logger
+import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.NO_OPENPGP_KEY
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.contact.ContactIntentHelper
 import net.thunderbird.core.common.mail.Flag
-import net.thunderbird.legacy.logging.Log
 import org.openintents.openpgp.OpenPgpApiManager
 import org.openintents.openpgp.OpenPgpApiManager.OpenPgpApiManagerCallback
 import org.openintents.openpgp.OpenPgpApiManager.OpenPgpProviderError
@@ -67,6 +68,7 @@ class RecipientPresenter(
     private val autocryptStatusInteractor: AutocryptStatusInteractor,
     private val replyToParser: ReplyToParser,
     private val draftStateHeaderParser: AutocryptDraftStateHeaderParser,
+    private val logger: Logger,
 ) {
     private var isToAddressAdded: Boolean = false
     private lateinit var account: LegacyAccount
@@ -171,7 +173,14 @@ class RecipientPresenter(
     }
 
     fun initFromTrustIdAction(trustId: String?) {
-        addToAddresses(*Address.parse(trustId))
+        val addresses = Address.tryParse(trustId).fold(
+            onSuccess = { it },
+            onFailure = { error ->
+                logger.error(tag = TAG, throwable = error) { "Failed to parse address list" }
+                emptyArray()
+            },
+        )
+        addToAddresses(*addresses)
         currentCryptoMode = CryptoMode.CHOICE_ENABLED
     }
 
@@ -285,11 +294,17 @@ class RecipientPresenter(
     }
 
     private fun addAlwaysBcc() {
-        val alwaysBccAddresses = Address.parse(account.alwaysBcc)
+        val alwaysBccAddresses = Address.tryParse(account.alwaysBcc).fold(
+            onSuccess = { it },
+            onFailure = { error ->
+                logger.error(tag = TAG, throwable = error) { "Failed to parse address list" }
+                emptyArray()
+            },
+        )
         this.alwaysBccAddresses = alwaysBccAddresses
         if (alwaysBccAddresses.isEmpty()) return
 
-        object : RecipientLoader(context, account.openPgpProvider, *alwaysBccAddresses) {
+        object : RecipientLoader(context, logger, account.openPgpProvider, *alwaysBccAddresses) {
             override fun deliverResult(result: List<Recipient>?) {
                 val recipientArray = result!!.toTypedArray()
                 recipientMvpView.silentlyAddBccAddresses(*recipientArray)
@@ -499,7 +514,7 @@ class RecipientPresenter(
     }
 
     private fun addRecipientsFromAddresses(recipientType: RecipientType, vararg addresses: Address) {
-        object : RecipientLoader(context, account.openPgpProvider, *addresses) {
+        object : RecipientLoader(context, logger, account.openPgpProvider, *addresses) {
             override fun deliverResult(result: List<Recipient>?) {
                 val recipientArray = result!!.toTypedArray()
                 recipientMvpView.silentlyAddRecipients(recipientType, *recipientArray)
@@ -511,7 +526,7 @@ class RecipientPresenter(
     }
 
     private fun addRecipientFromContactUri(recipientType: RecipientType, uri: Uri?) {
-        object : RecipientLoader(context, account.openPgpProvider, uri, false) {
+        object : RecipientLoader(context, logger, account.openPgpProvider, uri, false) {
             override fun deliverResult(result: List<Recipient>?) {
                 // TODO handle multiple available mail addresses for a contact?
                 if (result!!.isEmpty()) {
@@ -573,7 +588,9 @@ class RecipientPresenter(
     fun onClickCryptoStatus() {
         when (openPgpApiManager.openPgpProviderState) {
             OpenPgpProviderState.UNCONFIGURED -> {
-                Log.e(TAG, "click on crypto status while unconfigured - this should not really happen?!")
+                logger.error(tag = TAG) {
+                    "click on crypto status while unconfigured - this should not really happen?!"
+                }
             }
 
             OpenPgpProviderState.OK -> {
@@ -595,7 +612,9 @@ class RecipientPresenter(
     private fun toggleEncryptionState(showGotIt: Boolean) {
         val currentCryptoStatus = currentCachedCryptoStatus
         if (currentCryptoStatus == null) {
-            Log.e(TAG, "click on crypto status while crypto status not available - should not really happen?!")
+            logger.error(tag = TAG) {
+                "click on crypto status while crypto status not available - should not really happen?!"
+            }
             return
         }
 

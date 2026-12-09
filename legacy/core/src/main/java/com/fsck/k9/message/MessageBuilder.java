@@ -16,7 +16,6 @@ import com.fsck.k9.mail.internet.Headers;
 import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.QuoteStyle;
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
-import net.thunderbird.legacy.logging.Log;
 import com.fsck.k9.K9;
 import app.k9mail.legacy.message.controller.MessageReference;
 import com.fsck.k9.mail.Address;
@@ -36,6 +35,7 @@ import com.fsck.k9.mail.internet.TextBody;
 import com.fsck.k9.mailstore.TempFileBody;
 import com.fsck.k9.message.quote.InsertableHtmlContent;
 import net.thunderbird.core.preference.GeneralSettingsManager;
+import net.thunderbird.components.core.logging.Logger;
 import org.apache.james.mime4j.util.MimeUtil;
 
 
@@ -78,18 +78,21 @@ public abstract class MessageBuilder {
 
     private final GeneralSettingsManager settingsManager;
     private final HtmlSignatureSanitizer htmlSignatureSanitizer;
+    protected final Logger logger;
 
     protected MessageBuilder(MessageIdGenerator messageIdGenerator,
             BoundaryGenerator boundaryGenerator,
             CoreResourceProvider resourceProvider,
             GeneralSettingsManager settingsManager,
-            HtmlSignatureSanitizer htmlSignatureSanitizer
+            HtmlSignatureSanitizer htmlSignatureSanitizer,
+            Logger logger
         ) {
         this.messageIdGenerator = messageIdGenerator;
         this.boundaryGenerator = boundaryGenerator;
         this.resourceProvider = resourceProvider;
         this.settingsManager = settingsManager;
         this.htmlSignatureSanitizer = htmlSignatureSanitizer;
+        this.logger = logger;
     }
 
     /**
@@ -226,7 +229,7 @@ public abstract class MessageBuilder {
     }
 
     private String buildIdentityHeader(TextBody body, TextBody bodyPlain) {
-        return new IdentityHeaderBuilder()
+        return new IdentityHeaderBuilder(logger)
                 .setCursorPosition(cursorPosition)
                 .setIdentity(identity)
                 .setIdentityChanged(identityChanged)
@@ -323,7 +326,8 @@ public abstract class MessageBuilder {
      *         original message.
      */
     private TextBody buildText(boolean isDraft, SimpleMessageFormat simpleMessageFormat) {
-        final TextBodyBuilder textBodyBuilder = new TextBodyBuilder(text, settingsManager, htmlSignatureSanitizer);
+        final TextBodyBuilder textBodyBuilder = new TextBodyBuilder(text, settingsManager, htmlSignatureSanitizer,
+                logger);
 
         /*
          * Find out if we need to include the original message as quoted text.
@@ -628,7 +632,7 @@ public abstract class MessageBuilder {
     final protected void deliverResult() {
         synchronized (callbackLock) {
             if (asyncCallback == null) {
-                Log.d(TAG, "Keeping message builder result in queue for later delivery");
+                logger.debug(TAG, null, () -> "Keeping message builder result in queue for later delivery");
                 return;
             }
             if (queuedMimeMessage != null) {

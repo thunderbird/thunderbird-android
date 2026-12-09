@@ -17,17 +17,15 @@ import androidx.annotation.Nullable;
 import app.k9mail.legacy.di.DI;
 import com.fsck.k9.helper.MimeTypeUtil;
 import com.fsck.k9.mailstore.LocalStoreProvider;
-import kotlin.Lazy;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
 import net.thunderbird.components.core.logging.Logger;
-import net.thunderbird.legacy.logging.Log;
 import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mailstore.LocalStore;
 import com.fsck.k9.mailstore.LocalStore.AttachmentInfo;
 import org.openintents.openpgp.util.OpenPgpApi.OpenPgpDataSource;
 
-import static org.koin.java.KoinJavaComponent.inject;
+import static org.koin.java.KoinJavaComponent.get;
 
 
 /**
@@ -35,7 +33,7 @@ import static org.koin.java.KoinJavaComponent.inject;
  */
 public class AttachmentProvider extends ContentProvider {
     private static final String TAG = "AttachmentProvider";
-    private final Lazy<Logger> logger = inject(Logger.class);
+    private final Logger logger = get(Logger.class);
 
     public static Uri CONTENT_URI;
 
@@ -113,12 +111,12 @@ public class AttachmentProvider extends ContentProvider {
         try {
             attachmentInfo = DI.get(LocalStoreProvider.class).getInstance(accountId).getAttachmentInfo(id);
         } catch (MessagingException e) {
-            Log.e(TAG, e, "Unable to retrieve attachment info from local store for ID: %s", id);
+            logger.error(TAG, e, () -> "Unable to retrieve attachment info from local store for ID: " + id);
             return null;
         }
 
         if (attachmentInfo == null) {
-            Log.d(TAG, "No attachment info for ID: %s", id);
+            logger.debug(TAG, null, () -> "No attachment info for ID: " + id);
             return null;
         }
 
@@ -181,7 +179,7 @@ public class AttachmentProvider extends ContentProvider {
                 type = attachmentInfo.type;
             }
         } catch (MessagingException e) {
-            Log.e(TAG, e, "Unable to retrieve LocalStore for %s", accountId);
+            logger.error(TAG, e, () -> "Unable to retrieve LocalStore for " + accountId);
             type = MimeTypeUtil.DEFAULT_ATTACHMENT_MIME_TYPE;
         }
 
@@ -193,15 +191,15 @@ public class AttachmentProvider extends ContentProvider {
         try {
             OpenPgpDataSource openPgpDataSource = getAttachmentDataSource(accountId, attachmentId);
             if (openPgpDataSource == null) {
-                Log.e(TAG, "Error getting data source for attachment (part doesn't exist?)");
+                logger.error(TAG, null, () -> "Error getting data source for attachment (part doesn't exist?)");
                 return null;
             }
-            return openPgpDataSource.startPumpThread(logger.getValue());
+            return openPgpDataSource.startPumpThread(logger);
         } catch (MessagingException e) {
-            Log.e(TAG, e, "Error getting InputStream for attachment");
+            logger.error(TAG, e, () -> "Error getting InputStream for attachment");
             return null;
         } catch (IOException e) {
-            Log.e(TAG, e, "Error creating ParcelFileDescriptor");
+            logger.error(TAG, e, () -> "Error creating ParcelFileDescriptor");
             return null;
         }
     }
