@@ -29,6 +29,9 @@ Exception: `display_in_app_notifications` is off in release but on in Thunderbir
 | `TRIAGE.md` | Triage rules; rows no rule decides go to a maintainer |
 | `not-behaviour/<area>.tsv` | Sites that are deliberately not behaviour, with a reason; merged into `not-behaviour.tsv` |
 | `EXTERNAL-BUGS.md` | Defects in code the rewrite keeps (host, reader), tracked for separate issues (rule T0) |
+| `DEVICE-CHECKS.md` | Results of the emulator checks that settled open questions |
+| `audit.md` | Joint audit of the whole inventory, with the area dependency table |
+| `HANDOFF.md` | Current state, decisions waiting for a maintainer, remaining work |
 | `coverage.py` | `python3 coverage.py sites.tsv inventory.tsv not-behaviour.tsv` reports covered/total per file |
 
 The inventory is complete when every in-scope site in `sites.tsv` is covered by an inventory row's evidence range or listed in `not-behaviour.tsv`. Debug-build-only code (`AuthDebugActions`, the debug menu) is out of scope.
