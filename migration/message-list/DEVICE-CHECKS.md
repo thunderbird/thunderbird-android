@@ -8,12 +8,12 @@ Open questions from the inventory, run on API 37 emulators by `android-tester` a
 | ML-OP-022 | confirmed | Expunge shown in the Unified Inbox (policy manually) does nothing; Expunge from the folder works |
 | ML-SEARCH-012 | confirmed | Body-only server match is downloaded but never listed in the server results |
 | ML-SEARCH-011 | confirmed | Home or rotation mid server search: partial results, icon hidden, pull inert, no footer; failure toast not seen |
-| ML-SEARCH-010 | partly | Abort surfaces as `InterruptedException` in `ImapBackend.downloadMessageStructure` -> "Remote search failed" in logcat |
+| ML-SEARCH-010 | confirmed | Back mid-download aborts it; the interrupt surfaces as `InterruptedException` -> "Remote search failed" in logcat; downloads stop; no toast |
 | ML-ROW-034 | refuted | Footer updates in place on reload; no out/in animation seen |
 | ML-ROW-035 | settled | New mail while scrolled to the top appears in view |
 | ML-MENU-013 | confirmed | Empty Spam stays on the old Spam folder after changing it in settings (new row ML-MENU-016) |
 | ML-REFRESH-004 | confirmed | A reload mid-sync stops the pull spinner early (new row ML-REFRESH-014) |
-| ML-SWIPE-021 | inconclusive | Retest pending with a POP3 account (ArchiveDisabled) |
+| ML-SWIPE-021 | settled | POP3 (ArchiveDisabled): no icon, label 'Change Swipe Gestures' starts ~12dp from the edge |
 | ML-HOST-018 | confirmed | Back exits the app after rotation, or after closing a thread display, in Unified Sent |
 | ML-HOST-002 | refuted | Drawer correct after rotation; separate stale-drawer bug found (EXTERNAL-BUGS.md) |
 | ML-OP-007 | settled | Multi-account archive skips messages of accounts without an archive folder, silently |
@@ -32,6 +32,7 @@ Open questions from the inventory, run on API 37 emulators by `android-tester` a
 | ML-OP-004 | confirmed | Delete confirmation survives rotation and activity recreation; real process death not reproduced |
 | ML-SEARCH-003 | settled | Query survives two rotations; inactive-list case unreachable (opening a message clears the search) |
 | ML-SORT-009 | settled | No race seen with sort changes ~0.5 s apart |
+| ML-ROW-019 | settled | No-From message: bare dark check vs. the real selected state's filled blue circle; easy to confuse (maintainer call) |
 | EXTERNAL-BUGS 4, 5, 6 | confirmed | Reader hotkey crashes reproduced (POP3 'm'; Outbox 'g'/'z'; 'a' right after opening) |
 
 Not checked: ML-KEY-004 and ML-CHROME-008 (timing races not reproducible by hand), ML-VIEW-024 (needs an account with no Outbox), ML-NOTIF-004.
