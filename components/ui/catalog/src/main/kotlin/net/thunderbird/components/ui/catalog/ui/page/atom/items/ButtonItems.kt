@@ -11,6 +11,7 @@ import net.thunderbird.components.ui.bolt.atom.button.ButtonElevated
 import net.thunderbird.components.ui.bolt.atom.button.ButtonFilled
 import net.thunderbird.components.ui.bolt.atom.button.ButtonFilledTonal
 import net.thunderbird.components.ui.bolt.atom.button.ButtonIcon
+import net.thunderbird.components.ui.bolt.atom.button.ButtonIconToggle
 import net.thunderbird.components.ui.bolt.atom.button.ButtonOutlined
 import net.thunderbird.components.ui.bolt.atom.button.ButtonSegmentedSingleChoice
 import net.thunderbird.components.ui.bolt.atom.button.ButtonText
@@ -122,6 +123,25 @@ fun LazyGridScope.buttonItems() {
             imageVector = Icons.Outlined.AccountCircle,
             onClick = { },
             enabled = false,
+            modifier = Modifier.padding(defaultItemPadding()),
+        )
+    }
+
+    sectionHeaderItem(text = "Button - Icon Toggle")
+    defaultItem {
+        var checked by remember { mutableStateOf(false) }
+        ButtonIconToggle(
+            checked = checked,
+            onCheckedChange = { checked = it },
+            imageVector = Icons.Outlined.FormatBold,
+            modifier = Modifier.padding(defaultItemPadding()),
+        )
+    }
+    defaultItem {
+        ButtonIconToggle(
+            checked = true,
+            onCheckedChange = { },
+            imageVector = Icons.Outlined.FormatItalic,
             modifier = Modifier.padding(defaultItemPadding()),
         )
     }
