@@ -13,7 +13,6 @@ import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.mail.folder.api.SpecialFolderUpdater
@@ -83,14 +82,14 @@ class DefaultSpecialFolderUpdater(
 
     private suspend fun updateInbox(account: LegacyAccount, folders: List<RemoteFolder>): LegacyAccount {
         val oldInboxId = account.inboxFolderId
-        val newInboxId = folders.firstOrNull { it.type == FolderType.INBOX }?.id?.let(LegacyFolderIdFactory::toLegacyId)
+        val newInboxId = folders.firstOrNull { it.type == FolderType.INBOX }?.id
         if (newInboxId == oldInboxId) return account
 
         val updated = account.copy(inboxFolderId = newInboxId)
 
         if (newInboxId != null) {
             val partialUpdate = PartialUpdatableFolderDetails(
-                folderId = LegacyFolderIdFactory.of(newInboxId),
+                folderId = newInboxId,
                 visible = true,
                 syncEnabled = true,
                 notificationsEnabled = true,
@@ -110,7 +109,6 @@ class DefaultSpecialFolderUpdater(
         if (importedServerId != null) {
             val folderId = folders.firstOrNull { it.serverId == importedServerId }
                 ?.id
-                ?.let(LegacyFolderIdFactory::toLegacyId)
             if (folderId != null) {
                 return setSpecialFolderSynchronous(account, type, folderId, getSpecialFolderSelection(account, type))
             }
@@ -122,18 +120,18 @@ class DefaultSpecialFolderUpdater(
                 setSpecialFolderSynchronous(
                     account,
                     type,
-                    specialFolder?.id?.let(LegacyFolderIdFactory::toLegacyId),
+                    specialFolder?.id,
                     SpecialFolderSelection.AUTOMATIC,
                 )
             }
 
             SpecialFolderSelection.MANUAL -> {
-                if (folders.none { LegacyFolderIdFactory.toLegacyId(it.id) == getSpecialFolderId(account, type) }) {
+                if (folders.none { it.id == getSpecialFolderId(account, type) }) {
                     val specialFolder = specialFolderSelectionStrategy.selectSpecialFolder(folders, type)
                     setSpecialFolderSynchronous(
                         account,
                         type,
-                        specialFolder?.id?.let(LegacyFolderIdFactory::toLegacyId),
+                        specialFolder?.id,
                         SpecialFolderSelection.AUTOMATIC,
                     )
                 } else {
@@ -152,7 +150,7 @@ class DefaultSpecialFolderUpdater(
         else -> throw AssertionError("Unsupported: $type")
     }
 
-    private fun getSpecialFolderId(account: LegacyAccount, type: FolderType): Long? = when (type) {
+    private fun getSpecialFolderId(account: LegacyAccount, type: FolderType): FolderId? = when (type) {
         FolderType.ARCHIVE -> account.archiveFolderId
         FolderType.DRAFTS -> account.draftsFolderId
         FolderType.SENT -> account.sentFolderId
@@ -171,13 +169,9 @@ class DefaultSpecialFolderUpdater(
     }
 
     override fun setSpecialFolder(type: FolderType, folderId: FolderId?, selection: SpecialFolderSelection) {
-        val legacyFolderId = folderId?.let {
-            require(LegacyFolderIdFactory.isLegacy(it)) { "Folder ID is not backed by legacy storage" }
-            LegacyFolderIdFactory.toLegacyId(it)
-        }
         coroutineScope.launch(ioDispatcher) {
             val account = getAccountById(accountId)
-            val updatedAccount = setSpecialFolderSynchronous(account, type, legacyFolderId, selection)
+            val updatedAccount = setSpecialFolderSynchronous(account, type, folderId, selection)
             if (updatedAccount != account) {
                 saveSpecialFolderChanges(account, updatedAccount)
             }
@@ -187,7 +181,7 @@ class DefaultSpecialFolderUpdater(
     private suspend fun setSpecialFolderSynchronous(
         account: LegacyAccount,
         type: FolderType,
-        folderId: Long?,
+        folderId: FolderId?,
         selection: SpecialFolderSelection,
     ): LegacyAccount {
         if (getSpecialFolderId(account, type) == folderId) return account
@@ -233,7 +227,7 @@ class DefaultSpecialFolderUpdater(
 
         if (folderId != null) {
             val partialUpdate = PartialUpdatableFolderDetails(
-                folderId = LegacyFolderIdFactory.of(folderId),
+                folderId = folderId,
                 visible = true,
             )
             folderDetailsRepository.update(accountId, partialUpdate)

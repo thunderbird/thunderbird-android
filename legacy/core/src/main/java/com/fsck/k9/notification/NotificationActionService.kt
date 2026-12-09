@@ -16,7 +16,6 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.preference.interaction.InteractionSettingsPreferenceManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.koin.android.ext.android.inject
 import org.koin.core.qualifier.named
 
@@ -119,7 +118,7 @@ class NotificationActionService : Service() {
         }
 
         val account = accountManager.findById(accountId)
-        val spamFolderId = account?.spamFolderId?.let(LegacyFolderIdFactory::of)
+        val spamFolderId = account?.spamFolderId
 
         when {
             account == null -> {

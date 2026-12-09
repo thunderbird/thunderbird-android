@@ -44,11 +44,9 @@ class FolderInfoHolder(
             account: LegacyAccount,
             folderId: FolderId,
         ): FolderType {
-            return when (LegacyFolderIdFactory.toLegacyId(folderId)) {
+            return when (folderId) {
                 account.inboxFolderId -> FolderType.INBOX
-                LegacyFolderIdFactory.toLegacyId(
-                    outboxFolderManager.getOutboxFolderIdSync(account.id),
-                ) -> FolderType.OUTBOX
+                outboxFolderManager.getOutboxFolderIdSync(account.id) -> FolderType.OUTBOX
                 account.archiveFolderId -> FolderType.ARCHIVE
                 account.draftsFolderId -> FolderType.DRAFTS
                 account.sentFolderId -> FolderType.SENT

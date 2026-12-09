@@ -10,7 +10,6 @@ import androidx.core.app.PendingIntentCompat
 import app.k9mail.feature.launcher.FeatureLauncherActivity
 import app.k9mail.feature.launcher.FeatureLauncherTarget
 import app.k9mail.legacy.message.controller.MessageReference
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import com.fsck.k9.activity.MessageHomeActivity
 import com.fsck.k9.activity.compose.MessageActions
 import com.fsck.k9.ui.notification.DeleteConfirmationActivity
@@ -278,9 +277,7 @@ internal class K9NotificationActionCreator(
     }
 
     private fun isInInbox(accountId: AccountId, folderIds: Collection<FolderId>): Boolean {
-        val inboxFolderId = accountManager.findById(accountId)?.inboxFolderId
-            ?.let(LegacyFolderIdFactory::of)
-            ?: return false
+        val inboxFolderId = accountManager.findById(accountId)?.inboxFolderId ?: return false
         return folderIds.all { it == inboxFolderId }
     }
 }

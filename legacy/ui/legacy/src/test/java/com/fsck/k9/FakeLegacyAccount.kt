@@ -11,6 +11,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderId
 
 object FakeLegacyAccount {
 
@@ -19,9 +20,9 @@ object FakeLegacyAccount {
         name: String = "test",
         email: String = "test@example.com",
         identities: List<Identity> = emptyList(),
-        trashFolderId: Long? = null,
-        spamFolderId: Long? = null,
-        archiveFolderId: Long? = null,
+        trashFolderId: FolderId? = null,
+        spamFolderId: FolderId? = null,
+        archiveFolderId: FolderId? = null,
     ): LegacyAccount = LegacyAccount(
         id = id,
         name = name,

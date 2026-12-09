@@ -39,8 +39,8 @@ class FolderTypeMapperTest {
         )
 
         // Act
-        val result = expected.keys.associateWith { legacyId ->
-            testSubject.folderTypeOf(account, LegacyFolderIdFactory.of(legacyId))
+        val result = expected.keys.associateWith { folderId ->
+            testSubject.folderTypeOf(account, folderId)
         }
 
         // Assert
@@ -53,7 +53,7 @@ class FolderTypeMapperTest {
         val account = createAccount().copy(inboxFolderId = INBOX_FOLDER_ID)
 
         // Act
-        val result = testSubject.folderTypeOf(account, LegacyFolderIdFactory.of(REGULAR_FOLDER_ID))
+        val result = testSubject.folderTypeOf(account, REGULAR_FOLDER_ID)
 
         // Assert
         assertThat(result).isEqualTo(FolderType.REGULAR)
@@ -89,12 +89,12 @@ class FolderTypeMapperTest {
     )
 
     private companion object {
-        const val INBOX_FOLDER_ID = 1L
-        const val SENT_FOLDER_ID = 2L
-        const val TRASH_FOLDER_ID = 3L
-        const val DRAFTS_FOLDER_ID = 4L
-        const val ARCHIVE_FOLDER_ID = 5L
-        const val SPAM_FOLDER_ID = 6L
-        const val REGULAR_FOLDER_ID = 7L
+        val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(1L)
+        val SENT_FOLDER_ID = LegacyFolderIdFactory.of(2L)
+        val TRASH_FOLDER_ID = LegacyFolderIdFactory.of(3L)
+        val DRAFTS_FOLDER_ID = LegacyFolderIdFactory.of(4L)
+        val ARCHIVE_FOLDER_ID = LegacyFolderIdFactory.of(5L)
+        val SPAM_FOLDER_ID = LegacyFolderIdFactory.of(6L)
+        val REGULAR_FOLDER_ID = LegacyFolderIdFactory.of(7L)
     }
 }

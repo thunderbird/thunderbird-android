@@ -10,7 +10,6 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderRole
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 
@@ -37,7 +36,7 @@ internal class NotificationOperations(
 
     private fun clearUnifiedFolderNotifications(role: FolderRole) {
         for ((accountId, folderId) in accountManager.folderIdsFor(role, outboxFolderManager)) {
-            clearNotifications(accountId, LegacyFolderIdFactory.of(folderId))
+            clearNotifications(accountId, folderId)
         }
     }
 

@@ -42,7 +42,7 @@ internal class DraftOperations(
     ): Long? {
         val account = accountManager.findById(accountId) ?: return null
         return try {
-            val draftsFolderId = account.draftsFolderId?.let(LegacyFolderIdFactory::of)
+            val draftsFolderId = account.draftsFolderId
                 ?: error("No Drafts folder configured")
 
             val messageId = if (messagingController.supportsUpload(accountId)) {

@@ -1076,7 +1076,7 @@ class LegacyMessageListFragment :
     private val isShowingSpamFolder: Boolean
         get() {
             if (!isSingleFolderMode) return false
-            return currentFolder!!.folderId == account!!.spamFolderId?.let(LegacyFolderIdFactory::of)
+            return currentFolder!!.folderId == account!!.spamFolderId
         }
 
     private fun onEmptyTrash() {
@@ -1088,7 +1088,7 @@ class LegacyMessageListFragment :
     private val isShowingTrashFolder: Boolean
         get() {
             if (!isSingleFolderMode) return false
-            return currentFolder!!.folderId == account!!.trashFolderId?.let(LegacyFolderIdFactory::of)
+            return currentFolder!!.folderId == account!!.trashFolderId
         }
 
     private fun showDialog(dialogId: Int, selectionCount: Int = 1) {
@@ -1709,7 +1709,7 @@ class LegacyMessageListFragment :
     private fun onSpamConfirmed(messages: List<MessageReference>) {
         for ((account, messagesInAccount) in groupMessagesByAccount(messages)) {
             account.spamFolderId?.let { spamFolderId ->
-                move(messagesInAccount, LegacyFolderIdFactory.of(spamFolderId))
+                move(messagesInAccount, spamFolderId)
             }
         }
     }
@@ -1996,7 +1996,7 @@ class LegacyMessageListFragment :
     val isOutbox: Boolean
         get() = isSpecialFolder(account?.id?.let(
             outboxFolderManager::getOutboxFolderIdSync
-        )?.let(LegacyFolderIdFactory::toLegacyId))
+        ))
 
     private val isInbox: Boolean
         get() = isSpecialFolder(account?.inboxFolderId)
@@ -2007,10 +2007,10 @@ class LegacyMessageListFragment :
     private val isSpamFolder: Boolean
         get() = isSpecialFolder(account?.spamFolderId)
 
-    private fun isSpecialFolder(specialFolderId: Long?): Boolean {
+    private fun isSpecialFolder(specialFolderId: FolderId?): Boolean {
         val folderId = specialFolderId ?: return false
         val currentFolder = currentFolder ?: return false
-        return currentFolder.folderId == LegacyFolderIdFactory.of(folderId)
+        return currentFolder.folderId == folderId
     }
 
     private val isRemoteFolder: Boolean
@@ -2371,14 +2371,14 @@ class LegacyMessageListFragment :
             SwipeAction.ToggleRead -> !isOutbox
             SwipeAction.ToggleStar -> !isOutbox
             SwipeAction.Archive, SwipeAction.ArchiveDisabled, SwipeAction.ArchiveSetupArchiveFolder -> {
-                !isOutbox && item.folderId != item.account.archiveFolderId?.let(LegacyFolderIdFactory::of)
+                !isOutbox && item.folderId != item.account.archiveFolderId
             }
 
             SwipeAction.Delete -> true
             SwipeAction.Move -> !isOutbox && messagingController.isMoveCapable(item.account.id)
             SwipeAction.Spam -> {
                 !isOutbox && item.account.hasSpamFolder() &&
-                    item.folderId != item.account.spamFolderId?.let(LegacyFolderIdFactory::of)
+                    item.folderId != item.account.spamFolderId
             }
         }
     }

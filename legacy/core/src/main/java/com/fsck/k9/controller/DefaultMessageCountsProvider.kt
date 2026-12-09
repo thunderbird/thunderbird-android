@@ -1,6 +1,5 @@
 package com.fsck.k9.controller
 
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import app.k9mail.legacy.mailstore.MessageStoreManager
 import app.k9mail.legacy.message.controller.MessageCounts
 import app.k9mail.legacy.message.controller.MessageCountsProvider
@@ -150,18 +149,18 @@ internal class DefaultMessageCountsProvider(
      * The Inbox will always be included even if one of the special folders is configured to point to the Inbox.
      */
     private fun LocalMessageSearch.excludeSpecialFolders(account: LegacyAccount, outboxFolderId: FolderId) {
-        this.excludeSpecialFolder(account.trashFolderId?.let(LegacyFolderIdFactory::of))
-        this.excludeSpecialFolder(account.draftsFolderId?.let(LegacyFolderIdFactory::of))
-        this.excludeSpecialFolder(account.spamFolderId?.let(LegacyFolderIdFactory::of))
+        this.excludeSpecialFolder(account.trashFolderId)
+        this.excludeSpecialFolder(account.draftsFolderId)
+        this.excludeSpecialFolder(account.spamFolderId)
         this.excludeSpecialFolder(outboxFolderId)
-        this.excludeSpecialFolder(account.sentFolderId?.let(LegacyFolderIdFactory::of))
+        this.excludeSpecialFolder(account.sentFolderId)
 
         account.inboxFolderId?.let { inboxFolderId ->
             or(
                 SearchCondition(
                     MessageSearchField.FOLDER,
                     SearchAttribute.EQUALS,
-                    LegacyFolderIdFactory.of(inboxFolderId).toString(),
+                    inboxFolderId.toString(),
                 ),
             )
         }

@@ -6,6 +6,8 @@ import androidx.core.content.contentValuesOf
 import com.fsck.k9.mailstore.MigrationsHelper
 import net.thunderbird.core.android.account.FolderMode
 import net.thunderbird.core.android.account.LegacyAccount
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
 internal class MigrationTo85(private val db: SQLiteDatabase, private val migrationsHelper: MigrationsHelper) {
     fun addFoldersNotificationsEnabledColumn() {
@@ -105,9 +107,14 @@ internal class MigrationTo85(private val db: SQLiteDatabase, private val migrati
         ).asSequence()
             .filterNotNull()
             .filterNot { it == inboxFolderId }
-            .map { it.toString() }
+            .map { it.toLegacyId().toString() }
             .toList()
             .toTypedArray()
+    }
+
+    private fun FolderId.toLegacyId(): Long {
+        require(LegacyFolderIdFactory.isLegacy(this)) { "Folder ID is not backed by legacy storage" }
+        return LegacyFolderIdFactory.toLegacyId(this)
     }
 
     private fun removeNotifyClassColumn() {

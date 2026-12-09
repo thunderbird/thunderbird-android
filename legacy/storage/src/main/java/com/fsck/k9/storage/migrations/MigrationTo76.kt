@@ -7,6 +7,8 @@ import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.common.database.map
 import net.thunderbird.core.common.mail.Protocols
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
 private const val TAG = "MigrationTo76"
 
@@ -37,22 +39,23 @@ internal class MigrationTo76(
         if (!account.isPop3()) return
 
         logger.verbose(tag = TAG) { "Cleaning up Drafts folder" }
-        val draftsFolderId = account.draftsFolderId ?: createFolder("Drafts", "Drafts", DRAFTS_FOLDER_TYPE)
+        val draftsFolderId = account.draftsFolderId?.toLegacyId()
+            ?: createFolder("Drafts", "Drafts", DRAFTS_FOLDER_TYPE)
         moveMessages(DRAFTS_FOLDER_TYPE, draftsFolderId)
 
         logger.verbose(tag = TAG) { "Cleaning up Sent folder" }
-        val sentFolderId = account.sentFolderId ?: createFolder("Sent", "Sent", SENT_FOLDER_TYPE)
+        val sentFolderId = account.sentFolderId?.toLegacyId() ?: createFolder("Sent", "Sent", SENT_FOLDER_TYPE)
         moveMessages(SENT_FOLDER_TYPE, sentFolderId)
 
         logger.verbose(tag = TAG) { "Cleaning up Trash folder" }
-        val trashFolderId = account.trashFolderId ?: createFolder("Trash", "Trash", TRASH_FOLDER_TYPE)
+        val trashFolderId = account.trashFolderId?.toLegacyId() ?: createFolder("Trash", "Trash", TRASH_FOLDER_TYPE)
         moveMessages(TRASH_FOLDER_TYPE, trashFolderId)
 
         migrationsHelper.updateAccount { latestAccount ->
             latestAccount.copy(
-                draftsFolderId = draftsFolderId,
-                sentFolderId = sentFolderId,
-                trashFolderId = trashFolderId,
+                draftsFolderId = LegacyFolderIdFactory.of(draftsFolderId),
+                sentFolderId = LegacyFolderIdFactory.of(sentFolderId),
+                trashFolderId = LegacyFolderIdFactory.of(trashFolderId),
             )
         }
     }
@@ -119,6 +122,11 @@ internal class MigrationTo76(
     }
 
     private fun LegacyAccount.isPop3() = incomingServerSettings.type == Protocols.POP3
+
+    private fun FolderId.toLegacyId(): Long {
+        require(LegacyFolderIdFactory.isLegacy(this)) { "Folder ID is not backed by legacy storage" }
+        return LegacyFolderIdFactory.toLegacyId(this)
+    }
 
     companion object {
         private const val DRAFTS_FOLDER_TYPE = "drafts"

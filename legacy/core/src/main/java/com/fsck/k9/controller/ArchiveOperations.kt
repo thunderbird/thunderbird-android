@@ -51,7 +51,7 @@ internal class ArchiveOperations(
         ) -> Unit,
     ) {
         actOnMessagesGroupedByAccountAndFolder(messages) { accountId, messageFolder, messagesInFolder ->
-            val sourceFolderId = messageFolder.databaseId
+            val sourceFolderId = LegacyFolderIdFactory.of(messageFolder.databaseId)
             val account = accountManager.findById(accountId) ?: return@actOnMessagesGroupedByAccountAndFolder
             when (val archiveFolderId = account.archiveFolderId) {
                 null -> {
@@ -67,9 +67,9 @@ internal class ArchiveOperations(
                     messagingController.putBackground(description, null) {
                         action(
                             accountId,
-                            LegacyFolderIdFactory.of(sourceFolderId),
+                            sourceFolderId,
                             messagesInFolder,
-                            LegacyFolderIdFactory.of(archiveFolderId),
+                            archiveFolderId,
                         )
                     }
                 }

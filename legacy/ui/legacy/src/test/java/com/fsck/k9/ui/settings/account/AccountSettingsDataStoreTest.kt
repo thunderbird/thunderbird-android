@@ -154,7 +154,7 @@ class AccountSettingsDataStoreTest {
 
         // Assert
         assertThat(accountManager.findById(account.id)).isNotNull().all {
-            prop(LegacyAccount::draftsFolderId).isEqualTo(DRAFTS_FOLDER_ID_RAW)
+            prop(LegacyAccount::draftsFolderId).isEqualTo(DRAFTS_FOLDER_ID)
             prop(LegacyAccount::draftsFolderSelection).isEqualTo(SpecialFolderSelection.MANUAL)
         }
     }
@@ -174,9 +174,8 @@ class AccountSettingsDataStoreTest {
 
     private companion object {
         const val LAST_SYNC_TIME = 1_700_000_000_000L
-        const val INBOX_FOLDER_ID = 42L
-        const val DRAFTS_FOLDER_ID_RAW = 23L
-        val DRAFTS_FOLDER_ID = LegacyFolderIdFactory.of(DRAFTS_FOLDER_ID_RAW)
+        val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(42L)
+        val DRAFTS_FOLDER_ID = LegacyFolderIdFactory.of(23L)
     }
 
     /** Fake account manager whose next [failingSaveCount] saves fail, like a storage commit that doesn't succeed. */

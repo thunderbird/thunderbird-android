@@ -85,7 +85,7 @@ class MessageListLoader(
         val folderIds = when {
             unifiedFolderRole != null -> accounts.mapNotNull { account ->
                 account.folderIdFor(unifiedFolderRole, outboxFolderManager)?.let { folderId ->
-                    account to LegacyFolderIdFactory.of(folderId)
+                    account to folderId
                 }
             }
 

@@ -11,6 +11,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderId
 
 @Suppress("TestFunctionName", "ktlint:standard:function-naming")
 fun FakeLegacyAccount(
@@ -18,7 +19,7 @@ fun FakeLegacyAccount(
     name: String = "fake",
     email: String = "fake@mail.com",
     incomingServerType: String = Protocols.IMAP,
-    archiveFolderId: Long? = null,
+    archiveFolderId: FolderId? = null,
 ): LegacyAccount = LegacyAccount(
     id = id,
     name = name,

@@ -2,6 +2,8 @@ package com.fsck.k9.storage.migrations
 
 import android.database.sqlite.SQLiteDatabase
 import com.fsck.k9.mailstore.MigrationsHelper
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
 internal class MigrationTo75(private val db: SQLiteDatabase, private val migrationsHelper: MigrationsHelper) {
     fun updateAccountWithSpecialFolderIds() {
@@ -35,11 +37,11 @@ internal class MigrationTo75(private val db: SQLiteDatabase, private val migrati
         }
     }
 
-    private fun getFolderId(serverId: String?): Long? {
+    private fun getFolderId(serverId: String?): FolderId? {
         if (serverId == null) return null
 
         return db.query("folders", arrayOf("id"), "server_id = ?", arrayOf(serverId), null, null, null).use { cursor ->
-            if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getLong(0) else null
+            if (cursor.moveToFirst() && !cursor.isNull(0)) LegacyFolderIdFactory.of(cursor.getLong(0)) else null
         }
     }
 }

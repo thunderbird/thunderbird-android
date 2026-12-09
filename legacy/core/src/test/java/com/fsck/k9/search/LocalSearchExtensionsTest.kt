@@ -7,6 +7,7 @@ import com.fsck.k9.FakeLegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.Test
@@ -39,7 +40,12 @@ class LocalSearchExtensionsTest {
         val result = accountManager.folderIdsFor(FolderRole.SENT, FakeOutboxFolderManager())
 
         // Assert
-        assertThat(result).isEqualTo(mapOf(firstAccount.id to 10L, secondAccount.id to 20L))
+        assertThat(result).isEqualTo(
+            mapOf(
+                firstAccount.id to LegacyFolderIdFactory.of(10L),
+                secondAccount.id to LegacyFolderIdFactory.of(20L),
+            ),
+        )
     }
 
     @Test
@@ -56,9 +62,15 @@ class LocalSearchExtensionsTest {
         val result = accountManager.folderIdsFor(FolderRole.OUTBOX, outboxFolderManager)
 
         // Assert
-        assertThat(result).isEqualTo(mapOf(firstAccount.id to 5L, secondAccount.id to 6L))
+        assertThat(result).isEqualTo(
+            mapOf(
+                firstAccount.id to LegacyFolderIdFactory.of(5L),
+                secondAccount.id to LegacyFolderIdFactory.of(6L),
+            ),
+        )
     }
 
     private fun createAccount(sentFolderId: Long?) =
-        FakeLegacyAccount.create(id = AccountIdFactory.create()).copy(sentFolderId = sentFolderId)
+        FakeLegacyAccount.create(id = AccountIdFactory.create())
+            .copy(sentFolderId = sentFolderId?.let(LegacyFolderIdFactory::of))
 }
