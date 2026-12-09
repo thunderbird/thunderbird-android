@@ -6,6 +6,7 @@ import java.util.Map;
 import net.thunderbird.core.common.mail.Flag;
 import net.thunderbird.core.common.exception.MessagingException;
 import net.thunderbird.feature.account.AccountId;
+import net.thunderbird.feature.mail.folder.FolderId;
 
 import static com.fsck.k9.controller.Preconditions.requireNotNull;
 import static com.fsck.k9.controller.Preconditions.requireValidUids;
@@ -34,20 +35,20 @@ public class MessagingControllerCommands {
     }
 
     public static class PendingMoveOrCopy extends PendingCommand {
-        public final long srcFolderId;
-        public final long destFolderId;
+        public final FolderId srcFolderId;
+        public final FolderId destFolderId;
         public final boolean isCopy;
         public final List<String> uids;
         public final Map<String, String> newUidMap;
 
 
-        public static PendingMoveOrCopy create(long srcFolderId, long destFolderId, boolean isCopy,
+        public static PendingMoveOrCopy create(FolderId srcFolderId, FolderId destFolderId, boolean isCopy,
                 Map<String, String> uidMap) {
             requireValidUids(uidMap);
             return new PendingMoveOrCopy(srcFolderId, destFolderId, isCopy, null, uidMap);
         }
 
-        private PendingMoveOrCopy(long srcFolderId, long destFolderId, boolean isCopy, List<String> uids,
+        private PendingMoveOrCopy(FolderId srcFolderId, FolderId destFolderId, boolean isCopy, List<String> uids,
                 Map<String, String> newUidMap) {
             this.srcFolderId = srcFolderId;
             this.destFolderId = destFolderId;
@@ -68,17 +69,18 @@ public class MessagingControllerCommands {
     }
 
     public static class PendingMoveAndMarkAsRead extends PendingCommand {
-        public final long srcFolderId;
-        public final long destFolderId;
+        public final FolderId srcFolderId;
+        public final FolderId destFolderId;
         public final Map<String, String> newUidMap;
 
 
-        public static PendingMoveAndMarkAsRead create(long srcFolderId, long destFolderId, Map<String, String> uidMap) {
+        public static PendingMoveAndMarkAsRead create(FolderId srcFolderId, FolderId destFolderId,
+                Map<String, String> uidMap) {
             requireValidUids(uidMap);
             return new PendingMoveAndMarkAsRead(srcFolderId, destFolderId, uidMap);
         }
 
-        private PendingMoveAndMarkAsRead(long srcFolderId, long destFolderId, Map<String, String> newUidMap) {
+        private PendingMoveAndMarkAsRead(FolderId srcFolderId, FolderId destFolderId, Map<String, String> newUidMap) {
             this.srcFolderId = srcFolderId;
             this.destFolderId = destFolderId;
             this.newUidMap = newUidMap;
@@ -128,19 +130,19 @@ public class MessagingControllerCommands {
     }
 
     public static class PendingSetFlag extends PendingCommand {
-        public final long folderId;
+        public final FolderId folderId;
         public final boolean newState;
         public final Flag flag;
         public final List<String> uids;
 
 
-        public static PendingSetFlag create(long folderId, boolean newState, Flag flag, List<String> uids) {
+        public static PendingSetFlag create(FolderId folderId, boolean newState, Flag flag, List<String> uids) {
             requireNotNull(flag);
             requireValidUids(uids);
             return new PendingSetFlag(folderId, newState, flag, uids);
         }
 
-        private PendingSetFlag(long folderId, boolean newState, Flag flag, List<String> uids) {
+        private PendingSetFlag(FolderId folderId, boolean newState, Flag flag, List<String> uids) {
             this.folderId = folderId;
             this.newState = newState;
             this.flag = flag;
@@ -159,16 +161,16 @@ public class MessagingControllerCommands {
     }
 
     public static class PendingAppend extends PendingCommand {
-        public final long folderId;
+        public final FolderId folderId;
         public final String uid;
 
 
-        public static PendingAppend create(long folderId, String uid) {
+        public static PendingAppend create(FolderId folderId, String uid) {
             requireNotNull(uid);
             return new PendingAppend(folderId, uid);
         }
 
-        private PendingAppend(long folderId, String uid) {
+        private PendingAppend(FolderId folderId, String uid) {
             this.folderId = folderId;
             this.uid = uid;
         }
@@ -185,16 +187,16 @@ public class MessagingControllerCommands {
     }
 
     public static class PendingReplace extends PendingCommand {
-        public final long folderId;
+        public final FolderId folderId;
         public final long uploadMessageId;
         public final long deleteMessageId;
 
 
-        public static PendingReplace create(long folderId, long uploadMessageId, long deleteMessageId) {
+        public static PendingReplace create(FolderId folderId, long uploadMessageId, long deleteMessageId) {
             return new PendingReplace(folderId, uploadMessageId, deleteMessageId);
         }
 
-        private PendingReplace(long folderId, long uploadMessageId, long deleteMessageId) {
+        private PendingReplace(FolderId folderId, long uploadMessageId, long deleteMessageId) {
             this.folderId = folderId;
             this.uploadMessageId = uploadMessageId;
             this.deleteMessageId = deleteMessageId;
@@ -212,14 +214,14 @@ public class MessagingControllerCommands {
     }
 
     public static class PendingMarkAllAsRead extends PendingCommand {
-        public final long folderId;
+        public final FolderId folderId;
 
 
-        public static PendingMarkAllAsRead create(long folderId) {
+        public static PendingMarkAllAsRead create(FolderId folderId) {
             return new PendingMarkAllAsRead(folderId);
         }
 
-        private PendingMarkAllAsRead(long folderId) {
+        private PendingMarkAllAsRead(FolderId folderId) {
             this.folderId = folderId;
         }
 
@@ -235,16 +237,16 @@ public class MessagingControllerCommands {
     }
 
     public static class PendingDelete extends PendingCommand {
-        public final long folderId;
+        public final FolderId folderId;
         public final List<String> uids;
 
 
-        public static PendingDelete create(long folderId, List<String> uids) {
+        public static PendingDelete create(FolderId folderId, List<String> uids) {
             requireValidUids(uids);
             return new PendingDelete(folderId, uids);
         }
 
-        private PendingDelete(long folderId, List<String> uids) {
+        private PendingDelete(FolderId folderId, List<String> uids) {
             this.folderId = folderId;
             this.uids = uids;
         }
@@ -261,14 +263,14 @@ public class MessagingControllerCommands {
     }
 
     public static class PendingExpunge extends PendingCommand {
-        public final long folderId;
+        public final FolderId folderId;
 
 
-        public static PendingExpunge create(long folderId) {
+        public static PendingExpunge create(FolderId folderId) {
             return new PendingExpunge(folderId);
         }
 
-        private PendingExpunge(long folderId) {
+        private PendingExpunge(FolderId folderId) {
             this.folderId = folderId;
         }
 
