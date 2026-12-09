@@ -11,6 +11,7 @@ import java.nio.file.LinkOption
 import org.gradle.testkit.runner.BuildResult
 import org.gradle.testkit.runner.GradleRunner
 import org.junit.Assume.assumeFalse
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -194,6 +195,32 @@ class SpotlessPluginTest {
     }
 
     @Test
+    fun `repeated apply should preserve immutable markdown link targets without locking staged copies`() {
+        assumeTrue(System.getProperty("os.name").startsWith("Mac"))
+
+        // Arrange
+        val projectDir = createProject()
+        val target = temporaryFolder.newFile("context.md").apply { writeText(UNFORMATTED) }
+        val link = createLink(projectDir, target, "docs/linked.md")
+        val destination = Files.readSymbolicLink(link.toPath())
+        runTask(projectDir, "spotlessApply")
+        val formatted = target.readText()
+
+        withImmutableFile(target) {
+            // Act
+            runTask(projectDir, "spotlessApply", additionalArguments = listOf("--rerun-tasks"))
+            runTask(projectDir, "spotlessApply", additionalArguments = listOf("--rerun-tasks"))
+
+            // Assert
+            assertThat(Files.isSymbolicLink(link.toPath())).isTrue()
+            assertThat(Files.readSymbolicLink(link.toPath())).isEqualTo(destination)
+            assertThat(target.readText()).isEqualTo(formatted)
+            assertThat(runMacCommand("stat", "-f", "%Sf", target.absolutePath).contains("uchg")).isTrue()
+            runTask(projectDir, "spotlessCheck")
+        }
+    }
+
+    @Test
     fun `module markdown targets should preserve symlinks too`() {
         // Arrange
         val projectDir = createProject()
@@ -214,6 +241,23 @@ class SpotlessPluginTest {
         assertThat(target.readText()).isNotEqualTo(UNFORMATTED)
         assertThat(unmatchedTarget.readText()).isEqualTo(UNFORMATTED)
         runTask(projectDir, ":module:spotlessFlexmarkCheck")
+    }
+
+    private fun withImmutableFile(file: File, action: () -> Unit) {
+        try {
+            runMacCommand("chflags", "uchg", file.absolutePath)
+            action()
+        } finally {
+            // Copies can inherit uchg too; unlock only this test's fixtures before JUnit removes them.
+            runMacCommand("chflags", "-R", "nouchg", temporaryFolder.root.absolutePath)
+        }
+    }
+
+    private fun runMacCommand(vararg command: String): String {
+        val process = ProcessBuilder(*command).redirectErrorStream(true).start()
+        val output = process.inputStream.bufferedReader().use { it.readText() }
+        assertThat(process.waitFor(), name = "Exit code for ${command.joinToString(" ")}: $output").isEqualTo(0)
+        return output.trim()
     }
 
     private fun createProject(): File = temporaryFolder.newFolder("project").canonicalFile.apply {
