@@ -288,6 +288,32 @@ class TextBodyBuilderHtmlBodyTest {
         assertThat(extractComposedSlice(body)).isEqualTo(plainBody)
     }
 
+    @Test
+    fun `buildTextHtml should normalize LF newlines in HTML fragment to CRLF before computing draft offsets`() {
+        // Arrange
+        val lfHtmlBody = "<pre><code>line 1\nline 2\nline 3</code></pre>"
+        val expectedCrlfHtmlBody = "<pre><code>line 1\r\nline 2\r\nline 3</code></pre>"
+        val quotedHtml = createQuotedHtml()
+        val testSubject = createTestSubject(
+            plainBody = "line 1\nline 2\nline 3",
+            htmlBody = lfHtmlBody,
+            includeQuotedText = true,
+            quotedTextHtml = quotedHtml,
+            insertSeparator = false,
+            replyAfterQuote = true,
+        )
+
+        // Act
+        val body = testSubject.buildTextHtml()
+        val simulatedImapSyncedRawText = body.rawText.replace("\r\n", "\n").replace("\n", "\r\n")
+        val offset = checkNotNull(body.composedMessageOffset)
+        val length = checkNotNull(body.composedMessageLength)
+        val thawedSlice = simulatedImapSyncedRawText.substring(offset, offset + length)
+
+        // Assert
+        assertThat(thawedSlice).isEqualTo(expectedCrlfHtmlBody)
+    }
+
     private fun extractComposedSlice(body: TextBody): String {
         val offset = checkNotNull(body.composedMessageOffset)
         val length = checkNotNull(body.composedMessageLength)
