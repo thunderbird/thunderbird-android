@@ -1,6 +1,7 @@
 package net.thunderbird.legacy.core
 
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 
 /**
@@ -9,6 +10,6 @@ import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 class StubLocalDeleteOperationDecider : LocalDeleteOperationDecider {
     override fun isDeleteImmediately(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
     ): Boolean = false
 }

@@ -8,6 +8,7 @@ import net.thunderbird.core.ui.compose.common.mvi.BaseStateMachineViewModel
 import net.thunderbird.core.ui.contract.mvi.BaseViewModel
 import net.thunderbird.core.ui.contract.mvi.observe
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.list.ui.component.MessageListScope
 import net.thunderbird.feature.mail.message.list.ui.component.rememberMessageListScope
 import net.thunderbird.feature.mail.message.list.ui.effect.MessageListEffect
@@ -48,7 +49,7 @@ interface MessageListContract {
     ) {
         data class Args(
             val accountIds: Set<AccountId>,
-            val folderId: Long?,
+            val folderId: FolderId?,
             // Temporary argument just to allow using the current legacy implementation.
             val legacyMessageListBridge: LegacyMessageListBridge,
         )

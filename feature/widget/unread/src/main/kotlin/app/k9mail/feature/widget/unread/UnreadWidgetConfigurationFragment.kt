@@ -21,7 +21,8 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.UnifiedAccountId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.koin.android.ext.android.inject
 
 @Suppress("TooManyFunctions")
@@ -40,7 +41,7 @@ class UnreadWidgetConfigurationFragment : PreferenceFragmentCompat() {
         registerForActivityResult(ChooseFolderResultContract(action = ChooseFolderActivity.Action.CHOOSE)) { result ->
             if (result != null) {
                 handleChooseFolder(
-                    folderId = LegacyFolderIdFactory.toLegacyId(result.folderId),
+                    folderId = result.folderId,
                     folderDisplayName = result.folderDisplayName,
                 )
             }
@@ -52,7 +53,7 @@ class UnreadWidgetConfigurationFragment : PreferenceFragmentCompat() {
     private lateinit var unreadFolder: Preference
 
     private var selectedAccountId: AccountId? = null
-    private var selectedFolderId: Long? = null
+    private var selectedFolderId: FolderId? = null
     private var selectedFolderDisplayName: String? = null
 
     override fun onCreatePreferencesFix(savedInstanceState: Bundle?, rootKey: String?) {
@@ -127,7 +128,7 @@ class UnreadWidgetConfigurationFragment : PreferenceFragmentCompat() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         selectedAccountId?.let { outState.putString(STATE_SELECTED_ACCOUNT_UUID, it.toString()) }
-        outState.putLongIfPresent(STATE_SELECTED_FOLDER_ID, selectedFolderId)
+        selectedFolderId?.let { outState.putString(STATE_SELECTED_FOLDER_ID, it.toString()) }
         outState.putString(STATE_SELECTED_FOLDER_DISPLAY_NAME, selectedFolderDisplayName)
     }
 
@@ -135,7 +136,8 @@ class UnreadWidgetConfigurationFragment : PreferenceFragmentCompat() {
         val accountIdRaw = savedInstanceState.getString(STATE_SELECTED_ACCOUNT_UUID)
         if (accountIdRaw != null) {
             handleChooseAccount(AccountIdFactory.of(accountIdRaw))
-            val folderId = savedInstanceState.getLongOrNull(STATE_SELECTED_FOLDER_ID)
+            val folderId = savedInstanceState.getString(STATE_SELECTED_FOLDER_ID)
+                ?.let { runCatching { FolderIdFactory.of(it) }.getOrNull() }
             val folderSummary = savedInstanceState.getString(STATE_SELECTED_FOLDER_DISPLAY_NAME)
             if (folderId != null && folderSummary != null) {
                 handleChooseFolder(folderId, folderSummary)
@@ -180,7 +182,7 @@ class UnreadWidgetConfigurationFragment : PreferenceFragmentCompat() {
         unreadFolder.isEnabled = true
     }
 
-    private fun handleChooseFolder(folderId: Long, folderDisplayName: String) {
+    private fun handleChooseFolder(folderId: FolderId, folderDisplayName: String) {
         selectedFolderId = folderId
         selectedFolderDisplayName = folderDisplayName
         unreadFolder.summary = folderDisplayName
@@ -212,16 +214,6 @@ class UnreadWidgetConfigurationFragment : PreferenceFragmentCompat() {
         val activity = requireActivity()
         activity.setResult(Activity.RESULT_OK, resultValue)
         activity.finish()
-    }
-
-    private fun Bundle.putLongIfPresent(key: String, value: Long?) {
-        if (value != null) {
-            putLong(key, value)
-        }
-    }
-
-    private fun Bundle.getLongOrNull(key: String): Long? {
-        return if (containsKey(key)) getLong(key) else null
     }
 
     companion object {

@@ -15,6 +15,8 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.MessageFormat
 import net.thunderbird.core.android.account.QuoteStyle
 import net.thunderbird.core.android.account.ShowPictures
+import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.notification.NotificationLight
 import net.thunderbird.feature.notification.NotificationVibration
@@ -314,7 +316,16 @@ class AccountSettingsDataStore(
 
     private fun extractFolderId(preferenceValue: String): Long? {
         val folderValue = preferenceValue.substringAfter(FolderListPreference.FOLDER_VALUE_DELIMITER)
-        return if (folderValue == FolderListPreference.NO_FOLDER_VALUE) null else folderValue.toLongOrNull()
+        return if (folderValue == FolderListPreference.NO_FOLDER_VALUE) null else parseLegacyFolderId(folderValue)
+    }
+
+    /**
+     * The folder choices name a folder by the text form of its ID, while the account still stores the legacy number.
+     */
+    private fun parseLegacyFolderId(folderValue: String): Long? {
+        val folderId = runCatching { FolderIdFactory.of(folderValue) }.getOrNull() ?: return null
+        require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
+        return LegacyFolderIdFactory.toLegacyId(folderId)
     }
 
     private fun saveSpecialFolderSelection(
@@ -338,7 +349,8 @@ class AccountSettingsDataStore(
             SpecialFolderSelection.MANUAL -> FolderListPreference.MANUAL_PREFIX
         }
 
-        return prefix + (specialFolderId?.toString() ?: FolderListPreference.NO_FOLDER_VALUE)
+        val folderValue = specialFolderId?.let { LegacyFolderIdFactory.of(it).toString() }
+        return prefix + (folderValue ?: FolderListPreference.NO_FOLDER_VALUE)
     }
 
     private fun getCombinedVibrationValue(): String {

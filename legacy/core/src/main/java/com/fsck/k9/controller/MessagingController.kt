@@ -2187,7 +2187,7 @@ class MessagingController internal constructor(
             }
             val trashFolderId = account.trashFolderId?.let(LegacyFolderIdFactory::of)
             val doNotMoveToTrashFolder = skipTrashFolder ||
-                localDeleteOperationDecider.isDeleteImmediately(accountId, folderId.toLegacyId())
+                localDeleteOperationDecider.isDeleteImmediately(accountId, folderId)
 
             var localTrashFolder: LocalFolder? = null
             if (doNotMoveToTrashFolder) {
