@@ -12,6 +12,8 @@ import assertk.assertions.isTrue
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.storage.RobolectricTest
+import net.thunderbird.components.core.logging.testing.TestLogger
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -77,7 +79,7 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
         val result = getMessagesFromFolder(folderId) { message ->
             assertThat(message.id).isEqualTo(messageId)
             assertThat(message.messageServerId).isEqualTo("uid1")
-            assertThat(message.folderId).isEqualTo(folderId)
+            assertThat(message.folderId).isEqualTo(LegacyFolderIdFactory.of(folderId))
             assertThat(message.fromAddresses).containsExactly(Address("from@domain.example"))
             assertThat(message.toAddresses).containsExactly(Address("to@domain.example"))
             assertThat(message.ccAddresses).containsExactly(
@@ -194,7 +196,7 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
         val result = getThreadedMessagesFromFolder(folderId) { message ->
             assertThat(message.id).isEqualTo(messageId)
             assertThat(message.messageServerId).isEqualTo("uid1")
-            assertThat(message.folderId).isEqualTo(folderId)
+            assertThat(message.folderId).isEqualTo(LegacyFolderIdFactory.of(folderId))
             assertThat(message.fromAddresses).containsExactly(Address("from@domain.example"))
             assertThat(message.toAddresses).containsExactly(Address("to@domain.example"))
             assertThat(message.ccAddresses).containsExactly(

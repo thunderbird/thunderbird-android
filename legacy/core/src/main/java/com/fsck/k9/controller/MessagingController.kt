@@ -300,7 +300,7 @@ class MessagingController internal constructor(
 
     fun isMessageSuppressed(message: LocalMessage): Boolean {
         val messageId = message.databaseId
-        val folderId = message.folder.databaseId
+        val folderId = message.folder.folderId
 
         val cache = MessageListCache.getCache(message.folder.accountId)
         return cache.isMessageHidden(messageId, folderId)

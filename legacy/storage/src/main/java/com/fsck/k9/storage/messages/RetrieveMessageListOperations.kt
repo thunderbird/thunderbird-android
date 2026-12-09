@@ -7,6 +7,8 @@ import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.mailstore.LockableDatabase
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.sql.SqlWhereClause
 
 internal class RetrieveMessageListOperations(private val lockableDatabase: LockableDatabase) {
@@ -196,8 +198,8 @@ private class CursorMessageAccessor(val cursor: Cursor, val includesThreadCount:
         get() = cursor.getLong(0)
     override val messageServerId: String
         get() = cursor.getString(1)
-    override val folderId: Long
-        get() = cursor.getLong(2)
+    override val folderId: FolderId
+        get() = LegacyFolderIdFactory.of(cursor.getLong(2))
     override val fromAddresses: List<Address>
         get() = Address.unpack(cursor.getString(3)).toList()
     override val toAddresses: List<Address>
