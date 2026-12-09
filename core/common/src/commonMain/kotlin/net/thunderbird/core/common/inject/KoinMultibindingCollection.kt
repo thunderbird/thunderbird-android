@@ -1,7 +1,6 @@
 package net.thunderbird.core.common.inject
 
 import org.koin.core.definition.Definition
-import org.koin.core.module.KoinDslMarker
 import org.koin.core.module.Module
 import org.koin.core.parameter.ParametersDefinition
 import org.koin.core.qualifier.Qualifier

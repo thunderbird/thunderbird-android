@@ -4,7 +4,6 @@ import androidx.annotation.Discouraged
 import kotlinx.coroutines.runBlocking
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.account.AccountIdFactory
 
 /**
  * Manages outbox folders for accounts.
