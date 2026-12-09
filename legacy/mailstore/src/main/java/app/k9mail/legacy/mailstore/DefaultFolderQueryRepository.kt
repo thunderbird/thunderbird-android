@@ -11,7 +11,6 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
@@ -87,10 +86,5 @@ class DefaultFolderQueryRepository(
     ): Boolean = withContext(ioDispatcher) {
         val messageStore = messageStoreManager.getMessageStore(accountId)
         messageStore.getFolder(folderId) { true } ?: false
-    }
-
-    private fun FolderId.toLegacyId(): Long {
-        require(LegacyFolderIdFactory.isLegacy(this)) { "Folder ID is not backed by legacy storage" }
-        return LegacyFolderIdFactory.toLegacyId(this)
     }
 }

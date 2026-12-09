@@ -1,6 +1,5 @@
 package com.fsck.k9.notification
 
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import app.k9mail.legacy.message.controller.MessageReference
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.preference.GeneralSettingsManager

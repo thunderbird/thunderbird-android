@@ -25,7 +25,6 @@ import net.thunderbird.app.common.feature.mail.message.mapper.DefaultMessageData
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import net.thunderbird.feature.mail.message.LegacyThreadIdFactory
 import net.thunderbird.feature.mail.message.Message
@@ -80,7 +79,7 @@ internal class LegacyToDomainMessageMapper(
             id = localMessage?.databaseId?.let(LegacyMessageIdFactory::of),
             serverId = dto.uid?.let(::MessageServerId),
             accountId = accountId,
-            folderId = localMessage?.folder?.databaseId?.let(LegacyFolderIdFactory::of),
+            folderId = localMessage?.folder?.folderId,
             threadRoot = localMessage?.threadId?.let(LegacyThreadIdFactory::of),
             receivedAt = (dto.internalDate ?: Date()).toDomainLocalDateTime(),
             envelope = dto.toMessageEnvelop(),

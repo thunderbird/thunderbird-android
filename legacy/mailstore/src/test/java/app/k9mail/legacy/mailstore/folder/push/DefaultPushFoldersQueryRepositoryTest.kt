@@ -21,16 +21,16 @@ import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.folder.api.data.FolderError
 import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 
-private val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(1L)
-private val ARCHIVE_FOLDER_ID = LegacyFolderIdFactory.of(2L)
+private val INBOX_FOLDER_ID = FolderIdFactory.create()
+private val ARCHIVE_FOLDER_ID = FolderIdFactory.create()
 
 @Suppress("MaxLineLength")
 class DefaultPushFoldersQueryRepositoryTest {

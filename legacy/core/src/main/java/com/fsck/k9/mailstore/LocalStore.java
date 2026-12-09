@@ -228,7 +228,7 @@ public class LocalStore {
         return new LocalFolder(this, serverId, generalSettingsManager, localMessageUidPrefixProvider, logger);
     }
 
-    public LocalFolder getFolder(long folderId) {
+    private LocalFolder getFolder(long folderId) {
         return new LocalFolder(this, folderId, generalSettingsManager, localMessageUidPrefixProvider, logger);
     }
 
@@ -694,13 +694,13 @@ public class LocalStore {
         public String type;
     }
 
-    public long createLocalFolder(String folderName, FolderType type) throws MessagingException {
+    public FolderId createLocalFolder(String folderName, FolderType type) throws MessagingException {
         return createLocalFolder(folderName, type, 0, MoreMessages.FALSE);
     }
 
-    public long createLocalFolder(
+    public FolderId createLocalFolder(
         String folderName, FolderType type, int visibleLimit, MoreMessages moreMessages) throws MessagingException {
-        return database.execute(true, (DbCallback<Long>) db -> {
+        long databaseId = database.execute(true, (DbCallback<Long>) db -> {
             ContentValues values = new ContentValues();
             values.put("name", folderName);
             values.putNull("server_id");
@@ -712,6 +712,12 @@ public class LocalStore {
 
             return db.insert("folders", null, values);
         });
+
+        if (databaseId == -1) {
+            throw new MessagingException("Folder could not be created");
+        }
+
+        return LegacyFolderIdFactory.INSTANCE.of(databaseId);
     }
 
     static String serializeFlags(Iterable<Flag> flags) {

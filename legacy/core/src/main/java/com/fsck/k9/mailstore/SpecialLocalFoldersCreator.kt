@@ -6,7 +6,6 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 
@@ -32,7 +31,7 @@ class SpecialLocalFoldersCreator(
             if (account.draftsFolderId == null) {
                 val draftsFolderId = localStore.createLocalFolder(DRAFTS_FOLDER_NAME, FolderType.DRAFTS)
                 account = account.copy(
-                    draftsFolderId = LegacyFolderIdFactory.of(draftsFolderId),
+                    draftsFolderId = draftsFolderId,
                     draftsFolderSelection = SpecialFolderSelection.MANUAL,
                 )
             } else {
@@ -42,7 +41,7 @@ class SpecialLocalFoldersCreator(
             if (account.sentFolderId == null) {
                 val sentFolderId = localStore.createLocalFolder(SENT_FOLDER_NAME, FolderType.SENT)
                 account = account.copy(
-                    sentFolderId = LegacyFolderIdFactory.of(sentFolderId),
+                    sentFolderId = sentFolderId,
                     sentFolderSelection = SpecialFolderSelection.MANUAL,
                 )
             } else {
@@ -52,7 +51,7 @@ class SpecialLocalFoldersCreator(
             if (account.trashFolderId == null) {
                 val trashFolderId = localStore.createLocalFolder(TRASH_FOLDER_NAME, FolderType.TRASH)
                 account = account.copy(
-                    trashFolderId = LegacyFolderIdFactory.of(trashFolderId),
+                    trashFolderId = trashFolderId,
                     trashFolderSelection = SpecialFolderSelection.MANUAL,
                 )
             } else {

@@ -28,8 +28,6 @@ private const val TAG = "DefaultOutboxFolderManager"
 private const val OUTBOX_FOLDER_NAME = "Outbox"
 private const val VISIBLE_LIMIT = 100
 
-private const val NO_ROW_ID = -1L
-
 class DefaultOutboxFolderManager(
     private val logger: Logger,
     private val localStoreProvider: LocalStoreProvider,
@@ -109,11 +107,7 @@ class DefaultOutboxFolderManager(
                     VISIBLE_LIMIT,
                     MoreMessages.UNKNOWN,
                 )
-                if (newId == NO_ROW_ID) {
-                    Outcome.Failure(MessagingException("Outbox folder could not be created"))
-                } else {
-                    Outcome.Success(LegacyFolderIdFactory.of(newId))
-                }
+                Outcome.Success(newId)
             } catch (e: MessagingException) {
                 Outcome.Failure(e)
             }
