@@ -35,7 +35,7 @@ import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.FolderType
@@ -50,12 +50,9 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
-private const val OUTBOX_FOLDER_ID_RAW = 100L
-private const val INBOX_FOLDER_ID_RAW = 1L
-private const val REGULAR_FOLDER_ID_RAW = 42L
-private val OUTBOX_FOLDER_ID = LegacyFolderIdFactory.of(OUTBOX_FOLDER_ID_RAW)
-private val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(INBOX_FOLDER_ID_RAW)
-private val REGULAR_FOLDER_ID = LegacyFolderIdFactory.of(REGULAR_FOLDER_ID_RAW)
+private val OUTBOX_FOLDER_ID = FolderIdFactory.create()
+private val INBOX_FOLDER_ID = FolderIdFactory.create()
+private val REGULAR_FOLDER_ID = FolderIdFactory.create()
 
 @Suppress("MaxLineLength")
 class DefaultFolderDetailsRepositoryTest {
@@ -107,7 +104,7 @@ class DefaultFolderDetailsRepositoryTest {
     fun `findById should return Success with mapped folder details for a regular folder`() = runTest {
         // Arrange
         val accessor = FakeFolderDetailsAccessor(
-            id = REGULAR_FOLDER_ID_RAW,
+            id = REGULAR_FOLDER_ID,
             name = "Regular",
             isInTopGroup = true,
             isSyncEnabled = true,
@@ -136,7 +133,7 @@ class DefaultFolderDetailsRepositoryTest {
     @Test
     fun `findById should map folder type to INBOX when folder id matches account inbox folder id`() = runTest {
         // Arrange
-        stubGetFolder(INBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = INBOX_FOLDER_ID_RAW))
+        stubGetFolder(INBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = INBOX_FOLDER_ID))
 
         // Act
         val result = testSubject.findById(accountId, INBOX_FOLDER_ID)
@@ -149,7 +146,7 @@ class DefaultFolderDetailsRepositoryTest {
     @Test
     fun `findById should map folder type to OUTBOX when folder id matches the outbox folder id`() = runTest {
         // Arrange
-        stubGetFolder(OUTBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = OUTBOX_FOLDER_ID_RAW))
+        stubGetFolder(OUTBOX_FOLDER_ID, FakeFolderDetailsAccessor(id = OUTBOX_FOLDER_ID))
 
         // Act
         val result = testSubject.findById(accountId, OUTBOX_FOLDER_ID)
@@ -273,12 +270,12 @@ class DefaultFolderDetailsRepositoryTest {
     fun `SetPushForFolderUseCase should call setPushEnabled`() = runTest {
         // Setup fakes
         var folderAccessor = FakeFolderDetailsAccessor(
-            id = INBOX_FOLDER_ID_RAW,
+            id = INBOX_FOLDER_ID,
             isPushEnabled = false,
         )
         whenever(messageStore.setPushEnabled(folderId = INBOX_FOLDER_ID, enable = true)).then {
             folderAccessor = FakeFolderDetailsAccessor(
-                id = INBOX_FOLDER_ID_RAW,
+                id = INBOX_FOLDER_ID,
                 isPushEnabled = true,
             )
         }
@@ -313,7 +310,7 @@ class DefaultFolderDetailsRepositoryTest {
     fun `GetFolderIdsForTypeUseCase should return relevant message ids`() = runTest {
         // Setup
         val accessor = FakeFolderDetailsAccessor(
-            id = REGULAR_FOLDER_ID_RAW,
+            id = REGULAR_FOLDER_ID,
             name = "Regular",
             type = K9FolderType.REGULAR,
             isInTopGroup = true,
@@ -338,7 +335,7 @@ class DefaultFolderDetailsRepositoryTest {
     fun `GetFolderIdsForTypeUseCase should return no message ids if type does not match`() = runTest {
         // Setup
         val accessor = FakeFolderDetailsAccessor(
-            id = INBOX_FOLDER_ID_RAW,
+            id = INBOX_FOLDER_ID,
             name = "Inbox",
             type = K9FolderType.INBOX,
             isInTopGroup = true,
@@ -435,7 +432,7 @@ private fun createLegacyAccount(id: AccountId): LegacyAccount {
 }
 
 private class FakeFolderDetailsAccessor(
-    override val id: Long,
+    override val id: FolderId,
     override val name: String = "Folder",
     override val serverId: String? = "serverId",
     override val type: K9FolderType = K9FolderType.REGULAR,

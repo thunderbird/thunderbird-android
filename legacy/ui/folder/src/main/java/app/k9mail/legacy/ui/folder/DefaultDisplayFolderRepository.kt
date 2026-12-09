@@ -21,7 +21,6 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import com.fsck.k9.mail.FolderType as LegacyFolderType
@@ -56,7 +55,7 @@ class DefaultDisplayFolderRepository(
             includeHiddenFolders = includeHiddenFolders,
             outboxFolderId = outboxFolderId,
         ) { folder ->
-            val folderId = LegacyFolderIdFactory.of(folder.id)
+            val folderId = folder.id
             DisplayFolder(
                 folder = Folder(
                     id = folderId,

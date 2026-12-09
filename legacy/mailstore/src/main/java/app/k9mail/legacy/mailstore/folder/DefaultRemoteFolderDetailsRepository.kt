@@ -9,7 +9,6 @@ import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.folder.api.RemoteFolderDetails
 import net.thunderbird.feature.mail.folder.api.data.FolderError
@@ -32,7 +31,7 @@ class DefaultRemoteFolderDetailsRepository(
                 val folderDetails = messageStore.getFolders(excludeLocalOnly = true) { folder ->
                     RemoteFolderDetails(
                         folder = RemoteFolder(
-                            id = LegacyFolderIdFactory.of(folder.id),
+                            id = folder.id,
                             serverId = folder.serverIdOrThrow(),
                             name = folder.name,
                             type = folder.type.toFolderType(),
