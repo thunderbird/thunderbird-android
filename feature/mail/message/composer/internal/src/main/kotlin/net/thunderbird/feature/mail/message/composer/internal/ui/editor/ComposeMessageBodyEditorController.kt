@@ -25,6 +25,7 @@ private const val KEY_RAW_HTML = KEY_PREFIX + "rawHtml"
 private const val KEY_HTML = KEY_PREFIX + "html"
 private const val KEY_PLAIN_TEXT = KEY_PREFIX + "plainText"
 private const val KEY_CURSOR_POSITION = KEY_PREFIX + "cursorPosition"
+private const val MAX_BUNDLE_TEXT_CHARS = 128_000
 
 /** Hosts the Compose message body editor in a [View] hierarchy. */
 @Suppress("TooManyFunctions")
@@ -98,12 +99,25 @@ internal class ComposeMessageBodyEditorController(
         val state = viewModel.state.value
         outState.putString(KEY_EDITOR_MODE, state.editorMode.name)
         when {
-            state.surfaceMode == SurfaceMode.RAW_HTML -> outState.putString(KEY_RAW_HTML, state.rawHtmlText)
+            state.surfaceMode == SurfaceMode.RAW_HTML -> {
+                if (state.rawHtmlText.length <= MAX_BUNDLE_TEXT_CHARS) {
+                    outState.putString(KEY_RAW_HTML, state.rawHtmlText)
+                }
+            }
 
-            state.document.hasRichFormatting() ->
-                outState.putString(KEY_HTML, viewModel.currentComposedBodyContent().htmlFragment)
+            state.document.hasRichFormatting() -> {
+                val html = viewModel.currentComposedBodyContent().htmlFragment
+                if (html != null && html.length <= MAX_BUNDLE_TEXT_CHARS) {
+                    outState.putString(KEY_HTML, html)
+                }
+            }
 
-            else -> outState.putString(KEY_PLAIN_TEXT, state.document.toPlainText())
+            else -> {
+                val plainText = state.document.toPlainText()
+                if (plainText.length <= MAX_BUNDLE_TEXT_CHARS) {
+                    outState.putString(KEY_PLAIN_TEXT, plainText)
+                }
+            }
         }
         outState.putInt(KEY_CURSOR_POSITION, viewModel.currentComposedBodyContent().cursorPosition)
     }

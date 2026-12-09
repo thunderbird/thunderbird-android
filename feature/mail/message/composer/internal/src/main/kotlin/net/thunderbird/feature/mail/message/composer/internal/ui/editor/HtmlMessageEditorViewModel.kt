@@ -45,7 +45,7 @@ internal class HtmlMessageEditorViewModel(
                     plainText = codec.htmlToPlainText(sanitized),
                     htmlFragment = sanitized,
                     hasRichFormatting = current.hasRichContent(),
-                    cursorPosition = current.selectionStart,
+                    cursorPosition = 0,
                 )
             }
 
@@ -66,14 +66,16 @@ internal class HtmlMessageEditorViewModel(
         val isWysiwyg = current.surfaceMode == SurfaceMode.WYSIWYG
         val updated = when (event) {
             is Event.BlockTextChanged -> if (isWysiwyg) current.editBlockText(event) else current
+
             is Event.BackspaceAtStart -> if (isWysiwyg) current.backspaceAtStart(event.blockIndex) else current
+
             is Event.RawHtmlChanged -> if (isWysiwyg) {
                 current
             } else {
                 current.copy(
                     rawHtmlText = event.html,
-                    selectionStart = event.cursorPosition.coerceIn(0, event.html.length),
-                    selectionEnd = event.cursorPosition.coerceIn(0, event.html.length),
+                    selectionStart = event.selectionStart.coerceIn(0, event.html.length),
+                    selectionEnd = event.selectionEnd.coerceIn(0, event.html.length),
                 )
             }
         }
@@ -89,8 +91,11 @@ internal class HtmlMessageEditorViewModel(
         val current = state.value
         when (event) {
             Event.OpenLinkDialog -> publish(current.openLinkDialog())
+
             Event.DismissLinkDialog -> publish(current.copy(showLinkDialog = false, linkDialogError = false))
+
             Event.RemoveLink -> commit(current.removeLink())
+
             is Event.ConfirmLink -> {
                 val url = normalizeLinkUrl(event.url)
                 if (url == null) {
@@ -112,10 +117,11 @@ internal class HtmlMessageEditorViewModel(
             Event.ToggleRawHtmlMode -> if (isRawHtml) {
                 leaveRawHtml(simplifyConfirmed = false)
             } else {
-                showSurface(current.toRawHtmlSurface(codec))
+                showSurface(current.toRawHtmlSurface(codec), contentModified = false)
             }
 
             Event.ConfirmSimplifyComplexHtml -> if (isRawHtml) leaveRawHtml(simplifyConfirmed = true)
+
             Event.CancelSimplifyComplexHtml -> publish(current.copy(showSimplifyHtmlWarningDialog = false))
         }
     }
@@ -128,14 +134,19 @@ internal class HtmlMessageEditorViewModel(
         } else {
             // Parsing can be lossy, so keep the source around for undo.
             history.record(current)
-            showSurface(current.toWysiwygSurface(result))
+            val updated = current.toWysiwygSurface(result)
+            val modified = simplifyConfirmed || codec.serializeToHtml(updated.document) != result.sanitizedHtml
+            showSurface(updated, contentModified = modified)
         }
     }
 
-    private fun showSurface(updated: State) {
+    private fun showSurface(updated: State, contentModified: Boolean) {
+        val previousRich = state.value.hasRichContent()
         history.endCoalescing()
         publish(updated)
-        emitEffect(Effect.NotifyContentChanged(updated.hasRichContent()))
+        if (contentModified || updated.hasRichContent() != previousRich) {
+            emitEffect(Effect.NotifyContentChanged(updated.hasRichContent()))
+        }
         emitEffect(Effect.RequestFocus)
     }
 
@@ -156,7 +167,9 @@ internal class HtmlMessageEditorViewModel(
         val current = state.value
         val updated = when (event) {
             is Event.SetPlainText -> current.withNewContent(plainTextDocument(event.text, current.editorMode))
+
             is Event.SetHtmlContent -> current.withHtmlContent(event.html, codec, sanitizer)
+
             is Event.RestoreRawHtml -> current.withNewContent(
                 document = current.document,
                 surfaceMode = SurfaceMode.RAW_HTML,
@@ -164,15 +177,17 @@ internal class HtmlMessageEditorViewModel(
             ).withCursorPosition(event.cursorPosition)
 
             is Event.SetEditorMode -> current.withEditorMode(event.mode, codec, sanitizer)
+
             is Event.SetCursorPosition -> current.withCursorPosition(event.position)
+
             is Event.SetIncognitoKeyboard -> current.copy(incognitoKeyboardEnabled = event.enabled)
+
             is Event.SetFixedWidthFont -> current.copy(useFixedWidthFont = event.enabled)
         }
-        // History must not lead back to content the host has replaced.
-        if (updated.document != current.document ||
-            updated.rawHtmlText != current.rawHtmlText ||
-            updated.editorMode != current.editorMode
-        ) {
+        // History must not lead back to content the host has replaced, except across temporary mode locks.
+        val hostReplacedContent = event !is Event.SetEditorMode &&
+            (updated.document != current.document || updated.rawHtmlText != current.rawHtmlText)
+        if (hostReplacedContent) {
             history.clear()
         } else {
             history.endCoalescing()

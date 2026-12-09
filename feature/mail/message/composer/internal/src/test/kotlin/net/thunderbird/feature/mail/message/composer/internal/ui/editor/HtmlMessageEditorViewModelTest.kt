@@ -395,6 +395,47 @@ class HtmlMessageEditorViewModelTest {
         )
     }
 
+    @Test
+    fun `should preserve rich formatting and undo history across temporary plain text lock`() {
+        // Arrange
+        val testSubject = createTestSubject("Item")
+        testSubject.select(start = 0, end = 4)
+        testSubject.event(Event.ToggleInlineStyle(InlineStyle.Bold))
+        testSubject.event(Event.ToggleBlockType(BlockType.BulletListItem))
+
+        // Act
+        testSubject.event(Event.SetEditorMode(MessageBodyEditorMode.PLAIN_TEXT_LOCKED))
+        assertThat(testSubject.currentComposedBodyContent().htmlFragment).isNull()
+        assertThat(testSubject.state.value.canUndo).isTrue()
+
+        testSubject.event(Event.SetEditorMode(MessageBodyEditorMode.RICH_HTML_AVAILABLE))
+
+        // Assert
+        assertThat(testSubject.state.value.activeBlockType).isEqualTo(BlockType.BulletListItem)
+        assertThat(testSubject.spans()).containsExactly(InlineSpan(0, 4, InlineStyle.Bold))
+        assertThat(testSubject.state.value.canUndo).isTrue()
+    }
+
+    @Test
+    fun `should preserve selection range in raw HTML mode`() {
+        // Arrange
+        val testSubject = createTestSubject()
+        testSubject.event(Event.ToggleRawHtmlMode)
+
+        // Act
+        testSubject.event(
+            Event.RawHtmlChanged(
+                html = "<p>Hello world</p>",
+                selectionStart = 3,
+                selectionEnd = 8,
+            ),
+        )
+
+        // Assert
+        assertThat(testSubject.state.value.selectionStart).isEqualTo(3)
+        assertThat(testSubject.state.value.selectionEnd).isEqualTo(8)
+    }
+
     private fun createTestSubject(text: String = "") = HtmlMessageEditorViewModel(
         codec = FakeHtmlEditorDocumentCodec(),
         sanitizer = FakeHtmlMessageBodySanitizer(),

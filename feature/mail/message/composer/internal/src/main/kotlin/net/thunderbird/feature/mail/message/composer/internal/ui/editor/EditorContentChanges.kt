@@ -6,6 +6,7 @@ import net.thunderbird.feature.mail.message.composer.internal.domain.model.Block
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.RichTextDocument
 import net.thunderbird.feature.mail.message.composer.internal.html.HtmlEditorDocumentCodec
 import net.thunderbird.feature.mail.message.composer.internal.html.HtmlParseResult
+import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.StashedRichContent
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.State
 import net.thunderbird.feature.mail.message.composer.internal.ui.editor.HtmlMessageEditorContract.SurfaceMode
 
@@ -59,9 +60,43 @@ internal fun State.withEditorMode(
         document.toPlainText()
     }
     val cursor = if (surfaceMode == SurfaceMode.RAW_HTML) 0 else document.globalOffset(activeBlockIndex, selectionStart)
-    return copy(editorMode = mode)
-        .withNewContent(plainTextDocument(plainText, mode))
-        .withCursorPosition(cursor)
+    val stashed = stashedRichContent
+
+    return when {
+        mode == MessageBodyEditorMode.PLAIN_TEXT_LOCKED -> {
+            val savedRich = stashed ?: StashedRichContent(
+                document = document,
+                rawHtmlText = rawHtmlText,
+                surfaceMode = surfaceMode,
+                containsComplexRawHtml = containsComplexRawHtml,
+                lockedPlainText = plainText,
+            )
+            copy(editorMode = mode)
+                .withNewContent(plainTextDocument(plainText, mode))
+                .copy(stashedRichContent = savedRich)
+                .withCursorPosition(cursor)
+        }
+
+        stashed != null && plainText == stashed.lockedPlainText -> {
+            copy(editorMode = mode)
+                .withNewContent(
+                    document = stashed.document,
+                    surfaceMode = stashed.surfaceMode,
+                    rawHtmlText = stashed.rawHtmlText,
+                )
+                .copy(
+                    containsComplexRawHtml = stashed.containsComplexRawHtml,
+                    stashedRichContent = null,
+                )
+                .withCursorPosition(cursor)
+        }
+
+        else -> {
+            copy(editorMode = mode)
+                .withNewContent(plainTextDocument(plainText, mode))
+                .withCursorPosition(cursor)
+        }
+    }
 }
 
 internal fun State.withCursorPosition(position: Int): State = if (surfaceMode == SurfaceMode.RAW_HTML) {

@@ -3,13 +3,6 @@ package net.thunderbird.feature.mail.message.composer.internal.ui.editor
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.InlineSpan
 import net.thunderbird.feature.mail.message.composer.internal.domain.model.InlineStyle
 
-/** Replacement of [removed] characters at [start] with [inserted] new characters. */
-internal data class TextEdit(
-    val start: Int,
-    val removed: Int,
-    val inserted: Int,
-)
-
 /**
  * Determines what changed between [oldText] and [newText]. [newCursor] disambiguates edits inside runs of equal
  * characters, because an edit usually ends where the cursor is.
@@ -21,15 +14,31 @@ internal fun computeTextEdit(oldText: String, newText: String, newCursor: Int): 
     while (suffix < maxSuffix && oldText[oldText.lastIndex - suffix] == newText[newText.lastIndex - suffix]) {
         suffix++
     }
+    if (suffix > 0 && isSplitSurrogateAt(oldText, oldText.length - suffix, newText, newText.length - suffix)) {
+        suffix--
+    }
     var prefix = 0
     while (prefix < maxCommon - suffix && oldText[prefix] == newText[prefix]) {
         prefix++
+    }
+    if (prefix > 0 && isSplitSurrogateAt(oldText, prefix, newText, prefix)) {
+        prefix--
     }
     return TextEdit(
         start = prefix,
         removed = oldText.length - prefix - suffix,
         inserted = newText.length - prefix - suffix,
     )
+}
+
+private fun isSplitSurrogateAt(oldText: String, oldIndex: Int, newText: String, newIndex: Int): Boolean {
+    val splitInOld = oldIndex in 1 until oldText.length &&
+        oldText[oldIndex - 1].isHighSurrogate() &&
+        oldText[oldIndex].isLowSurrogate()
+    val splitInNew = newIndex in 1 until newText.length &&
+        newText[newIndex - 1].isHighSurrogate() &&
+        newText[newIndex].isLowSurrogate()
+    return splitInOld || splitInNew
 }
 
 /** Moves, shrinks and splits spans according to [edit]. Inserted text gets exactly [insertedStyles]. */
@@ -48,8 +57,11 @@ internal fun List<InlineSpan>.applyEdit(edit: TextEdit, insertedStyles: Set<Inli
         val end = afterRemoval(span.end)
         when {
             end <= start -> emptyList()
+
             edit.inserted == 0 || end <= edit.start -> listOf(InlineSpan(start, end, span.style))
+
             start >= edit.start -> listOf(InlineSpan(start + edit.inserted, end + edit.inserted, span.style))
+
             else -> listOf(
                 InlineSpan(start, edit.start, span.style),
                 InlineSpan(insertEnd, end + edit.inserted, span.style),

@@ -158,7 +158,7 @@ internal class DefaultHtmlEditorDocumentCodec(
 
     private fun handleBlockElement(element: Element, outBlocks: MutableList<RichTextBlock>) {
         when (val tagName = element.normalName()) {
-            "p" -> outBlocks.add(
+            "p", "tr" -> outBlocks.add(
                 InlineStyleExtractor.buildBlockFromNodes(
                     type = BlockType.Paragraph,
                     nodes = element.childNodes(),
@@ -167,133 +167,146 @@ internal class DefaultHtmlEditorDocumentCodec(
                 ),
             )
 
-            "div" -> {
-                val hasBlockChild = element.childElementsList().any { child -> child.normalName() in BLOCK_TAG_NAMES }
-                if (hasBlockChild) {
-                    extractBlocks(element, outBlocks)
-                } else {
-                    outBlocks.add(
-                        InlineStyleExtractor.buildBlockFromNodes(
-                            type = BlockType.Paragraph,
-                            nodes = element.childNodes(),
-                            preserveWhitespace = false,
-                            initialStyles = InlineStyleExtractor.extractStyleAttributeOnly(element),
-                        ),
-                    )
-                }
-            }
+            "div" -> BlockElementExtractor.handleDivElement(element, outBlocks, ::extractBlocks)
 
-            "h1", "h2", "h3", "h4", "h5", "h6" -> {
-                val rawLevel = tagName.removePrefix("h").toIntOrNull() ?: BlockType.Heading.MIN_HEADING_LEVEL
-                val level = rawLevel.coerceIn(BlockType.Heading.MIN_HEADING_LEVEL, BlockType.Heading.MAX_HEADING_LEVEL)
+            "h1", "h2", "h3", "h4", "h5", "h6" -> BlockElementExtractor.handleHeadingElement(
+                tagName,
+                element,
+                outBlocks,
+            )
+
+            "ul", "ol" -> BlockElementExtractor.handleListElement(tagName, element, outBlocks)
+
+            "blockquote" -> outBlocks.add(BlockElementExtractor.buildBlockquoteBlock(element, ::extractBlocks))
+
+            "pre" -> BlockElementExtractor.handlePreBlock(element, outBlocks)
+
+            "table", "thead", "tbody", "tfoot" -> extractBlocks(element, outBlocks)
+
+            "hr" -> Unit
+        }
+    }
+
+    private object BlockElementExtractor {
+        fun handleDivElement(
+            element: Element,
+            outBlocks: MutableList<RichTextBlock>,
+            extractNested: (Element, MutableList<RichTextBlock>) -> Unit,
+        ) {
+            val hasBlockChild = element.childElementsList().any { child -> child.normalName() in BLOCK_TAG_NAMES }
+            if (hasBlockChild) {
+                extractNested(element, outBlocks)
+            } else {
                 outBlocks.add(
                     InlineStyleExtractor.buildBlockFromNodes(
-                        type = BlockType.Heading(level),
+                        type = BlockType.Paragraph,
                         nodes = element.childNodes(),
                         preserveWhitespace = false,
                         initialStyles = InlineStyleExtractor.extractStyleAttributeOnly(element),
                     ),
                 )
             }
+        }
 
-            "ul", "ol" -> {
-                val itemType = if (tagName == "ul") BlockType.BulletListItem else BlockType.NumberedListItem
-                val listItems = element.childElementsList().filter { child -> child.normalName() == "li" }
-                if (listItems.isEmpty()) {
-                    outBlocks.add(
-                        InlineStyleExtractor.buildBlockFromNodes(
-                            type = itemType,
-                            nodes = element.childNodes(),
-                            preserveWhitespace = false,
-                            initialStyles = InlineStyleExtractor.extractStyleAttributeOnly(element),
-                        ),
-                    )
-                } else {
-                    for (item in listItems) {
-                        outBlocks.add(
-                            InlineStyleExtractor.buildBlockFromNodes(
-                                type = itemType,
-                                nodes = item.childNodes(),
-                                preserveWhitespace = false,
-                                initialStyles = InlineStyleExtractor.extractStyleAttributeOnly(item),
-                            ),
-                        )
-                    }
-                }
-            }
-
-            "blockquote" -> outBlocks.add(buildBlockquoteBlock(element))
-            "pre" -> handlePreBlock(element, outBlocks)
-            "table", "thead", "tbody", "tfoot" -> extractBlocks(element, outBlocks)
-            "tr" -> outBlocks.add(
+        fun handleHeadingElement(tagName: String, element: Element, outBlocks: MutableList<RichTextBlock>) {
+            val rawLevel = tagName.removePrefix("h").toIntOrNull() ?: BlockType.Heading.MIN_HEADING_LEVEL
+            val level = rawLevel.coerceIn(BlockType.Heading.MIN_HEADING_LEVEL, BlockType.Heading.MAX_HEADING_LEVEL)
+            outBlocks.add(
                 InlineStyleExtractor.buildBlockFromNodes(
-                    type = BlockType.Paragraph,
+                    type = BlockType.Heading(level),
                     nodes = element.childNodes(),
                     preserveWhitespace = false,
                     initialStyles = InlineStyleExtractor.extractStyleAttributeOnly(element),
                 ),
             )
-
-            "hr" -> Unit
         }
-    }
 
-    private fun handlePreBlock(element: Element, outBlocks: MutableList<RichTextBlock>) {
-        val childElements = element.childElementsList()
-        val hasOnlySingleCodeChild = childElements.size == 1 &&
-            childElements.first().normalName() == "code" &&
-            element.textNodes().all { it.getWholeText().isBlank() }
-        val contentNodes = if (hasOnlySingleCodeChild) {
-            childElements.first().childNodes()
-        } else {
-            element.childNodes()
+        fun handleListElement(tagName: String, element: Element, outBlocks: MutableList<RichTextBlock>) {
+            val itemType = if (tagName == "ul") BlockType.BulletListItem else BlockType.NumberedListItem
+            val listItems = element.childElementsList().filter { child -> child.normalName() == "li" }
+            if (listItems.isEmpty()) {
+                outBlocks.add(
+                    InlineStyleExtractor.buildBlockFromNodes(
+                        type = itemType,
+                        nodes = element.childNodes(),
+                        preserveWhitespace = false,
+                        initialStyles = InlineStyleExtractor.extractStyleAttributeOnly(element),
+                    ),
+                )
+            } else {
+                for (item in listItems) {
+                    outBlocks.add(
+                        InlineStyleExtractor.buildBlockFromNodes(
+                            type = itemType,
+                            nodes = item.childNodes(),
+                            preserveWhitespace = false,
+                            initialStyles = InlineStyleExtractor.extractStyleAttributeOnly(item),
+                        ),
+                    )
+                }
+            }
         }
-        outBlocks.add(
-            InlineStyleExtractor.buildBlockFromNodes(
-                type = BlockType.CodeBlock,
-                nodes = contentNodes,
-                preserveWhitespace = true,
-            ),
-        )
-    }
 
-    private fun buildBlockquoteBlock(element: Element): RichTextBlock {
-        val hasBlockChildren = element.childElementsList().any { child -> child.normalName() in BLOCK_TAG_NAMES }
-        if (!hasBlockChildren) {
-            return InlineStyleExtractor.buildBlockFromNodes(
-                type = BlockType.Blockquote,
-                nodes = element.childNodes(),
-                preserveWhitespace = false,
-                initialStyles = InlineStyleExtractor.extractStyleAttributeOnly(element),
+        fun handlePreBlock(element: Element, outBlocks: MutableList<RichTextBlock>) {
+            val childElements = element.childElementsList()
+            val hasOnlySingleCodeChild = childElements.size == 1 &&
+                childElements.first().normalName() == "code" &&
+                element.textNodes().all { it.getWholeText().isBlank() }
+            val contentNodes = if (hasOnlySingleCodeChild) {
+                childElements.first().childNodes()
+            } else {
+                element.childNodes()
+            }
+            outBlocks.add(
+                InlineStyleExtractor.buildBlockFromNodes(
+                    type = BlockType.CodeBlock,
+                    nodes = contentNodes,
+                    preserveWhitespace = true,
+                ),
             )
         }
 
-        val nestedBlocks = mutableListOf<RichTextBlock>()
-        extractBlocks(element, nestedBlocks)
-        val textBuilder = StringBuilder()
-        val spans = mutableListOf<InlineSpan>()
-        nestedBlocks.forEachIndexed { index, nested ->
-            if (index > 0) {
-                textBuilder.append('\n')
-            }
-            val offset = textBuilder.length
-            textBuilder.append(nested.text)
-            for (span in nested.spans) {
-                spans.add(
-                    InlineSpan(
-                        start = span.start + offset,
-                        end = span.end + offset,
-                        style = span.style,
-                    ),
+        fun buildBlockquoteBlock(
+            element: Element,
+            extractNested: (Element, MutableList<RichTextBlock>) -> Unit,
+        ): RichTextBlock {
+            val hasBlockChildren = element.childElementsList().any { child -> child.normalName() in BLOCK_TAG_NAMES }
+            if (!hasBlockChildren) {
+                return InlineStyleExtractor.buildBlockFromNodes(
+                    type = BlockType.Blockquote,
+                    nodes = element.childNodes(),
+                    preserveWhitespace = false,
+                    initialStyles = InlineStyleExtractor.extractStyleAttributeOnly(element),
                 )
             }
+
+            val nestedBlocks = mutableListOf<RichTextBlock>()
+            extractNested(element, nestedBlocks)
+            val textBuilder = StringBuilder()
+            val spans = mutableListOf<InlineSpan>()
+            nestedBlocks.forEachIndexed { index, nested ->
+                if (index > 0) {
+                    textBuilder.append('\n')
+                }
+                val offset = textBuilder.length
+                textBuilder.append(nested.text)
+                for (span in nested.spans) {
+                    spans.add(
+                        InlineSpan(
+                            start = span.start + offset,
+                            end = span.end + offset,
+                            style = span.style,
+                        ),
+                    )
+                }
+            }
+            val text = textBuilder.toString()
+            return RichTextBlock(
+                type = BlockType.Blockquote,
+                text = text,
+                spans = SpanSerializer.coalesceSpans(spans, text.length),
+            )
         }
-        val text = textBuilder.toString()
-        return RichTextBlock(
-            type = BlockType.Blockquote,
-            text = text,
-            spans = SpanSerializer.coalesceSpans(spans, text.length),
-        )
     }
 
     private companion object {
@@ -323,7 +336,9 @@ internal class DefaultHtmlEditorDocumentCodec(
 
     private object InlineStyleExtractor {
         private const val CSS_BOLD_WEIGHT = "700"
-        private val WHITESPACE_REGEX = Regex("\\s+")
+        private val WHITESPACE_REGEX = Regex("[ \\t\\r\\n]+")
+        private val LEADING_FORMATTING_WS_REGEX = Regex("^[ \\t]*[\\r\\n][ \\t\\r\\n]*")
+        private val TRAILING_FORMATTING_WS_REGEX = Regex("[ \\t\\r\\n]*[\\r\\n][ \\t]*$")
 
         fun appendInlineBlockGroup(
             pendingInlineNodes: List<Node>,
@@ -384,14 +399,18 @@ internal class DefaultHtmlEditorDocumentCodec(
             }
             val textBuilder = StringBuilder()
             val rawSpans = mutableListOf<InlineSpan>()
+            var lastChunkHadTrailingFormatWs = false
             for (node in trimmedNodes) {
-                appendInlineNode(
+                lastChunkHadTrailingFormatWs = appendInlineNode(
                     node = node,
                     activeStyles = initialStyles,
                     preserveWhitespace = preserveWhitespace,
                     textBuilder = textBuilder,
                     rawSpans = rawSpans,
                 )
+            }
+            if (!preserveWhitespace && lastChunkHadTrailingFormatWs && textBuilder.endsWith(" ")) {
+                textBuilder.deleteCharAt(textBuilder.lastIndex)
             }
 
             val text = textBuilder.toString()
@@ -408,44 +427,71 @@ internal class DefaultHtmlEditorDocumentCodec(
             preserveWhitespace: Boolean,
             textBuilder: StringBuilder,
             rawSpans: MutableList<InlineSpan>,
-        ) {
-            when (node) {
-                is TextNode -> {
-                    val chunk = if (preserveWhitespace) {
-                        node.getWholeText()
-                    } else {
-                        node.getWholeText().replace("\r\n", "\n").replace('\r', '\n')
-                    }
-                    if (chunk.isNotEmpty()) {
-                        val start = textBuilder.length
-                        textBuilder.append(chunk)
-                        val end = textBuilder.length
-                        for (style in activeStyles) {
-                            rawSpans.add(InlineSpan(start = start, end = end, style = style))
-                        }
-                    }
-                }
+        ): Boolean = when (node) {
+            is TextNode -> appendTextNode(node, activeStyles, preserveWhitespace, textBuilder, rawSpans)
+            is Element -> appendElementNode(node, activeStyles, preserveWhitespace, textBuilder, rawSpans)
+            else -> false
+        }
 
-                is Element -> {
-                    if (node.normalName() == "br") {
-                        val start = textBuilder.length
-                        textBuilder.append('\n')
-                        val end = textBuilder.length
-                        for (style in activeStyles) {
-                            rawSpans.add(InlineSpan(start = start, end = end, style = style))
-                        }
-                    } else {
-                        val combinedStyles = activeStyles + extractElementStyles(node)
-                        for (child in node.childNodes()) {
-                            appendInlineNode(
-                                node = child,
-                                activeStyles = combinedStyles,
-                                preserveWhitespace = preserveWhitespace,
-                                textBuilder = textBuilder,
-                                rawSpans = rawSpans,
-                            )
-                        }
-                    }
+        private fun appendTextNode(
+            node: TextNode,
+            activeStyles: List<InlineStyle>,
+            preserveWhitespace: Boolean,
+            textBuilder: StringBuilder,
+            rawSpans: MutableList<InlineSpan>,
+        ): Boolean {
+            val raw = node.getWholeText()
+            if (preserveWhitespace) {
+                appendStyledChunk(raw, activeStyles, textBuilder, rawSpans)
+                return false
+            }
+            val atLineStart = textBuilder.isEmpty() || textBuilder.last() == '\n'
+            val trimmedStart = if (atLineStart) LEADING_FORMATTING_WS_REGEX.replace(raw, "") else raw
+            val hadTrailingFormatWs = TRAILING_FORMATTING_WS_REGEX.containsMatchIn(trimmedStart)
+            val collapsed = WHITESPACE_REGEX.replace(trimmedStart, " ")
+            val normalized = if (collapsed.startsWith(" ") && (atLineStart || textBuilder.endsWith(" "))) {
+                collapsed.drop(1)
+            } else {
+                collapsed
+            }
+            appendStyledChunk(normalized, activeStyles, textBuilder, rawSpans)
+            return hadTrailingFormatWs
+        }
+
+        private fun appendElementNode(
+            node: Element,
+            activeStyles: List<InlineStyle>,
+            preserveWhitespace: Boolean,
+            textBuilder: StringBuilder,
+            rawSpans: MutableList<InlineSpan>,
+        ): Boolean {
+            if (node.normalName() == "br") {
+                if (!preserveWhitespace && textBuilder.endsWith(" ")) {
+                    textBuilder.deleteCharAt(textBuilder.lastIndex)
+                }
+                appendStyledChunk("\n", activeStyles, textBuilder, rawSpans)
+                return false
+            }
+            val combinedStyles = activeStyles + extractElementStyles(node)
+            var trailingWs = false
+            for (child in node.childNodes()) {
+                trailingWs = appendInlineNode(child, combinedStyles, preserveWhitespace, textBuilder, rawSpans)
+            }
+            return trailingWs
+        }
+
+        private fun appendStyledChunk(
+            chunk: String,
+            activeStyles: List<InlineStyle>,
+            textBuilder: StringBuilder,
+            rawSpans: MutableList<InlineSpan>,
+        ) {
+            if (chunk.isNotEmpty()) {
+                val start = textBuilder.length
+                textBuilder.append(chunk)
+                val end = textBuilder.length
+                for (style in activeStyles) {
+                    rawSpans.add(InlineSpan(start = start, end = end, style = style))
                 }
             }
         }
@@ -469,7 +515,9 @@ internal class DefaultHtmlEditorDocumentCodec(
         fun isSupportedSimpleCssDeclaration(property: String, value: String): Boolean =
             when (property) {
                 "font-weight" -> value == "bold" || value == CSS_BOLD_WEIGHT
+
                 "font-style" -> value == "italic"
+
                 "text-decoration",
                 "text-decoration-line",
                 -> {
@@ -495,10 +543,15 @@ internal class DefaultHtmlEditorDocumentCodec(
             val styles = mutableListOf<InlineStyle>()
             when (element.normalName()) {
                 "b", "strong" -> styles.add(InlineStyle.Bold)
+
                 "i", "em" -> styles.add(InlineStyle.Italic)
+
                 "u", "ins" -> styles.add(InlineStyle.Underline)
+
                 "s", "strike", "del" -> styles.add(InlineStyle.Strikethrough)
+
                 "code" -> styles.add(InlineStyle.InlineCode)
+
                 "a" -> {
                     val href = element.attr("href").trim()
                     if (href.isNotEmpty()) {

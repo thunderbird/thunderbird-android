@@ -178,4 +178,55 @@ class DefaultHtmlMessageBodySanitizerTest {
         assertThat(result).doesNotContain("expression(")
         assertThat(result).doesNotContain("url(")
     }
+
+    @Test
+    fun `sanitize should keep valid png data uri even when base64 payload contains svg or script substrings`() {
+        // Arrange
+        val validPngWithSubstrings = "data:image/png;base64,iVBORw0KGgosvgAAscriptBB=="
+        // language=html
+        val input = """<p><img src="$validPngWithSubstrings" alt="inline"></p>"""
+
+        // Act
+        val result = testSubject.sanitize(input)
+
+        // Assert
+        assertThat(result).contains("""src="$validPngWithSubstrings"""")
+    }
+
+    @Test
+    fun `sanitize should strip css hex escapes and image-set remote fetch bypasses while keeping rgb colors`() {
+        // Arrange
+        // language=html
+        val input = """<p style="color: rgb(12, 34, 56); background: \75 rl(https://tracker.invalid/x); """ +
+            """background-image: image-set('https://tracker.invalid/y' 1x);">Text</p>"""
+
+        // Act
+        val result = testSubject.sanitize(input)
+
+        // Assert
+        assertThat(result).contains("color: rgb(12, 34, 56)")
+        assertThat(result).doesNotContain("tracker.invalid")
+        assertThat(result).doesNotContain("image-set")
+    }
+
+    @Test
+    fun `sanitize should not leak text from title head noscript template textarea select or svg elements`() {
+        // Arrange
+        // language=html
+        val input = "<html><head><title>HiddenTitle</title></head><body>" +
+            "<p>Visible</p>" +
+            "<noscript>HiddenNoscript</noscript>" +
+            "<template>HiddenTemplate</template>" +
+            "<textarea>HiddenTextarea</textarea>" +
+            "<select><option>HiddenOption</option></select>" +
+            "<button>HiddenButton</button>" +
+            "<svg><text>HiddenSvg</text></svg>" +
+            "</body></html>"
+
+        // Act
+        val result = testSubject.sanitize(input)
+
+        // Assert
+        assertThat(result).isEqualTo("<p>Visible</p>")
+    }
 }
