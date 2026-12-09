@@ -21,7 +21,7 @@ Hunt for:
 2. **Rule vs nothing.** A rule no row exercises, or a group of rows that keep needing the same `human` decision and should become a rule.
 3. **Row vs decision.** A row that contradicts a settled decision or depends on an open one without being `blocked`.
 4. **Row vs row.** Two rows, usually in different areas, that describe the same behaviour differently, overlap, or contradict each other.
-5. **Area vs area.** Areas are meant to be implemented as independent chunks. List each area's dependencies on other areas' rows (for example, hotkeys toggling star/read relies on the click and selection rows), and flag any cycle, or any row whose implementation would need a later area to exist first.
+5. **Area vs area.** Areas are extraction shards; implementation chunks are cut from this audit later. List each area's dependencies on other areas' rows (for example, hotkeys toggling star/read relies on the click and selection rows), and flag any cycle, or any row whose implementation would need a later area to exist first.
 
 Each conflict must name the rows, the rule or decision involved, and the concrete outcome that goes wrong: what an implementer or a test would do wrongly because of it. No conflict without an example.
 
