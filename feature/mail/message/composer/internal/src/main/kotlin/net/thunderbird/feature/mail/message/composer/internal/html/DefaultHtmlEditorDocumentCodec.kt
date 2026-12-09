@@ -145,7 +145,7 @@ internal class DefaultHtmlEditorDocumentCodec(
         }
         val hasMeaningfulContent = pendingInlineNodes.any { node ->
             when (node) {
-                is TextNode -> node.wholeText.isNotBlank()
+                is TextNode -> node.getWholeText().isNotBlank()
                 is Element -> node.normalName() == "br" || node.text().isNotBlank()
                 else -> false
             }
@@ -242,7 +242,7 @@ internal class DefaultHtmlEditorDocumentCodec(
         val childElements = element.childElementsList()
         val hasOnlySingleCodeChild = childElements.size == 1 &&
             childElements.first().normalName() == "code" &&
-            element.textNodes().all { it.wholeText.isBlank() }
+            element.textNodes().all { it.getWholeText().isBlank() }
         val contentNodes = if (hasOnlySingleCodeChild) {
             childElements.first().childNodes()
         } else {
@@ -331,7 +331,7 @@ internal class DefaultHtmlEditorDocumentCodec(
         ) {
             val onlyBreaks = pendingInlineNodes.all { node ->
                 (node is Element && node.normalName() == "br") ||
-                    (node is TextNode && node.wholeText.isBlank())
+                    (node is TextNode && node.getWholeText().isBlank())
             }
             if (onlyBreaks) {
                 val breakCount = pendingInlineNodes.count { node -> node is Element && node.normalName() == "br" }
@@ -357,7 +357,7 @@ internal class DefaultHtmlEditorDocumentCodec(
                 }
             }
             val hasTrailingText = segment.any { node ->
-                (node is TextNode && node.wholeText.isNotBlank()) ||
+                (node is TextNode && node.getWholeText().isNotBlank()) ||
                     (node is Element && node.text().isNotBlank())
             }
             if (hasTrailingText || outBlocks.isEmpty()) {
@@ -412,9 +412,9 @@ internal class DefaultHtmlEditorDocumentCodec(
             when (node) {
                 is TextNode -> {
                     val chunk = if (preserveWhitespace) {
-                        node.wholeText
+                        node.getWholeText()
                     } else {
-                        node.wholeText.replace("\r\n", "\n").replace('\r', '\n')
+                        node.getWholeText().replace("\r\n", "\n").replace('\r', '\n')
                     }
                     if (chunk.isNotEmpty()) {
                         val start = textBuilder.length

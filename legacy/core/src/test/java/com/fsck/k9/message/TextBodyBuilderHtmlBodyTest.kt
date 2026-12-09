@@ -62,8 +62,8 @@ class TextBodyBuilderHtmlBodyTest {
         // Arrange
         val testSubject = TextBodyBuilder(
             "Plain fallback",
-            FakeGeneralSettingsManager(),
-            FakeHtmlSignatureSanitizer(),
+            HtmlBodyTestFakeGeneralSettingsManager(),
+            PassthroughFakeHtmlSignatureSanitizer(),
             TestLogger(),
         ).apply {
             setIncludeQuotedText(false)
@@ -318,8 +318,8 @@ class TextBodyBuilderHtmlBodyTest {
     ): TextBodyBuilder {
         return TextBodyBuilder(
             plainBody,
-            FakeGeneralSettingsManager(),
-            FakeHtmlSignatureSanitizer(),
+            HtmlBodyTestFakeGeneralSettingsManager(),
+            PassthroughFakeHtmlSignatureSanitizer(),
             TestLogger(),
             htmlBodySanitizer,
         ).apply {
@@ -349,11 +349,11 @@ private class FakeHtmlMessageBodySanitizer(
     override fun sanitize(html: String): String = transform(html)
 }
 
-private class FakeHtmlSignatureSanitizer : HtmlSignatureSanitizer {
+private class PassthroughFakeHtmlSignatureSanitizer : HtmlSignatureSanitizer {
     override fun sanitize(html: String): String = html
 }
 
-private class FakeGeneralSettingsManager(
+private class HtmlBodyTestFakeGeneralSettingsManager(
     private var generalSettings: GeneralSettings = GeneralSettings(
         platformConfigProvider = FakePlatformConfigProvider(),
     ),
