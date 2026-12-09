@@ -13,7 +13,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.api.data.FolderError
@@ -117,9 +117,9 @@ class AutoExpandFolderBackendFoldersRefreshListenerTest {
     }
 
     private companion object {
-        val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(1L)
-        val IMPORTED_FOLDER_ID = LegacyFolderIdFactory.of(2L)
-        val USER_FOLDER_ID = LegacyFolderIdFactory.of(3L)
+        val INBOX_FOLDER_ID = FolderIdFactory.create()
+        val IMPORTED_FOLDER_ID = FolderIdFactory.create()
+        val USER_FOLDER_ID = FolderIdFactory.create()
         const val IMPORTED_FOLDER_SERVER_ID = "Imported"
     }
 }

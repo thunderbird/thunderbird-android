@@ -16,7 +16,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.ShowPictures
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -174,8 +174,8 @@ class AccountSettingsDataStoreTest {
 
     private companion object {
         const val LAST_SYNC_TIME = 1_700_000_000_000L
-        val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(42L)
-        val DRAFTS_FOLDER_ID = LegacyFolderIdFactory.of(23L)
+        val INBOX_FOLDER_ID = FolderIdFactory.create()
+        val DRAFTS_FOLDER_ID = FolderIdFactory.create()
     }
 
     /** Fake account manager whose next [failingSaveCount] saves fail, like a storage commit that doesn't succeed. */

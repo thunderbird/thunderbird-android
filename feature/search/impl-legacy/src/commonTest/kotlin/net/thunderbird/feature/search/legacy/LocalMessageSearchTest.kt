@@ -11,7 +11,6 @@ import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderIdFactory
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
@@ -128,7 +127,7 @@ class LocalMessageSearchTest {
     fun `should add allowed folder`() {
         // Arrange
         val testSubject = LocalMessageSearch()
-        val folderId = LegacyFolderIdFactory.of(123L)
+        val folderId = FolderIdFactory.create()
 
         // Act
         testSubject.addAllowedFolder(folderId)

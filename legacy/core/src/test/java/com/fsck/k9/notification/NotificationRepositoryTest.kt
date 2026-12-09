@@ -20,7 +20,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.core.preference.GeneralSettings
 import net.thunderbird.core.preference.GeneralSettingsManager
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
@@ -29,7 +29,7 @@ import org.mockito.kotlin.mock
 import org.mockito.kotlin.stubbing
 import org.mockito.kotlin.verify
 
-private const val FOLDER_ID = 42L
+private val FOLDER_ID = FolderIdFactory.create()
 private const val OTHER_EMAIL = "other@example.com"
 
 class NotificationRepositoryTest {
@@ -185,7 +185,7 @@ class NotificationRepositoryTest {
 
     private fun createNotificationContent(messageUid: String): NotificationContent {
         return NotificationContent(
-            messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(FOLDER_ID), messageUid),
+            messageReference = MessageReference(accountId, FOLDER_ID, messageUid),
             sender = Address(OTHER_EMAIL),
             subject = "subject",
             preview = "preview",

@@ -19,8 +19,9 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
@@ -88,10 +89,12 @@ class DefaultMessageCountsProviderTest {
     @Test
     fun `getMessageCounts() for a unified search should count each account's own folder`() {
         // Arrange
+        val firstInboxFolderId = FolderIdFactory.create()
+        val secondInboxFolderId = FolderIdFactory.create()
         val firstAccount = FakeLegacyAccount.create(id = AccountIdFactory.create())
-            .copy(inboxFolderId = LegacyFolderIdFactory.of(10))
+            .copy(inboxFolderId = firstInboxFolderId)
         val secondAccount = FakeLegacyAccount.create(id = AccountIdFactory.create())
-            .copy(inboxFolderId = LegacyFolderIdFactory.of(20))
+            .copy(inboxFolderId = secondInboxFolderId)
         val accountWithoutInbox = FakeLegacyAccount.create(id = AccountIdFactory.create()).copy(inboxFolderId = null)
         val recordedConditions = mutableMapOf<AccountId, String>()
         val messageStoreManager = mock<MessageStoreManager> {
@@ -120,8 +123,8 @@ class DefaultMessageCountsProviderTest {
         assertThat(result.unread).isEqualTo(2)
         assertThat(recordedConditions).isEqualTo(
             mapOf(
-                firstAccount.id to folderCondition(10).toString(),
-                secondAccount.id to folderCondition(20).toString(),
+                firstAccount.id to folderCondition(firstInboxFolderId).toString(),
+                secondAccount.id to folderCondition(secondInboxFolderId).toString(),
             ),
         )
     }
@@ -192,20 +195,20 @@ class DefaultMessageCountsProviderTest {
         testSubject.getMessageCountsFlow(search).test {
             assertThat(awaitItem()).isEqualTo(MessageCounts(0, 0))
             currentCount = 1
-            currentListener?.folderStatusChanged(ACCOUNT_ID, LegacyFolderIdFactory.of(0))
+            currentListener?.folderStatusChanged(ACCOUNT_ID, FolderIdFactory.create())
             testScheduler.advanceUntilIdle()
             assertThat(awaitItem()).isEqualTo(MessageCounts(1, 1))
             currentCount = 2
-            currentListener?.folderStatusChanged(ACCOUNT_ID, LegacyFolderIdFactory.of(0))
+            currentListener?.folderStatusChanged(ACCOUNT_ID, FolderIdFactory.create())
             testScheduler.advanceUntilIdle()
             assertThat(awaitItem()).isEqualTo(MessageCounts(2, 2))
         }
     }
 
-    private fun folderCondition(folderId: Long) =
+    private fun folderCondition(folderId: FolderId) =
         SearchCondition(
             MessageSearchField.FOLDER,
             SearchAttribute.EQUALS,
-            LegacyFolderIdFactory.of(folderId).toString(),
+            folderId.toString(),
         )
 }

@@ -49,7 +49,7 @@ class DefaultFolderQueryRepositoryTest {
     private val account = createLegacyAccount(accountId)
     private val messageStore = mock<ListenableMessageStore>()
     private val accountManager = FakeLegacyAccountManager(initialAccounts = listOf(account))
-    private val outboxFolderManager = FakeOutboxFolderManager(outboxFolderId = OUTBOX_FOLDER_ID_RAW)
+    private val outboxFolderManager = FakeOutboxFolderManager(outboxFolderId = OUTBOX_FOLDER_ID)
     private var messageStoreManager = createMessageStoreManager(accountId)
     private val testSubject = DefaultFolderQueryRepository(
         logger = TestLogger(),
@@ -352,10 +352,10 @@ private fun createLegacyAccount(id: AccountId): LegacyAccount {
 }
 
 private class FakeOutboxFolderManager(
-    private val outboxFolderId: Long,
+    private val outboxFolderId: FolderId,
 ) : OutboxFolderManager {
     override suspend fun getOutboxFolderId(accountId: AccountId): FolderId =
-        LegacyFolderIdFactory.of(outboxFolderId)
+        outboxFolderId
 
     override suspend fun createOutboxFolder(accountId: AccountId): Outcome<FolderId, Exception> =
         error("Not implemented")

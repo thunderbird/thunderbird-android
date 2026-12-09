@@ -9,7 +9,7 @@ import kotlin.test.Test
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 
 class MemorizingMessagingListenerTest {
     private val testSubject = MemorizingMessagingListener()
@@ -184,7 +184,7 @@ class MemorizingMessagingListenerTest {
 
         val ACCOUNT_ID = AccountIdFactory.create()
         val OTHER_ACCOUNT_ID = AccountIdFactory.create()
-        val FOLDER_ID = LegacyFolderIdFactory.of(1L)
-        val OTHER_FOLDER_ID = LegacyFolderIdFactory.of(2L)
+        val FOLDER_ID = FolderIdFactory.create()
+        val OTHER_FOLDER_ID = FolderIdFactory.create()
     }
 }

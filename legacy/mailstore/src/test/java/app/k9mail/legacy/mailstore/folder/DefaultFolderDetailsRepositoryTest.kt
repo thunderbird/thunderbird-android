@@ -68,7 +68,7 @@ class DefaultFolderDetailsRepositoryTest {
             messageStoresById = mapOf(accountId to messageStore),
         ),
     )
-    private val outboxFolderManager = FakeOutboxFolderManager(outboxFolderId = OUTBOX_FOLDER_ID_RAW)
+    private val outboxFolderManager = FakeOutboxFolderManager(outboxFolderId = OUTBOX_FOLDER_ID)
     private val testSubject = DefaultFolderDetailsRepository(
         logger = TestLogger(),
         accountManager = accountManager,
@@ -455,10 +455,10 @@ private class FakeFolderDetailsAccessor(
 }
 
 private class FakeOutboxFolderManager(
-    private val outboxFolderId: Long,
+    private val outboxFolderId: FolderId,
 ) : OutboxFolderManager {
     override suspend fun getOutboxFolderId(accountId: AccountId): FolderId =
-        LegacyFolderIdFactory.of(outboxFolderId)
+        outboxFolderId
 
     override suspend fun createOutboxFolder(accountId: AccountId): Outcome<FolderId, Exception> =
         error("Not implemented")

@@ -146,7 +146,7 @@ public class MessagingControllerTest extends K9RobolectricTest {
             id -> Outcome.Companion.success(new FakeInAppNotification())
         );
 
-        final OutboxFolderManager fakeOutboxFolderManager = new FakeOutboxFolderManager(FOLDER_ID_RAW);
+        final OutboxFolderManager fakeOutboxFolderManager = new FakeOutboxFolderManager(FOLDER_ID);
         accountId = AccountIdFactory.INSTANCE.create();
         accountManager = mock(LegacyAccountManager.class);
 

@@ -41,7 +41,7 @@ import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.junit.Test
 import org.mockito.kotlin.mock
 import org.robolectric.Robolectric
@@ -465,7 +465,7 @@ class MessageListAdapterTest : RobolectricTest() {
         isForwarded: Boolean = false,
         hasAttachments: Boolean = false,
         uniqueId: Long = 0L,
-        folderId: FolderId = LegacyFolderIdFactory.of(0L),
+        folderId: FolderId = FolderIdFactory.create(),
         messageUid: String = "irrelevant",
         databaseId: Long = 0L,
         threadRoot: Long = 0L,

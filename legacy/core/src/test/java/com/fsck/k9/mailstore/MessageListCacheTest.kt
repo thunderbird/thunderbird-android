@@ -11,7 +11,7 @@ import assertk.assertions.isTrue
 import java.util.UUID
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountIdFactory
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -22,7 +22,7 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
 private const val MESSAGE_ID = 1L
-private val FOLDER_ID = LegacyFolderIdFactory.of(2L)
+private val FOLDER_ID = FolderIdFactory.create()
 
 class MessageListCacheTest {
 

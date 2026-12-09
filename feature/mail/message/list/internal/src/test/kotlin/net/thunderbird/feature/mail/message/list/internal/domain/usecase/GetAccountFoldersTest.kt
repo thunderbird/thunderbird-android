@@ -17,8 +17,8 @@ import kotlinx.coroutines.test.runTest
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.message.list.domain.AccountFolderError
 import net.thunderbird.feature.mail.message.list.internal.fakes.FakeRemoteFolderQueryRepository
@@ -201,7 +201,7 @@ class GetAccountFoldersTest {
         addSpamFolder: Boolean = false,
     ): List<RemoteFolder> {
         fun createRemoteFolder(id: Long, type: FolderType) = RemoteFolder(
-            id = LegacyFolderIdFactory.of(id),
+            id = FolderIdFactory.create(),
             name = "${type.name}-$id",
             serverId = "${type.name}-$id",
             type = type,

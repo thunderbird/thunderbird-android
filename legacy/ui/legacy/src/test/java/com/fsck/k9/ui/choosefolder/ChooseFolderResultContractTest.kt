@@ -78,7 +78,7 @@ class ChooseFolderResultContractTest : RobolectricTest() {
     @Test
     fun `parseResult should return null when the selection was cancelled`() {
         // Arrange
-        val intent = createResultIntent(LegacyFolderIdFactory.of(23L))
+        val intent = createResultIntent(FolderIdFactory.create())
 
         // Act
         val result = testSubject.parseResult(Activity.RESULT_CANCELED, intent)
