@@ -13,6 +13,14 @@ internal interface HtmlMessageEditorContract {
         RAW_HTML,
     }
 
+    data class StashedRichContent(
+        val document: RichTextDocument,
+        val rawHtmlText: String,
+        val surfaceMode: SurfaceMode,
+        val containsComplexRawHtml: Boolean,
+        val lockedPlainText: String,
+    )
+
     interface ViewModel : UnidirectionalViewModel<State, Event, Effect>
 
     /**
@@ -47,6 +55,7 @@ internal interface HtmlMessageEditorContract {
         val containsComplexRawHtml: Boolean = false,
         val incognitoKeyboardEnabled: Boolean = false,
         val useFixedWidthFont: Boolean = false,
+        val stashedRichContent: StashedRichContent? = null,
     )
 
     sealed interface Event {
@@ -77,7 +86,11 @@ internal interface HtmlMessageEditorContract {
         /** Resets a non-paragraph block to a paragraph, otherwise merges it with the previous block. */
         data class BackspaceAtStart(val blockIndex: Int) : TextEvent
 
-        data class RawHtmlChanged(val html: String, val cursorPosition: Int) : TextEvent
+        data class RawHtmlChanged(
+            val html: String,
+            val selectionStart: Int,
+            val selectionEnd: Int = selectionStart,
+        ) : TextEvent
 
         data class ToggleInlineStyle(val style: InlineStyle) : FormattingEvent
 

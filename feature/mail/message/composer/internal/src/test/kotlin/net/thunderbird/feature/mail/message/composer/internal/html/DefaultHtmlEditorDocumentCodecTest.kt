@@ -218,4 +218,29 @@ class DefaultHtmlEditorDocumentCodecTest {
             "Heading\nFirst\nSecond\n• Bullet\n1. One\n2. Two\n> Quote A\n> Quote B",
         )
     }
+
+    @Test
+    fun `parseHtml should collapse pretty-printed html newlines and indentation inside paragraphs`() {
+        // Arrange
+        // language=html
+        val html = """
+            <p>
+                Hello
+                <b>world</b>
+                again
+            </p>
+        """.trimIndent()
+
+        // Act
+        val result = testSubject.parseHtml(html)
+
+        // Assert
+        assertThat(result.document.blocks).containsExactly(
+            RichTextBlock(
+                type = BlockType.Paragraph,
+                text = "Hello world again",
+                spans = listOf(InlineSpan(start = 6, end = 11, style = InlineStyle.Bold)),
+            ),
+        )
+    }
 }

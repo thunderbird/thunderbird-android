@@ -35,7 +35,13 @@ internal fun EditorRawHtmlField(
         value = value,
         onValueChange = { newValue ->
             fieldValue = newValue
-            onEvent(Event.RawHtmlChanged(html = newValue.text, cursorPosition = newValue.selection.start))
+            onEvent(
+                Event.RawHtmlChanged(
+                    html = newValue.text,
+                    selectionStart = newValue.selection.start,
+                    selectionEnd = newValue.selection.end,
+                ),
+            )
         },
         textStyle = BoltTheme.typography.bodyMedium.copy(
             color = BoltTheme.colors.onSurface,
