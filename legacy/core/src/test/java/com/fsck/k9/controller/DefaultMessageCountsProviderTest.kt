@@ -88,8 +88,10 @@ class DefaultMessageCountsProviderTest {
     @Test
     fun `getMessageCounts() for a unified search should count each account's own folder`() {
         // Arrange
-        val firstAccount = FakeLegacyAccount.create(id = AccountIdFactory.create()).copy(inboxFolderId = 10)
-        val secondAccount = FakeLegacyAccount.create(id = AccountIdFactory.create()).copy(inboxFolderId = 20)
+        val firstAccount = FakeLegacyAccount.create(id = AccountIdFactory.create())
+            .copy(inboxFolderId = LegacyFolderIdFactory.of(10))
+        val secondAccount = FakeLegacyAccount.create(id = AccountIdFactory.create())
+            .copy(inboxFolderId = LegacyFolderIdFactory.of(20))
         val accountWithoutInbox = FakeLegacyAccount.create(id = AccountIdFactory.create()).copy(inboxFolderId = null)
         val recordedConditions = mutableMapOf<AccountId, String>()
         val messageStoreManager = mock<MessageStoreManager> {

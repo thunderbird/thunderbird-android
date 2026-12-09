@@ -112,7 +112,7 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
         val configuration = UnreadWidgetConfiguration(
             appWidgetId = 4,
             accountId = ACCOUNT_ID,
-            folderId = FOLDER_DOMAIN_ID,
+            folderId = FOLDER_ID,
         )
 
         val widgetData = provider.loadUnreadWidgetData(configuration)
@@ -181,12 +181,12 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
     }
 
     private fun createDefaultFolderStrategy(): DefaultFolderProvider = mock {
-        on { getDefaultFolder(accountId) } doReturn FOLDER_ID
+        on { getDefaultFolder(ACCOUNT_ID) } doReturn FOLDER_ID
     }
 
     private fun createFolderQueryRepository(): FolderQueryRepository = object : FolderQueryRepository {
         override suspend fun findById(accountId: AccountId, folderId: FolderId): Outcome<Folder?, FolderError> {
-            val folder = FOLDER.takeIf { accountId == account.id && folderId == FOLDER_DOMAIN_ID }
+            val folder = FOLDER.takeIf { accountId == account.id && folderId == FOLDER_ID }
             return Outcome.success(folder)
         }
 
@@ -215,8 +215,7 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
     companion object {
         val ACCOUNT_ID = AccountIdFactory.create()
         const val ACCOUNT_NAME = "Test account"
-        const val FOLDER_ID = 23L
-        val FOLDER_DOMAIN_ID = LegacyFolderIdFactory.of(FOLDER_ID)
+        val FOLDER_ID = LegacyFolderIdFactory.of(23L)
         const val SEARCH_ACCOUNT_UNREAD_COUNT = 1
         const val ACCOUNT_UNREAD_COUNT = 2
         const val FOLDER_UNREAD_COUNT = 3
@@ -224,7 +223,7 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
         const val UNIFIED_INBOX_TITLE = "Unified Inbox"
         const val UNIFIED_INBOX_DETAIL = "Messages in the inbox of every account"
         val FOLDER = Folder(
-            id = FOLDER_DOMAIN_ID,
+            id = FOLDER_ID,
             name = "INBOX",
             type = FolderType.INBOX,
             isLocalOnly = false,

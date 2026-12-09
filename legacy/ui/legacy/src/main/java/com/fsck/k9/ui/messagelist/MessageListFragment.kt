@@ -950,7 +950,7 @@ class MessageListFragment :
     private val isShowingSpamFolder: Boolean
         get() {
             if (!isSingleFolderMode) return false
-            return currentFolder!!.folderId == account!!.spamFolderId?.let(LegacyFolderIdFactory::of)
+            return currentFolder!!.folderId == account!!.spamFolderId
         }
 
     private fun onEmptyTrash() {
@@ -962,7 +962,7 @@ class MessageListFragment :
     private val isShowingTrashFolder: Boolean
         get() {
             if (!isSingleFolderMode) return false
-            return currentFolder!!.folderId == account!!.trashFolderId?.let(LegacyFolderIdFactory::of)
+            return currentFolder!!.folderId == account!!.trashFolderId
         }
 
     private fun showDialog(dialogId: Int) {
@@ -1523,7 +1523,7 @@ class MessageListFragment :
     private fun onSpamConfirmed(messages: List<MessageReference>) {
         for ((account, messagesInAccount) in groupMessagesByAccount(messages)) {
             account.spamFolderId?.let { spamFolderId ->
-                move(messagesInAccount, LegacyFolderIdFactory.of(spamFolderId))
+                move(messagesInAccount, spamFolderId)
             }
         }
     }
@@ -1789,7 +1789,7 @@ class MessageListFragment :
         get() = isSpecialFolder(
             account?.id?.let(
                 outboxFolderManager::getOutboxFolderIdSync,
-            )?.let(LegacyFolderIdFactory::toLegacyId),
+            ),
         )
 
     private val isInbox: Boolean
@@ -1801,10 +1801,10 @@ class MessageListFragment :
     private val isSpamFolder: Boolean
         get() = isSpecialFolder(account?.spamFolderId)
 
-    private fun isSpecialFolder(specialFolderId: Long?): Boolean {
+    private fun isSpecialFolder(specialFolderId: FolderId?): Boolean {
         val folderId = specialFolderId ?: return false
         val currentFolder = currentFolder ?: return false
-        return currentFolder.folderId == LegacyFolderIdFactory.of(folderId)
+        return currentFolder.folderId == folderId
     }
 
     private val isRemoteFolder: Boolean

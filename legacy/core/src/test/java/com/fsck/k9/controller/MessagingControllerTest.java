@@ -411,7 +411,7 @@ public class MessagingControllerTest extends K9RobolectricTest {
     }
 
     private void setupAccountWithMessageToSend() throws MessagingException {
-        account = FakeLegacyAccount.create(accountId, SENT_FOLDER_ID, 0);
+        account = FakeLegacyAccount.create(accountId, LegacyFolderIdFactory.INSTANCE.of(SENT_FOLDER_ID), 0);
         when(accountManager.findById(accountId)).thenReturn(account);
         when(localStore.getFolder(SENT_FOLDER_ID)).thenReturn(sentFolder);
         when(sentFolder.getDatabaseId()).thenReturn(SENT_FOLDER_ID);

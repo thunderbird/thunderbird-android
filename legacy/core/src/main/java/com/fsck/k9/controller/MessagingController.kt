@@ -1711,7 +1711,7 @@ class MessagingController internal constructor(
             message.destroy()
         } else {
             val sentFolderId = account.sentFolderId!!
-            val sentFolder = localStore.getFolder(sentFolderId)
+            val sentFolder = localStore.getFolder(sentFolderId.toLegacyId())
             sentFolder.open()
             val sentFolderServerId = sentFolder.serverId
             logger.info(TAG) { "Moving sent message to folder '$sentFolderServerId' ($sentFolderId)" }
@@ -1719,7 +1719,7 @@ class MessagingController internal constructor(
             val messageStore = messageStoreManager.getMessageStore(accountId)
             val destinationMessageId = messageStore.moveMessage(
                 message.databaseId,
-                LegacyFolderIdFactory.of(sentFolderId),
+                sentFolderId,
             )
 
             logger.info(TAG) { "Moved sent message to folder '$sentFolderServerId' ($sentFolderId)" }
@@ -1727,7 +1727,7 @@ class MessagingController internal constructor(
             if (!sentFolder.isLocalOnly) {
                 val destinationUid = messageStore.getMessageServerId(destinationMessageId)
                 if (destinationUid != null) {
-                    val command = PendingAppend.create(sentFolderId, destinationUid)
+                    val command = PendingAppend.create(sentFolderId.toLegacyId(), destinationUid)
                     queuePendingCommand(accountId, command)
                     processPendingCommands(accountId)
                 }
@@ -2079,7 +2079,7 @@ class MessagingController internal constructor(
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val messageServerId = messageStore.getMessageServerId(messageId)
         if (messageServerId != null) {
-            val messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(folderId), messageServerId)
+            val messageReference = MessageReference(accountId, folderId, messageServerId)
             deleteMessages(listOf(messageReference), skipTrashFolder)
         }
     }
@@ -2185,7 +2185,7 @@ class MessagingController internal constructor(
                 logger.warn(TAG) { "Account not found $accountId" }
                 return
             }
-            val trashFolderId = account.trashFolderId?.let(LegacyFolderIdFactory::of)
+            val trashFolderId = account.trashFolderId
             val doNotMoveToTrashFolder = skipTrashFolder ||
                 localDeleteOperationDecider.isDeleteImmediately(accountId, folderId)
 
@@ -2315,7 +2315,7 @@ class MessagingController internal constructor(
         val spamFolderId = account.spamFolderId ?: return
 
         val localStore = localStoreProvider.getInstance(accountId)
-        val folder = localStore.getFolder(spamFolderId)
+        val folder = localStore.getFolder(spamFolderId.toLegacyId())
         folder.open()
         val spamFolderServerId = folder.serverId
 
@@ -2339,14 +2339,14 @@ class MessagingController internal constructor(
                 }
 
                 val localStore = localStoreProvider.getInstance(accountId)
-                val localFolder = localStore.getFolder(spamFolderId)
+                val localFolder = localStore.getFolder(spamFolderId.toLegacyId())
                 localFolder.open()
 
                 localFolder.destroyLocalOnlyMessages()
                 localFolder.setFlags(setOf(Flag.DELETED), true)
 
                 for (l in listeners) {
-                    l.folderStatusChanged(accountId, LegacyFolderIdFactory.of(spamFolderId))
+                    l.folderStatusChanged(accountId, spamFolderId)
                 }
 
                 val command = PendingEmptySpam.create()
@@ -2368,7 +2368,7 @@ class MessagingController internal constructor(
         val trashFolderId = account.trashFolderId ?: return
 
         val localStore = localStoreProvider.getInstance(accountId)
-        val folder = localStore.getFolder(trashFolderId)
+        val folder = localStore.getFolder(trashFolderId.toLegacyId())
         folder.open()
         val trashFolderServerId = folder.serverId
 
@@ -2392,7 +2392,7 @@ class MessagingController internal constructor(
                 }
 
                 val localStore = localStoreProvider.getInstance(accountId)
-                val localFolder = localStore.getFolder(trashFolderId)
+                val localFolder = localStore.getFolder(trashFolderId.toLegacyId())
                 localFolder.open()
 
                 val isTrashLocalOnly = isTrashLocalOnly(accountId)
@@ -2404,7 +2404,7 @@ class MessagingController internal constructor(
                 }
 
                 for (l in listeners) {
-                    l.folderStatusChanged(accountId, LegacyFolderIdFactory.of(trashFolderId))
+                    l.folderStatusChanged(accountId, trashFolderId)
                 }
 
                 if (!isTrashLocalOnly) {

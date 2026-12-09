@@ -347,7 +347,7 @@ private fun createLegacyAccount(id: AccountId): LegacyAccount {
             clientCertificateAlias = null,
         ),
         identities = listOf(Identity(name = "Account", email = "user@example.com")),
-        inboxFolderId = INBOX_FOLDER_ID_RAW,
+        inboxFolderId = INBOX_FOLDER_ID,
     )
 }
 

@@ -16,7 +16,6 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchAccount
@@ -86,7 +85,7 @@ class UnreadWidgetDataProvider(
     }
 
     private fun getClickIntentForAccount(accountId: AccountId): Intent {
-        val folderId = LegacyFolderIdFactory.of(defaultFolderProvider.getDefaultFolder(accountId))
+        val folderId = defaultFolderProvider.getDefaultFolder(accountId)
         return getClickIntentForFolder(accountId, folderId)
     }
 

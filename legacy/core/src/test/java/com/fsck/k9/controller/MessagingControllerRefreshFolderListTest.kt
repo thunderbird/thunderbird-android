@@ -16,6 +16,7 @@ import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.notification.testing.fake.FakeNotificationManager
 import net.thunderbird.legacy.core.StubLocalDeleteOperationDecider
 import net.thunderbird.legacy.core.mailstore.folder.FakeLocalMessageUidPrefixProvider
@@ -93,8 +94,8 @@ class MessagingControllerRefreshFolderListTest : K9RobolectricTest() {
 
     private companion object {
         const val OUTBOX_FOLDER_ID = 1L
-        const val INBOX_FOLDER_ID = 42L
-        const val TRASH_FOLDER_ID = 43L
+        val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(42L)
+        val TRASH_FOLDER_ID = LegacyFolderIdFactory.of(43L)
         const val NEW_FOLDER_PATH_DELIMITER = "."
     }
 }

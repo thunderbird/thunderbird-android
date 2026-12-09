@@ -1,10 +1,8 @@
 package com.fsck.k9.mailstore
 
-import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
-import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import com.fsck.k9.mail.AuthType
 import com.fsck.k9.mail.ConnectionSecurity
@@ -29,7 +27,6 @@ import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.FolderDetails
@@ -83,12 +80,12 @@ class DefaultSpecialFolderUpdaterTest {
 
         // Assert
         val updatedAccount = accountManager.findById(accountId)!!
-        assertThat(updatedAccount.inboxFolderId).isEqualTo(1L)
-        assertThat(updatedAccount.draftsFolderId).isEqualTo(2L)
-        assertThat(updatedAccount.sentFolderId).isEqualTo(3L)
-        assertThat(updatedAccount.trashFolderId).isEqualTo(4L)
-        assertThat(updatedAccount.archiveFolderId).isEqualTo(5L)
-        assertThat(updatedAccount.spamFolderId).isEqualTo(6L)
+        assertThat(updatedAccount.inboxFolderId).isEqualTo(LegacyFolderIdFactory.of(1L))
+        assertThat(updatedAccount.draftsFolderId).isEqualTo(LegacyFolderIdFactory.of(2L))
+        assertThat(updatedAccount.sentFolderId).isEqualTo(LegacyFolderIdFactory.of(3L))
+        assertThat(updatedAccount.trashFolderId).isEqualTo(LegacyFolderIdFactory.of(4L))
+        assertThat(updatedAccount.archiveFolderId).isEqualTo(LegacyFolderIdFactory.of(5L))
+        assertThat(updatedAccount.spamFolderId).isEqualTo(LegacyFolderIdFactory.of(6L))
     }
 
     @Test
@@ -104,8 +101,8 @@ class DefaultSpecialFolderUpdaterTest {
 
         // Assert
         val updatedAccount = accountManager.findById(accountId)!!
-        assertThat(updatedAccount.inboxFolderId).isEqualTo(1L)
-        assertThat(updatedAccount.draftsFolderId).isEqualTo(2L)
+        assertThat(updatedAccount.inboxFolderId).isEqualTo(LegacyFolderIdFactory.of(1L))
+        assertThat(updatedAccount.draftsFolderId).isEqualTo(LegacyFolderIdFactory.of(2L))
     }
 
     @Test
@@ -125,7 +122,7 @@ class DefaultSpecialFolderUpdaterTest {
 
         // Assert
         val updatedAccount = accountManager.findById(accountId)!!
-        assertThat(updatedAccount.draftsFolderId).isEqualTo(10L)
+        assertThat(updatedAccount.draftsFolderId).isEqualTo(LegacyFolderIdFactory.of(10L))
         assertThat(updatedAccount.importedDraftsFolder).isNull()
     }
 
@@ -133,7 +130,7 @@ class DefaultSpecialFolderUpdaterTest {
     fun `updateSpecialFoldersSync should fallback to automatic selection if manual folder missing`() = runTest {
         // Arrange
         val accountWithManual = account.copy(
-            draftsFolderId = 99L,
+            draftsFolderId = LegacyFolderIdFactory.of(99L),
             draftsFolderSelection = SpecialFolderSelection.MANUAL,
         )
         accountManager.updateSync(accountId) { accountWithManual }
@@ -147,7 +144,7 @@ class DefaultSpecialFolderUpdaterTest {
 
         // Assert
         val updatedAccount = accountManager.findById(accountId)!!
-        assertThat(updatedAccount.draftsFolderId).isEqualTo(2L)
+        assertThat(updatedAccount.draftsFolderId).isEqualTo(LegacyFolderIdFactory.of(2L))
         assertThat(updatedAccount.draftsFolderSelection).isEqualTo(SpecialFolderSelection.AUTOMATIC)
     }
 
@@ -168,7 +165,7 @@ class DefaultSpecialFolderUpdaterTest {
 
         // Assert
         val updatedAccount = accountManager.findById(accountId)!!
-        assertThat(updatedAccount.inboxFolderId).isEqualTo(1L)
+        assertThat(updatedAccount.inboxFolderId).isEqualTo(LegacyFolderIdFactory.of(1L))
         assertThat(updatedAccount.draftsFolderId).isNull()
     }
 
@@ -190,8 +187,8 @@ class DefaultSpecialFolderUpdaterTest {
         // Assert
         val updatedAccount = accountManager.findById(accountId)!!
         assertThat(updatedAccount.oAuthState).isEqualTo("refreshed")
-        assertThat(updatedAccount.inboxFolderId).isEqualTo(1L)
-        assertThat(updatedAccount.draftsFolderId).isEqualTo(2L)
+        assertThat(updatedAccount.inboxFolderId).isEqualTo(LegacyFolderIdFactory.of(1L))
+        assertThat(updatedAccount.draftsFolderId).isEqualTo(LegacyFolderIdFactory.of(2L))
     }
 
     @Test
@@ -203,7 +200,7 @@ class DefaultSpecialFolderUpdaterTest {
             accountManager.onFindById = {}
             accountManager.updateSync(accountId) {
                 it.copy(
-                    draftsFolderId = 20L,
+                    draftsFolderId = LegacyFolderIdFactory.of(20L),
                     draftsFolderSelection = SpecialFolderSelection.MANUAL,
                 )
             }
@@ -214,20 +211,9 @@ class DefaultSpecialFolderUpdaterTest {
 
         // Assert
         val updatedAccount = accountManager.findById(accountId)!!
-        assertThat(updatedAccount.archiveFolderId).isEqualTo(10L)
-        assertThat(updatedAccount.draftsFolderId).isEqualTo(20L)
+        assertThat(updatedAccount.archiveFolderId).isEqualTo(LegacyFolderIdFactory.of(10L))
+        assertThat(updatedAccount.draftsFolderId).isEqualTo(LegacyFolderIdFactory.of(20L))
         assertThat(updatedAccount.draftsFolderSelection).isEqualTo(SpecialFolderSelection.MANUAL)
-    }
-
-    @Test
-    fun `setSpecialFolder should reject a folder id not backed by legacy storage`() = runTest {
-        // Arrange
-        val folderId = FolderIdFactory.create()
-
-        // Act & Assert
-        assertFailure {
-            subject.setSpecialFolder(FolderType.ARCHIVE, folderId, SpecialFolderSelection.MANUAL)
-        }.isInstanceOf<IllegalArgumentException>()
     }
 
     @Test
@@ -242,7 +228,7 @@ class DefaultSpecialFolderUpdaterTest {
             // Simulates the user choosing an archive folder while the special folders are being updated
             accountManager.updateSync(accountId) {
                 it.copy(
-                    archiveFolderId = 5L,
+                    archiveFolderId = LegacyFolderIdFactory.of(5L),
                     archiveFolderSelection = SpecialFolderSelection.MANUAL,
                 )
             }
@@ -253,16 +239,16 @@ class DefaultSpecialFolderUpdaterTest {
 
         // Assert
         val updatedAccount = accountManager.findById(accountId)!!
-        assertThat(updatedAccount.archiveFolderId).isEqualTo(5L)
+        assertThat(updatedAccount.archiveFolderId).isEqualTo(LegacyFolderIdFactory.of(5L))
         assertThat(updatedAccount.archiveFolderSelection).isEqualTo(SpecialFolderSelection.MANUAL)
-        assertThat(updatedAccount.draftsFolderId).isEqualTo(2L)
+        assertThat(updatedAccount.draftsFolderId).isEqualTo(LegacyFolderIdFactory.of(2L))
     }
 
     @Test
     fun `updateSpecialFoldersSync should show and sync a new inbox without touching the unified inbox setting`() =
         runTest {
             // Arrange
-            accountManager.updateSync(accountId) { it.copy(inboxFolderId = 7L) }
+            accountManager.updateSync(accountId) { it.copy(inboxFolderId = LegacyFolderIdFactory.of(7L)) }
             remoteFolderQueryRepository.remoteFolders = listOf(
                 createRemoteFolder(id = 7, type = FolderType.REGULAR, serverId = "OldInbox"),
                 createRemoteFolder(id = 1, type = FolderType.INBOX, serverId = "INBOX"),

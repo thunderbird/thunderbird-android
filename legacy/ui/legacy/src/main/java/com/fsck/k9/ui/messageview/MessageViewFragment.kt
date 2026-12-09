@@ -689,7 +689,7 @@ class MessageViewFragment :
             return
         }
 
-        val spamFolderId = account.spamFolderId?.let(LegacyFolderIdFactory::of)
+        val spamFolderId = account.spamFolderId
         if (destinationFolderId == spamFolderId && interactionSettings.isConfirmSpam) {
             this.destinationFolderId = destinationFolderId
             showDialog(R.id.dialog_confirm_spam)
@@ -817,7 +817,7 @@ class MessageViewFragment :
     }
 
     private fun onSpam() {
-        onRefile(account.spamFolderId?.let(LegacyFolderIdFactory::of))
+        onRefile(account.spamFolderId)
     }
 
     @Deprecated("Switch to Activity Result API")
@@ -1099,12 +1099,12 @@ class MessageViewFragment :
 
     private fun canMessageBeArchived(): Boolean {
         val archiveFolderId = account.archiveFolderId ?: return false
-        return LegacyFolderIdFactory.toLegacyId(messageReference.folderId) != archiveFolderId
+        return messageReference.folderId != archiveFolderId
     }
 
     private fun canMessageBeMovedToSpam(): Boolean {
         val spamFolderId = account.spamFolderId ?: return false
-        return LegacyFolderIdFactory.toLegacyId(messageReference.folderId) != spamFolderId
+        return messageReference.folderId != spamFolderId
     }
 
     private fun canMessageBeUnsubscribed(): Boolean {

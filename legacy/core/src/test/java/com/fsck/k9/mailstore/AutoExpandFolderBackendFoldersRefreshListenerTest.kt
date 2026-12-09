@@ -89,8 +89,8 @@ class AutoExpandFolderBackendFoldersRefreshListenerTest {
     }
 
     private class FakeFolderQueryRepository(
-        private val folderIdsByServerId: Map<String, Long>,
-        private val presentFolderIds: Set<Long>,
+        private val folderIdsByServerId: Map<String, FolderId>,
+        private val presentFolderIds: Set<FolderId>,
     ) : FolderQueryRepository {
         var onQuery: () -> Unit = {}
 
@@ -107,19 +107,19 @@ class AutoExpandFolderBackendFoldersRefreshListenerTest {
             folderServerId: FolderServerId,
         ): Outcome<FolderId?, FolderError> {
             onQuery()
-            return Outcome.success(folderIdsByServerId[folderServerId.serverId]?.let(LegacyFolderIdFactory::of))
+            return Outcome.success(folderIdsByServerId[folderServerId.serverId])
         }
 
         override suspend fun isPresent(accountId: AccountId, folderId: FolderId): Boolean {
             onQuery()
-            return LegacyFolderIdFactory.toLegacyId(folderId) in presentFolderIds
+            return folderId in presentFolderIds
         }
     }
 
     private companion object {
-        const val INBOX_FOLDER_ID = 1L
-        const val IMPORTED_FOLDER_ID = 2L
-        const val USER_FOLDER_ID = 3L
+        val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(1L)
+        val IMPORTED_FOLDER_ID = LegacyFolderIdFactory.of(2L)
+        val USER_FOLDER_ID = LegacyFolderIdFactory.of(3L)
         const val IMPORTED_FOLDER_SERVER_ID = "Imported"
     }
 }

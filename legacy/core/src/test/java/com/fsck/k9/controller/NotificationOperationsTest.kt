@@ -69,7 +69,10 @@ class NotificationOperationsTest {
 
     private fun createAccount(inboxFolderId: Long?, spamFolderId: Long?) =
         FakeLegacyAccount.create(id = AccountIdFactory.create())
-            .copy(inboxFolderId = inboxFolderId, spamFolderId = spamFolderId)
+            .copy(
+                inboxFolderId = inboxFolderId?.let(LegacyFolderIdFactory::of),
+                spamFolderId = spamFolderId?.let(LegacyFolderIdFactory::of),
+            )
 
     private fun LegacyAccount.message(folderId: Long) = MessageReference(
         id,

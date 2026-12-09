@@ -9,6 +9,7 @@ import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.feature.account.Account
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.FolderPathDelimiter
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.notification.NotificationSettings
@@ -46,19 +47,19 @@ data class LegacyAccount(
     val importedTrashFolder: String? = null,
     val importedArchiveFolder: String? = null,
     val importedSpamFolder: String? = null,
-    val inboxFolderId: Long? = null,
-    val draftsFolderId: Long? = null,
-    val sentFolderId: Long? = null,
-    val trashFolderId: Long? = null,
-    val archiveFolderId: Long? = null,
-    val spamFolderId: Long? = null,
+    val inboxFolderId: FolderId? = null,
+    val draftsFolderId: FolderId? = null,
+    val sentFolderId: FolderId? = null,
+    val trashFolderId: FolderId? = null,
+    val archiveFolderId: FolderId? = null,
+    val spamFolderId: FolderId? = null,
     val draftsFolderSelection: SpecialFolderSelection = SpecialFolderSelection.AUTOMATIC,
     val sentFolderSelection: SpecialFolderSelection = SpecialFolderSelection.AUTOMATIC,
     val trashFolderSelection: SpecialFolderSelection = SpecialFolderSelection.AUTOMATIC,
     val archiveFolderSelection: SpecialFolderSelection = SpecialFolderSelection.AUTOMATIC,
     val spamFolderSelection: SpecialFolderSelection = SpecialFolderSelection.AUTOMATIC,
     val importedAutoExpandFolder: String? = null,
-    val autoExpandFolderId: Long? = null,
+    val autoExpandFolderId: FolderId? = null,
     val folderDisplayMode: FolderMode = FolderMode.NOT_SECOND_CLASS,
     val folderSyncMode: FolderMode = FolderMode.FIRST_CLASS,
     val folderPushMode: FolderMode = FolderMode.NONE,

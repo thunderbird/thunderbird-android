@@ -176,7 +176,7 @@ class SingleMessageNotificationDataCreatorTest {
 
     @Test
     fun `archive action with archive folder`() {
-        val accountWithArchive = account.copy(archiveFolderId = 1L)
+        val accountWithArchive = account.copy(archiveFolderId = LegacyFolderIdFactory.of(1L))
         stubbing(accountManager) {
             on { findById(accountId) } doReturn accountWithArchive
         }
@@ -214,7 +214,7 @@ class SingleMessageNotificationDataCreatorTest {
 
     @Test
     fun `spam action with spam folder and without spam confirmation`() {
-        val accountWithSpam = account.copy(spamFolderId = 1L)
+        val accountWithSpam = account.copy(spamFolderId = LegacyFolderIdFactory.of(1L))
         stubbing(accountManager) {
             on { findById(accountId) } doReturn accountWithSpam
         }
@@ -234,7 +234,7 @@ class SingleMessageNotificationDataCreatorTest {
 
     @Test
     fun `spam action with spam folder and with spam confirmation`() {
-        val accountWithSpam = account.copy(spamFolderId = 1L)
+        val accountWithSpam = account.copy(spamFolderId = LegacyFolderIdFactory.of(1L))
         stubbing(accountManager) {
             on { findById(accountId) } doReturn accountWithSpam
         }

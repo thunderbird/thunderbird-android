@@ -7,6 +7,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.message.list.internal.fakes.FakeLegacyAccount
 import net.thunderbird.feature.mail.message.list.internal.fakes.FakeLegacyAccountManager
@@ -24,7 +25,7 @@ class LocalDeleteOperationDeciderTest {
 
     @Test
     fun `delete message from trash folder`() {
-        val account = createAccount(trashFolderId = TRASH_FOLDER_ID_RAW, spamFolderId = SPAM_FOLDER_ID_RAW)
+        val account = createAccount(trashFolderId = TRASH_FOLDER_ID, spamFolderId = SPAM_FOLDER_ID)
         accountManager.replace(account)
 
         val result = localDeleteOperationDecider.isDeleteImmediately(accountId, TRASH_FOLDER_ID)
@@ -34,7 +35,7 @@ class LocalDeleteOperationDeciderTest {
 
     @Test
     fun `delete message from spam folder`() {
-        val account = createAccount(trashFolderId = TRASH_FOLDER_ID_RAW, spamFolderId = SPAM_FOLDER_ID_RAW)
+        val account = createAccount(trashFolderId = TRASH_FOLDER_ID, spamFolderId = SPAM_FOLDER_ID)
         accountManager.replace(account)
 
         val result = localDeleteOperationDecider.isDeleteImmediately(accountId, SPAM_FOLDER_ID)
@@ -44,7 +45,7 @@ class LocalDeleteOperationDeciderTest {
 
     @Test
     fun `delete message from regular folder`() {
-        val account = createAccount(trashFolderId = TRASH_FOLDER_ID_RAW, spamFolderId = SPAM_FOLDER_ID_RAW)
+        val account = createAccount(trashFolderId = TRASH_FOLDER_ID, spamFolderId = SPAM_FOLDER_ID)
         accountManager.replace(account)
 
         val result = localDeleteOperationDecider.isDeleteImmediately(accountId, REGULAR_FOLDER_ID)
@@ -54,7 +55,7 @@ class LocalDeleteOperationDeciderTest {
 
     @Test
     fun `delete message from regular folder without trash folder configured`() {
-        val account = createAccount(trashFolderId = null, spamFolderId = SPAM_FOLDER_ID_RAW)
+        val account = createAccount(trashFolderId = null, spamFolderId = SPAM_FOLDER_ID)
         accountManager.replace(account)
 
         val result = localDeleteOperationDecider.isDeleteImmediately(accountId, REGULAR_FOLDER_ID)
@@ -62,7 +63,7 @@ class LocalDeleteOperationDeciderTest {
         assertThat(result).isTrue()
     }
 
-    private fun createAccount(trashFolderId: Long?, spamFolderId: Long?): LegacyAccount {
+    private fun createAccount(trashFolderId: FolderId?, spamFolderId: FolderId?): LegacyAccount {
         return FakeLegacyAccount(id = accountId).copy(
             trashFolderId = trashFolderId,
             spamFolderId = spamFolderId,
@@ -70,11 +71,8 @@ class LocalDeleteOperationDeciderTest {
     }
 
     companion object {
-        private const val REGULAR_FOLDER_ID_RAW = 1L
-        private const val SPAM_FOLDER_ID_RAW = 2L
-        private const val TRASH_FOLDER_ID_RAW = 3L
-        private val REGULAR_FOLDER_ID = LegacyFolderIdFactory.of(REGULAR_FOLDER_ID_RAW)
-        private val SPAM_FOLDER_ID = LegacyFolderIdFactory.of(SPAM_FOLDER_ID_RAW)
-        private val TRASH_FOLDER_ID = LegacyFolderIdFactory.of(TRASH_FOLDER_ID_RAW)
+        private val REGULAR_FOLDER_ID = LegacyFolderIdFactory.of(1L)
+        private val SPAM_FOLDER_ID = LegacyFolderIdFactory.of(2L)
+        private val TRASH_FOLDER_ID = LegacyFolderIdFactory.of(3L)
     }
 }

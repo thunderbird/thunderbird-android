@@ -278,7 +278,7 @@ class SummaryNotificationDataCreatorTest {
 
     @Test
     fun `archive action with archive folder`() {
-        val accountWithArchive = account.copy(archiveFolderId = 1L)
+        val accountWithArchive = account.copy(archiveFolderId = LegacyFolderIdFactory.of(1L))
         val notificationData = createNotificationDataWithMultipleMessages(account = accountWithArchive)
 
         val result = notificationDataCreator.createSummaryNotificationData(

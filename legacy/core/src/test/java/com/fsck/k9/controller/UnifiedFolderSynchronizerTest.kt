@@ -34,5 +34,6 @@ class UnifiedFolderSynchronizerTest {
     }
 
     private fun createAccount(sentFolderId: Long): LegacyAccount =
-        FakeLegacyAccount.create(id = AccountIdFactory.create()).copy(sentFolderId = sentFolderId)
+        FakeLegacyAccount.create(id = AccountIdFactory.create())
+            .copy(sentFolderId = LegacyFolderIdFactory.of(sentFolderId))
 }
