@@ -8,7 +8,9 @@ extractor can check its own shards: coverage.py sites.tsv inventory/swipe.tsv
 not-behaviour/swipe.tsv --area swipe
 
 A site is covered when an inventory row's evidence cites its file with a line
-range containing it, or when not-behaviour.tsv lists its site_id. Sites in the
+range containing it, or when not-behaviour.tsv lists its site_id. Only rows
+of the site's own area count: rows may cite other areas' code as evidence, but
+that doesn't cover those sites, because no row there describes them. Sites in the
 out-of-scope area don't count. Pass the merged inventory.tsv (see merge.py).
 """
 import csv
@@ -42,7 +44,7 @@ def main():
     ranges = []
     for row in inventory:
         for name, start, end in EVIDENCE.findall(row["evidence"]):
-            ranges.append((name, int(start), int(end or start), row["id"]))
+            ranges.append((name, int(start), int(end or start), row["area"]))
 
     sites = [s for s in sites if s.get("area") != "out-of-scope"]
     if area:
@@ -56,7 +58,7 @@ def main():
         total[name] += 1
         area_total[site.get("area", "-")] += 1
         hit = site["site_id"] in excluded or any(
-            n == name and s <= line <= e for n, s, e, _ in ranges
+            n == name and s <= line <= e and a == site.get("area") for n, s, e, a in ranges
         )
         if hit:
             covered[name] += 1

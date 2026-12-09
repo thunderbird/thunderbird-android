@@ -1,2 +1,5 @@
 step	timestamp	wall_clock_min	tokens	subagents	model
 pilot-skeptics	2026-12-08T22:30Z	3	199861	2	claude-opus-5-5
+extract-refresh	2026-12-09T00:10Z	3	86502	1	claude-opus-5-5
+skeptic-ab-opus	2026-12-09T00:20Z	3	86763	1	claude-opus-5-5
+skeptic-ab-sonnet	2026-12-09T00:20Z	2	92627	1	claude-sonnet-5-5

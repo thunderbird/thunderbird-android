@@ -20,7 +20,7 @@ Work in `migration/message-list/`. Read these first: `README.md` (columns, file 
 
 - One row per user-observable behaviour, specific enough for one e2e assertion or one parameterised scenario. Several sites usually share a row; one site may need several rows.
 - `behaviour` states what the user sees or what changes in the data, with its conditions. Not how the code is structured.
-- `evidence` lists `File.ext:start-end` ranges separated by `; `. The ranges must contain the code that proves the claim; they also count as coverage for the sites inside them. Cite tightly: a range covering a whole file proves nothing.
+- `evidence` lists `File.ext:start-end` ranges separated by `; `. The ranges must contain the code that proves the claim; they also count as coverage for the sites inside them that belong to your area. You may cite code from other areas as evidence, but it won't cover their sites. Cite tightly: a range covering a whole file proves nothing.
 - `observable_via` says how a test would see it (UI element, dialog text, DB state, host callback).
 - `decision_sensitive` names an open design decision (`B` for pagination), `host`, `animation`, or a feature flag the row depends on; `-` otherwise.
 - `new_state_status` is `unchecked`. `status` is `proposed`.
