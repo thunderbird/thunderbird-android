@@ -4,11 +4,11 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import app.k9mail.feature.widget.unread.UnreadWidgetRepository.Companion.PREFS_VERSION
 import app.k9mail.feature.widget.unread.UnreadWidgetRepository.Companion.PREF_VERSION_KEY
+import app.k9mail.feature.widget.unread.UnreadWidgetRepository.Companion.toStoredFolderId
 import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.UnifiedAccountId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
 
@@ -52,8 +52,7 @@ internal class UnreadWidgetMigrations(
                                 }
                             },
                         )
-                    val legacyFolderId = folderId?.let(LegacyFolderIdFactory::toLegacyId)
-                    putString("unread_widget.$widgetId.folder_id", legacyFolderId?.toString())
+                    putString("unread_widget.$widgetId.folder_id", folderId?.let(::toStoredFolderId))
                 }
 
                 remove("unread_widget.$widgetId.folder_name")
