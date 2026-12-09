@@ -1,5 +1,6 @@
 package net.thunderbird.feature.mail.message.composer.internal
 
+import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.core.ui.theme.api.ThemeManager
 import org.junit.Test
 import org.koin.core.annotation.KoinExperimentalAPI
@@ -13,6 +14,7 @@ class FeatureMailMessageComposerDiModuleTest : KoinTest {
     fun `should have a valid di module`() {
         featureMailMessageComposerDiModule.verify(
             extraTypes = listOf(
+                FeatureThemeProvider::class,
                 ThemeManager::class,
             ),
         )
