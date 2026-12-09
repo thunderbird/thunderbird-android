@@ -11,8 +11,8 @@ import assertk.assertions.containsExactly
 import assertk.assertions.isEmpty
 import kotlin.test.Test
 import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayFolder
@@ -56,7 +56,7 @@ internal class FolderListItemTest : ComposeTest() {
     private fun createFolder() = MailDisplayFolder(
         accountId = ACCOUNT_ID,
         folder = Folder(
-            id = LegacyFolderIdFactory.of(1),
+            id = FolderIdFactory.create(),
             name = FOLDER_NAME,
             type = FolderType.REGULAR,
             isLocalOnly = false,

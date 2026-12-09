@@ -15,7 +15,7 @@ import java.util.UUID
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -32,8 +32,8 @@ import org.mockito.kotlin.stub
 private const val MESSAGE_ID = 1L
 private const val MESSAGE_ID_2 = 2L
 private const val MESSAGE_ID_3 = 3L
-private val FOLDER_ID = LegacyFolderIdFactory.of(20L)
-private val FOLDER_ID_2 = LegacyFolderIdFactory.of(21L)
+private val FOLDER_ID = FolderIdFactory.create()
+private val FOLDER_ID_2 = FolderIdFactory.create()
 private const val THREAD_ROOT = 30L
 private const val THREAD_ROOT_2 = 31L
 

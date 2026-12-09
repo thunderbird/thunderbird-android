@@ -31,7 +31,7 @@ import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
@@ -175,8 +175,8 @@ class AccountCreatorTest {
         )
         accountManager.createSync(initialAccount)
         whenever(backendManager.getBackend(accountId)).thenReturn(backend)
-        val inboxFolderId = LegacyFolderIdFactory.of(42L)
-        val sentFolderId = LegacyFolderIdFactory.of(43L)
+        val inboxFolderId = FolderIdFactory.create()
+        val sentFolderId = FolderIdFactory.create()
         whenever(backend.refreshFolderList()).doAnswer {
             accountManager.updateSync(accountId) { it.copy(inboxFolderId = inboxFolderId, sentFolderId = sentFolderId) }
             "/"

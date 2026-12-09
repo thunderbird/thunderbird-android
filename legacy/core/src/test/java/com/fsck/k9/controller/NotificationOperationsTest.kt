@@ -10,8 +10,9 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.Test
@@ -20,9 +21,15 @@ import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.mock
 
 class NotificationOperationsTest {
-    private val firstAccount = createAccount(inboxFolderId = 10, spamFolderId = 12)
-    private val secondAccount = createAccount(inboxFolderId = 20, spamFolderId = null)
-    private val accountWithoutInbox = createAccount(inboxFolderId = null, spamFolderId = 32)
+    private val firstInboxFolderId = FolderIdFactory.create()
+    private val firstSpamFolderId = FolderIdFactory.create()
+    private val secondInboxFolderId = FolderIdFactory.create()
+    private val otherSpamFolderId = FolderIdFactory.create()
+    private val otherFolderId = FolderIdFactory.create()
+
+    private val firstAccount = createAccount(inboxFolderId = firstInboxFolderId, spamFolderId = firstSpamFolderId)
+    private val secondAccount = createAccount(inboxFolderId = secondInboxFolderId, spamFolderId = null)
+    private val accountWithoutInbox = createAccount(inboxFolderId = null, spamFolderId = otherSpamFolderId)
 
     private val selectors = mutableMapOf<AccountId, (List<MessageReference>) -> List<MessageReference>>()
     private val notificationController = mock<NotificationController> {
@@ -44,12 +51,18 @@ class NotificationOperationsTest {
 
         // Assert
         assertThat(selectors.keys).isEqualTo(setOf(firstAccount.id, secondAccount.id))
-        val firstAccountMessages = listOf(firstAccount.message(folderId = 10), firstAccount.message(folderId = 11))
+        val firstAccountMessages = listOf(
+            firstAccount.message(folderId = firstInboxFolderId),
+            firstAccount.message(folderId = otherFolderId),
+        )
         assertThat(selectors.getValue(firstAccount.id)(firstAccountMessages))
-            .containsExactly(firstAccount.message(folderId = 10))
-        val secondAccountMessages = listOf(secondAccount.message(folderId = 10), secondAccount.message(folderId = 20))
+            .containsExactly(firstAccount.message(folderId = firstInboxFolderId))
+        val secondAccountMessages = listOf(
+            secondAccount.message(folderId = otherFolderId),
+            secondAccount.message(folderId = secondInboxFolderId),
+        )
         assertThat(selectors.getValue(secondAccount.id)(secondAccountMessages))
-            .containsExactly(secondAccount.message(folderId = 20))
+            .containsExactly(secondAccount.message(folderId = secondInboxFolderId))
     }
 
     @Test
@@ -59,24 +72,24 @@ class NotificationOperationsTest {
 
         // Assert
         assertThat(selectors.keys).isEqualTo(setOf(firstAccount.id, accountWithoutInbox.id))
-        val firstAccountMessages = listOf(firstAccount.message(folderId = 10), firstAccount.message(folderId = 12))
+        val firstAccountMessages = listOf(
+            firstAccount.message(folderId = firstInboxFolderId),
+            firstAccount.message(folderId = firstSpamFolderId),
+        )
         assertThat(selectors.getValue(firstAccount.id)(firstAccountMessages))
-            .containsExactly(firstAccount.message(folderId = 12))
-        val otherAccountMessages = listOf(accountWithoutInbox.message(folderId = 32))
+            .containsExactly(firstAccount.message(folderId = firstSpamFolderId))
+        val otherAccountMessages = listOf(accountWithoutInbox.message(folderId = otherSpamFolderId))
         assertThat(selectors.getValue(accountWithoutInbox.id)(otherAccountMessages))
-            .containsExactly(accountWithoutInbox.message(folderId = 32))
+            .containsExactly(accountWithoutInbox.message(folderId = otherSpamFolderId))
     }
 
-    private fun createAccount(inboxFolderId: Long?, spamFolderId: Long?) =
+    private fun createAccount(inboxFolderId: FolderId?, spamFolderId: FolderId?) =
         FakeLegacyAccount.create(id = AccountIdFactory.create())
-            .copy(
-                inboxFolderId = inboxFolderId?.let(LegacyFolderIdFactory::of),
-                spamFolderId = spamFolderId?.let(LegacyFolderIdFactory::of),
-            )
+            .copy(inboxFolderId = inboxFolderId, spamFolderId = spamFolderId)
 
-    private fun LegacyAccount.message(folderId: Long) = MessageReference(
+    private fun LegacyAccount.message(folderId: FolderId) = MessageReference(
         id,
-        LegacyFolderIdFactory.of(folderId),
+        folderId,
         uid = "uid-$folderId",
     )
 }

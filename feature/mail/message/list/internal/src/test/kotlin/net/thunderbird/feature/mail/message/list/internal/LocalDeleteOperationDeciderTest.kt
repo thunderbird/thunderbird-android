@@ -8,7 +8,7 @@ import kotlin.test.Test
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.message.list.internal.fakes.FakeLegacyAccount
 import net.thunderbird.feature.mail.message.list.internal.fakes.FakeLegacyAccountManager
 
@@ -71,8 +71,8 @@ class LocalDeleteOperationDeciderTest {
     }
 
     companion object {
-        private val REGULAR_FOLDER_ID = LegacyFolderIdFactory.of(1L)
-        private val SPAM_FOLDER_ID = LegacyFolderIdFactory.of(2L)
-        private val TRASH_FOLDER_ID = LegacyFolderIdFactory.of(3L)
+        private val REGULAR_FOLDER_ID = FolderIdFactory.create()
+        private val SPAM_FOLDER_ID = FolderIdFactory.create()
+        private val TRASH_FOLDER_ID = FolderIdFactory.create()
     }
 }

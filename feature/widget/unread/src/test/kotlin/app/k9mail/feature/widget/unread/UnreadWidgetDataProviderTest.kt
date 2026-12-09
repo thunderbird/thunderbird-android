@@ -22,8 +22,8 @@ import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.api.data.FolderError
@@ -215,7 +215,7 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
     companion object {
         val ACCOUNT_ID = AccountIdFactory.create()
         const val ACCOUNT_NAME = "Test account"
-        val FOLDER_ID = LegacyFolderIdFactory.of(23L)
+        val FOLDER_ID = FolderIdFactory.create()
         const val SEARCH_ACCOUNT_UNREAD_COUNT = 1
         const val ACCOUNT_UNREAD_COUNT = 2
         const val FOLDER_UNREAD_COUNT = 3

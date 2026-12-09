@@ -24,9 +24,10 @@ import kotlinx.coroutines.test.runTest
 import net.thunderbird.components.ui.testing.coroutines.MainDispatcherHelper
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawerExternalContract.DrawerConfig
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
@@ -537,14 +538,14 @@ internal class DrawerViewModelTest {
 
     private fun createDisplayFolder(
         accountId: AccountId = AccountIdFactory.create(),
-        id: Long = 1234,
+        id: FolderId = FolderIdFactory.create(),
         name: String = "name",
         type: FolderType = FolderType.REGULAR,
         unreadCount: Int = 0,
         starredCount: Int = 0,
     ): MailDisplayFolder {
         val folder = Folder(
-            id = LegacyFolderIdFactory.of(id),
+            id = id,
             name = name,
             type = type,
             isLocalOnly = false,
@@ -561,11 +562,7 @@ internal class DrawerViewModelTest {
     }
 
     private fun createDisplayFolderList(count: Int): List<MailDisplayFolder> {
-        return List(count) { index ->
-            createDisplayFolder(
-                id = index.toLong() + 100,
-            )
-        }
+        return List(count) { createDisplayFolder() }
     }
 
     private fun createDisplayUnifiedFolder(

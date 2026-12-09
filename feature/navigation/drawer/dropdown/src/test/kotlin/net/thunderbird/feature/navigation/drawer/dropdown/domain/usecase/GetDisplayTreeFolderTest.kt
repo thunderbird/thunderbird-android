@@ -8,9 +8,10 @@ import kotlinx.collections.immutable.persistentListOf
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayTreeFolder
@@ -24,7 +25,7 @@ class GetDisplayTreeFolderTest {
     fun `should create tree from regular folder`() {
         // arrange
         val regularFolder = createDisplayAccountFolder(
-            folderId = 1L,
+            folderId = FOLDER_1_ID,
             folderName = "folder",
             unreadMessageCount = 5,
             starredMessageCount = 2,
@@ -94,7 +95,7 @@ class GetDisplayTreeFolderTest {
             starredMessageCount = 1,
         )
         val regularFolder = createDisplayAccountFolder(
-            folderId = 1L,
+            folderId = FOLDER_1_ID,
             folderName = "folder",
             unreadMessageCount = 3,
             starredMessageCount = 1,
@@ -135,25 +136,25 @@ class GetDisplayTreeFolderTest {
     fun `should handle folders with malformed names in hierarchy`() {
         // arrange
         val flatFolder = createDisplayAccountFolder(
-            folderId = 1,
+            folderId = FOLDER_1_ID,
             folderName = "Inbox",
             unreadMessageCount = 2,
             starredMessageCount = 1,
         )
         val noNameFolder = createDisplayAccountFolder(
-            folderId = 2,
+            folderId = FOLDER_2_ID,
             folderName = "", // malformed
             unreadMessageCount = 4,
             starredMessageCount = 2,
         )
         val weirdFolder = createDisplayAccountFolder(
-            folderId = 3,
+            folderId = FOLDER_3_ID,
             folderName = "///", // malformed
             unreadMessageCount = 1,
             starredMessageCount = 2,
         )
         val nestedWeird = createDisplayAccountFolder(
-            folderId = 4,
+            folderId = FOLDER_4_ID,
             folderName = "valid1///valid2",
             unreadMessageCount = 6,
             starredMessageCount = 3,
@@ -181,7 +182,7 @@ class GetDisplayTreeFolderTest {
                     displayFolder = MailDisplayFolder(
                         accountId = ACCOUNT_ID,
                         folder = Folder(
-                            id = LegacyFolderIdFactory.of(1),
+                            id = FOLDER_1_ID,
                             name = "Inbox",
                             type = FolderType.REGULAR,
                             isLocalOnly = false,
@@ -200,7 +201,7 @@ class GetDisplayTreeFolderTest {
                     displayFolder = MailDisplayFolder(
                         accountId = ACCOUNT_ID,
                         folder = Folder(
-                            id = LegacyFolderIdFactory.of(2),
+                            id = FOLDER_2_ID,
                             name = "",
                             type = FolderType.REGULAR,
                             isLocalOnly = false,
@@ -224,7 +225,7 @@ class GetDisplayTreeFolderTest {
                                     displayFolder = MailDisplayFolder(
                                         accountId = ACCOUNT_ID,
                                         folder = Folder(
-                                            id = LegacyFolderIdFactory.of(3),
+                                            id = FOLDER_3_ID,
                                             name = "///",
                                             type = FolderType.REGULAR,
                                             isLocalOnly = false,
@@ -259,7 +260,7 @@ class GetDisplayTreeFolderTest {
                                     displayFolder = MailDisplayFolder(
                                         accountId = ACCOUNT_ID,
                                         folder = Folder(
-                                            id = LegacyFolderIdFactory.of(4),
+                                            id = FOLDER_4_ID,
                                             name = "valid1///valid2",
                                             type = FolderType.REGULAR,
                                             isLocalOnly = false,
@@ -288,13 +289,13 @@ class GetDisplayTreeFolderTest {
     fun `should create tree from nested folders`() {
         // arrange
         val folder1 = createDisplayAccountFolder(
-            folderId = 1L,
+            folderId = FOLDER_1_ID,
             folderName = "folderLevel1/folderLevel2_1",
             unreadMessageCount = 5,
             starredMessageCount = 2,
         )
         val folder2 = createDisplayAccountFolder(
-            folderId = 2L,
+            folderId = FOLDER_2_ID,
             folderName = "folderLevel1/folderLevel2_2",
             unreadMessageCount = 3,
             starredMessageCount = 1,
@@ -341,13 +342,13 @@ class GetDisplayTreeFolderTest {
     fun `should flatten folders beyond max depth`() {
         // arrange
         val deepFolder = createDisplayAccountFolder(
-            folderId = 1L,
+            folderId = FOLDER_1_ID,
             folderName = "level1/level2/level3",
             unreadMessageCount = 10,
             starredMessageCount = 4,
         )
         val deeperFolder = createDisplayAccountFolder(
-            folderId = 2L,
+            folderId = FOLDER_2_ID,
             folderName = "level1/level2/level3/level4",
             unreadMessageCount = 2,
             starredMessageCount = 1,
@@ -399,9 +400,13 @@ class GetDisplayTreeFolderTest {
 
     private companion object {
         val ACCOUNT_ID = AccountIdFactory.create()
+        val FOLDER_1_ID = FolderIdFactory.create()
+        val FOLDER_2_ID = FolderIdFactory.create()
+        val FOLDER_3_ID = FolderIdFactory.create()
+        val FOLDER_4_ID = FolderIdFactory.create()
 
         fun createDisplayAccountFolder(
-            folderId: Long,
+            folderId: FolderId,
             folderName: String,
             unreadMessageCount: Int,
             starredMessageCount: Int,
@@ -410,7 +415,7 @@ class GetDisplayTreeFolderTest {
             return MailDisplayFolder(
                 accountId = accountId,
                 folder = Folder(
-                    id = LegacyFolderIdFactory.of(folderId),
+                    id = folderId,
                     name = folderName,
                     type = FolderType.REGULAR,
                     isLocalOnly = false,

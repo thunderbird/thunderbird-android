@@ -7,13 +7,16 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.Test
 
 class UnifiedFolderSynchronizerTest {
-    private val firstAccount = createAccount(sentFolderId = 10)
-    private val secondAccount = createAccount(sentFolderId = 20)
+    private val firstSentFolderId = FolderIdFactory.create()
+    private val secondSentFolderId = FolderIdFactory.create()
+    private val firstAccount = createAccount(sentFolderId = firstSentFolderId)
+    private val secondAccount = createAccount(sentFolderId = secondSentFolderId)
     private val folderSynchronizer = FakeFolderSynchronizer()
 
     private val testSubject = UnifiedFolderSynchronizer(
@@ -27,13 +30,12 @@ class UnifiedFolderSynchronizerTest {
         testSubject.synchronize(FolderRole.SENT, listener = null)
 
         assertThat(folderSynchronizer.synchronizedFolders).containsExactly(
-            firstAccount.id to LegacyFolderIdFactory.of(10),
-            secondAccount.id to LegacyFolderIdFactory.of(20),
+            firstAccount.id to firstSentFolderId,
+            secondAccount.id to secondSentFolderId,
         )
         assertThat(folderSynchronizer.sentPendingMessages).containsExactly(firstAccount.id, secondAccount.id)
     }
 
-    private fun createAccount(sentFolderId: Long): LegacyAccount =
-        FakeLegacyAccount.create(id = AccountIdFactory.create())
-            .copy(sentFolderId = LegacyFolderIdFactory.of(sentFolderId))
+    private fun createAccount(sentFolderId: FolderId): LegacyAccount =
+        FakeLegacyAccount.create(id = AccountIdFactory.create()).copy(sentFolderId = sentFolderId)
 }

@@ -13,7 +13,7 @@ import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 
 class FolderTypeMapperTest {
     private val testSubject = FolderTypeMapper
@@ -89,12 +89,12 @@ class FolderTypeMapperTest {
     )
 
     private companion object {
-        val INBOX_FOLDER_ID = LegacyFolderIdFactory.of(1L)
-        val SENT_FOLDER_ID = LegacyFolderIdFactory.of(2L)
-        val TRASH_FOLDER_ID = LegacyFolderIdFactory.of(3L)
-        val DRAFTS_FOLDER_ID = LegacyFolderIdFactory.of(4L)
-        val ARCHIVE_FOLDER_ID = LegacyFolderIdFactory.of(5L)
-        val SPAM_FOLDER_ID = LegacyFolderIdFactory.of(6L)
-        val REGULAR_FOLDER_ID = LegacyFolderIdFactory.of(7L)
+        val INBOX_FOLDER_ID = FolderIdFactory.create()
+        val SENT_FOLDER_ID = FolderIdFactory.create()
+        val TRASH_FOLDER_ID = FolderIdFactory.create()
+        val DRAFTS_FOLDER_ID = FolderIdFactory.create()
+        val ARCHIVE_FOLDER_ID = FolderIdFactory.create()
+        val SPAM_FOLDER_ID = FolderIdFactory.create()
+        val REGULAR_FOLDER_ID = FolderIdFactory.create()
     }
 }
