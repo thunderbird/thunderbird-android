@@ -40,5 +40,5 @@ The 2026-11 notes said to ignore the new-state list (`MessageListFragment`, flag
 - **Crashes and leaks** found from code (ML-OP-020, ML-VIEW-025, ML-VIEW-029) are fixed without a device check; assume they wash out in the new implementation.
 - **ML-SORT-011** (sort directions lost after restart) and **ML-ROW-038** (stale Contextual dates): `bug-port`.
 - **ML-OP-021** split: Mark all as read in folder search results is `bug-port`; Empty Spam/Trash there (ML-OP-023) is `keep`, since the dialogs say they empty the whole folder.
-- **Areas are implementation chunks:** assign sites to the area that would implement them, and track cross-area dependencies in the joint audit.
+- **Areas are extraction shards, not implementation chunks.** They come from the parity checklist headings in the 2026-11-14 working notes, split further where useful. Implementation chunks and their order are cut after the joint audit, from its area-dependency table and the rewrite plan's phases, and reviewed by a maintainer before issues are created.
 
