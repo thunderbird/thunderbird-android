@@ -5,6 +5,8 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
 internal class UnreadWidgetRepository(
     private val context: Context,
@@ -16,7 +18,10 @@ internal class UnreadWidgetRepository(
         val appWidgetId = configuration.appWidgetId
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
             putString(PREF_PREFIX_KEY + appWidgetId, configuration.accountId.toString())
-            putString(PREF_PREFIX_KEY + appWidgetId + PREF_FOLDER_ID_SUFFIX_KEY, configuration.folderId?.toString())
+            putString(
+                PREF_PREFIX_KEY + appWidgetId + PREF_FOLDER_ID_SUFFIX_KEY,
+                configuration.folderId?.let(::toStoredFolderId),
+            )
         }
     }
 
@@ -31,7 +36,10 @@ internal class UnreadWidgetRepository(
 
         val accountIdRaw = prefs.getString(PREF_PREFIX_KEY + appWidgetId, null) ?: return null
         val accountId = runCatching { AccountIdFactory.of(accountIdRaw) }.getOrNull() ?: return null
-        val folderId = prefs.getString(PREF_PREFIX_KEY + appWidgetId + PREF_FOLDER_ID_SUFFIX_KEY, null)?.toLongOrNull()
+        val folderId = prefs.getString(PREF_PREFIX_KEY + appWidgetId + PREF_FOLDER_ID_SUFFIX_KEY, null)
+            ?.toLongOrNull()
+            ?.takeIf { it >= 0 }
+            ?.let(LegacyFolderIdFactory::of)
 
         val configuration = UnreadWidgetConfiguration(appWidgetId, accountId, folderId)
 
@@ -53,6 +61,14 @@ internal class UnreadWidgetRepository(
         }
     }
 
+    /**
+     * The widget's stored preferences name its folder by the legacy number, like the legacy database.
+     */
+    private fun toStoredFolderId(folderId: FolderId): String {
+        require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
+        return LegacyFolderIdFactory.toLegacyId(folderId).toString()
+    }
+
     companion object {
         internal const val PREFS_VERSION = 3
         internal const val PREF_VERSION_KEY = "version"
@@ -64,4 +80,4 @@ internal class UnreadWidgetRepository(
     }
 }
 
-data class UnreadWidgetConfiguration(val appWidgetId: Int, val accountId: AccountId, val folderId: Long?)
+data class UnreadWidgetConfiguration(val appWidgetId: Int, val accountId: AccountId, val folderId: FolderId?)

@@ -418,7 +418,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
         // Arrange
         val factory = LoadFolderInformationSideEffectFactory(
             accountIds = setOf(AccountIdFactory.create()),
-            folderId = 1L,
+            folderId = LegacyFolderIdFactory.of(1L),
             logger = TestLogger(),
             folderQueryRepository = createFolderQueryRepository(
                 accountId = AccountIdFactory.create(),
@@ -452,7 +452,7 @@ class LoadFolderInformationSideEffectTest : BaseSideEffectHandlerTest() {
         ),
     ) = LoadFolderInformationSideEffect(
         accountIds = accountIds,
-        folderId = folderId?.let { LegacyFolderIdFactory.toLegacyId(folderId) },
+        folderId = folderId,
         dispatch = dispatch,
         logger = logger,
         folderQueryRepository = folderQueryRepository,

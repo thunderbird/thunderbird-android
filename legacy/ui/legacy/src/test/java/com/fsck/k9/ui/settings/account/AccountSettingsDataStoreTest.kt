@@ -16,6 +16,8 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.ShowPictures
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
@@ -145,9 +147,36 @@ class AccountSettingsDataStoreTest {
         assertThat(storedSubscribedFoldersOnlyOnRefresh).isNotNull().isTrue()
     }
 
+    @Test
+    fun `choosing a special folder should store it on the account`() {
+        // Act
+        testSubject.putString("drafts_folder", FolderListPreference.MANUAL_PREFIX + DRAFTS_FOLDER_ID)
+
+        // Assert
+        assertThat(accountManager.findById(account.id)).isNotNull().all {
+            prop(LegacyAccount::draftsFolderId).isEqualTo(DRAFTS_FOLDER_ID_RAW)
+            prop(LegacyAccount::draftsFolderSelection).isEqualTo(SpecialFolderSelection.MANUAL)
+        }
+    }
+
+    @Test
+    fun `a chosen special folder should be shown as the value of its choice`() {
+        // Arrange
+        val choice = FolderListPreference.MANUAL_PREFIX + DRAFTS_FOLDER_ID
+        testSubject.putString("drafts_folder", choice)
+
+        // Act
+        val result = testSubject.getString("drafts_folder", null)
+
+        // Assert
+        assertThat(result).isEqualTo(choice)
+    }
+
     private companion object {
         const val LAST_SYNC_TIME = 1_700_000_000_000L
         const val INBOX_FOLDER_ID = 42L
+        const val DRAFTS_FOLDER_ID_RAW = 23L
+        val DRAFTS_FOLDER_ID = LegacyFolderIdFactory.of(DRAFTS_FOLDER_ID_RAW)
     }
 
     /** Fake account manager whose next [failingSaveCount] saves fail, like a storage commit that doesn't succeed. */

@@ -101,16 +101,16 @@ class UnreadWidgetDataProvider(
         val title = context.getString(R.string.unread_widget_title, accountName, folderDisplayName)
 
         val unreadCount = withContext(Dispatchers.IO) {
-            messageCountsProvider.getUnreadMessageCount(accountId, LegacyFolderIdFactory.of(folderId))
+            messageCountsProvider.getUnreadMessageCount(accountId, folderId)
         }
 
-        val clickIntent = getClickIntentForFolder(accountId, LegacyFolderIdFactory.of(folderId))
+        val clickIntent = getClickIntentForFolder(accountId, folderId)
 
         return UnreadWidgetData(configuration, title, unreadCount, clickIntent)
     }
 
-    private suspend fun getFolderDisplayName(account: LegacyAccount, folderId: Long): String {
-        val folder = folderQueryRepository.findById(account.id, LegacyFolderIdFactory.of(folderId))
+    private suspend fun getFolderDisplayName(account: LegacyAccount, folderId: FolderId): String {
+        val folder = folderQueryRepository.findById(account.id, folderId)
             .fold(
                 onSuccess = { it },
                 onFailure = { error ->

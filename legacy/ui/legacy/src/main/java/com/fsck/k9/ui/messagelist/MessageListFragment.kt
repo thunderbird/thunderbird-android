@@ -2360,11 +2360,7 @@ class MessageListFragment :
 
         var args = MessageListContract.ViewModel.Args(
             accountIds = accounts,
-            folderId = if (accounts.size == 1) {
-                currentFolder?.folderId?.let(LegacyFolderIdFactory::toLegacyId)
-            } else {
-                null
-            },
+            folderId = if (accounts.size == 1) currentFolder?.folderId else null,
             legacyMessageListBridge = this,
         )
         parametersOf(args)

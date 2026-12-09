@@ -112,7 +112,7 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
         val configuration = UnreadWidgetConfiguration(
             appWidgetId = 4,
             accountId = ACCOUNT_ID,
-            folderId = FOLDER_ID,
+            folderId = FOLDER_DOMAIN_ID,
         )
 
         val widgetData = provider.loadUnreadWidgetData(configuration)
