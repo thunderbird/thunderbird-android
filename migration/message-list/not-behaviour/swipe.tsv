@@ -1,2 +1,12 @@
 site_id	reason
 override:MessageListSwipeCallback:126	onMove: drag-to-reorder is not supported (throws); no user-visible behaviour
+branch:LegacyMessageListFragment:2295	SwipeAction.None branch is unreachable: swipeActionSupportProvider returns false for None (2357), and MessageListSwipeCallback.kt:116-121 then gives the row no swipe direction for that side, so onSwipeAction is never called with it (ML-SWIPE-001)
+fun:MessageListSwipeCallback:397	Declaration of the SwipeActionSupportProvider fun interface; it has no body of its own. What it decides is in the fragment's implementation (ML-SWIPE-001)
+fun:MessageListSwipeCallback:398	Abstract method signature of SwipeActionSupportProvider; its only implementation is LegacyMessageListFragment.kt:2355-2369 (ML-SWIPE-001)
+fun:MessageListSwipeCallback:402	Abstract method signature in MessageListSwipeListener; the observable effect is in the fragment's implementation (ML-SWIPE-008, ML-SWIPE-009)
+fun:MessageListSwipeCallback:403	Abstract method signature in MessageListSwipeListener; the observable effect is in the fragment's implementation (ML-SWIPE-008)
+fun:MessageListSwipeCallback:404	Abstract method signature in MessageListSwipeListener; the observable effects are in the fragment's per-action branches (ML-SWIPE-010 to ML-SWIPE-015, ML-SWIPE-020)
+fun:MessageListSwipeCallback:405	Abstract method signature in MessageListSwipeListener; the observable effect is in the fragment's implementation (ML-SWIPE-008, ML-SWIPE-009, ML-SWIPE-020)
+fun:SwipeResourceProvider:99	Resource loader: fetches a drawable and mutates a private copy so tinting one swipe icon doesn't tint others; the icons the user sees are covered by ML-SWIPE-004/005
+fun:SwipeResourceProvider:104	Theme attribute resolver returning a colour value; the colours it produces are covered by ML-SWIPE-004. Its error() only fires if a shipped theme lacks the attribute, a build-time configuration fault rather than user-reachable behaviour
+fun:SwipeResourceProvider:115	Resource loader wrapping getString; the labels it loads are covered by ML-SWIPE-004/005

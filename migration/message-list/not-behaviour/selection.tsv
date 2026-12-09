@@ -1,0 +1,2 @@
+site_id	reason
+string:LegacyMessageListFragment:2761	Declaration of the fragment's private Error enum constant FolderNotFound; the sweep attributed it to onActionItemClicked only because it follows that function. Nothing selection-related is observable from it; the 'Folder not found' error screen it feeds is ML-VIEW-002 (views area)
