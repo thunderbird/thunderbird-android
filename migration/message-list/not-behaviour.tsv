@@ -1,2 +1,23 @@
 site_id	reason
+branch:MessageListLoader:177	SQL ORDER BY passed to the repository; the loader re-sorts the merged result in memory with a comparator that is total within an account (final tie-break on database id, MessageListLoader.kt:200-238), so this order never reaches the screen
+branch:MessageListLoader:178	SQL ORDER BY passed to the repository; the loader re-sorts the merged result in memory with a comparator that is total within an account (final tie-break on database id, MessageListLoader.kt:200-238), so this order never reaches the screen
+branch:MessageListLoader:179	SQL ORDER BY passed to the repository; the loader re-sorts the merged result in memory with a comparator that is total within an account (final tie-break on database id, MessageListLoader.kt:200-238), so this order never reaches the screen
+branch:MessageListLoader:180	SQL ORDER BY passed to the repository; the loader re-sorts the merged result in memory with a comparator that is total within an account (final tie-break on database id, MessageListLoader.kt:200-238), so this order never reaches the screen
+branch:MessageListLoader:181	SQL ORDER BY passed to the repository; the loader re-sorts the merged result in memory with a comparator that is total within an account (final tie-break on database id, MessageListLoader.kt:200-238), so this order never reaches the screen
+branch:MessageListLoader:182	SQL ORDER BY passed to the repository; the loader re-sorts the merged result in memory with a comparator that is total within an account (final tie-break on database id, MessageListLoader.kt:200-238), so this order never reaches the screen
+branch:MessageListLoader:183	SQL ORDER BY passed to the repository; the loader re-sorts the merged result in memory with a comparator that is total within an account (final tie-break on database id, MessageListLoader.kt:200-238), so this order never reaches the screen
+fun:MessageListAdapter:251	Only reached when use_compose_for_message_list_items is on; that flag is off in all builds, so the Compose holder is never created (out of scope per README).
+fun:MessageListLiveDataFactory:12	Factory that constructs MessageListLiveData; construction loads and shows nothing, loading starts only when the LiveData becomes active (ML-VIEW-022)
+fun:MessageListLoader:175	SQL ORDER BY passed to the repository; the loader re-sorts the merged result in memory with a comparator that is total within an account (final tie-break on database id, MessageListLoader.kt:200-238), so this order never reaches the screen
+legacy-test:MessageListAdapterTest:394	Test fixture building FontSizes for the adapter tests; asserts nothing itself.
+legacy-test:MessageListAdapterTest:408	Test fixture constructing the adapter with a fixed appearance; asserts nothing itself.
+legacy-test:MessageListAdapterTest:449	Test fixture building a MessageListItem with default values; asserts nothing itself.
+legacy-test:MessageListAdapterTest:542	Test helper that binds one item and returns the row view; asserts nothing itself.
+legacy-test:MessageListAdapterTest:549	Test helper building the expected second-line string; the format it encodes is covered by the second-line row.
+override:MessageListHandler:53	Runnable that hops footer text onto the UI thread; the footer text the user sees is described by the refresh area, and this hop has no visible effect of its own (it is only skipped once the fragment has been garbage-collected, when there is no list left to show it)
 override:MessageListSwipeCallback:126	onMove: drag-to-reorder is not supported (throws); no user-visible behaviour
+pref:LegacyMessageListFragment:169	Koin injection declaration of GeneralSettingsManager; it only creates a lazy delegate. The settings it supplies are observable through the rows that read them (e.g. confirm-delete in ML-OP-001)
+pref:LegacyMessageListFragment:285	Getter returning the display message-list settings object; reading it has no effect by itself. Its values (preview lines, contact pictures, density, date format) show up in the rows and views areas that use them
+pref:MessageListLoader:35	Constructor parameter declaration; the display preferences it carries are applied by MessageListItemMapper when rendering rows (rows area) and shape the displayed name that Sender sort uses (ML-VIEW-014); the declaration itself changes nothing on screen
+pref:MessageListUiDiModule:24	Koin binding that passes MessageListPreferencesManager into MessageListLoader; wiring only, the preferences' visible effects on rows are in the rows area
+xml:message_list_item:167	The start_keyline guideline is declared but no view constrains to it, so it doesn't affect layout.
