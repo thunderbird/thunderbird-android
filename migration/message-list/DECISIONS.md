@@ -1,0 +1,35 @@
+# Decisions for the message list rewrite
+
+Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFragment` ([RFC 0010](https://github.com/thunderbird/thunderbird-android/pull/12032)). Treat them as settled unless a maintainer reopens them; open questions live in the design docs.
+
+## Architecture (2026-11-13/14)
+
+- **Module:** a new KMP module, not a conversion of `feature:mail:message:list`. All new code lives outside `legacy:*`, including the Fragment shell.
+- **Toolbar:** keep `MessageHomeActivity`'s View toolbar. Toolbar state is hoisted into the screen's ViewModel, and a Fragment shell renders it (menu, ActionMode, SearchView).
+- **UI architecture:** a plain state/event/effect ViewModel (`BaseViewModel` in `core:ui:contract`), not a full state machine.
+- **Data cut:** keep `MessageListRepository`; replace the loader, mapper and LiveData with a typed common interface bridged in `app-common`. Reuse `LocalMessageSearch` as the query type.
+- **Commands:** one fire-and-forget interface for mutations and capability checks. Sync and remote-search progress are relayed by the shell for now.
+- **Parity:** plan for full parity; item animation feel is an accepted difference.
+- **Rollout:** behind a new feature flag.
+- **Reader paging** (`MessageViewContainerFragment` swiping through the list's data): assume it stays, behind a small interface. Whether it's worth the cost is a product question (RFC open question).
+- **Dialogs:** the five confirmations move to Compose (`AlertDialog` from `components/ui/bolt`). Archive setup, error notifications and the folder picker stay Android-side.
+- **Other defaults:**
+  - New common types for message references and sort, mapped at the bridge.
+  - Of the reload behaviour, fix only the debounce.
+  - Do the preparatory changes first: move `DefaultFolderProvider`, the drawer Koin include, and the changelog `:internal` import.
+  - Assume a supported path exists for porting translated strings to Compose resources.
+- **Benchmarks:** a separate plan.
+
+The 2026-11 notes said to ignore the new-state list (`MessageListFragment`, flag `enable_message_list_new_state`) as a likely dead end. Since then, design doc 0004 has reopened this as Decision A (recommending reuse of its UI with the state machine replaced), so treat it as open.
+
+## Behaviour inventory (2026-12-08, #12060)
+
+- **Process:** follows the gap inventory (prompt 02) and judge (prompt 00b) of Anthropic's [code migration kit](https://github.com/anthropics/code-migration-kit-with-claude-code), adapted to describe behaviour instead of language constructs. Steps: script sweep → rows with evidence → two skeptic reviewers → rule-based triage. See `README.md`.
+- **Scope:** only what shipping builds run.
+  - Out of scope: code behind `use_compose_for_message_list_items` and `enable_message_list_new_state`, which are off everywhere.
+  - In scope: the list's hosting of in-app notifications (`display_in_app_notifications`), which is on in daily and beta and may make a comeback.
+- **Bugs:** follow the kit's BUG rule. Replicate legacy defects (`bug-port`) and fix them after parity, tracking the count. The exceptions are crashes, leaks, data loss, and staleness that a UDF ViewModel fixes by design; these are fixed in the rewrite.
+- **Animation:** tests assert only start and end states.
+- **Open decisions:** rows that depend on an open design-doc decision are `blocked` until it's made.
+- **Triage scales by rule, not by row:** rules in `TRIAGE.md` assign triage. A maintainer sees only rows no rule decides, disputed rows, rule changes, and a random sample per batch.
+- **Artifacts:** the inventory and its scripts live on the issue branch under `migration/message-list/`.
