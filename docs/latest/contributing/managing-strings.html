@@ -37,7 +37,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-6f72e55f.js";
+            window.path_to_searchindex_js = "../searchindex-ebe68a94.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-57d6db35.js"></script>
@@ -193,7 +193,7 @@ This document is developer-focused.</p>
 <li>We use <a href="https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-multiplatform-resources.html">Compose Multiplatform Resources</a> for localizing strings in Kotlin Multiplatform (KMP) modules.</li>
 <li><strong>Source language</strong> is <strong>English</strong> (American English, represented as <code>en</code>).</li>
 <li><strong>Source strings</strong> are modified only in this repository (via pull requests).</li>
-<li><strong>Translations</strong> are managed exclusively in <a href="https://hosted.weblate.org/projects/thunderbird/thunderbird-android/">Weblate</a> and merged into the repository via the <a href="https://github.com/thunderbird/thunderbird-android/actions/workflows/translation-update.yml">Translation - Update</a> workflow.</li>
+<li><strong>Translations</strong> are managed exclusively in <a href="https://hosted.weblate.org/projects/thunderbird/thunderbird-android/">Weblate</a>, stored in the <a href="https://github.com/thunderbird/thunderbird-android-l10n">Thunderbird for Android l10n repository</a>, and imported via the <a href="https://github.com/thunderbird/thunderbird-android/actions/workflows/l10n-translation-update.yml">Translation - Update</a> workflow.</li>
 <li><strong>Languages</strong> are added/removed when they reach 70% translation or fall below 60%.</li>
 </ul>
 <h2 id="-changing-source-strings"><a class="header" href="#-changing-source-strings">🔄 Changing Source Strings</a></h2>
@@ -243,18 +243,18 @@ The Android target requires a namespace in the <code>kotlin</code> block.</p>
 <ol>
 <li><strong>Lock components in Weblate:</strong>
 Go to the <a href="https://hosted.weblate.org/projects/thunderbird/thunderbird-android/#repository">maintenance page</a> and lock all components to prevent new translations during the change.</li>
-<li><strong>Commit outstanding changes:</strong>
-Ensure all pending translations in Weblate are committed to its internal Git repository.</li>
+<li><strong>Push outstanding changes:</strong>
+Ensure all pending translations in Weblate are committed and pushed to the l10n repository.</li>
 <li><strong>Pull latest translations:</strong>
-Trigger the <a href="https://github.com/thunderbird/thunderbird-android/actions/workflows/translation-update.yml">Translation - Update</a> GitHub workflow manually using <code>workflow_dispatch</code>.</li>
+Trigger the <a href="https://github.com/thunderbird/thunderbird-android/actions/workflows/l10n-translation-update.yml">Translation - Update</a> GitHub workflow manually using <code>workflow_dispatch</code>.</li>
 <li><strong>Merge the pull request:</strong>
 Review and merge the resulting PR to ensure your local <code>main</code> branch is in sync with Weblate.</li>
 <li><strong>Apply your change:</strong>
-Apply your mechanical changes to the source and translation files in a new branch and merge it.</li>
-<li><strong>Update Weblate configuration (if needed):</strong>
-If your change involved moving files or changing directory structures, use the <code>weblate-cli update</code> command to ensure Weblate is correctly configured.</li>
+Coordinate source changes in this repository with translation changes in the l10n repository, using reviewed pull requests.</li>
+<li><strong>Update the l10n mirror and Weblate configuration:</strong>
+Import the updated source files into the l10n repository. If your change involved moving files or changing directory structures, run the mirror’s <code>scripts/l10n-weblate update</code> command to update Weblate configuration.</li>
 <li><strong>Unlock components:</strong>
-Once Weblate has pulled the changes from the repository, unlock the components.</li>
+Once Weblate has pulled the changes from the l10n repository, unlock the components.</li>
 </ol>
 <p>See the <a href="#-weblate-cli">Weblate CLI section</a> for more details on the tooling.</p>
 <h3 id="-adding-a-string"><a class="header" href="#-adding-a-string">➕ Adding a String</a></h3>
@@ -267,7 +267,7 @@ Once Weblate has pulled the changes from the repository, unlock the components.<
 </li>
 <li><strong>Do not</strong> add translations.
 <ul>
-<li>After merge, Weblate will pull the new string.</li>
+<li>After merge, the source-import workflow creates a pull request in the l10n repository. Once that pull request is merged, Weblate can pull the new string.</li>
 <li>Translators can then add translations in Weblate.</li>
 </ul>
 </li>
@@ -342,12 +342,16 @@ val messagesCount = getPluralString(Res.plurals.new_messages, count, count)
 generate it after adding new strings.</p>
 </blockquote>
 <h2 id="-merging-translations"><a class="header" href="#-merging-translations">🔀 Merging Translations</a></h2>
-<p>Translations are merged from Weblate via an automated <a href="https://github.com/thunderbird/thunderbird-android/actions/workflows/translation-update.yml">GitHub workflow</a>. This workflow:</p>
+<p>Weblate commits translations to the dedicated <a href="https://github.com/thunderbird/thunderbird-android-l10n">l10n repository</a>. An automated <a href="https://github.com/thunderbird/thunderbird-android/actions/workflows/l10n-translation-update.yml">GitHub workflow</a>:</p>
 <ol>
-<li>Fetches the latest changes from Weblate’s Git export.</li>
-<li>Creates a pull request with the updated translation files.</li>
-<li>Preserves contributor attribution via <code>Co-authored-by</code> trailers.</li>
+<li>Checks out the l10n repository’s <code>main</code> branch and uses its <code>scripts/l10n-sync export --branch main</code> command to select translations belonging to this repository’s <code>main</code> branch.</li>
+<li>Creates a pull request with the updated translation files against this repository’s <code>main</code> branch, without modifying source-language files.</li>
+<li>Links the exact l10n revision in the pull request and commit metadata and preserves contributor attribution via <code>Co-authored-by</code> trailers.</li>
 </ol>
+<p>The current rollout imports translations into <code>main</code> only; automated imports into <code>beta</code> and <code>release</code> are not enabled.</p>
+<p>Source changes reach Weblate through the l10n repository’s <a href="https://github.com/thunderbird/thunderbird-android-l10n/actions/workflows/l10n-sync-from-source.yml">Import from Source workflow</a>.
+Review and merge its source-import pull request using the Weblate lock/push/unlock checklist in the pull request body.
+The resulting <code>l10n-sync-manifest.json</code> records which files and keys belong to each source branch for later export.</p>
 <p>When reviewing and merging these PRs:</p>
 <ul>
 <li>Check plural forms for <strong>cs, lt, sk</strong> locales. Weblate does not handle these correctly (<a href="https://github.com/WeblateOrg/weblate/issues/7520">issue</a>).</li>
@@ -383,24 +387,28 @@ generate it after adding new strings.</p>
 <li><code>supported_languages</code> in <code>legacy/core/src/res/values/arrays_general_settings_values.xml</code></li>
 </ul>
 <h4 id="-weblate-cli"><a class="header" href="#-weblate-cli">🔧 Weblate CLI</a></h4>
-<p>Used to manage component configurations and create missing components on Weblate.</p>
-<pre><code class="language-bash"># Update managed components with standard configuration
-./scripts/weblate --token &lt;weblate-token&gt; update
+<p>Component management now runs from a checkout of the <a href="https://github.com/thunderbird/thunderbird-android-l10n">l10n repository</a>, not this source repository.
+Its <code>l10n-config.json</code> and <code>l10n-component-config.json</code> define component discovery and configuration.
+The launcher requires Java 21 and downloads and checksum-verifies the pinned tooling release.</p>
+<p>Run these commands from the l10n repository root. Commands are dry runs unless <code>--apply</code> is supplied.</p>
+<pre><code class="language-bash"># Preview component configuration updates
+./scripts/l10n-weblate update --token "$WEBLATE_TOKEN"
 
-# Create missing components based on local modules
-./scripts/weblate --token &lt;weblate-token&gt; create
+# Apply reviewed configuration updates
+./scripts/l10n-weblate update --token "$WEBLATE_TOKEN" --apply
 
-# Delete a component by slug
-./scripts/weblate --token &lt;weblate-token&gt; delete --slug &lt;slug&gt;
+# Discover missing components; add --apply after reviewing the dry run
+./scripts/l10n-weblate create --token "$WEBLATE_TOKEN"
 </code></pre>
+<p>Maintainers can also use the mirror’s <a href="https://github.com/thunderbird/thunderbird-android-l10n/actions/workflows/l10n-weblate-management.yml">Weblate Management workflow</a>, which defaults to a dry run.</p>
 <h5 id="-adding-a-component"><a class="header" href="#-adding-a-component">➕ Adding a Component</a></h5>
 <ol>
 <li>Ensure your module follows the standard directory structure for strings.</li>
-<li>Run the <code>create</code> command to identify and create missing components.</li>
-<li>The tool will scan for modules containing <code>strings.xml</code> and prompt you to create components for those missing from Weblate.</li>
-<li>After creation, add the new component slug to <code>cli/weblate-cli/managed-components.txt</code> to keep it updated with future configuration changes.</li>
+<li>Import and merge its source files into the l10n repository.</li>
+<li>From the l10n repository root, run <code>scripts/l10n-weblate create --token "$WEBLATE_TOKEN"</code> to preview missing components.</li>
+<li>Review the discovered components, then rerun with <code>--apply</code> to create them.</li>
 </ol>
-<p>For more details, see the <a href="../../cli/weblate-cli/README.html">Weblate CLI README</a>.</p>
+<p>For more details, see the <a href="https://github.com/thunderbird/thunderbird-android-l10n#readme">l10n repository README</a> and <a href="https://github.com/thunderbird/thunderbird-mobile-weblate#readme">shared tooling documentation</a>.</p>
 <h3 id="-removing-a-language"><a class="header" href="#-removing-a-language">➖ Removing a Language</a></h3>
 <ol>
 <li>Remove language code from <code>androidResources.localeFilters</code> in:
@@ -441,7 +449,7 @@ generate it after adding new strings.</p>
 <p>Automation tools must map between systems.
 See <a href="https://github.com/thunderbird/thunderbird-android/blob/main/cli/translation-cli/src/main/kotlin/net/thunderbird/cli/translation/LanguageCodeLoader.kt#L12-L13">LanguageCodeLoader.kt</a> for an example.</p>
 <p>You could find a more complete list of differences in the <a href="https://developer.android.com/guide/topics/resources/localization#LocaleCodes">Android documentation</a> and <a href="https://developer.android.com/guide/topics/resources/internationalization">Unicode and internationalization support</a></p>
-<footer id="last-change">Last change: <time datetime="2026-12-04">2026-12-04</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/24f8bca">24f8bca</a></footer>
+<footer id="last-change">Last change: <time datetime="2026-12-09">2026-12-09</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/021c16c">021c16c</a></footer>
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
