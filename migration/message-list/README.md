@@ -40,7 +40,7 @@ The inventory is complete when every site in `sites.tsv` is covered by an invent
 | `new_state_status` | What the new-state list does: present, partial, missing, or unchecked |
 | `decision_sensitive` | Rows whose behaviour depends on an open decision: `B` (pagination), `host` (owned by `MessageHomeActivity`), `animation` |
 | `proposed_triage` | The agent's suggestion |
-| `triage` | `keep`, `port`, `bug-port`, `skip`, `accepted-difference`, `unknown`, assigned by rule (see `TRIAGE.md`) |
+| `triage` | `keep`, `port`, `bug-port`, `skip`, `accepted-difference`, `blocked`, `unknown`, assigned by rule (see `TRIAGE.md`) |
 | `triaged_by` | The `TRIAGE.md` rule that produced `triage`, or `human` |
 | `status` | `proposed`, `confirmed` (passed skeptic review), `unknown`, later `done` |
 | `notes` | Open questions (`UNKNOWN: ...`), bug candidates, gotchas |
@@ -51,4 +51,5 @@ The inventory is complete when every site in `sites.tsv` is covered by an invent
 - `port`: reuse the new-state list's implementation (depends on Decision A).
 - `bug-port`: known-bad behaviour that we reproduce on purpose. Mark it `BUG(port)` in code, write the e2e test to assert the defect, and fix it after parity. Track the count.
 - `skip`: drop the behaviour entirely.
-- `accepted-difference`: the new list may differ, e.g. animation feel.
+- `accepted-difference`: the new list may differ, e.g. animation feel or a defect fixed by design.
+- `blocked`: depends on an open design-doc decision (named in `decision_sensitive`); not implementable until it's made.
