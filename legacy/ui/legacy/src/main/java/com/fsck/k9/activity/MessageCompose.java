@@ -951,8 +951,9 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
         if (messageBodyEditorController != null) {
             ComposedBodyContent content = messageBodyEditorController.getContent();
+            String htmlFragment = content.getHtmlFragment();
             builder.setText(CrLfConverter.toCrLf(content.getPlainText()))
-                    .setHtmlText(content.getHtmlFragment())
+                    .setHtmlText(htmlFragment != null ? CrLfConverter.toCrLf(htmlFragment) : null)
                     .setCursorPosition(content.getCursorPosition());
         } else {
             builder.setText(CrLfConverter.toCrLf(messageContentView.getText()))

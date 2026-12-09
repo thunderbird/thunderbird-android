@@ -5,6 +5,7 @@ import androidx.annotation.Nullable;
 import net.thunderbird.feature.mail.message.composer.html.HtmlMessageBodySanitizer;
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
 
+import com.fsck.k9.helper.CrLfConverter;
 import com.fsck.k9.message.html.HtmlConverter;
 import com.fsck.k9.mail.Body;
 import com.fsck.k9.mail.internet.TextBody;
@@ -253,10 +254,8 @@ class TextBodyBuilder {
     }
 
     private String buildHtmlMessageFragment(String plainText) {
-        if (mHtmlMessageContent != null) {
-            return htmlMessageBodySanitizer != null
-                    ? htmlMessageBodySanitizer.sanitize(mHtmlMessageContent)
-                    : textToHtmlFragment(plainText);
+        if (mHtmlMessageContent != null && htmlMessageBodySanitizer != null) {
+            return CrLfConverter.toCrLf(htmlMessageBodySanitizer.sanitize(mHtmlMessageContent));
         }
         return textToHtmlFragment(plainText);
     }
