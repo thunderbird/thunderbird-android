@@ -15,6 +15,7 @@ import com.fsck.k9.mail.FolderType
 import com.fsck.k9.mailstore.FolderNotFoundException
 import com.fsck.k9.mailstore.toDatabaseFolderType
 import com.fsck.k9.storage.RobolectricTest
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import org.junit.After
 import org.junit.Before
@@ -495,7 +496,7 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
     }
 
     private fun folderConditions(folderId: Long) = LocalMessageSearch().apply {
-        addAllowedFolder(folderId)
+        addAllowedFolder(LegacyFolderIdFactory.of(folderId))
     }.conditions
 
     private companion object {

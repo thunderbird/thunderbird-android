@@ -201,5 +201,9 @@ class DefaultMessageCountsProviderTest {
     }
 
     private fun folderCondition(folderId: Long) =
-        SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, folderId.toString())
+        SearchCondition(
+            MessageSearchField.FOLDER,
+            SearchAttribute.EQUALS,
+            LegacyFolderIdFactory.of(folderId).toString(),
+        )
 }

@@ -2,9 +2,12 @@ package net.thunderbird.feature.search.legacy.sql
 
 import assertk.assertFailure
 import assertk.assertThat
+import assertk.assertions.containsExactly
 import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
+import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
@@ -295,5 +298,67 @@ class SqlWhereClauseTest {
                 .withConditions(node)
                 .build()
         }.isInstanceOf<IllegalArgumentException>()
+    }
+
+    @Test
+    fun `should query a folder by its legacy number`() {
+        // Arrange
+        val folderId = LegacyFolderIdFactory.of(123L)
+        val node = folderNode(folderId.toString())
+
+        // Act
+        val result = SqlWhereClause.Builder()
+            .withConditions(node)
+            .build()
+
+        // Assert
+        assertThat(result.selection).isEqualTo("folder_id = ?")
+        assertThat(result.selectionArgs).containsExactly("123")
+    }
+
+    @Test
+    fun `should query a folder saved as legacy number by an older version`() {
+        // Arrange
+        val node = folderNode("123")
+
+        // Act
+        val result = SqlWhereClause.Builder()
+            .withConditions(node)
+            .build()
+
+        // Assert
+        assertThat(result.selectionArgs).containsExactly("123")
+    }
+
+    @Test
+    fun `should keep a folder value that names no folder`() {
+        // Arrange
+        val node = folderNode("-1")
+
+        // Act
+        val result = SqlWhereClause.Builder()
+            .withConditions(node)
+            .build()
+
+        // Assert
+        assertThat(result.selectionArgs).containsExactly("-1")
+    }
+
+    @Test
+    fun `should throw for a folder that is not backed by legacy storage`() {
+        // Arrange
+        val node = folderNode(FolderIdFactory.create().toString())
+
+        // Act & Assert
+        assertFailure {
+            SqlWhereClause.Builder()
+                .withConditions(node)
+                .build()
+        }.isInstanceOf<IllegalArgumentException>()
+    }
+
+    private fun folderNode(value: String): SearchConditionTreeNode {
+        val condition = SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, value)
+        return SearchConditionTreeNode.Builder(condition).build()
     }
 }

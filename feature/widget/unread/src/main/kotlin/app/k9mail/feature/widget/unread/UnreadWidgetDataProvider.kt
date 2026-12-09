@@ -15,6 +15,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.UnifiedAccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -85,7 +86,7 @@ class UnreadWidgetDataProvider(
     }
 
     private fun getClickIntentForAccount(accountId: AccountId): Intent {
-        val folderId = defaultFolderProvider.getDefaultFolder(accountId)
+        val folderId = LegacyFolderIdFactory.of(defaultFolderProvider.getDefaultFolder(accountId))
         return getClickIntentForFolder(accountId, folderId)
     }
 
@@ -103,7 +104,7 @@ class UnreadWidgetDataProvider(
             messageCountsProvider.getUnreadMessageCount(accountId, LegacyFolderIdFactory.of(folderId))
         }
 
-        val clickIntent = getClickIntentForFolder(accountId, folderId)
+        val clickIntent = getClickIntentForFolder(accountId, LegacyFolderIdFactory.of(folderId))
 
         return UnreadWidgetData(configuration, title, unreadCount, clickIntent)
     }
@@ -127,7 +128,7 @@ class UnreadWidgetDataProvider(
         }
     }
 
-    private fun getClickIntentForFolder(accountId: AccountId, folderId: Long): Intent {
+    private fun getClickIntentForFolder(accountId: AccountId, folderId: FolderId): Intent {
         val search = LocalMessageSearch()
         search.addAllowedFolder(folderId)
         search.addAccountId(accountId)

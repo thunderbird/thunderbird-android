@@ -8,6 +8,7 @@ import com.fsck.k9.search.unifiedFolderRole
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
@@ -36,7 +37,7 @@ internal class NotificationOperations(
 
     private fun clearUnifiedFolderNotifications(role: FolderRole) {
         for ((accountId, folderId) in accountManager.folderIdsFor(role, outboxFolderManager)) {
-            clearNotifications(accountId, folderId)
+            clearNotifications(accountId, LegacyFolderIdFactory.of(folderId))
         }
     }
 
@@ -47,10 +48,10 @@ internal class NotificationOperations(
         }
     }
 
-    private fun clearNotifications(accountId: AccountId, folderId: Long) {
+    private fun clearNotifications(accountId: AccountId, folderId: FolderId) {
         notificationController.clearNewMailNotifications(accountId) { messageReferences ->
             messageReferences.filter { messageReference ->
-                LegacyFolderIdFactory.toLegacyId(messageReference.folderId) == folderId
+                messageReference.folderId == folderId
             }
         }
     }

@@ -45,7 +45,7 @@ internal class K9NotificationActionCreator(
             generalSettingsManager.getConfig().display.inboxSettings.isShowUnifiedInbox &&
                 isInInbox(
                     messageReference.accountId,
-                    listOf(LegacyFolderIdFactory.toLegacyId(messageReference.folderId)),
+                    listOf(messageReference.folderId),
                 )
         val intent = createMessageViewIntent(messageReference, openInUnifiedInbox)
 
@@ -53,7 +53,7 @@ internal class K9NotificationActionCreator(
     }
 
     override fun createViewFolderPendingIntent(accountId: AccountId, folderId: FolderId): PendingIntent {
-        val intent = createMessageListIntent(accountId, LegacyFolderIdFactory.toLegacyId(folderId))
+        val intent = createMessageListIntent(accountId, folderId)
         return createActivityPendingIntent(intent)
     }
 
@@ -238,7 +238,7 @@ internal class K9NotificationActionCreator(
         }
     }
 
-    private fun createMessageListIntent(accountId: AccountId, folderId: Long): Intent {
+    private fun createMessageListIntent(accountId: AccountId, folderId: FolderId): Intent {
         val search = LocalMessageSearch().apply {
             addAllowedFolder(folderId)
             addAccountId(accountId)
@@ -273,12 +273,14 @@ internal class K9NotificationActionCreator(
         }
     }
 
-    private fun extractFolderIds(messageReferences: List<MessageReference>): Set<Long> {
-        return messageReferences.asSequence().map { LegacyFolderIdFactory.toLegacyId(it.folderId) }.toSet()
+    private fun extractFolderIds(messageReferences: List<MessageReference>): Set<FolderId> {
+        return messageReferences.asSequence().map { it.folderId }.toSet()
     }
 
-    private fun isInInbox(accountId: AccountId, folderIds: Collection<Long>): Boolean {
-        val inboxFolderId = accountManager.findById(accountId)?.inboxFolderId ?: return false
+    private fun isInInbox(accountId: AccountId, folderIds: Collection<FolderId>): Boolean {
+        val inboxFolderId = accountManager.findById(accountId)?.inboxFolderId
+            ?.let(LegacyFolderIdFactory::of)
+            ?: return false
         return folderIds.all { it == inboxFolderId }
     }
 }

@@ -792,9 +792,9 @@ class MessageListFragment :
         }
     }
 
-    private fun getFolderInfoHolder(account: LegacyAccount, folderId: Long): FolderInfoHolder {
+    private fun getFolderInfoHolder(account: LegacyAccount, folderId: FolderId): FolderInfoHolder {
         val localStore = localStoreProvider.getInstance(account.id)
-        val localFolder = localStore.getFolder(folderId)
+        val localFolder = localStore.getFolder(LegacyFolderIdFactory.toLegacyId(folderId))
         localFolder.open()
         return FolderInfoHolder(folderNameFormatter, outboxFolderManager, localFolder, account)
     }
@@ -2128,7 +2128,7 @@ class MessageListFragment :
             if (accountId == null || accountId !in accountIds) return false
 
             val folderIds = localSearch.folderIds
-            return folderIds.isEmpty() || LegacyFolderIdFactory.toLegacyId(folderId) in folderIds
+            return folderIds.isEmpty() || folderId in folderIds
         }
 
         fun getFolderCompleted(): Int {

@@ -512,7 +512,7 @@ open class MessageHomeActivity :
                     return LaunchData(createDefaultLocalSearch())
                 }
 
-                val folderId = defaultFolderProvider.getDefaultFolder(accountId)
+                val folderId = LegacyFolderIdFactory.of(defaultFolderProvider.getDefaultFolder(accountId))
                 val search = LocalMessageSearch().apply {
                     addAccountId(accountId)
                     addAllowedFolder(folderId)
@@ -579,7 +579,7 @@ open class MessageHomeActivity :
                     val folderId = appData.getString(EXTRA_SEARCH_FOLDER)
                         ?.let { runCatching { FolderIdFactory.of(it) }.getOrNull() }
                     if (folderId != null) {
-                        search.addAllowedFolder(LegacyFolderIdFactory.toLegacyId(folderId))
+                        search.addAllowedFolder(folderId)
                     }
                 } else if (BuildConfig.DEBUG) {
                     throw AssertionError("Invalid app data in search intent")
@@ -644,7 +644,7 @@ open class MessageHomeActivity :
         }
         return LocalMessageSearch().apply {
             addAccountId(account.id)
-            addAllowedFolder(defaultFolderProvider.getDefaultFolder(account.id))
+            addAllowedFolder(LegacyFolderIdFactory.of(defaultFolderProvider.getDefaultFolder(account.id)))
         }
     }
 
@@ -745,7 +745,7 @@ open class MessageHomeActivity :
 
         val search = LocalMessageSearch()
         search.addAccountId(accountId)
-        search.addAllowedFolder(LegacyFolderIdFactory.toLegacyId(folderId))
+        search.addAllowedFolder(folderId)
 
         performSearch(search)
     }
@@ -785,12 +785,12 @@ open class MessageHomeActivity :
             openUnifiedFolder(FolderRole.INBOX)
         } else {
             val account = accountManager.findById(accountId) ?: return
-            val folderId = defaultFolderProvider.getDefaultFolder(accountId)
+            val folderId = LegacyFolderIdFactory.of(defaultFolderProvider.getDefaultFolder(accountId))
 
             val search = LocalMessageSearch()
             search.addAllowedFolder(folderId)
             search.addAccountId(accountId)
-            if (folderId == account.autoExpandFolderId) {
+            if (folderId == account.autoExpandFolderId?.let(LegacyFolderIdFactory::of)) {
                 performSearch(search)
             } else {
                 actionDisplaySearch(this, search, noThreading = false, newTask = false)
@@ -859,10 +859,12 @@ open class MessageHomeActivity :
                     dispatchOnBackPressed(callback)
                 }
             } else {
-                val defaultFolderId = defaultFolderProvider.getDefaultFolder(currentAccount.id)
+                val defaultFolderId = LegacyFolderIdFactory.of(
+                    defaultFolderProvider.getDefaultFolder(currentAccount.id),
+                )
                 val currentFolder = if (singleFolderMode) currentSearch?.folderIds?.firstOrNull() else null
                 if (currentFolder == null || defaultFolderId != currentFolder) {
-                    openFolderImmediately(currentAccount.id, LegacyFolderIdFactory.of(defaultFolderId))
+                    openFolderImmediately(currentAccount.id, defaultFolderId)
                 } else {
                     dispatchOnBackPressed(callback)
                 }
@@ -1477,7 +1479,7 @@ open class MessageHomeActivity :
     private fun MessageReference.toLocalSearch(): LocalMessageSearch {
         return LocalMessageSearch().apply {
             addAccountId(accountId)
-            addAllowedFolder(LegacyFolderIdFactory.toLegacyId(folderId))
+            addAllowedFolder(folderId)
         }
     }
 
@@ -1499,7 +1501,7 @@ open class MessageHomeActivity :
                 singleFolderMode -> search.getFolderIdAtIndexOrNull(0)?.let { folderId ->
                     drawer.selectFolder(
                         accountId = search.getFirstAccountId(),
-                        folderId = LegacyFolderIdFactory.of(folderId),
+                        folderId = folderId,
                     )
                 }
 
@@ -1724,7 +1726,7 @@ open class MessageHomeActivity :
 
         @JvmStatic
         fun launch(context: Context, accountId: AccountId) {
-            val folderId = defaultFolderProvider.getDefaultFolder(accountId)
+            val folderId = LegacyFolderIdFactory.of(defaultFolderProvider.getDefaultFolder(accountId))
 
             val search = LocalMessageSearch().apply {
                 addAllowedFolder(folderId)

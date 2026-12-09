@@ -18,6 +18,7 @@ import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -83,7 +84,9 @@ class MessageListLoader(
         val unifiedFolderRole = search.unifiedFolderRole
         val folderIds = when {
             unifiedFolderRole != null -> accounts.mapNotNull { account ->
-                account.folderIdFor(unifiedFolderRole, outboxFolderManager)?.let { folderId -> account to folderId }
+                account.folderIdFor(unifiedFolderRole, outboxFolderManager)?.let { folderId ->
+                    account to LegacyFolderIdFactory.of(folderId)
+                }
             }
 
             accounts.size == 1 && search.folderIds.size == 1 -> listOf(accounts[0] to search.folderIds[0])
@@ -93,9 +96,11 @@ class MessageListLoader(
         return folderIds.mapNotNull { (account, folderId) -> loadFolder(account, folderId) }
     }
 
-    private fun loadFolder(account: LegacyAccount, folderId: Long): LocalFolder? {
+    private fun loadFolder(account: LegacyAccount, folderId: FolderId): LocalFolder? {
         return try {
-            localStoreProvider.getInstance(account.id).getFolder(folderId).apply { open() }
+            localStoreProvider.getInstance(account.id)
+                .getFolder(LegacyFolderIdFactory.toLegacyId(folderId))
+                .apply { open() }
         } catch (e: MessagingException) {
             logger.warn(tag = TAG, throwable = e) { "Couldn't load folder $folderId" }
             null

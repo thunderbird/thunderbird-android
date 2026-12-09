@@ -1,12 +1,15 @@
 package net.thunderbird.feature.search.legacy.serialization
 
 import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import kotlin.text.Charsets
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.LocalMessageSearchType
 import net.thunderbird.feature.search.legacy.UnifiedFolderSelection
@@ -253,5 +256,35 @@ class LocalMessageSearchSerializerTest {
         // Convert bytes back to string using UTF-8 and verify it contains the original string
         val jsonString = String(bytes, Charsets.UTF_8)
         assertThat(jsonString.contains(utf8String)).isEqualTo(true)
+    }
+
+    @Test
+    fun `should deserialize a folder search that names the folder by its legacy number`() {
+        // Arrange
+        val search = LocalMessageSearch().apply {
+            and(MessageSearchField.FOLDER, "123", SearchAttribute.EQUALS)
+        }
+        val bytes = LocalMessageSearchSerializer.serialize(search)
+
+        // Act
+        val result = LocalMessageSearchSerializer.deserialize(bytes)
+
+        // Assert
+        assertThat(result.folderIds).containsExactly(LegacyFolderIdFactory.of(123L))
+    }
+
+    @Test
+    fun `should deserialize a folder search with a negative legacy number as naming no folder`() {
+        // Arrange
+        val search = LocalMessageSearch().apply {
+            and(MessageSearchField.FOLDER, "-1", SearchAttribute.EQUALS)
+        }
+        val bytes = LocalMessageSearchSerializer.serialize(search)
+
+        // Act
+        val result = LocalMessageSearchSerializer.deserialize(bytes)
+
+        // Assert
+        assertThat(result.folderIds).isEmpty()
     }
 }
