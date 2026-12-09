@@ -20,6 +20,7 @@ Exception: `display_in_app_notifications` is off in release but on in Thunderbir
 | `sweep.py` | Lists every behaviour site (handlers, branches, strings, preference reads, timing, dimensions, bridge members, host hotkeys, legacy tests) |
 | `sites.tsv` | Output of `python3 sweep.py <repo-root> > sites.tsv`. This list defines done |
 | `inventory.tsv` | One row per user-observable behaviour |
+| `DECISIONS.md` | Settled decisions for the rewrite and the inventory process |
 | `TRIAGE.md` | Triage rules; rows no rule decides go to a maintainer |
 | `not-behaviour.tsv` | Sites that are deliberately not behaviour, with a reason |
 | `coverage.py` | `python3 coverage.py sites.tsv inventory.tsv not-behaviour.tsv` reports covered/total per file |
