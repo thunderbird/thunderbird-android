@@ -151,6 +151,7 @@ class AccountSettingsFragment : PreferenceFragmentCompat(), ConfirmationDialogFr
         super.onResume()
         // we might be returning from OpenPgpAppSelectDialog, make sure settings are up to date
         val account = getAccount()
+        dataStore.refreshAccount(account)
         initializeCryptoSettings(account)
 
         // Don't update the notification preferences when resuming after the user has selected a new notification sound
@@ -327,8 +328,8 @@ class AccountSettingsFragment : PreferenceFragmentCompat(), ConfirmationDialogFr
 
     @SuppressLint("NewApi")
     private fun updateNotificationPreferences(account: LegacyAccount) {
-        notificationSettingsUpdater.updateNotificationSettings(account)
-        val notificationSettings = account.notificationSettings
+        val notificationSettings = notificationSettingsUpdater.updateNotificationSettings(account)
+            ?: account.notificationSettings
 
         notificationSoundPreference?.setNotificationSound(notificationSettings.ringtone?.toUri())
 
