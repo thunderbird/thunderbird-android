@@ -607,13 +607,13 @@ public class LocalStore {
 
     @Nullable
     private LocalMessage loadLocalMessageByMessageId(long messageId) throws MessagingException {
-        Map<Long, List<String>> folderIdsAndUids = getFolderIdsAndUids(Collections.singletonList(messageId), false);
+        Map<FolderId, List<String>> folderIdsAndUids = getFolderIdsAndUids(Collections.singletonList(messageId), false);
         if (folderIdsAndUids.isEmpty()) {
             return null;
         }
 
-        Map.Entry<Long, List<String>> entry = folderIdsAndUids.entrySet().iterator().next();
-        long folderId = entry.getKey();
+        Map.Entry<FolderId, List<String>> entry = folderIdsAndUids.entrySet().iterator().next();
+        FolderId folderId = entry.getKey();
         String uid = entry.getValue().get(0);
 
         LocalFolder folder = getFolder(folderId);
@@ -958,10 +958,10 @@ public class LocalStore {
      * @return The list of UIDs for the messages grouped by folder ID.
      *
      */
-    public Map<Long, List<String>> getFolderIdsAndUids(final List<Long> messageIds,
+    public Map<FolderId, List<String>> getFolderIdsAndUids(final List<Long> messageIds,
             final boolean threadedList) throws MessagingException {
 
-        final Map<Long, List<String>> folderMap = new HashMap<>();
+        final Map<FolderId, List<String>> folderMap = new HashMap<>();
 
         doBatchSetSelection(new BatchSetSelection() {
 
@@ -1001,7 +1001,7 @@ public class LocalStore {
                 try {
                     while (cursor.moveToNext()) {
                         String uid = cursor.getString(0);
-                        Long folderId = cursor.getLong(1);
+                        FolderId folderId = LegacyFolderIdFactory.INSTANCE.of(cursor.getLong(1));
 
                         List<String> uidList = folderMap.get(folderId);
                         if (uidList == null) {

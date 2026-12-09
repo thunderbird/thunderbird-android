@@ -83,7 +83,6 @@ import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
@@ -847,7 +846,7 @@ class MessagingController internal constructor(
                 localFolder.changeUid(localMessage)
 
                 for (l in listeners) {
-                    l.messageUidChanged(accountId, LegacyFolderIdFactory.of(folderId), oldUid, localMessage.uid)
+                    l.messageUidChanged(accountId, folderId, oldUid, localMessage.uid)
                 }
 
                 return
@@ -877,7 +876,7 @@ class MessagingController internal constructor(
             localFolder.changeUid(localMessage)
 
             for (l in listeners) {
-                l.messageUidChanged(accountId, LegacyFolderIdFactory.of(folderId), oldUid, localMessage.uid)
+                l.messageUidChanged(accountId, folderId, oldUid, localMessage.uid)
             }
         }
     }
@@ -891,20 +890,18 @@ class MessagingController internal constructor(
         operation: MoveOrCopyFlavor,
         uidMap: Map<String?, String?>?,
     ) {
-        val source = srcFolderId.toLegacyId()
-        val destination = destFolderId.toLegacyId()
         val command: PendingCommand = when (operation) {
-            MoveOrCopyFlavor.MOVE -> PendingMoveOrCopy.create(source, destination, false, uidMap)
-            MoveOrCopyFlavor.COPY -> PendingMoveOrCopy.create(source, destination, true, uidMap)
-            MoveOrCopyFlavor.MOVE_AND_MARK_AS_READ -> PendingMoveAndMarkAsRead.create(source, destination, uidMap)
+            MoveOrCopyFlavor.MOVE -> PendingMoveOrCopy.create(srcFolderId, destFolderId, false, uidMap)
+            MoveOrCopyFlavor.COPY -> PendingMoveOrCopy.create(srcFolderId, destFolderId, true, uidMap)
+            MoveOrCopyFlavor.MOVE_AND_MARK_AS_READ -> PendingMoveAndMarkAsRead.create(srcFolderId, destFolderId, uidMap)
         }
         queuePendingCommand(accountId, command)
     }
 
     @Throws(MessagingException::class)
     fun processPendingMoveOrCopy(command: PendingMoveOrCopy, accountId: AccountId) {
-        val srcFolder = LegacyFolderIdFactory.of(command.srcFolderId)
-        val destFolder = LegacyFolderIdFactory.of(command.destFolderId)
+        val srcFolder = command.srcFolderId
+        val destFolder = command.destFolderId
         val operation = if (command.isCopy) MoveOrCopyFlavor.COPY else MoveOrCopyFlavor.MOVE
 
         val newUidMap = command.newUidMap
@@ -915,8 +912,8 @@ class MessagingController internal constructor(
 
     @Throws(MessagingException::class)
     fun processPendingMoveAndRead(command: PendingMoveAndMarkAsRead, accountId: AccountId) {
-        val srcFolder = LegacyFolderIdFactory.of(command.srcFolderId)
-        val destFolder = LegacyFolderIdFactory.of(command.destFolderId)
+        val srcFolder = command.srcFolderId
+        val destFolder = command.destFolderId
         val newUidMap = command.newUidMap
         val uids = ArrayList(newUidMap.keys)
 
@@ -1015,7 +1012,7 @@ class MessagingController internal constructor(
         flag: Flag,
         uids: List<String>?,
     ) {
-        val command = PendingSetFlag.create(folderId.toLegacyId(), newState, flag, uids)
+        val command = PendingSetFlag.create(folderId, newState, flag, uids)
         queuePendingCommand(accountId, command)
     }
 
@@ -1025,18 +1022,18 @@ class MessagingController internal constructor(
     @Throws(MessagingException::class)
     fun processPendingSetFlag(command: PendingSetFlag, accountId: AccountId) {
         val backend = getBackend(accountId)
-        val folderServerId = getFolderServerId(accountId, LegacyFolderIdFactory.of(command.folderId))
+        val folderServerId = getFolderServerId(accountId, command.folderId)
         backend.setFlag(folderServerId, command.uids, command.flag, command.newState)
     }
 
     private fun queueDelete(accountId: AccountId, folderId: FolderId, uids: List<String>?) {
-        val command = PendingDelete.create(folderId.toLegacyId(), uids)
+        val command = PendingDelete.create(folderId, uids)
         queuePendingCommand(accountId, command)
     }
 
     @Throws(MessagingException::class)
     fun processPendingDelete(command: PendingDelete, accountId: AccountId) {
-        val folderId = LegacyFolderIdFactory.of(command.folderId)
+        val folderId = command.folderId
         val uids = command.uids
 
         val backend = getBackend(accountId)
@@ -1050,14 +1047,14 @@ class MessagingController internal constructor(
     }
 
     private fun queueExpunge(accountId: AccountId, folderId: FolderId) {
-        val command = PendingExpunge.create(folderId.toLegacyId())
+        val command = PendingExpunge.create(folderId)
         queuePendingCommand(accountId, command)
     }
 
     @Throws(MessagingException::class)
     fun processPendingExpunge(command: PendingExpunge, accountId: AccountId) {
         val backend = getBackend(accountId)
-        val folderServerId = getFolderServerId(accountId, LegacyFolderIdFactory.of(command.folderId))
+        val folderServerId = getFolderServerId(accountId, command.folderId)
         backend.expunge(folderServerId)
     }
 
@@ -1081,7 +1078,7 @@ class MessagingController internal constructor(
         }
 
         for (l in listeners) {
-            l.folderStatusChanged(accountId, LegacyFolderIdFactory.of(folderId))
+            l.folderStatusChanged(accountId, folderId)
         }
 
         val backend = getBackend(accountId)
@@ -1091,7 +1088,7 @@ class MessagingController internal constructor(
     }
 
     fun markAllMessagesRead(accountId: AccountId, folderId: FolderId) {
-        val command = PendingMarkAllAsRead.create(folderId.toLegacyId())
+        val command = PendingMarkAllAsRead.create(folderId)
         queuePendingCommand(accountId, command)
         processPendingCommands(accountId)
     }
@@ -1141,7 +1138,7 @@ class MessagingController internal constructor(
         }
 
         // Read folder ID and UID of messages from the database
-        val folderMap: Map<Long, List<String>>
+        val folderMap: Map<FolderId, List<String>>
         try {
             folderMap = localStore.getFolderIdsAndUids(ids, threadedList)
         } catch (e: MessagingException) {
@@ -1158,11 +1155,11 @@ class MessagingController internal constructor(
 
             // Notify listeners of changed folder status
             for (l in listeners) {
-                l.folderStatusChanged(accountId, LegacyFolderIdFactory.of(folderId))
+                l.folderStatusChanged(accountId, folderId)
             }
 
             if (flag == Flag.SEEN && newState) {
-                cancelNotificationsForMessages(accountId, LegacyFolderIdFactory.of(folderId), uids)
+                cancelNotificationsForMessages(accountId, folderId, uids)
             }
 
             if (accountSupportsFlags) {
@@ -1171,7 +1168,7 @@ class MessagingController internal constructor(
                     localFolder.open()
                     if (!localFolder.isLocalOnly) {
                         // Send flag change to server
-                        queueSetFlag(accountId, LegacyFolderIdFactory.of(folderId), newState, flag, uids)
+                        queueSetFlag(accountId, folderId, newState, flag, uids)
                         processPendingCommands(accountId)
                     }
                 } catch (e: MessagingException) {
@@ -1727,7 +1724,7 @@ class MessagingController internal constructor(
             if (!sentFolder.isLocalOnly) {
                 val destinationUid = messageStore.getMessageServerId(destinationMessageId)
                 if (destinationUid != null) {
-                    val command = PendingAppend.create(sentFolderId.toLegacyId(), destinationUid)
+                    val command = PendingAppend.create(sentFolderId, destinationUid)
                     queuePendingCommand(accountId, command)
                     processPendingCommands(accountId)
                 }
@@ -2201,7 +2198,7 @@ class MessagingController internal constructor(
                 }
             } else {
                 logger.debug(TAG) { "Deleting messages in normal folder, moving" }
-                localTrashFolder = localStore.getFolder(trashFolderId!!.toLegacyId())
+                localTrashFolder = localStore.getFolder(trashFolderId!!)
 
                 uidMap = moveMessagesToTrash(accountId, account, messages, trashFolderId)
             }
@@ -2274,7 +2271,7 @@ class MessagingController internal constructor(
             for (destinationUid in uidMap!!.values) {
                 // If the message was in the Outbox, then it has been copied to local Trash, and has
                 // to be copied to remote trash
-                val command = PendingAppend.create(trashFolderId!!.toLegacyId(), destinationUid)
+                val command = PendingAppend.create(trashFolderId!!, destinationUid)
                 queuePendingCommand(accountId, command)
             }
             processPendingCommands(accountId)

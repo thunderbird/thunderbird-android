@@ -14,6 +14,8 @@ import com.fsck.k9.controller.PendingCommandSerializer
 import com.squareup.moshi.Moshi
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.common.database.map
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
 private const val TAG = "MigrationTo73"
 
@@ -128,7 +130,7 @@ internal class MigrationTo73(private val db: SQLiteDatabase, private val logger:
     private fun rewriteOrRemovePendingCommand(
         commandId: Long,
         vararg folderServerIds: String,
-        convertPendingCommand: (folderIds: List<Long>) -> PendingCommand,
+        convertPendingCommand: (folderIds: List<FolderId>) -> PendingCommand,
     ) {
         val folderIds = folderServerIds.map {
             loadFolderId(it)
@@ -156,10 +158,10 @@ internal class MigrationTo73(private val db: SQLiteDatabase, private val logger:
         db.delete("pending_commands", "id = ?", arrayOf(commandId.toString()))
     }
 
-    private fun loadFolderId(folderServerId: String): Long? {
+    private fun loadFolderId(folderServerId: String): FolderId? {
         return db.rawQuery("SELECT id from folders WHERE server_id = ?", arrayOf(folderServerId)).use { cursor ->
             if (cursor.moveToFirst()) {
-                cursor.getLong(0)
+                LegacyFolderIdFactory.of(cursor.getLong(0))
             } else {
                 null
             }

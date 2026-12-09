@@ -83,12 +83,12 @@ internal class DraftOperations(
             previousDraftMessage.delete()
 
             val deleteMessageId = previousDraftMessage.databaseId
-            val command = PendingReplace.create(folderId.toLegacyId(), messageId, deleteMessageId)
+            val command = PendingReplace.create(folderId, messageId, deleteMessageId)
             messagingController.queuePendingCommand(accountId, command)
         } else {
             val fakeMessageServerId = messageStore.getMessageServerId(messageId)
             if (fakeMessageServerId != null) {
-                val command = PendingAppend.create(folderId.toLegacyId(), fakeMessageServerId)
+                val command = PendingAppend.create(folderId, fakeMessageServerId)
                 messagingController.queuePendingCommand(accountId, command)
             }
         }
