@@ -21,7 +21,8 @@ Hunt for:
 2. **Rule vs nothing.** A rule no row exercises, or a group of rows that keep needing the same `human` decision and should become a rule.
 3. **Row vs decision.** A row that contradicts a settled decision or depends on an open one without being `blocked`.
 4. **Row vs row.** Two rows, usually in different areas, that describe the same behaviour differently, overlap, or contradict each other.
+5. **Area vs area.** Areas are meant to be implemented as independent chunks. List each area's dependencies on other areas' rows (for example, hotkeys toggling star/read relies on the click and selection rows), and flag any cycle, or any row whose implementation would need a later area to exist first.
 
 Each conflict must name the rows, the rule or decision involved, and the concrete outcome that goes wrong: what an implementer or a test would do wrongly because of it. No conflict without an example.
 
-Write `audit.md` with one section per conflict and a proposed fix. Mark each fix as inventory-side (the orchestrator applies it after confirming) or rule/decision-side (queued for a maintainer, never applied by an agent). End with the counts: conflicts by kind, and fixes by side.
+Write `audit.md` with one section per conflict and a proposed fix. Mark each fix as inventory-side (the orchestrator applies it after confirming) or rule/decision-side (queued for a maintainer, never applied by an agent). End with an area dependency table (area → areas it depends on, with the rows that cause each edge) and the counts: conflicts by kind, and fixes by side.

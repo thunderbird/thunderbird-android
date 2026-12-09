@@ -242,8 +242,8 @@ fun:LegacyMessageListFragment:1921	fun	click	legacy/ui/legacy/src/main/java/com/
 override:LegacyMessageListFragment:1925	override	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LegacyMessageListFragment.kt	1925	onReverseSort	override fun onReverseSort() {
 override:LegacyMessageListFragment:1946	override	operations	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LegacyMessageListFragment.kt	1946	onDelete	override fun onDelete() {
 override:LegacyMessageListFragment:1952	override	selection	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LegacyMessageListFragment.kt	1952	toggleMessageSelect	override fun toggleMessageSelect() {
-override:LegacyMessageListFragment:1958	override	operations	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LegacyMessageListFragment.kt	1958	onToggleFlagged	override fun onToggleFlagged() {
-override:LegacyMessageListFragment:1964	override	operations	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LegacyMessageListFragment.kt	1964	onToggleRead	override fun onToggleRead() {
+override:LegacyMessageListFragment:1958	override	hotkeys	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LegacyMessageListFragment.kt	1958	onToggleFlagged	override fun onToggleFlagged() {
+override:LegacyMessageListFragment:1964	override	hotkeys	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LegacyMessageListFragment.kt	1964	onToggleRead	override fun onToggleRead() {
 override:LegacyMessageListFragment:1970	override	operations	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LegacyMessageListFragment.kt	1970	onMove	override fun onMove() {
 override:LegacyMessageListFragment:1976	override	operations	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LegacyMessageListFragment.kt	1976	onArchive	override fun onArchive() {
 override:LegacyMessageListFragment:1982	override	operations	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/LegacyMessageListFragment.kt	1982	onCopy	override fun onCopy() {
@@ -353,7 +353,7 @@ fun:MessageListAdapter:194	fun	rows	legacy/ui/legacy/src/main/java/com/fsck/k9/u
 fun:MessageListAdapter:200	fun	rows	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListAdapter.kt	200	getPosition	private fun getPosition(messageReference: MessageReference?): Int? {
 override:MessageListAdapter:212	override	rows	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListAdapter.kt	212	onCreateViewHolder	override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MessageListViewHolder {
 fun:MessageListAdapter:236	fun	rows	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListAdapter.kt	236	createMessageViewHolder	private fun createMessageViewHolder(parent: ViewGroup): MessageViewHolder =
-fun:MessageListAdapter:251	fun	rows	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListAdapter.kt	251	createComposableMessageViewHolder	private fun createComposableMessageViewHolder(parent: ViewGroup): MessageListViewHolder =
+fun:MessageListAdapter:251	fun	out-of-scope	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListAdapter.kt	251	createComposableMessageViewHolder	private fun createComposableMessageViewHolder(parent: ViewGroup): MessageListViewHolder =
 override:MessageListAdapter:264	override	rows	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListAdapter.kt	264	onBindViewHolder	override fun onBindViewHolder(holder: MessageListViewHolder, position: Int) {
 fun:MessageListAdapter:302	fun	rows	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListAdapter.kt	302	isActiveMessage	private fun isActiveMessage(item: MessageListItem): Boolean {
 fun:MessageListAdapter:310	fun	rows	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListAdapter.kt	310	withFormattedDate	private fun MessageListItem.withFormattedDate(): MessageListItem {
@@ -382,8 +382,8 @@ string:MessageListEmptyState:14	string	views	legacy/ui/legacy/src/main/java/com/
 string:MessageListEmptyState:15	string	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListEmptyState.kt	15	-	NOT_SYNCED(R.string.message_list_not_synced),
 string:MessageListEmptyState:16	string	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListEmptyState.kt	16	-	NOT_SYNCED_PULL_TO_SYNC(R.string.message_list_not_synced, R.string.message_list_not_synced_hint),
 fun:MessageListEmptyState:20	fun	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListEmptyState.kt	20	of	fun of(isSearch: Boolean, hasUnsyncedFolders: Boolean, isPullToSyncAllowed: Boolean): MessageListEmptyState {
-override:MessageListHandler:53	override	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListHandler.java	53	updateFooter	@Override
-override:MessageListHandler:63	override	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListHandler.java	63	run	@Override
+override:MessageListHandler:53	override	refresh	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListHandler.java	53	updateFooter	@Override
+override:MessageListHandler:63	override	refresh	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListHandler.java	63	run	@Override
 override:MessageListItemAnimator:12	override	swipe	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListItemAnimator.kt	12	animateChange	override fun animateChange(
 pref:MessageListItemMapper:16	pref	rows	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListItemMapper.kt	16	-	private val messageListPreferencesManager: MessageListPreferencesManager,
 override:MessageListItemMapper:21	override	rows	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListItemMapper.kt	21	map	override fun map(message: MessageDetailsAccessor): MessageListItem {
@@ -413,17 +413,17 @@ branch:MessageListLoader:180	branch	views	legacy/ui/legacy/src/main/java/com/fsc
 branch:MessageListLoader:181	branch	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	181	buildSortOrder	SortType.SORT_SUBJECT -> "${MessageColumns.SUBJECT} COLLATE NOCASE"
 branch:MessageListLoader:182	branch	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	182	buildSortOrder	SortType.SORT_UNREAD -> MessageColumns.READ
 branch:MessageListLoader:183	branch	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	183	buildSortOrder	SortType.SORT_DATE -> MessageColumns.DATE
-fun:MessageListLoader:200	fun	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	200	sortedWith	private fun List<MessageListItem>.sortedWith(config: MessageListConfig): List<MessageListItem> {
-branch:MessageListLoader:202	branch	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	202	sortedWith	SortType.SORT_DATE -> {
-branch:MessageListLoader:206	branch	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	206	sortedWith	SortType.SORT_ARRIVAL -> {
-branch:MessageListLoader:210	branch	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	210	sortedWith	SortType.SORT_SUBJECT -> {
-branch:MessageListLoader:215	branch	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	215	sortedWith	SortType.SORT_SENDER -> {
-branch:MessageListLoader:220	branch	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	220	sortedWith	SortType.SORT_UNREAD -> {
-branch:MessageListLoader:226	branch	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	226	sortedWith	SortType.SORT_FLAGGED -> {
-branch:MessageListLoader:232	branch	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	232	sortedWith	SortType.SORT_ATTACHMENT -> {
-fun:MessageListLoader:242	fun	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	242	sortedWith	private inline fun <T> compareBy(sortAscending: Boolean, crossinline selector: (T) -> Comparable<*>?): Comparator<T> {
-fun:MessageListLoader:250	fun	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	250	sortedWith	private inline fun <T> compareStringBy(sortAscending: Boolean, crossinline selector: (T) -> String): Comparator<T> {
-fun:MessageListLoader:258	fun	views	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	258	thenByDate	private fun Comparator<MessageListItem>.thenByDate(config: MessageListConfig): Comparator<MessageListItem> {
+fun:MessageListLoader:200	fun	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	200	sortedWith	private fun List<MessageListItem>.sortedWith(config: MessageListConfig): List<MessageListItem> {
+branch:MessageListLoader:202	branch	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	202	sortedWith	SortType.SORT_DATE -> {
+branch:MessageListLoader:206	branch	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	206	sortedWith	SortType.SORT_ARRIVAL -> {
+branch:MessageListLoader:210	branch	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	210	sortedWith	SortType.SORT_SUBJECT -> {
+branch:MessageListLoader:215	branch	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	215	sortedWith	SortType.SORT_SENDER -> {
+branch:MessageListLoader:220	branch	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	220	sortedWith	SortType.SORT_UNREAD -> {
+branch:MessageListLoader:226	branch	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	226	sortedWith	SortType.SORT_FLAGGED -> {
+branch:MessageListLoader:232	branch	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	232	sortedWith	SortType.SORT_ATTACHMENT -> {
+fun:MessageListLoader:242	fun	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	242	sortedWith	private inline fun <T> compareBy(sortAscending: Boolean, crossinline selector: (T) -> Comparable<*>?): Comparator<T> {
+fun:MessageListLoader:250	fun	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	250	sortedWith	private inline fun <T> compareStringBy(sortAscending: Boolean, crossinline selector: (T) -> String): Comparator<T> {
+fun:MessageListLoader:258	fun	sort	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListLoader.kt	258	thenByDate	private fun Comparator<MessageListItem>.thenByDate(config: MessageListConfig): Comparator<MessageListItem> {
 dimen:MessageListSwipeCallback:44	dimen	swipe	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListSwipeCallback.kt	44	-	private val swipePadding = context.resources.getDimension(R.dimen.messageListSwipeIconPadding).toInt()
 dimen:MessageListSwipeCallback:45	dimen	swipe	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListSwipeCallback.kt	45	-	private val swipeThreshold = context.resources.getDimension(R.dimen.messageListSwipeThreshold)
 override:MessageListSwipeCallback:99	override	swipe	legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListSwipeCallback.kt	99	isFlingEnabled	override fun isFlingEnabled(): Boolean {

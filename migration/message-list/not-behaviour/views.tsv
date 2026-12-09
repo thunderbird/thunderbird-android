@@ -1,5 +1,4 @@
 site_id	reason
-override:MessageListHandler:53	Runnable that hops footer text onto the UI thread; the footer text the user sees is described by the refresh area, and this hop has no visible effect of its own (it is only skipped once the fragment has been garbage-collected, when there is no list left to show it)
 fun:MessageListLiveDataFactory:12	Factory that constructs MessageListLiveData; construction loads and shows nothing, loading starts only when the LiveData becomes active (ML-VIEW-022)
 pref:MessageListLoader:35	Constructor parameter declaration; the display preferences it carries are applied by MessageListItemMapper when rendering rows (rows area) and shape the displayed name that Sender sort uses (ML-VIEW-014); the declaration itself changes nothing on screen
 pref:MessageListUiDiModule:24	Koin binding that passes MessageListPreferencesManager into MessageListLoader; wiring only, the preferences' visible effects on rows are in the rows area

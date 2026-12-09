@@ -1,4 +1,8 @@
 file	enclosing	area
+MessageListAdapter\.kt	^createComposableMessageViewHolder$	out-of-scope
+MessageListLoader\.kt	^(sortedWith|thenByDate)$	sort
+MessageListHandler\.java	^(updateFooter|run)$	refresh
+LegacyMessageListFragment\.kt	^(onToggleFlagged|onToggleRead)$	hotkeys
 AuthDebugActions\.kt	.*	out-of-scope
 LegacyMessageListFragment\.kt	^(prepareDebugMenu|onDebug\w+)$	out-of-scope
 MessageListSwipeCallback\.kt|SwipeResourceProvider\.kt|MessageListItemAnimator\.kt|swipe_(left|right)_action\.xml	.*	swipe
@@ -12,7 +16,7 @@ SortTypeToastProvider\.kt	.*	sort
 LegacyMessageListFragment\.kt	^(changeSort|reSort|initializeSortSettings|prepareSortMenu|getSelectedSortId|onCycleSort|onReverseSort|rememberSortOverride)$	sort
 FooterViewHolder\.kt|message_list_item_footer\.xml	.*	refresh
 LegacyMessageListFragment\.kt	^(initializeSwipeRefreshLayout|checkMail|checkMailFinished|onFooterClicked|updateFooterText|folderLoading|progress|setWindowProgress|enableProgressIndicator|informUserOfStatus|synchronize\w+|updateForMe|getFolderCompleted|getFolderTotal)$	refresh
-LegacyMessageListFragment\.kt	^(onDelete|onDeleteConfirmed|onExpunge|onEmptySpam|onEmptyTrash|showDialog|getDialogTag|doPositiveClick|doNegativeClick|dialogCancelled|onMove|onCopy|displayFolderChoice|handleChooseFolderResult|setLastSelectedFolder|onArchive|groupMessagesByAccount|onSpam|onSpamConfirmed|checkCopyOrMovePossible|copy|move|copyOrMove|onMoveToDraftsFolder|confirmMarkAllAsRead|markAllAsRead|onSendPendingMessages|shouldShowExpungeAction|isSpecialFolder|onToggleFlagged|onToggleRead|onCompose)$	operations
+LegacyMessageListFragment\.kt	^(onDelete|onDeleteConfirmed|onExpunge|onEmptySpam|onEmptyTrash|showDialog|getDialogTag|doPositiveClick|doNegativeClick|dialogCancelled|onMove|onCopy|displayFolderChoice|handleChooseFolderResult|setLastSelectedFolder|onArchive|groupMessagesByAccount|onSpam|onSpamConfirmed|checkCopyOrMovePossible|copy|move|copyOrMove|onMoveToDraftsFolder|confirmMarkAllAsRead|markAllAsRead|onSendPendingMessages|shouldShowExpungeAction|isSpecialFolder|onCompose)$	operations
 LegacyMessageListFragment\.kt	^-$	operations
 LegacyMessageListFragment\.kt	^(selectMenuItem|prepareMenu|onCreateMenu|onPrepareMenu|onMenuItemSelected|invalidateMenu)$	menu
 message_list_option_menu\.xml	.*	menu

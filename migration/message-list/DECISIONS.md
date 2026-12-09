@@ -33,3 +33,12 @@ The 2026-11 notes said to ignore the new-state list (`MessageListFragment`, flag
 - **Open decisions:** rows that depend on an open design-doc decision are `blocked` until it's made.
 - **Triage scales by rule, not by row:** rules in `TRIAGE.md` assign triage. A maintainer sees only rows no rule decides, disputed rows, rule changes, and a random sample per batch.
 - **Artifacts:** the inventory and its scripts live on the issue branch under `migration/message-list/`.
+
+## Wave 1 gate (2026-12-08)
+
+- **Pagination tag (`B`):** applies only to rows about the loading strategy itself (currently ML-VIEW-016). An in-memory list and DB pagination both limit results, so footer, sort and selection rows are `keep`.
+- **Crashes and leaks** found from code (ML-OP-020, ML-VIEW-025, ML-VIEW-029) are fixed without a device check; assume they wash out in the new implementation.
+- **ML-SORT-011** (sort directions lost after restart) and **ML-ROW-038** (stale Contextual dates): `bug-port`.
+- **ML-OP-021** split: Mark all as read in folder search results is `bug-port`; Empty Spam/Trash there (ML-OP-023) is `keep`, since the dialogs say they empty the whole folder.
+- **Areas are implementation chunks:** assign sites to the area that would implement them, and track cross-area dependencies in the joint audit.
+
