@@ -23,7 +23,7 @@ import net.thunderbird.feature.account.avatar.AvatarMonogramCreator
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 
 @Composable
 @PreviewLightDark
@@ -92,7 +92,7 @@ private val fakeMessageListItem = MessageListItem(
     isForwarded = false,
     hasAttachments = false,
     uniqueId = 42L,
-    folderId = LegacyFolderIdFactory.of(123L),
+    folderId = FolderIdFactory.create(),
     messageUid = "654321",
     databaseId = 1L,
     threadRoot = 1L,

@@ -41,6 +41,7 @@ import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.junit.Test
 import org.mockito.kotlin.any
@@ -57,7 +58,7 @@ class DefaultOutboxFolderManagerTest {
         // Arrange
         val accountId = AccountIdFactory.create()
         val localStoreProvider = createLocalStoreProvider(accountId)
-        val expectedFolderId = LegacyFolderIdFactory.of(123L)
+        val expectedFolderId = FolderIdFactory.create()
         val cache = TimeLimitedCache<AccountId, FolderId>()
         cache.set(accountId, expectedFolderId)
         val subject = DefaultOutboxFolderManager(
@@ -105,7 +106,7 @@ class DefaultOutboxFolderManagerTest {
         val cache = TimeLimitedCache<AccountId, FolderId>(clock = fakeClock)
 
         // Put a value into the cache and then advance time so it expires
-        cache.set(accountId, LegacyFolderIdFactory.of(999L), expiresIn = 1.hours)
+        cache.set(accountId, FolderIdFactory.create(), expiresIn = 1.hours)
         fakeClock.advanceBy(2.hours)
 
         val subject = DefaultOutboxFolderManager(
@@ -126,12 +127,12 @@ class DefaultOutboxFolderManagerTest {
     @Test
     fun `getOutboxFolderId should create folder when not found`() = runTest {
         // Arrange
-        val expectedFolderId = 42L
+        val expectedFolderId = FolderIdFactory.create()
         val accountId = AccountIdFactory.create()
         val localStoreProvider = createLocalStoreProvider(
             accountId = accountId,
-            folderId = expectedFolderId,
             moveToFirst = false,
+            createdFolderId = expectedFolderId,
         )
         val cache = TimeLimitedCache<AccountId, FolderId>()
         val subject = DefaultOutboxFolderManager(
@@ -145,7 +146,7 @@ class DefaultOutboxFolderManagerTest {
         val result = subject.getOutboxFolderId(accountId)
 
         // Assert
-        assertThat(result).isEqualTo(LegacyFolderIdFactory.of(expectedFolderId))
+        assertThat(result).isEqualTo(expectedFolderId)
     }
 
     @Test
@@ -154,7 +155,6 @@ class DefaultOutboxFolderManagerTest {
         val accountId = AccountIdFactory.create()
         val localStoreProvider = createLocalStoreProvider(
             accountId = accountId,
-            folderId = -1L,
             moveToFirst = false,
         )
         val cache = TimeLimitedCache<AccountId, FolderId>()
@@ -173,33 +173,10 @@ class DefaultOutboxFolderManagerTest {
     }
 
     @Test
-    fun `createOutboxFolder should return Failure when LocalStore creates no row`() = runTest {
-        // Arrange
-        val accountId = AccountIdFactory.create()
-        val localStoreProvider = createLocalStoreProvider(
-            accountId = accountId,
-            folderId = -1L,
-            moveToFirst = false,
-        )
-        val testSubject = DefaultOutboxFolderManager(
-            logger = logger,
-            localStoreProvider = localStoreProvider,
-            outboxFolderIdCache = TimeLimitedCache(),
-            ioDispatcher = Dispatchers.Unconfined,
-        )
-
-        // Act
-        val result = testSubject.createOutboxFolder(accountId)
-
-        // Assert
-        assertThat(result.isFailure).isTrue()
-    }
-
-    @Test
     fun `createOutboxFolder should return Success when LocalStore creates folder`() = runTest {
         // Arrange
         val accountId = AccountIdFactory.create()
-        val expectedFolderId = 99L
+        val expectedFolderId = FolderIdFactory.create()
         val localStore = mock<LocalStore> {
             on { createLocalFolder(any(), any(), any(), any()) } doReturn expectedFolderId
         }
@@ -220,7 +197,7 @@ class DefaultOutboxFolderManagerTest {
         // Assert
         assertThat(outcome.isSuccess).isTrue()
         val data = (outcome as Outcome.Success).data
-        assertThat(data).isEqualTo(LegacyFolderIdFactory.of(expectedFolderId))
+        assertThat(data).isEqualTo(expectedFolderId)
     }
 
     @Test
@@ -319,6 +296,7 @@ class DefaultOutboxFolderManagerTest {
         count: Int? = null,
         moveToFirst: Boolean = folderId != null || count != null,
         messagingException: MessagingException? = null,
+        createdFolderId: FolderId? = null,
     ): LocalStoreProvider {
         val cursor = mock<Cursor> {
             on { moveToFirst() } doReturn moveToFirst
@@ -340,10 +318,12 @@ class DefaultOutboxFolderManagerTest {
         }
         val localStore = mock<LocalStore> {
             on { database } doReturn lockableDb
-            folderId?.let { folderId ->
+            if (createdFolderId != null) {
+                on { createLocalFolder(any(), any(), any(), any()) } doReturn createdFolderId
+            } else {
                 on {
                     createLocalFolder(any(), any(), any(), any())
-                } doReturn folderId
+                } doAnswer { throw MessagingException("Folder could not be created") }
             }
         }
         val localStoreProvider = mock<LocalStoreProvider> {
