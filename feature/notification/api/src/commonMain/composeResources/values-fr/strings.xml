@@ -33,7 +33,7 @@
     <string name="notification_action_delete_all">Tout supprimer</string>
     <string name="notification_action_archive">Archiver</string>
     <string name="notification_action_archive_all">Tout archiver</string>
-    <string name="notification_action_spam">Pourriel (indésirable)</string>
+    <string name="notification_action_spam">Pourriels</string>
     <string name="notification_authentication_incoming_server_error_text">Échec d’authentification pour %1$s. Mettez à jour les paramètres de votre serveur entrant.</string>
     <string name="notification_authentication_outgoing_server_error_text">Échec d’authentification pour %1$s. Mettez à jour les paramètres de votre serveur sortant.</string>
     <string name="notification_bg_sync_text">%1$s : %2$s</string>

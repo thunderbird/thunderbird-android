@@ -9,4 +9,10 @@
     <string name="navigation_drawer_dropdown_unified_account_title">Compte unifié</string>
     <string name="navigation_drawer_dropdown_action_add_account">Ajouter un compte</string>
     <string name="navigation_drawer_dropdown_action_sync_account">Synchroniser le compte</string>
+    <string name="navigation_drawer_dropdown_unified_outbox_title">Boîte d’envoi</string>
+    <string name="navigation_drawer_dropdown_unified_drafts_title">Brouillons</string>
+    <string name="navigation_drawer_dropdown_unified_sent_title">Envoyés</string>
+    <string name="navigation_drawer_dropdown_unified_archive_title">Archive</string>
+    <string name="navigation_drawer_dropdown_unified_spam_title">Pourriels (indésirables)</string>
+    <string name="navigation_drawer_dropdown_unified_trash_title">Corbeille</string>
 </resources>

@@ -165,4 +165,6 @@
     <string name="account_settings_manage_folders">Gestionează dosarele</string>
     <string name="account_settings_folder_visibility_and_sort_description">Schimbă dosarele implicite și vizibilitatea dosarelor</string>
     <string name="account_settings_fetching_and_data_limits_description">Limite de frecvență și sincronizare</string>
+    <string name="account_settings_general_account_id_title">Identificator cont</string>
+    <string name="account_settings_general_account_id_copied">Identificatorul contului a fost copiat</string>
 </resources>

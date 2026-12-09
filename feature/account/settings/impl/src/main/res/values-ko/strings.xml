@@ -165,4 +165,6 @@
     <string name="account_settings_message_read_receipt_summary">항상 읽음 확인 요청</string>
     <string name="account_settings_identities_summary">다른 \'발신자\' 주소와 서명 설정</string>
     <string name="account_settings_composition_label">작성 기본값</string>
+    <string name="account_settings_general_account_id_title">계정 ID</string>
+    <string name="account_settings_general_account_id_copied">계정 ID를 복사했습니다</string>
 </resources>

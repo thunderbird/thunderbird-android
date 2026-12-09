@@ -35,4 +35,6 @@
     <string name="account_server_settings_password_authentication_failed">Autentisering feila!</string>
     <string name="account_server_settings_password_authentication_unable_to_start">Kunne ikkje starte biometrisk førespurnad.</string>
     <string name="account_server_settings_password_input_label">Passord</string>
+    <string name="account_server_settings_pop3_hint_title">IMAP er anbefalt</string>
+    <string name="account_server_settings_pop3_hint_text">IMAP held e-posten din synkronisert mellom alle einingane dine. Vel IMAP om tilbydaren din støttar det.</string>
 </resources>

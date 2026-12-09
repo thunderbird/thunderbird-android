@@ -6,4 +6,5 @@
     <string name="migration_qrcode_go_to_settings_button_text">Andà à i parametri</string>
     <string name="migration_qrcode_scanning_progress">%1$s codici analizati nant’à %2$s</string>
     <string name="migration_qrcode_done_button_text">Fattu</string>
+    <string name="migration_qrcode_unsupported_code">U codice QR hè statu scupertu, ma cuntene dati inaccettevule o non ricunnisciuti.</string>
 </resources>

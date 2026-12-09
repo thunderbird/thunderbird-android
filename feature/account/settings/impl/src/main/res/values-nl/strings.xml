@@ -165,4 +165,6 @@
     <string name="account_settings_fetching_and_data_limits">Ophalen &amp; gegevenslimieten</string>
     <string name="account_settings_fetching_and_data_limits_description">Frequentie- en synchronisatielimieten</string>
     <string name="account_settings_notificaction_and_sync">Melding &amp; synchronisatie</string>
+    <string name="account_settings_general_account_id_title">Account-ID</string>
+    <string name="account_settings_general_account_id_copied">Account-ID gekopieerd</string>
 </resources>

@@ -34,4 +34,7 @@
     <string name="account_server_settings_password_authentication_screen_lock_required">Per affissà quì a vostra parolla d’intesa, attivate l’ammarchjunata di u screnu nant’à st’apparechju.</string>
     <string name="account_server_settings_password_authentication_failed">Fiascu d’autenticazione !</string>
     <string name="account_server_settings_password_authentication_unable_to_start">Impussibule di lancià l’invitu biometricu.</string>
+    <string name="account_server_settings_pop3_hint_title">IMAP hè ricumandatu</string>
+    <string name="account_server_settings_pop3_hint_text">IMAP s’incaricheghja di a sincrunizazione di i vostri messaghji elettronichi trà tutti i vostri apparechji. Sciglite IMAP s’è u vostru furnidore di messaghjeria l’accetteghja.</string>
+    <string name="account_server_settings_password_input_label">Parolla d’intesa</string>
 </resources>

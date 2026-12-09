@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
     <string name="onboarding_welcome_start_button">Principià</string>
-    <string name="onboarding_welcome_import_button">Impurtà i parametri</string>
+    <string name="onboarding_welcome_import_button">Impurtà i parametri K-9</string>
     <string name="onboarding_welcome_text">Un’appiecazione di messaghjeria elettronica per Android, à codice di fonte apertu, rispettosa di a vita privata è senza publicità.</string>
-    <string name="onboarding_welcome_developed_by">Sviluppata da una squadra dedicata ind’è MZLA Technologies è una cumunità glubale di vuluntarii. Parte di a famiglia Mozilla.</string>
+    <string name="onboarding_welcome_developed_by">Sviluppata da una squadra dedicata ind’è Thunderbird Technologies Corporation è una cumunità mundiale di vuluntarii. Simu fieri di face parte di a famiglia Mozilla.</string>
 </resources>

@@ -165,4 +165,6 @@
     <string name="account_settings_folder_visibility_and_sort_description">Cambiar cartafoles predeterminados e visibilidade do cartafol</string>
     <string name="account_settings_fetching_and_data_limits">Recuperación e límites de datos</string>
     <string name="account_settings_fetching_and_data_limits_description">Límites de frecuencia e sincronización</string>
+    <string name="account_settings_general_account_id_title">ID da conta</string>
+    <string name="account_settings_general_account_id_copied">ID da conta copiada</string>
 </resources>

@@ -41,7 +41,7 @@
     <string name="reply_all_action">Répondre à tous</string>
     <string name="delete_action">Supprimer</string>
     <string name="archive_action">Archiver</string>
-    <string name="spam_action">Pourriel (indésirable)</string>
+    <string name="spam_action">Pourriels</string>
     <string name="forward_action">Transférer</string>
     <string name="forward_as_attachment_action">Transférer en tant que fichier joint</string>
     <string name="edit_as_new_message_action">Éditer en tant que nouveau courriel</string>
@@ -114,7 +114,7 @@
     <string name="notification_action_delete_all">Tout supprimer</string>
     <string name="notification_action_archive">Archiver</string>
     <string name="notification_action_archive_all">Tout archiver</string>
-    <string name="notification_action_spam">Pourriel (indésirable)</string>
+    <string name="notification_action_spam">Pourriels</string>
     <string name="notification_certificate_error_public">Erreur de certificat</string>
     <string name="notification_certificate_error_title">Erreur de certificat pour (<xliff:g id="account">%s</xliff:g>)</string>
     <string name="notification_certificate_error_text">Vérifiez les paramètres du serveur</string>
@@ -204,7 +204,7 @@
     <string name="global_settings_confirm_actions_summary">Afficher une fenêtre de dialogue lors de certaines actions</string>
     <string name="global_settings_confirm_action_delete">Supprimer</string>
     <string name="global_settings_confirm_action_delete_starred">Supprimer Étoilé (dans la vue des courriels)</string>
-    <string name="global_settings_confirm_action_spam">Pourriel (indésirable)</string>
+    <string name="global_settings_confirm_action_spam">Pourriels</string>
     <string name="global_settings_confirm_menu_discard">Abandonner le courriel</string>
     <string name="global_settings_confirm_menu_mark_all_read">Marquer tous les courriels comme lus</string>
     <string name="global_settings_confirm_action_delete_notif">Supprimer (d’une notification)</string>
@@ -227,7 +227,7 @@
     <!--Name of the swipe action to delete a message-->
     <string name="general_settings_swipe_action_delete">Supprimer</string>
     <!--Name of the swipe action to move a message to the spam folder-->
-    <string name="general_settings_swipe_action_spam">Pourriel (indésirable)</string>
+    <string name="general_settings_swipe_action_spam">Est indésirable</string>
     <!--Name of the swipe action to move a message to another folder-->
     <string name="general_settings_swipe_action_move">Déplacer</string>
     <!--Title of the setting to specify the density of the message list-->
@@ -576,9 +576,9 @@
     <string name="dialog_confirm_mark_all_as_read_cancel_button">Non</string>
     <string name="dialog_confirm_spam_title">Confirmer le déplacement vers le dossier des pourriels (indésirables)</string>
     <plurals name="dialog_confirm_spam_message">
-        <item quantity="one">Voulez-vous déplacer <xliff:g id="message_count">%1$d</xliff:g> courriel vers le dossier des pourriels ?</item>
-        <item quantity="many">Voulez-vous déplacer <xliff:g id="message_count">%1$d</xliff:g> de courriels vers le dossier des pourriels ?</item>
-        <item quantity="other">Voulez-vous déplacer <xliff:g id="message_count">%1$d</xliff:g> courriels vers le dossier des pourriels ?</item>
+        <item quantity="one">Voulez-vous déplacer <xliff:g id="message_count">%1$d</xliff:g> courriel vers le dossier des pourriels ?</item>
+        <item quantity="many">Voulez-vous déplacer <xliff:g id="message_count">%1$d</xliff:g> de courriels vers le dossier des pourriels ?</item>
+        <item quantity="other">Voulez-vous déplacer <xliff:g id="message_count">%1$d</xliff:g> courriels vers le dossier des pourriels ?</item>
     </plurals>
     <string name="dialog_confirm_spam_confirm_button">Oui</string>
     <string name="dialog_confirm_spam_cancel_button">Non</string>
@@ -878,7 +878,7 @@
     <string name="expand_content_description">Développer</string>
     <string name="empty_spam_action">Supprimer les pourriels/indésirables</string>
     <string name="dialog_confirm_empty_spam_title">Confirmer la suppression des pourriels</string>
-    <string name="dialog_confirm_empty_spam_message">Voulez-vous vider le dossier des pourriels ?</string>
+    <string name="dialog_confirm_empty_spam_message">Voulez-vous vider le dossier des pourriels ?</string>
     <string name="attach_file">Joindre un fichier</string>
     <string name="camera_permission_denied">L’autorisation d’accès à l’appareil photo a été refusée. Impossible de prendre une photo</string>
     <string name="open_camera">Ouvrir l’appareil photo</string>
@@ -973,4 +973,15 @@
     <string name="account_settings_fetching_and_data_limits">Récupération et limites de données</string>
     <string name="account_settings_sync_and_notifications">Synchronisation et notifications</string>
     <string name="account_settings_folder_visibility">Visibilité des dossiers</string>
+    <string name="unified_spam_title">Pourriels unifiés</string>
+    <string name="unified_inbox_detail">Courriels présents dans la boîte de réception de chaque compte</string>
+    <string name="unified_outbox_title">Boîte d’envoi unifiée</string>
+    <string name="unified_drafts_title">Brouillons unifiés</string>
+    <string name="unified_sent_title">Envoyés unifiés</string>
+    <string name="unified_archive_title">Archives unifiées</string>
+    <string name="unified_trash_title">Corbeille unifiée</string>
+    <string name="message_list_empty">Il n’y a aucun courriel</string>
+    <string name="message_list_empty_search">Il n’y a aucun résultat</string>
+    <string name="message_list_not_synced">N’a pas encore été synchronisé</string>
+    <string name="message_list_not_synced_hint">Balayer vers le bas pour synchroniser</string>
 </resources>

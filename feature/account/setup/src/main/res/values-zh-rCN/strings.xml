@@ -34,7 +34,7 @@
     <string name="account_setup_create_account_error">尝试创建账号时出错</string>
     <string name="account_setup_special_folders_success_message">服务器已自动配置所有特殊文件夹。</string>
     <string name="account_setup_special_folders_folder_automatic">自动（%s）</string>
-    <string name="account_setup_special_folders_drafts_folder_label">草稿文件夹</string>
+    <string name="account_setup_special_folders_drafts_folder_label">草稿箱文件夹</string>
     <string name="account_setup_special_folders_error_message">无法从服务器获取文件夹列表</string>
     <string name="account_setup_special_folders_loading_message">正在获取文件夹列表…</string>
     <string name="account_setup_special_folders_form_description">请为您的账号指定特殊文件夹。</string>
