@@ -1,0 +1,6 @@
+site_id	reason
+bridge:MessageListFragmentBridgeContract:21	Read only by MessageListHandler to drop relayed controller events once the fragment is detached; the host never uses it and nothing is displayed
+bridge:MessageListFragmentBridgeContract:24	Called only by the list's own MessageListHandler to relay footer text onto the main thread; the host never calls it. The footer the user sees is described in ML-REFRESH-008 and ML-ROW-034
+bridge:MessageListFragmentBridgeContract:30	Called only by the list's own MessageListHandler to relay sync start/end onto the main thread; the host never calls it. What the user sees is described in ML-REFRESH-004 and ML-REFRESH-005
+bridge:MessageListFragmentBridgeContract:31	Called only by the list's own MessageListHandler to relay folder-loading state onto the main thread; the host never calls it. The resulting footer text is described in ML-REFRESH-008
+bridge:MessageListFragmentBridgeContract:32	Called only by the list's own MessageListHandler to relay the end of a server search onto the main thread; the host never calls it. The resulting empty state and spinner are described in ML-VIEW-019 and ML-REFRESH-004
