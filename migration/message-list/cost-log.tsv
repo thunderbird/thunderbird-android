@@ -3,3 +3,13 @@ pilot-skeptics	2026-12-08T22:30Z	3	199861	2	claude-opus-5-5
 extract-refresh	2026-12-09T00:10Z	3	86502	1	claude-opus-5-5
 skeptic-ab-opus	2026-12-09T00:20Z	3	86763	1	claude-opus-5-5
 skeptic-ab-sonnet	2026-12-09T00:20Z	2	92627	1	claude-sonnet-5-5
+extract-sort	2026-12-09T00:45Z	2	88438	1	claude-opus-5-5
+extract-operations	2026-12-09T00:50Z	4	126490	1	claude-opus-5-5
+extract-rows	2026-12-09T00:55Z	4	130983	1	claude-opus-5-5
+extract-views	2026-12-09T01:00Z	5	128039	1	claude-opus-5-5
+skeptic-sort-sonnet	2026-12-09T01:00Z	2	95167	1	claude-sonnet-5-5
+skeptic-sort-opus	2026-12-09T01:05Z	3	86855	1	claude-opus-5-5
+revise-sort	2026-12-09T01:10Z	1	109762	1	claude-opus-5-5
+skeptic-operations-opus	2026-12-09T01:10Z	4	123816	1	claude-opus-5-5
+skeptic-operations-sonnet	2026-12-09T01:10Z	3	133210	1	claude-sonnet-5-5
+skeptic-rows-sonnet	2026-12-09T01:10Z	4	130978	1	claude-sonnet-5-5
