@@ -6,7 +6,8 @@ Defects are always split into their own row, so the behaviour row and the defect
 
 | Rule | Applies to | Triage |
 |---|---|---|
-| T1 | Crashes, leaks and data loss, confirmed from code or on device | `accepted-difference` (fixed in the rewrite, never replicated) |
+| T0 | Defects whose cause is in code the rewrite keeps (`MessageHomeActivity`, the message reader) | `keep`: plumb the same events through as-is; list the bug in `EXTERNAL-BUGS.md` to fix separately |
+| T1 | Crashes, leaks and data loss in list code, confirmed from code or on device | `accepted-difference` (fixed in the rewrite, never replicated) |
 | T2 | A defect caused by stale derived state that a UDF ViewModel computes from current data by design | `accepted-difference` |
 | T3 | Any other confirmed defect: wrong text or counts, controls that do nothing, state lost after a cancelled or failed action | `bug-port`: replicate, mark `BUG(port)` in code, assert the defect in the e2e test, fix after parity |
 | T4 | Rows tagged `animation` that describe only in-motion behaviour (drag limits, timing, easing, intermediate frames) | `accepted-difference` |

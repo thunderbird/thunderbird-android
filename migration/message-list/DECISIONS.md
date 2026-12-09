@@ -42,3 +42,9 @@ The 2026-11 notes said to ignore the new-state list (`MessageListFragment`, flag
 - **ML-OP-021** split: Mark all as read in folder search results is `bug-port`; Empty Spam/Trash there (ML-OP-023) is `keep`, since the dialogs say they empty the whole folder.
 - **Areas are extraction shards, not implementation chunks.** They come from the parity checklist headings in the 2026-11-14 working notes, split further where useful. Implementation chunks and their order are cut after the joint audit, from its area-dependency table and the rewrite plan's phases, and reviewed by a maintainer before issues are created.
 
+## Wave 2 gate (2026-12-08)
+
+- **Defects outside the list** (host, reader): keep the behaviour and plumb events through as-is; track the bugs separately in `EXTERNAL-BUGS.md` (rule T0). Applies to ML-HOST-017, ML-HOST-018, ML-KEY-013 and the reader hotkey crashes.
+- **Hotkeys:** keep every hotkey and list interaction, grouped together in the `hotkeys` area; reader paging (the reader pages over the list's items and reports the active message back) stays too.
+- **ML-SEL-021** (threaded selection drop) and **ML-CHROME-017** (New messages emptied by opening a thread): `bug-port`.
+
