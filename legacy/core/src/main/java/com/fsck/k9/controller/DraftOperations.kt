@@ -1,6 +1,5 @@
 package com.fsck.k9.controller
 
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import app.k9mail.legacy.mailstore.MessageStoreManager
 import app.k9mail.legacy.mailstore.SaveMessageData
 import com.fsck.k9.backend.api.Backend
@@ -74,7 +73,7 @@ internal class DraftOperations(
 
         val previousDraftMessage = existingDraftId?.let {
             val localStore = messagingController.getLocalStoreOrThrow(accountId)
-            val localFolder = localStore.getFolder(folderId.toLegacyId())
+            val localFolder = localStore.getFolder(folderId)
             localFolder.open()
 
             localFolder.getMessage(existingDraftId)
@@ -168,7 +167,7 @@ internal class DraftOperations(
             for (listener in messagingController.listeners) {
                 listener.messageUidChanged(
                     accountId,
-                    LegacyFolderIdFactory.of(localFolder.databaseId),
+                    localFolder.folderId,
                     oldUid,
                     localMessage.uid,
                 )

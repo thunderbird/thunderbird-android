@@ -414,7 +414,9 @@ public class MessagingControllerTest extends K9RobolectricTest {
         account = FakeLegacyAccount.create(accountId, LegacyFolderIdFactory.INSTANCE.of(SENT_FOLDER_ID), 0);
         when(accountManager.findById(accountId)).thenReturn(account);
         when(localStore.getFolder(SENT_FOLDER_ID)).thenReturn(sentFolder);
+        when(localStore.getFolder(LegacyFolderIdFactory.INSTANCE.of(SENT_FOLDER_ID))).thenReturn(sentFolder);
         when(sentFolder.getDatabaseId()).thenReturn(SENT_FOLDER_ID);
+        when(sentFolder.getFolderId()).thenReturn(LegacyFolderIdFactory.INSTANCE.of(SENT_FOLDER_ID));
         when(localFolder.exists()).thenReturn(true);
         when(localFolder.getMessages()).thenReturn(Collections.singletonList(localMessageToSend1));
         when(localMessageToSend1.getUid()).thenReturn("localMessageToSend1");
@@ -443,8 +445,10 @@ public class MessagingControllerTest extends K9RobolectricTest {
     private void configureLocalStore() throws MessagingException {
         when(localStore.getFolder(FOLDER_NAME)).thenReturn(localFolder);
         when(localStore.getFolder(FOLDER_ID_RAW)).thenReturn(localFolder);
+        when(localStore.getFolder(FOLDER_ID)).thenReturn(localFolder);
         when(localFolder.exists()).thenReturn(true);
         when(localFolder.getDatabaseId()).thenReturn(FOLDER_ID_RAW);
+        when(localFolder.getFolderId()).thenReturn(FOLDER_ID);
         when(localFolder.getServerId()).thenReturn(FOLDER_NAME);
         when(localStore.getPersonalNamespaces(false)).thenReturn(Collections.singletonList(localFolder));
         when(localStoreProvider.getInstance(accountId)).thenReturn(localStore);

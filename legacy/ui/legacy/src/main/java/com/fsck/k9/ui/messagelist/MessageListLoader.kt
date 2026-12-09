@@ -99,7 +99,7 @@ class MessageListLoader(
     private fun loadFolder(account: LegacyAccount, folderId: FolderId): LocalFolder? {
         return try {
             localStoreProvider.getInstance(account.id)
-                .getFolder(LegacyFolderIdFactory.toLegacyId(folderId))
+                .getFolder(folderId)
                 .apply { open() }
         } catch (e: MessagingException) {
             logger.warn(tag = TAG, throwable = e) { "Couldn't load folder $folderId" }

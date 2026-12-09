@@ -8,7 +8,6 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.common.provider.NotificationIconResourceProvider
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 
 internal class SyncNotificationController(
@@ -64,7 +63,7 @@ internal class SyncNotificationController(
     fun showFetchingMailNotification(accountId: AccountId, folder: LocalFolder) {
         val account = accountManager.findById(accountId) ?: return
         val accountName = account.profile.name
-        val folderId = folder.databaseId
+        val folderId = folder.folderId
         val folderName = folder.name
         val tickerText = resourceProvider.checkingMailTicker(accountName, folderName)
         val title = resourceProvider.checkingMailTitle()
@@ -75,7 +74,7 @@ internal class SyncNotificationController(
         val notificationId = getNotificationId(accountId)
         val showMessageListPendingIntent = actionBuilder.createViewFolderPendingIntent(
             accountId,
-            LegacyFolderIdFactory.of(folderId),
+            folderId,
         )
 
         val notificationBuilder = notificationHelper
