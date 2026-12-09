@@ -1,0 +1,9 @@
+site_id	reason
+branch:LegacyMessageListFragment:1272	Debug-build only: the item is hidden unless BuildConfig.DEBUG (prepareDebugMenu), so it never appears in release, beta or daily builds; README puts the debug menu out of scope
+branch:LegacyMessageListFragment:1273	Debug-build only: the item is hidden unless BuildConfig.DEBUG (prepareDebugMenu), so it never appears in release, beta or daily builds; README puts the debug menu out of scope
+branch:LegacyMessageListFragment:1274	Debug-build only: the item is hidden unless BuildConfig.DEBUG (prepareDebugMenu), so it never appears in release, beta or daily builds; README puts the debug menu out of scope
+branch:LegacyMessageListFragment:1275	Debug-build only: the item is hidden unless BuildConfig.DEBUG (prepareDebugMenu), so it never appears in release, beta or daily builds; README puts the debug menu out of scope
+xml:message_list_option_menu:115	Debug-build only: declared android:visible=false and shown only when BuildConfig.DEBUG (prepareDebugMenu), so users of shipping builds never see it; README puts the debug menu out of scope
+xml:message_list_option_menu:121	Debug-build only: declared android:visible=false and shown only when BuildConfig.DEBUG (prepareDebugMenu), so users of shipping builds never see it; README puts the debug menu out of scope
+xml:message_list_option_menu:127	Debug-build only: declared android:visible=false and shown only when BuildConfig.DEBUG (prepareDebugMenu), so users of shipping builds never see it; README puts the debug menu out of scope
+xml:message_list_option_menu:133	Debug-build only: declared android:visible=false and shown only when BuildConfig.DEBUG (prepareDebugMenu), so users of shipping builds never see it; README puts the debug menu out of scope
