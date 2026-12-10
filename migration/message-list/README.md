@@ -48,7 +48,7 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 | `evidence` | `File.kt:start-end` ranges separated by `; `. Also used for coverage |
 | `observable_via` | How a test sees it: UI, DB state, bridge callback. Drives the e2e driver layer |
 | `test_layer` | e2e, JVM UI or unit |
-| `new_state_status` | What the new-state list does: present, partial, missing, or unchecked |
+| `new_state_status` | What the new-state list does: present, partial or missing. Notes flag rows whose evidence is only in the new-state fragment, a legacy fork that isn't reused |
 | `decision_sensitive` | Rows whose behaviour depends on an open decision: `B` (pagination), `host` (owned by `MessageHomeActivity`), `animation` |
 | `proposed_triage` | The agent's suggestion |
 | `triage` | `keep`, `port`, `bug-port`, `skip`, `accepted-difference`, `blocked`, `retired`, `unknown`, assigned by rule (see `TRIAGE.md`) |
@@ -59,7 +59,7 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 ## Triage values
 
 - `keep`: rewrite the behaviour.
-- `port`: reuse the new-state list's implementation (depends on Decision A).
+- `port`: start from the new-state list's UI code (Decision A, rules in `TRIAGE.md`). The row stays the spec: all of its logic is still implemented in the new ViewModel.
 - `bug-port`: known-bad behaviour that we reproduce on purpose. Mark it `BUG(port)` in code, write the e2e test to assert the defect, and fix it after parity. Track the count.
 - `skip`: drop the behaviour entirely.
 - `accepted-difference`: the new list may differ, e.g. animation feel or a defect fixed by design.

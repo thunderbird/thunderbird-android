@@ -20,6 +20,20 @@ Defects are always split into their own row, so the behaviour row and the defect
 
 Retired rows (`Duplicate of …` / `Moved to …`, kept only for coverage) get `triage` = `retired` and `triaged_by` = the owning row's ID. They are excluded from counts and scenario generation.
 
-Decision A (how much of the new-state list to reuse) doesn't block rows: it only decides whether `keep` rows become `port`.
+## Decision A: `keep` vs `port`
+
+Decision A (design doc 0004, option 2) decides only whether `keep` rows become `port`. `port` means starting from the new-state list's code; the inventory row stays the spec. Each row also gets `new_state_status` (`present`, `partial` or `missing`). Apply the first rule that matches, and send rows that no rule decides cleanly to a maintainer.
+
+| Rule | Applies to | Triage |
+|---|---|---|
+| A4 | `host` rows, T0 rows, bridge-level rows | unchanged |
+| A0 | Rows whose triage isn't `keep` | unchanged |
+| A1 | Behaviour that lives in UI (a composable or dialog) the new-state list has | `port`. `partial` UI is fixed in place, unless rewriting it is simpler (maintainer call) |
+| A1u | Logic that lives in a standalone new-state use case not tied to the state machine | `port` |
+| A1m | Rows mixing UI and logic, where the row's UI piece exists in the new-state list | `port` |
+| A2 | Logic in the new-state state machine, side effects or fragment | `keep` (rewritten as a ViewModel slice) |
+| A3 | Not implemented in the new-state list | `keep` |
+
+`port` reuses the new-state UI only: every part of the row, including its logic, is still implemented in the new ViewModel (each `port` row's notes say so). Rows moved to `port` get `triaged_by` = `A1` or `A1u`. Other rows keep their `triaged_by`, and the Decision A rule that applied is noted in `notes`.
 
 Unverified defect candidates in `notes` (`UNKNOWN: ...`) don't change a row's triage. Once confirmed, they are split into their own row and triaged by T1–T3.
