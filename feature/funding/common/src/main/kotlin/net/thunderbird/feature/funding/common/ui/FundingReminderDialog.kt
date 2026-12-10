@@ -1,5 +1,6 @@
 package net.thunderbird.feature.funding.common.ui
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -27,13 +29,14 @@ import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
 import net.thunderbird.components.ui.bolt.atom.text.TextHeadlineSmall
 import net.thunderbird.components.ui.bolt.common.annotation.PreviewDevicesWithBackground
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.core.common.resources.StringRes
 import net.thunderbird.feature.funding.common.R
 import androidx.compose.ui.window.Dialog as MaterialDialog
 
 @Composable
 fun FundingReminderDialog(
-    appNameHeader: String,
-    appNameBody: String,
+    @StringRes headerRes: Int,
+    @StringRes bodyRes: Int,
     onDismissClick: () -> Unit,
     onOkClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -43,8 +46,8 @@ fun FundingReminderDialog(
         properties = DialogProperties(),
     ) {
         FundingReminderContent(
-            appNameHeader,
-            appNameBody,
+            headerRes,
+            bodyRes,
             onDismissClick,
             onOkClick,
             modifier,
@@ -54,12 +57,14 @@ fun FundingReminderDialog(
 
 @Composable
 private fun FundingReminderContent(
-    appNameHeader: String,
-    appNameBody: String,
+    @StringRes headerRes: Int,
+    @StringRes bodyRes: Int,
     onDismissClick: () -> Unit,
     onOkClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val resources = LocalContext.current.resources
+
     CardFilled(
         shape = BoltTheme.shapes.large,
         modifier = modifier.verticalScroll(rememberScrollState()),
@@ -67,23 +72,20 @@ private fun FundingReminderContent(
         Column(
             modifier = Modifier.padding(BoltTheme.spacings.triple),
         ) {
-            Image(
-                painter = painterResource(R.drawable.funding_roc_banner),
-                contentDescription = stringResource(R.string.funding_reminder_roc_banner_content_description),
-                contentScale = ContentScale.FillWidth,
-                modifier = Modifier
-                    .defaultMinSize(minHeight = 90.dp)
-                    .fillMaxWidth(),
+            FundingReminderImage(
+                imageRes = R.drawable.funding_reminder_dialog_image,
+                imageDescRes = R.string.funding_reminder_dialog_image_description,
+                isBannerDialog = resources.getBoolean(R.bool.funding_reminder_dialog_is_banner),
             )
             Spacer(modifier = Modifier.height(BoltTheme.spacings.triple))
             TextHeadlineSmall(
-                text = stringResource(R.string.funding_reminder_title, appNameHeader),
+                text = stringResource(headerRes),
                 textAlign = TextAlign.Center,
                 color = BoltTheme.colors.secondary,
             )
             Spacer(modifier = Modifier.height(BoltTheme.spacings.double))
             TextBodyMedium(
-                text = stringResource(R.string.funding_reminder_appeal_content, appNameBody),
+                text = stringResource(bodyRes),
             )
             Spacer(modifier = Modifier.height(BoltTheme.spacings.triple))
             Row(
@@ -110,12 +112,40 @@ private fun FundingReminderContent(
 }
 
 @Composable
+private fun FundingReminderImage(
+    @DrawableRes imageRes: Int,
+    @StringRes imageDescRes: Int,
+    isBannerDialog: Boolean = true,
+) {
+    if (isBannerDialog) {
+        Image(
+            painter = painterResource(imageRes),
+            contentDescription = stringResource(imageDescRes),
+            contentScale = ContentScale.FillWidth,
+            modifier = Modifier
+                .defaultMinSize(minHeight = 90.dp)
+                .fillMaxWidth(),
+        )
+    } else {
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Image(
+                painter = painterResource(imageRes),
+                contentDescription = stringResource(imageDescRes),
+            )
+        }
+    }
+}
+
+@Composable
 @PreviewDevicesWithBackground
 private fun FundingReminderContentPreview() {
     PreviewWithTheme {
         FundingReminderContent(
-            appNameHeader = "Thunderbird",
-            appNameBody = "Thunderbird for Android",
+            headerRes = R.string.funding_reminder_title,
+            bodyRes = R.string.funding_reminder_appeal_content,
             onDismissClick = {},
             onOkClick = {},
         )
