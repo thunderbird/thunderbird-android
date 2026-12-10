@@ -49,7 +49,7 @@ jobs:
       - name: Build docs
         run: |
           BUILD_DIR=$(mktemp -d)
-          echo "BUILD_DIR=${BUILD_DIR}" >> $GITHUB_ENV
+          echo "BUILD_DIR=${BUILD_DIR}" >> "$GITHUB_ENV"
           echo "Building docs into ${BUILD_DIR}"
           mdbook build docs --dest-dir="${BUILD_DIR}"
 

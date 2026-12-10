@@ -249,7 +249,7 @@ jobs:
             RELEASE_TYPE=release
           fi
 
-          ./gradlew :app-${APP_NAME}:printVersionInfo${PACKAGE_FLAVOR^}${RELEASE_TYPE^} -PoutputFile=${GITHUB_OUTPUT}
+          ./gradlew ":app-${APP_NAME}:printVersionInfo${PACKAGE_FLAVOR^}${RELEASE_TYPE^}" -PoutputFile="${GITHUB_OUTPUT}"
 
       - name: Determine new version code
         id: new_version_code
@@ -277,7 +277,7 @@ jobs:
           # all we can do is start with a new application id.
           MAX_VERSION_CODE="2100000000"
           if [[ "$RELEASE_TYPE" = "beta" || "$RELEASE_TYPE" = "release" ]]; then
-            NEW_VERSION_CODE=$(($OLD_VERSION_CODE + 1))
+            NEW_VERSION_CODE=$((OLD_VERSION_CODE + 1))
           elif [[ "$RELEASE_TYPE" = "daily" ]]; then
             NEW_VERSION_CODE=$(date_version_code "$RELEASE_DATE")
           fi
@@ -285,16 +285,16 @@ jobs:
             echo "New version code ${NEW_VERSION_CODE} is greater than ${MAX_VERSION_CODE}"
             exit 1
           fi
-          sed "s/versionCode = $OLD_VERSION_CODE/versionCode = $NEW_VERSION_CODE/" app-${APP_NAME}/build.gradle.kts > tmp_gradle_kts
+          sed "s/versionCode = $OLD_VERSION_CODE/versionCode = $NEW_VERSION_CODE/" "app-${APP_NAME}/build.gradle.kts" > tmp_gradle_kts
 
           if diff -u "app-${APP_NAME}/build.gradle.kts" tmp_gradle_kts; then
             echo "::error::No version change in app-${APP_NAME}/build.gradle.kts"
             exit 1
           fi
-          mv tmp_gradle_kts app-${APP_NAME}/build.gradle.kts
+          mv tmp_gradle_kts "app-${APP_NAME}/build.gradle.kts"
 
-          echo "old_version_code=${OLD_VERSION_CODE}" | tee -a $GITHUB_OUTPUT
-          echo "new_version_code=${NEW_VERSION_CODE}" | tee -a $GITHUB_OUTPUT
+          echo "old_version_code=${OLD_VERSION_CODE}" | tee -a "$GITHUB_OUTPUT"
+          echo "new_version_code=${NEW_VERSION_CODE}" | tee -a "$GITHUB_OUTPUT"
 
       - name: Bump version suffix
         id: bump_version_suffix
@@ -305,17 +305,17 @@ jobs:
           OLD_VERSION_SUFFIX: ${{ steps.appinfo.outputs.VERSION_NAME_SUFFIX }}
         run: |
           NEW_VERSION_SUFFIX=b$((${OLD_VERSION_SUFFIX:1} + 1))
-          sed "s/versionNameSuffix = \"$OLD_VERSION_SUFFIX\"/versionNameSuffix = \"$NEW_VERSION_SUFFIX\"/" app-${APP_NAME}/build.gradle.kts > tmp_gradle_kts
+          sed "s/versionNameSuffix = \"$OLD_VERSION_SUFFIX\"/versionNameSuffix = \"$NEW_VERSION_SUFFIX\"/" "app-${APP_NAME}/build.gradle.kts" > tmp_gradle_kts
 
           if diff -u "app-${APP_NAME}/build.gradle.kts" tmp_gradle_kts; then
             echo "::error::No version change in app-${APP_NAME}/build.gradle.kts"
             exit 1
           fi
-          mv tmp_gradle_kts app-${APP_NAME}/build.gradle.kts
+          mv tmp_gradle_kts "app-${APP_NAME}/build.gradle.kts"
 
-          echo "SUFFIX=${NEW_VERSION_SUFFIX}" >> $GITHUB_OUTPUT
+          echo "SUFFIX=${NEW_VERSION_SUFFIX}" >> "$GITHUB_OUTPUT"
 
-          cat $GITHUB_OUTPUT
+          cat "$GITHUB_OUTPUT"
 
       - name: Bump version name (point release)
         id: bump_version_name
@@ -326,17 +326,17 @@ jobs:
           OLD_VERSION_NAME: ${{ steps.appinfo.outputs.VERSION_NAME }}
         run: |
           NEW_VERSION_NAME=$(echo "$OLD_VERSION_NAME" | awk -F '.' '{print $1"."$2+1}')
-          sed "s/versionName = \"$OLD_VERSION_NAME\"/versionName = \"$NEW_VERSION_NAME\"/" app-${APP_NAME}/build.gradle.kts > tmp_gradle_kts
+          sed "s/versionName = \"$OLD_VERSION_NAME\"/versionName = \"$NEW_VERSION_NAME\"/" "app-${APP_NAME}/build.gradle.kts" > tmp_gradle_kts
 
           if diff -u "app-${APP_NAME}/build.gradle.kts" tmp_gradle_kts; then
             echo "::error::No version change in app-${APP_NAME}/build.gradle.kts"
             exit 1
           fi
-          mv tmp_gradle_kts app-${APP_NAME}/build.gradle.kts
+          mv tmp_gradle_kts "app-${APP_NAME}/build.gradle.kts"
 
-          echo "VERSION_NAME=${NEW_VERSION_NAME}" >> $GITHUB_OUTPUT
+          echo "VERSION_NAME=${NEW_VERSION_NAME}" >> "$GITHUB_OUTPUT"
 
-          cat $GITHUB_OUTPUT
+          cat "$GITHUB_OUTPUT"
 
       - name: Render Release Notes
         id: render_notes
@@ -349,20 +349,22 @@ jobs:
           VERSION_CODE: ${{ steps.new_version_code.outputs.new_version_code }}
           FULL_VERSION_NAME: ${{ steps.bump_version_name.outputs.VERSION_NAME || steps.appinfo.outputs.VERSION_NAME }}${{ steps.bump_version_suffix.outputs.SUFFIX || steps.appinfo.outputs.VERSION_NAME_SUFFIX }}
         run: |
-          mkdir -p ./app-metadata/${APPLICATION_ID}/en-US/changelogs
+          mkdir -p "./app-metadata/${APPLICATION_ID}/en-US/changelogs"
           GITHUB_NOTES_FILE="$(mktemp -d)/long-notes.txt"
-          python ./scripts/ci/render-notes.py ${APPLICATION_ID} ${FULL_VERSION_NAME} ${VERSION_CODE} ${GITHUB_NOTES_FILE}
+          python ./scripts/ci/render-notes.py "${APPLICATION_ID}" "${FULL_VERSION_NAME}" "${VERSION_CODE}" "${GITHUB_NOTES_FILE}"
 
-          echo "${APP_NAME}_github_notes<<EOF" >> $GITHUB_OUTPUT
-          cat $GITHUB_NOTES_FILE >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          {
+            echo "${APP_NAME}_github_notes<<EOF"
+            cat "$GITHUB_NOTES_FILE"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
-          echo "<h2>${APPLICATION_LABEL} ${FULL_VERSION_NAME} Release Notes (${VERSION_CODE})</h2>" | tee -a $GITHUB_STEP_SUMMARY
-          echo -e "Summarized Version Notes\n\n\`\`\`" | tee -a $GITHUB_STEP_SUMMARY
-          cat ./app-metadata/${APPLICATION_ID}/en-US/changelogs/${VERSION_CODE}.txt | tee -a $GITHUB_STEP_SUMMARY
-          echo -e "\n\`\`\`\n\nLong Version Notes\n\n\`\`\`" | tee -a $GITHUB_STEP_SUMMARY
-          cat $GITHUB_NOTES_FILE | tee -a $GITHUB_STEP_SUMMARY
-          echo -e "\`\`\`" | tee -a $GITHUB_STEP_SUMMARY
+          echo "<h2>${APPLICATION_LABEL} ${FULL_VERSION_NAME} Release Notes (${VERSION_CODE})</h2>" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo -e "Summarized Version Notes\n\n\`\`\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat "./app-metadata/${APPLICATION_ID}/en-US/changelogs/${VERSION_CODE}.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo -e "\n\`\`\`\n\nLong Version Notes\n\n\`\`\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_NOTES_FILE" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo -e "\`\`\`" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Validate Release Notes Length
         if: "${{ contains(matrix.releaseTarget, 'github') && contains(fromJSON('[\"beta\", \"release\"]'), needs.dump_config.outputs.releaseType) }}"
@@ -371,8 +373,8 @@ jobs:
           APPLICATION_ID: ${{ steps.appinfo.outputs.APPLICATION_ID }}
           VERSION_CODE: ${{ steps.new_version_code.outputs.new_version_code }}
         run: |
-          wc -c ./app-metadata/${APPLICATION_ID}/en-US/changelogs/${VERSION_CODE}.txt
-          RELNOTES_LENGTH=$(wc -c ./app-metadata/${APPLICATION_ID}/en-US/changelogs/${VERSION_CODE}.txt | awk '{print $1}')
+          wc -c "./app-metadata/${APPLICATION_ID}/en-US/changelogs/${VERSION_CODE}.txt"
+          RELNOTES_LENGTH=$(wc -c "./app-metadata/${APPLICATION_ID}/en-US/changelogs/${VERSION_CODE}.txt" | awk '{print $1}')
 
           if [[ "${RELNOTES_LENGTH}" -gt 500 ]]; then
             echo "Release Notes are too long. Found ${RELNOTES_LENGTH} characters, need a maximum of 500"
@@ -400,14 +402,14 @@ jobs:
           git pull
           ls -l metadata
           rm metadata
-          ln -sf app-metadata/${APPLICATION_ID} metadata
+          ln -sf "app-metadata/${APPLICATION_ID}" metadata
           ls -l metadata
 
           # Add changelogs, build version changes and metadata symlink
-          git add ./app-metadata/${APPLICATION_ID}/en-US/changelogs/*
+          git add "./app-metadata/${APPLICATION_ID}/en-US/changelogs/"*
           CHANGELOG_DIR="./app-${APP_NAME}/src/${RELEASE_TYPE}/res/raw"
           git add "${CHANGELOG_DIR}/changelog_index.json" "${CHANGELOG_DIR}"/changelog_release_*.json
-          git add ./app-${APP_NAME}/build.gradle.kts
+          git add "./app-${APP_NAME}/build.gradle.kts"
           git add metadata
 
           # Ready to commit. There should be no race conditions with max-parallel set to 1.
@@ -418,8 +420,8 @@ jobs:
           git push
           set +x
 
-          echo "${APP_NAME}_sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
-          echo "sha=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
+          echo "${APP_NAME}_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       - name: Append Contributors
         id: append_contributors
@@ -454,20 +456,22 @@ jobs:
 
           python ./scripts/ci/contributor_list.py \
             --regex "$TAG_REGEX" \
-            --head $(git rev-parse HEAD) \
+            --head "$(git rev-parse HEAD)" \
             --changelog-head "$TAG_NAME" \
           "$CONTRIBUTORS_FILE"
 
           cat "${CONTRIBUTORS_FILE}" >> "${NOTES_FILE}"
 
-          echo "${APP_NAME}_github_notes<<EOF" >> $GITHUB_OUTPUT
-          cat $NOTES_FILE >> $GITHUB_OUTPUT
-          echo "EOF" >> $GITHUB_OUTPUT
+          {
+            echo "${APP_NAME}_github_notes<<EOF"
+            cat "$NOTES_FILE"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
 
-          echo "<h2>${APPLICATION_LABEL} ${FULL_VERSION_NAME} Contributors (${VERSION_CODE})</h2>" | tee -a $GITHUB_STEP_SUMMARY
-          echo -e "\n\n\`\`\`" | tee -a $GITHUB_STEP_SUMMARY
-          cat $CONTRIBUTORS_FILE | tee -a $GITHUB_STEP_SUMMARY
-          echo -e "\`\`\`" | tee -a $GITHUB_STEP_SUMMARY
+          echo "<h2>${APPLICATION_LABEL} ${FULL_VERSION_NAME} Contributors (${VERSION_CODE})</h2>" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo -e "\n\n\`\`\`" | tee -a "$GITHUB_STEP_SUMMARY"
+          cat "$CONTRIBUTORS_FILE" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo -e "\`\`\`" | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Summary
         if: ${{ contains(matrix.releaseTarget, 'github') || needs.dump_config.outputs.releaseType == 'daily' }}
@@ -520,8 +524,8 @@ jobs:
         run: |
           APP_SHA_NAME=${APP_NAME^^}_SHA
           APP_SHA="${!APP_SHA_NAME:-$GITHUB_SHA}"
-          echo "app_sha=${APP_SHA}" >> $GITHUB_OUTPUT
-          cat $GITHUB_OUTPUT
+          echo "app_sha=${APP_SHA}" >> "$GITHUB_OUTPUT"
+          cat "$GITHUB_OUTPUT"
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -542,12 +546,12 @@ jobs:
           OLD_VERSION_CODE: ${{ needs.release_commit.outputs.old_version_code }}
           NEW_VERSION_CODE: ${{ needs.release_commit.outputs.new_version_code }}
         run: |
-          sed "s/versionCode = $OLD_VERSION_CODE/versionCode = $NEW_VERSION_CODE/" app-${APP_NAME}/build.gradle.kts > tmp_gradle_kts
+          sed "s/versionCode = $OLD_VERSION_CODE/versionCode = $NEW_VERSION_CODE/" "app-${APP_NAME}/build.gradle.kts" > tmp_gradle_kts
           if diff -u "app-${APP_NAME}/build.gradle.kts" tmp_gradle_kts; then
             echo "::error::No version change in app-${APP_NAME}/build.gradle.kts"
             exit 1
           fi
-          mv tmp_gradle_kts app-${APP_NAME}/build.gradle.kts
+          mv tmp_gradle_kts "app-${APP_NAME}/build.gradle.kts"
 
       - name: Build It
         shell: bash
@@ -566,7 +570,7 @@ jobs:
           fi
 
           echo "BUILDING: :app-${APP_NAME}:${BUILD_COMMAND}"
-          ./gradlew clean :app-${APP_NAME}:${BUILD_COMMAND} --no-build-cache
+          ./gradlew clean ":app-${APP_NAME}:${BUILD_COMMAND}" --no-build-cache
           echo "Status: $?"
 
       - name: Test It
@@ -608,11 +612,11 @@ jobs:
             mv -f "${OUT_PATH}/${OUT_FILE}" "${UPLOAD_PATH}/${UPLOAD_FILE}"
           else
             echo "Build file ${OUT_PATH}/${OUT_FILE} not found. Exiting."
-            ls -l ${OUT_PATH}
+            ls -l "${OUT_PATH}"
             exit 24
           fi
           echo "Upload contents:"
-          ls -l ${UPLOAD_PATH}/
+          ls -l "${UPLOAD_PATH}/"
 
           if [[ "$PACKAGE_FLAVOR" = "full" ]]; then
             if [[ "$APP_NAME" = "k9mail" ]]; then
@@ -673,7 +677,7 @@ jobs:
           APP_NAME: ${{ matrix.appName }}
           PACKAGE_FLAVOR: ${{ matrix.packageFlavor }}
         run: |
-          mv uploads/${APP_NAME}-${PACKAGE_FLAVOR}-${RELEASE_TYPE}-signed.apk uploads/${APP_NAME}-${PACKAGE_FLAVOR}-${RELEASE_TYPE}.apk
+          mv "uploads/${APP_NAME}-${PACKAGE_FLAVOR}-${RELEASE_TYPE}-signed.apk" "uploads/${APP_NAME}-${PACKAGE_FLAVOR}-${RELEASE_TYPE}.apk"
           rm uploads/*-aligned.apk
 
       - name: Remove JKS file
@@ -757,16 +761,18 @@ jobs:
         run: |
           app_sha_name=${APP_NAME^^}_SHA
           app_sha="${!app_sha_name:-$GITHUB_SHA}"
-          echo "app_sha=${app_sha}" >> $GITHUB_OUTPUT
+          echo "app_sha=${app_sha}" >> "$GITHUB_OUTPUT"
 
           if [[ "$RELEASE_TYPE" = "beta" || "$RELEASE_TYPE" = "release" ]]; then
             app_relnotes_name=${APP_NAME^^}_GITHUB_NOTES
-            echo "app_github_notes<<EOF" >> $GITHUB_OUTPUT
-            echo "${!app_relnotes_name}" >> $GITHUB_OUTPUT
-            echo "EOF" >> $GITHUB_OUTPUT
+            {
+              echo "app_github_notes<<EOF"
+              echo "${!app_relnotes_name}"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
           fi
 
-          cat $GITHUB_OUTPUT
+          cat "$GITHUB_OUTPUT"
 
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -795,22 +801,22 @@ jobs:
         run: |
           PKG_FILE="uploads/${APP_NAME}-${PACKAGE_FLAVOR}-${RELEASE_TYPE}.${PACKAGE_FORMAT}"
           if [[ "${PACKAGE_FORMAT}" == "apk" ]]; then
-            LATEST_BUILD_TOOLS=$(ls -d ${ANDROID_SDK_ROOT}/build-tools/* | sort -V | tail -n1)
+            LATEST_BUILD_TOOLS=$(printf '%s\n' "${ANDROID_SDK_ROOT}"/build-tools/* | sort -V | tail -n1)
             AAPT=${LATEST_BUILD_TOOLS}/aapt
 
-            VERSION_NAME=$(${AAPT} dump badging $PKG_FILE | sed -n "s/^package:.*versionName='\([^']*\)'.*$/\1/p")
-            VERSION_CODE=$(${AAPT} dump badging $PKG_FILE | sed -n "s/^package:.*versionCode='\([^']*\)'.*$/\1/p")
-            APPLICATION_ID=$(${AAPT} dump badging $PKG_FILE | sed -n "s/^package: name='\([^']*\)'.*$/\1/p")
-            APPLICATION_LABEL=$(${AAPT} dump badging $PKG_FILE | sed -n "s/^application-label:'\([^']*\)'.*$/\1/p")
+            VERSION_NAME=$(${AAPT} dump badging "$PKG_FILE" | sed -n "s/^package:.*versionName='\([^']*\)'.*$/\1/p")
+            VERSION_CODE=$(${AAPT} dump badging "$PKG_FILE" | sed -n "s/^package:.*versionCode='\([^']*\)'.*$/\1/p")
+            APPLICATION_ID=$(${AAPT} dump badging "$PKG_FILE" | sed -n "s/^package: name='\([^']*\)'.*$/\1/p")
+            APPLICATION_LABEL=$(${AAPT} dump badging "$PKG_FILE" | sed -n "s/^application-label:'\([^']*\)'.*$/\1/p")
           elif [[ "${PACKAGE_FORMAT}" == "aab" ]]; then
             if [ ! -f bundletool.jar ]; then
               gh release download -R google/bundletool -p 'bundletool-all-*.jar' -O bundletool.jar
             fi
             BUNDLETOOL="java -jar bundletool.jar"
 
-            VERSION_NAME=$(${BUNDLETOOL} dump manifest --bundle ${PKG_FILE} --xpath '/manifest/@android:versionName')
-            VERSION_CODE=$(${BUNDLETOOL} dump manifest --bundle ${PKG_FILE} --xpath '/manifest/@android:versionCode')
-            APPLICATION_ID=$(${BUNDLETOOL} dump manifest --bundle ${PKG_FILE} --xpath '/manifest/@package')
+            VERSION_NAME=$(${BUNDLETOOL} dump manifest --bundle "${PKG_FILE}" --xpath '/manifest/@android:versionName')
+            VERSION_CODE=$(${BUNDLETOOL} dump manifest --bundle "${PKG_FILE}" --xpath '/manifest/@android:versionCode')
+            APPLICATION_ID=$(${BUNDLETOOL} dump manifest --bundle "${PKG_FILE}" --xpath '/manifest/@package')
 
             # Unfortunately no application label in the bundle
             case "$APPLICATION_ID" in
@@ -821,13 +827,15 @@ jobs:
             esac
           fi
 
-          echo "TAG_NAME=${APP_NAME^^}_${VERSION_NAME//./_}" >> $GITHUB_OUTPUT
-          echo "FULL_VERSION_NAME=${APPLICATION_LABEL} ${VERSION_NAME}" >> $GITHUB_OUTPUT
-          echo "VERSION_NAME=${VERSION_NAME}" >> $GITHUB_OUTPUT
-          echo "VERSION_CODE=${VERSION_CODE}" >> $GITHUB_OUTPUT
-          echo "APPLICATION_ID=${APPLICATION_ID}" >> $GITHUB_OUTPUT
+          {
+            echo "TAG_NAME=${APP_NAME^^}_${VERSION_NAME//./_}"
+            echo "FULL_VERSION_NAME=${APPLICATION_LABEL} ${VERSION_NAME}"
+            echo "VERSION_NAME=${VERSION_NAME}"
+            echo "VERSION_CODE=${VERSION_CODE}"
+            echo "APPLICATION_ID=${APPLICATION_ID}"
+          } >> "$GITHUB_OUTPUT"
 
-          cat $GITHUB_OUTPUT
+          cat "$GITHUB_OUTPUT"
 
       - name: Rename release assets
         id: rename
@@ -837,10 +845,10 @@ jobs:
         run: |
           PKG_FILE="${APP_NAME}-${PACKAGE_FLAVOR}-${RELEASE_TYPE}.${PACKAGE_FORMAT}"
           PKG_FILE_PRETTY="${APP_NAME}-${VERSION_NAME}.${PACKAGE_FORMAT}"
-          mv uploads/${PKG_FILE} uploads/${PKG_FILE_PRETTY}
+          mv "uploads/${PKG_FILE}" "uploads/${PKG_FILE_PRETTY}"
 
-          echo "PKG_FILE=${PKG_FILE_PRETTY}" >> $GITHUB_OUTPUT
-          ls -l uploads/${PKG_FILE_PRETTY}
+          echo "PKG_FILE=${PKG_FILE_PRETTY}" >> "$GITHUB_OUTPUT"
+          ls -l "uploads/${PKG_FILE_PRETTY}"
 
       - name: App Token Generate
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc  # v3.4.0
@@ -881,7 +889,7 @@ jobs:
           mkdir whatsnew
           if [[ "$RELEASE_TYPE" = "beta" || "$RELEASE_TYPE" = "release" ]]; then
             FILEPATH=app-metadata/${APPLICATION_ID}/en-US/changelogs/${VERSION_CODE}.txt
-            wget --header="Accept: application/vnd.github.v3.raw" -O whatsnew/whatsnew-en-US https://api.github.com/repos/${REPO}/contents/${FILEPATH}?ref=${APP_SHA}
+            wget --header="Accept: application/vnd.github.v3.raw" -O whatsnew/whatsnew-en-US "https://api.github.com/repos/${REPO}/contents/${FILEPATH}?ref=${APP_SHA}"
           elif [[ "$RELEASE_TYPE" = "daily" ]]; then
             COMMIT_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}"
             WORKFLOW_URL="${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
@@ -921,9 +929,9 @@ jobs:
           TAG_NAME: ${{ steps.pkginfo.outputs.TAG_NAME }}
         run: |
           FTP_TAR_FILENAME=$(echo "${TAG_NAME,,}.tar.gz" | sed 's/_/-/g')
-          git archive --format=tar.gz --output=uploads/${FTP_TAR_FILENAME} ${APP_SHA}
+          git archive --format=tar.gz --output="uploads/${FTP_TAR_FILENAME}" "${APP_SHA}"
           ls -l uploads
-          echo "FTP_TAR_FILENAME=${FTP_TAR_FILENAME}" | tee -a $GITHUB_OUTPUT
+          echo "FTP_TAR_FILENAME=${FTP_TAR_FILENAME}" | tee -a "$GITHUB_OUTPUT"
 
       - name: Prepare for FTP Uploads
         id: prepare_ftp
@@ -981,14 +989,14 @@ jobs:
             ls "${FTP_LOCAL_PATH}"
           fi
 
-          echo "SERVICE_ACCOUNT=${SERVICE_ACCOUNT}" | tee -a $GITHUB_OUTPUT
-          echo "WORKLOAD_IDENTITY_PROVIDER=${WORKLOAD_IDENTITY_PROVIDER}" | tee -a $GITHUB_OUTPUT
-          echo "FTP_LOCAL_PATH=${FTP_LOCAL_PATH}" | tee -a $GITHUB_OUTPUT
-          echo "FTP_LOCAL_PATH_NIGHTLY_LATEST=${FTP_LOCAL_PATH_NIGHTLY_LATEST}" | tee -a $GITHUB_OUTPUT
-          echo "FTP_DESTINATION=${FTP_DESTINATION}" | tee -a $GITHUB_OUTPUT
-          echo "FTP_DESTINATION_NIGHTLY_LATEST=${FTP_DESTINATION_NIGHTLY_LATEST}" | tee -a $GITHUB_OUTPUT
-          echo "FTP_URL_PATH=${FTP_URL_PATH}" | tee -a $GITHUB_OUTPUT
-          echo "FTP_URL_PATH_NIGHTLY_LATEST=${FTP_URL_PATH_NIGHTLY_LATEST}" | tee -a $GITHUB_OUTPUT
+          echo "SERVICE_ACCOUNT=${SERVICE_ACCOUNT}" | tee -a "$GITHUB_OUTPUT"
+          echo "WORKLOAD_IDENTITY_PROVIDER=${WORKLOAD_IDENTITY_PROVIDER}" | tee -a "$GITHUB_OUTPUT"
+          echo "FTP_LOCAL_PATH=${FTP_LOCAL_PATH}" | tee -a "$GITHUB_OUTPUT"
+          echo "FTP_LOCAL_PATH_NIGHTLY_LATEST=${FTP_LOCAL_PATH_NIGHTLY_LATEST}" | tee -a "$GITHUB_OUTPUT"
+          echo "FTP_DESTINATION=${FTP_DESTINATION}" | tee -a "$GITHUB_OUTPUT"
+          echo "FTP_DESTINATION_NIGHTLY_LATEST=${FTP_DESTINATION_NIGHTLY_LATEST}" | tee -a "$GITHUB_OUTPUT"
+          echo "FTP_URL_PATH=${FTP_URL_PATH}" | tee -a "$GITHUB_OUTPUT"
+          echo "FTP_URL_PATH_NIGHTLY_LATEST=${FTP_URL_PATH_NIGHTLY_LATEST}" | tee -a "$GITHUB_OUTPUT"
 
       - name: Auth to GCS for FTP
         if: ${{ !inputs.skipFtp && contains(matrix.releaseTarget, 'ftp') && matrix.packageFormat == 'apk' }}

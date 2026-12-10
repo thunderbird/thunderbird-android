@@ -28,4 +28,5 @@ jobs:
           DRY_RUN: ${{ !inputs.dryRun && '--no-dry-run' || '' }}
           DEBUG: ${{ inputs.debug && '--debug' || '' }}
         run: |
+          # shellcheck disable=SC2086 # optional flags, omitted when empty
           bash scripts/ci/validate-github-actions-pinned.sh $DRY_RUN $DEBUG
