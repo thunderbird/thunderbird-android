@@ -1,3 +1,0 @@
-site_id	reason
-pref:LegacyMessageListFragment:169	Koin injection declaration of GeneralSettingsManager; it only creates a lazy delegate. The settings it supplies are observable through the rows that read them (e.g. confirm-delete in ML-OP-001)
-pref:LegacyMessageListFragment:285	Getter returning the display message-list settings object; reading it has no effect by itself. Its values (preview lines, contact pictures, density, date format) show up in the rows and views areas that use them
