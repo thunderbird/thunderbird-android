@@ -90,7 +90,7 @@ class FundingReminderTest {
     }
 
     @Test
-    fun `should not register reminder when reminder was shown`() {
+    fun `should not register reminder when maximum number of reminders were already shown`() {
         val activity = createTestActivity()
         val activityProvider = FakeActivityProvider(activity)
         val settings = FakeFundingSettings(
@@ -353,7 +353,7 @@ class FundingReminderTest {
             reminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP,
             fundingReminderCount = REMINDER_COUNTER_THIRD_SHOWN,
         )
-        val currentTime = REMINDER_SHOWN_TIMESTAMP + (FUNDING_REMINDER_DELAY_MILLIS * 4)
+        val currentTime = REMINDER_SHOWN_TIMESTAMP + FUNDING_REMINDER_DELAY_MILLIS + 1
         val fragmentObserver = FakeFragmentLifecycleObserver()
         val testSubject = createTestSubject(
             activityProvider = activityProvider,
@@ -380,21 +380,40 @@ class FundingReminderTest {
     }
 
     @Test
-    fun `given second reminder is not due when registering then reminder stays hidden and settings are unchanged`() {
+    fun `given subsequent reminders are not due when registering then reminder stays hidden and settings are unchanged`() {
         assertReminderDoesNotShowAndSettingsRemainUnchanged(
-            currentTime = REMINDER_SHOWN_TIMESTAMP + (FUNDING_REMINDER_DELAY_MILLIS * 2) - 1,
+            currentTime = REMINDER_SHOWN_TIMESTAMP + FUNDING_REMINDER_DELAY_MILLIS - 1,
             reminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP,
             fundingReminderCount = REMINDER_COUNTER_FIRST_SHOWN,
         )
     }
 
     @Test
-    fun `given third reminder is not due when registering then reminder stays hidden and settings are unchanged`() {
-        assertReminderDoesNotShowAndSettingsRemainUnchanged(
-            currentTime = REMINDER_SHOWN_TIMESTAMP + (FUNDING_REMINDER_DELAY_MILLIS * 3) - 1,
-            reminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP,
-            fundingReminderCount = REMINDER_COUNTER_SECOND_SHOWN,
+    fun `given first appeal has shown after a delay longer than the reminder delay second reminder should not show prematurely`() {
+        val activity = createTestActivity()
+        val activityProvider = FakeActivityProvider(activity)
+        val reminderReferenceTimestamp = REMINDER_SHOWN_TIMESTAMP * 2
+        val lastReminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP * 2 + 1
+        val settings = FakeFundingSettings(
+            reminderReferenceTimestamp = reminderReferenceTimestamp,
+            reminderShownTimestamp = lastReminderShownTimestamp,
+            fundingReminderCount = REMINDER_COUNTER_FIRST_SHOWN,
         )
+        val currentTime = lastReminderShownTimestamp + 1
+        val fragmentObserver = FakeFragmentLifecycleObserver()
+        val testSubject = createTestSubject(
+            activityProvider = activityProvider,
+            settings = settings,
+            fragmentObserver = fragmentObserver,
+            dialog = { _, _ -> },
+            clock = TestClock(Instant.fromEpochMilliseconds(currentTime)),
+            scope = CoroutineScope(mainDispatcher.testDispatcher),
+        )
+
+        // Test the reminder functionality
+        testSubject.registerReminder { }
+
+        assertThat(fragmentObserver.isRegistered).isFalse()
     }
 
     private fun assertReminderDoesNotShowAndSettingsRemainUnchanged(
