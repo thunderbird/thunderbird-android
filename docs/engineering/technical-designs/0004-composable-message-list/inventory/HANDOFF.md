@@ -8,14 +8,19 @@ State as of 2026-12-10, branch `issue-12060-message-list-behaviour-inventory`, c
 - **Rows:** 260 in `inventory.tsv`, of which 9 are `retired` (duplicates or moved rows, kept only for coverage). Of the 251 live rows:
 
   | keep | port | bug-port | accepted-difference | blocked |
-  |---|---|---|---|---|
-  | 177 | 35 | 23 | 15 | 1 |
+  |------|------|----------|---------------------|---------|
+  | 177  | 35   | 23       | 15                  | 1       |
 
 - **Decision A:** every live row has a `new_state_status` (127 present, 78 partial, 46 missing). Of the present/partial rows, 111 have evidence only in the new-state fragment, a legacy fork that isn't reused. `port` rows are mostly the row UI (`MessageItem`), the swipe component, notifications hosting and two use cases. Swipe actions, pull-to-refresh and selection reconciliation are UI-only or missing in the new-state list.
+
 - **Review:** every live row was extracted, reviewed by one Opus and one Sonnet skeptic, and revised once. All are `confirmed`.
+
 - **Device checks:** 33 open questions were run on emulators; results are in `DEVICE-CHECKS.md` and in each row's notes. 14 rows still carry an open `UNKNOWN` (mostly timing races or setups that can't be built by hand).
+
 - **Joint audit:** `audit.md`. All 17 inventory-side fixes are applied, and all 13 rule/decision items were settled on 2026-12-10 (DECISIONS.md, "Joint audit gate").
+
 - **Bugs outside the list:** `EXTERNAL-BUGS.md` lists defects in code the rewrite keeps, split into crashes fixed in legacy first (T0a) and defects plumbed through as-is (T0b). Several are confirmed on device. None have issues yet.
+
 - **Cost:** `cost-log.tsv`, about 6.7M tokens in total.
 
 ## Decisions waiting for you
@@ -42,3 +47,4 @@ None.
   - Device agents touched other agents' messages twice: one opened a message, which marked it read; one selected and then deselected a message. Nothing else was changed.
 - **Emulator state:** the device agents left the API 37 pool emulators running with `tb-test*` accounts and a POP3 account for tb-test on them. All leases are released. Reused emulators may need `pm clear`.
 - **Reproducing:** the steps are in `prompts/README.md`. Run `python3 sweep.py <checkout of 90c4acceb1> > sites.tsv` (against the current tree it drifts: list and host code changed upstream since the pin), then `python3 merge.py`, then `python3 coverage.py …`. The prompts are adapted from the code-migration kit at `cf91c9d`.
+

@@ -48,7 +48,6 @@ The 2026-11 notes said to ignore the new-state list (`MessageListFragment`, flag
 - **Hotkeys:** keep every hotkey and list interaction, grouped together in the `hotkeys` area; reader paging (the reader pages over the list's items and reports the active message back) stays too.
 - **ML-SEL-021** (threaded selection drop) and **ML-CHROME-017** (New messages emptied by opening a thread): `bug-port`.
 
-
 ## Joint audit gate (2026-12-10)
 
 - **Defects in kept code (T0)** are split:
@@ -75,9 +74,12 @@ The 2026-11 notes said to ignore the new-state list (`MessageListFragment`, flag
   - the error notifications dialog.
 
   The folder picker (`ChooseFolderActivity`) is an Activity, not a dialog, so it stays.
+
 - **Decision A** follows design doc 0004's recommended option 2, with these gaps filled:
+
   - The state machine is replaced by a UDF ViewModel with slices.
   - New-state UI and standalone use cases are ported ("start from that code"; the inventory row stays the spec).
   - Partial UI is ported and fixed in place unless rewriting is simpler.
   - Per-row rules A0–A4 are in `TRIAGE.md`.
 - **Chunk order (starting point):** legacy crash fixes → bridge contract → views + rows rendering → refresh → sort domain → operations (as commands) → click + selection → swipe → menu + search → chrome + notifications → hotkeys → host scenarios. Chunks are still cut and reviewed by a maintainer before issues are created.
+

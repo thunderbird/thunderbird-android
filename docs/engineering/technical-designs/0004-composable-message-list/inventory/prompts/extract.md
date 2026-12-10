@@ -43,3 +43,4 @@ Work in `docs/engineering/technical-designs/0004-composable-message-list/invento
 - every row with `UNKNOWN` in its notes or `unknown` triage, with its question;
 - every defect row;
 - sites you think `areas.tsv` assigned to the wrong area (don't fix them; list them).
+

@@ -29,3 +29,4 @@ Afterwards, run `python3 coverage.py sites.tsv inventory/[shard].tsv not-behavio
 - findings you rejected, with the contradicting line;
 - rows left `unknown`, and triage questions for the maintainer;
 - uncovered behaviour for other areas.
+
