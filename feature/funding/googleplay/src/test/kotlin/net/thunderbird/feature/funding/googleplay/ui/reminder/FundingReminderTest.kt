@@ -49,6 +49,11 @@ class FundingReminderTest {
         mainDispatcher.tearDown()
     }
 
+    /**
+     * The reference timestamp is when the app was first installed with a version that has support
+     * for our donation appeals. If it is 0, or coming from an old version of the app with outdated appeals,
+     * it should update to the current time. This will be unchanged
+     */
     @Test
     fun `should set reference timestamp when not set`() {
         val activity = createTestActivity()
@@ -111,6 +116,10 @@ class FundingReminderTest {
         assertThat(fragmentObserver.isRegistered).isFalse()
     }
 
+    /**
+     * When bypassing the state that should prevent the display of the dialog to force it open, it opens
+     * without modifying the state.
+     */
     @Test
     fun `given reminders were completed when final dialog result is received then funding is opened`() {
         // Arrange
@@ -185,6 +194,10 @@ class FundingReminderTest {
         assertThat(REMINDER_COUNTER_MAX).isEqualTo(settings.getReminderShownCount())
     }
 
+    /**
+     * We need to ensure that the state is updated before the appeal displays to
+     * eliminate any potential state in which the appeal has displayed more than expected
+     */
     @Test
     fun `should register reminder when reminder was not shown and conditions met`() {
         val activity = createTestActivity()
@@ -247,6 +260,9 @@ class FundingReminderTest {
         assertThat(settings.getReminderShownTimestamp()).isEqualTo(REMINDER_SHOWN_TIMESTAMP_UNSET)
     }
 
+    /**
+     * We want to specifically be able to guarantee that only one appeal shows, and it's the first one
+     */
     @Test
     fun `second reminder does not show if no reminders have been shown yet`() {
         val activity = createTestActivity()
@@ -345,7 +361,7 @@ class FundingReminderTest {
     }
 
     @Test
-    fun `fourth reminder is not shown shows and increments timestamp and counter after second and after set time`() {
+    fun `given three reminders have been shown, do not show a fourth`() {
         val activity = createTestActivity()
         val activityProvider = FakeActivityProvider(activity)
         val settings = FakeFundingSettings(
@@ -371,7 +387,7 @@ class FundingReminderTest {
     }
 
     @Test
-    fun `given first reminder is not due when registering then reminder stays hidden and settings are unchanged`() {
+    fun `given first reminder is not due then reminder stays hidden and settings are unchanged`() {
         assertReminderDoesNotShowAndSettingsRemainUnchanged(
             currentTime = REMINDER_REFERENCE_TIMESTAMP + FUNDING_REMINDER_DELAY_MILLIS - 1,
             reminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP_UNSET,
@@ -380,7 +396,7 @@ class FundingReminderTest {
     }
 
     @Test
-    fun `given subsequent reminders are not due when registering then reminder stays hidden settings are unchanged`() {
+    fun `given a second reminder is not due then reminder stays hidden settings are unchanged`() {
         assertReminderDoesNotShowAndSettingsRemainUnchanged(
             currentTime = REMINDER_SHOWN_TIMESTAMP + FUNDING_REMINDER_DELAY_MILLIS - 1,
             reminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP,
@@ -388,17 +404,28 @@ class FundingReminderTest {
         )
     }
 
+    /**
+     * We should space out appeals by FUNDING_REMINDER_DELAY_MILLIS. If the user starts using the app,
+     * gets a reference value, and then does not use the app for multiple times longer than the
+     * FUNDING_REMINDER_DELAY_MILLIS, they should still only get one appeal per FUNDING_REMINDER_DELAY_MILLIS.
+     * The funding appeal reminders are based off of how long it has been since the *last* reminder has displayed,
+     * not how long it has been since the app was installed, besides the first appeal
+     */
     @Test
-    fun `given first appeal has shown significantly after updating second appeal should not show`() {
+    fun `given first appeal displayed long after reference then second appeal doesn't show immediately after first`() {
         val activity = createTestActivity()
         val activityProvider = FakeActivityProvider(activity)
-        val reminderReferenceTimestamp = REMINDER_SHOWN_TIMESTAMP * 2
-        val lastReminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP * 2 + 1
+        val tripleDelay = FUNDING_REMINDER_DELAY_MILLIS * 3
+        val reminderReferenceTimestamp = REMINDER_REFERENCE_TIMESTAMP
+        val lastReminderShownTimestamp = REMINDER_REFERENCE_TIMESTAMP + tripleDelay
+
+        // One appeal has been shown, in the time that three normally would
         val settings = FakeFundingSettings(
             reminderReferenceTimestamp = reminderReferenceTimestamp,
             reminderShownTimestamp = lastReminderShownTimestamp,
             fundingReminderCount = REMINDER_COUNTER_FIRST_SHOWN,
         )
+        // Over 3 times greater than the amount of time that should pass for a single appeal
         val currentTime = lastReminderShownTimestamp + 1
         val fragmentObserver = FakeFragmentLifecycleObserver()
         val testSubject = createTestSubject(
