@@ -97,9 +97,10 @@ class FundingReminder(
         val baseTimestamp =
             if (appealCount == 1) settings.getReminderReferenceTimestamp() else settings.getReminderShownTimestamp()
 
-        return settings.getReminderShownCount() == appealCount - 1 &&
+        return baseTimestamp != 0L &&
+            settings.getReminderShownCount() == appealCount - 1 &&
             settings.getReminderReferenceTimestamp() != 0L &&
-            baseTimestamp + (FUNDING_REMINDER_DELAY_MILLIS * appealCount) <= currentTime
+            baseTimestamp + FUNDING_REMINDER_DELAY_MILLIS <= currentTime
     }
 
     private suspend fun resetReminderReferenceTimestamp() {
