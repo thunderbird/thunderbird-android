@@ -1,5 +1,7 @@
 # Running the inventory
 
+This records how the inventory was built. Once it was complete, the per-area shards (`inventory/<area>.tsv`, `not-behaviour/<area>.tsv`), `merge.py`, the `proposed_triage` and `status` columns, and the joint audit report were removed. They are in the branch history of #12060. To re-run a fan-out, restore them from there; for small updates, edit `inventory.tsv` directly.
+
 These prompts are adapted from `prompts/02-gap-inventory.md` in Anthropic's [code migration kit](https://github.com/anthropics/code-migration-kit-with-claude-code) at `cf91c9d` (Apache 2.0). Each prompt says what it changes.
 
 ## Steps

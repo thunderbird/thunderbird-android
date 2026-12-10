@@ -1,5 +1,0 @@
-site_id	reason
-override:LegacyMessageListFragment:311	onAttach only checks that the host implements MessageListFragmentListener; MessageHomeActivity always does, so the error branch never runs in shipping builds and nothing is shown
-pref:LegacyMessageListFragment:902	Mis-attributed by the sweep: the line is in the messageListAppearance getter (900-916), not onSaveInstanceState; saving state reads no preferences, so nothing observable happens at this site. The appearance it feeds is specified by ML-ROW-028 (font sizes)
-pref:LegacyMessageListFragment:904	Mis-attributed by the sweep: the line is in the messageListAppearance getter (900-916), not onSaveInstanceState; saving state reads no preferences, so nothing observable happens at this site. Star visibility is specified by ML-ROW-017 and ML-CLICK-002
-pref:LegacyMessageListFragment:905	Mis-attributed by the sweep: the line is in the messageListAppearance getter (900-916), not onSaveInstanceState; saving state reads no preferences, so nothing observable happens at this site. Sender above subject is specified by ML-ROW-001/002 and ML-ROW-028
