@@ -1,5 +1,7 @@
 # Joint audit: inventory vs rules and decisions (scope: all)
 
+All inventory-side fixes are applied. The rule/decision items were settled on 2026-12-10 (DECISIONS.md, "Joint audit gate"), except 4.6, which awaits a maintainer heuristic for Decision A.
+
 Inputs: `inventory.tsv` (252 rows), `TRIAGE.md`, `DECISIONS.md`, `EXTERNAL-BUGS.md`, `DEVICE-CHECKS.md`, RFC 0010 and technical designs 0004/0005 (PR #12032 head `9ec2062`). Code references are at `90c4acceb1`. Abbreviations: LMLF = `LegacyMessageListFragment.kt`, MHA = `MessageHomeActivity.kt`.
 
 Fix sides: **[inv]** = inventory-side (orchestrator applies after confirming); **[rule]** = rule/decision-side (queued for a maintainer).

@@ -28,7 +28,8 @@ Exception: `display_in_app_notifications` is off in release but on in Thunderbir
 | `DECISIONS.md` | Settled decisions for the rewrite and the inventory process |
 | `TRIAGE.md` | Triage rules; rows no rule decides go to a maintainer |
 | `not-behaviour/<area>.tsv` | Sites that are deliberately not behaviour, with a reason; merged into `not-behaviour.tsv` |
-| `EXTERNAL-BUGS.md` | Defects in code the rewrite keeps (host, reader), tracked for separate issues (rule T0) |
+| `EXTERNAL-BUGS.md` | Defects in code the rewrite keeps (host, reader), tracked for separate issues (rules T0a/T0b) |
+| `POST-PARITY.md` | Work deliberately deferred until the new list reaches parity |
 | `DEVICE-CHECKS.md` | Results of the emulator checks that settled open questions |
 | `audit.md` | Joint audit of the whole inventory, with the area dependency table |
 | `HANDOFF.md` | Current state, decisions waiting for a maintainer, remaining work |
@@ -50,8 +51,8 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 | `new_state_status` | What the new-state list does: present, partial, missing, or unchecked |
 | `decision_sensitive` | Rows whose behaviour depends on an open decision: `B` (pagination), `host` (owned by `MessageHomeActivity`), `animation` |
 | `proposed_triage` | The agent's suggestion |
-| `triage` | `keep`, `port`, `bug-port`, `skip`, `accepted-difference`, `blocked`, `unknown`, assigned by rule (see `TRIAGE.md`) |
-| `triaged_by` | The `TRIAGE.md` rule that produced `triage`, or `human` |
+| `triage` | `keep`, `port`, `bug-port`, `skip`, `accepted-difference`, `blocked`, `retired`, `unknown`, assigned by rule (see `TRIAGE.md`) |
+| `triaged_by` | The `TRIAGE.md` rule that produced `triage`, `human`, or for `retired` rows the owning row's ID |
 | `status` | `proposed`, `confirmed` (passed skeptic review), `unknown`, later `done` |
 | `notes` | Open questions (`UNKNOWN: ...`), bug candidates, gotchas |
 
@@ -63,3 +64,4 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 - `skip`: drop the behaviour entirely.
 - `accepted-difference`: the new list may differ, e.g. animation feel or a defect fixed by design.
 - `blocked`: depends on an open design-doc decision (named in `decision_sensitive`); not implementable until it's made.
+- `retired`: a duplicate or moved row kept only for coverage; excluded from counts and scenario generation.
