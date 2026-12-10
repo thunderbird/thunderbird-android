@@ -56,12 +56,12 @@ jobs:
             exit 0
           fi
 
-          if ! gh label list --repo "$GITHUB_REPOSITORY" --json name --jq '.[] | select(.name=="tb-team")' | grep -q .; then
+          if ! grep -q . <<< "$(gh label list --repo "$GITHUB_REPOSITORY" --json name --jq '.[] | select(.name=="tb-team")')"; then
             echo "Label 'tb-team' missing; skipping."
             exit 0
           fi
 
-          if gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name' | grep -Fxq 'tb-team'; then
+          if grep -Fxq 'tb-team' <<< "$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json labels --jq '.labels[].name')"; then
             echo "Label 'tb-team' already set."
             exit 0
           fi

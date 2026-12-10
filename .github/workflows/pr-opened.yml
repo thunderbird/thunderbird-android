@@ -42,8 +42,7 @@ jobs:
             Skips a database migration (yes/no):
             Risk to taking this patch (and alternatives if risky):
         run: |
-          if gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json comments \
-            --jq '.comments[].body' | grep -q '\[Approval Request\]'; then
+          if grep -q '\[Approval Request\]' <<< "$(gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json comments --jq '.comments[].body')"; then
             echo "Approval Request already exists. Skipping comment."
             exit 0
           fi
