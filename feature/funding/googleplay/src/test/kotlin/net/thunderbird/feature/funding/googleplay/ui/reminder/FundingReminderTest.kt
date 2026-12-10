@@ -380,7 +380,7 @@ class FundingReminderTest {
     }
 
     @Test
-    fun `given subsequent reminders are not due when registering then reminder stays hidden and settings are unchanged`() {
+    fun `given subsequent reminders are not due when registering then reminder stays hidden settings are unchanged`() {
         assertReminderDoesNotShowAndSettingsRemainUnchanged(
             currentTime = REMINDER_SHOWN_TIMESTAMP + FUNDING_REMINDER_DELAY_MILLIS - 1,
             reminderShownTimestamp = REMINDER_SHOWN_TIMESTAMP,
@@ -389,7 +389,7 @@ class FundingReminderTest {
     }
 
     @Test
-    fun `given first appeal has shown after a delay longer than the reminder delay second reminder should not show prematurely`() {
+    fun `given first appeal has shown significantly after updating second appeal should not show`() {
         val activity = createTestActivity()
         val activityProvider = FakeActivityProvider(activity)
         val reminderReferenceTimestamp = REMINDER_SHOWN_TIMESTAMP * 2
