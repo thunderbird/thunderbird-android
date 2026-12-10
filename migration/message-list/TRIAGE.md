@@ -6,9 +6,10 @@ Defects are always split into their own row, so the behaviour row and the defect
 
 | Rule | Applies to | Triage |
 |---|---|---|
-| T0 | Defects whose cause is in code the rewrite keeps (`MessageHomeActivity`, the message reader, `MessagingController` and other backend code) | `keep`: plumb the same events through as-is; list the bug in `EXTERNAL-BUGS.md` to fix separately |
+| T0a | Crashes whose cause is in code the rewrite keeps (`MessageHomeActivity`, the message reader, `MessagingController` and other backend code) | `keep`. Fixed in legacy in the crash-fix chunk, before any rewrite chunk; the differential scenario asserts the fixed behaviour on both lists and doubles as a regression test |
+| T0b | Other defects whose cause is in code the rewrite keeps | `keep`: plumb the same events through as-is. No e2e scenario; a JVM bridge-level check (`test_layer` = `JVM (bridge)`) asserts the new list makes the same bridge calls as legacy. List the bug in `EXTERNAL-BUGS.md` to fix separately |
 | T1 | Crashes, leaks and data loss in list code, confirmed from code or on device | `accepted-difference` (fixed in the rewrite, never replicated) |
-| T2 | A defect caused by stale derived state that a UDF ViewModel computes from current data by design | `accepted-difference` |
+| T2 | A defect caused by stale derived state, where the stale value derives from list data or settings the new ViewModel observes (or from a sync the ViewModel itself triggered). Stale user state (e.g. selection), wall-clock time, connectivity and shell-relayed progress go to T3 | `accepted-difference` |
 | T3 | Any other confirmed defect: wrong text or counts, controls that do nothing, state lost after a cancelled or failed action | `bug-port`: replicate, mark `BUG(port)` in code, assert the defect in the e2e test, fix after parity |
 | T4 | Rows tagged `animation` that describe only in-motion behaviour (drag limits, timing, easing, intermediate frames) | `accepted-difference` |
 | T5 | Rows tagged `animation` that also describe a start or end state | `keep`. Tests assert start and end states only |
@@ -16,6 +17,8 @@ Defects are always split into their own row, so the behaviour row and the defect
 | T7 | Rows tagged `host` (behaviour owned by `MessageHomeActivity`) | `keep`. The new list must keep the bridge behaviour the host relies on |
 | T8 | Rows tagged `flag:display_in_app_notifications` | `keep` |
 | T9 | Everything else: behaviour with no confirmed defect | `keep` |
+
+Retired rows (`Duplicate of …` / `Moved to …`, kept only for coverage) get `triage` = `retired` and `triaged_by` = the owning row's ID. They are excluded from counts and scenario generation.
 
 Decision A (how much of the new-state list to reuse) doesn't block rows: it only decides whether `keep` rows become `port`.
 
