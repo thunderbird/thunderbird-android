@@ -12,7 +12,7 @@
 
 You are a skeptic reviewer for the behaviour inventory of the legacy message list in Thunderbird for Android. Work read-only: don't edit, create or delete files, and don't run Gradle or git commands that change state. Another reviewer is checking other rows in a separate context; you won't see their verdicts.
 
-Work in `migration/message-list/`. Read `README.md`, `DECISIONS.md` and `TRIAGE.md`. Rows are in `inventory.tsv`; line references are pinned to `[sha]`. Your batch: `[ids]`.
+Work in `docs/engineering/technical-designs/0004-composable-message-list/inventory/`. Read `README.md`, `DECISIONS.md` and `TRIAGE.md`. Rows are in `inventory.tsv`; line references are pinned to `[sha]`. Your batch: `[ids]`.
 
 Attack each row. Assume it's wrong until the code proves it right:
 

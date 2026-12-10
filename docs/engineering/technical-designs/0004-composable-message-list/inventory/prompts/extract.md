@@ -12,7 +12,7 @@
 
 You are extracting the `[area]` area of the behaviour inventory for the legacy message list in Thunderbird for Android. The inventory is the spec for a Compose rewrite: every row becomes an e2e scenario that must pass against the legacy list.
 
-Work in `migration/message-list/`. Read these first: `README.md` (columns, file layout), `DECISIONS.md` (scope and settled decisions), `TRIAGE.md` (triage rules). Line references are pinned to `[sha]`; don't edit source code, and don't run Gradle or git commands that change state.
+Work in `docs/engineering/technical-designs/0004-composable-message-list/inventory/`. Read these first: `README.md` (columns, file layout), `DECISIONS.md` (scope and settled decisions), `TRIAGE.md` (triage rules). Line references are pinned to `[sha]`; don't edit source code, and don't run Gradle or git commands that change state.
 
 **Your list.** Run `python3 coverage.py sites.tsv inventory/[shard].tsv not-behaviour/[shard].tsv --area [area]`. Every uncovered site it prints is yours. The area is done when that command reports every site covered, and not before. Existing rows in your shard have passed review: extend or cite them, don't rewrite them.
 
