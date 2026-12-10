@@ -9,7 +9,7 @@
 
 ---
 
-Run this once every area's coverage is complete. You audit the inventory as a whole for contradictions that per-row review can't see. Work read-only, apart from writing your report to `audit.md` in `migration/message-list/`.
+Run this once every area's coverage is complete. You audit the inventory as a whole for contradictions that per-row review can't see. Work read-only, apart from writing your report to `audit.md` in `docs/engineering/technical-designs/0004-composable-message-list/inventory/`.
 
 Read `inventory.tsv`, `TRIAGE.md`, `DECISIONS.md`, and the design docs:
 - [RFC 0010](https://github.com/thunderbird/thunderbird-android/pull/12032)

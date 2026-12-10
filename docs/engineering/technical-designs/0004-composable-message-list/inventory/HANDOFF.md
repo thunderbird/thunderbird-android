@@ -41,4 +41,4 @@ None.
   - Two extractors ran `merge.py` against instructions, and one ran `git checkout` of the merged files. Nothing was lost, and merges were rerun afterwards.
   - Device agents touched other agents' messages twice: one opened a message, which marked it read; one selected and then deselected a message. Nothing else was changed.
 - **Emulator state:** the device agents left the API 37 pool emulators running with `tb-test*` accounts and a POP3 account for tb-test on them. All leases are released. Reused emulators may need `pm clear`.
-- **Reproducing:** the steps are in `prompts/README.md`. Run `python3 sweep.py ../.. > sites.tsv`, then `python3 merge.py`, then `python3 coverage.py …`. The prompts are adapted from the code-migration kit at `cf91c9d`.
+- **Reproducing:** the steps are in `prompts/README.md`. Run `python3 sweep.py <checkout of 90c4acceb1> > sites.tsv` (against the current tree it drifts: list and host code changed upstream since the pin), then `python3 merge.py`, then `python3 coverage.py …`. The prompts are adapted from the code-migration kit at `cf91c9d`.

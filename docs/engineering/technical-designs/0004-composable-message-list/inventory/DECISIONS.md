@@ -32,7 +32,7 @@ The 2026-11 notes said to ignore the new-state list (`MessageListFragment`, flag
 - **Animation:** tests assert only start and end states.
 - **Open decisions:** rows that depend on an open design-doc decision are `blocked` until it's made.
 - **Triage scales by rule, not by row:** rules in `TRIAGE.md` assign triage. A maintainer sees only rows no rule decides, disputed rows, rule changes, and a random sample per batch.
-- **Artifacts:** the inventory and its scripts live on the issue branch under `migration/message-list/`.
+- **Artifacts:** the inventory and its scripts live under `docs/engineering/technical-designs/0004-composable-message-list/inventory/`.
 
 ## Wave 1 gate (2026-12-08)
 
