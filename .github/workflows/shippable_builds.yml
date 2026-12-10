@@ -287,7 +287,10 @@ jobs:
           fi
           sed "s/versionCode = $OLD_VERSION_CODE/versionCode = $NEW_VERSION_CODE/" app-${APP_NAME}/build.gradle.kts > tmp_gradle_kts
 
-          ! diff -u app-${APP_NAME}/build.gradle.kts tmp_gradle_kts # flip return value to force error if no bump
+          if diff -u "app-${APP_NAME}/build.gradle.kts" tmp_gradle_kts; then
+            echo "::error::No version change in app-${APP_NAME}/build.gradle.kts"
+            exit 1
+          fi
           mv tmp_gradle_kts app-${APP_NAME}/build.gradle.kts
 
           echo "old_version_code=${OLD_VERSION_CODE}" | tee -a $GITHUB_OUTPUT
@@ -304,7 +307,10 @@ jobs:
           NEW_VERSION_SUFFIX=b$((${OLD_VERSION_SUFFIX:1} + 1))
           sed "s/versionNameSuffix = \"$OLD_VERSION_SUFFIX\"/versionNameSuffix = \"$NEW_VERSION_SUFFIX\"/" app-${APP_NAME}/build.gradle.kts > tmp_gradle_kts
 
-          ! diff -u app-${APP_NAME}/build.gradle.kts tmp_gradle_kts # flip return value to force error if no bump
+          if diff -u "app-${APP_NAME}/build.gradle.kts" tmp_gradle_kts; then
+            echo "::error::No version change in app-${APP_NAME}/build.gradle.kts"
+            exit 1
+          fi
           mv tmp_gradle_kts app-${APP_NAME}/build.gradle.kts
 
           echo "SUFFIX=${NEW_VERSION_SUFFIX}" >> $GITHUB_OUTPUT
@@ -322,7 +328,10 @@ jobs:
           NEW_VERSION_NAME=$(echo "$OLD_VERSION_NAME" | awk -F '.' '{print $1"."$2+1}')
           sed "s/versionName = \"$OLD_VERSION_NAME\"/versionName = \"$NEW_VERSION_NAME\"/" app-${APP_NAME}/build.gradle.kts > tmp_gradle_kts
 
-          ! diff -u app-${APP_NAME}/build.gradle.kts tmp_gradle_kts # flip return value to force error if no bump
+          if diff -u "app-${APP_NAME}/build.gradle.kts" tmp_gradle_kts; then
+            echo "::error::No version change in app-${APP_NAME}/build.gradle.kts"
+            exit 1
+          fi
           mv tmp_gradle_kts app-${APP_NAME}/build.gradle.kts
 
           echo "VERSION_NAME=${NEW_VERSION_NAME}" >> $GITHUB_OUTPUT
@@ -534,7 +543,10 @@ jobs:
           NEW_VERSION_CODE: ${{ needs.release_commit.outputs.new_version_code }}
         run: |
           sed "s/versionCode = $OLD_VERSION_CODE/versionCode = $NEW_VERSION_CODE/" app-${APP_NAME}/build.gradle.kts > tmp_gradle_kts
-          ! diff -u app-${APP_NAME}/build.gradle.kts tmp_gradle_kts # flip return value to force error if no bump
+          if diff -u "app-${APP_NAME}/build.gradle.kts" tmp_gradle_kts; then
+            echo "::error::No version change in app-${APP_NAME}/build.gradle.kts"
+            exit 1
+          fi
           mv tmp_gradle_kts app-${APP_NAME}/build.gradle.kts
 
       - name: Build It
