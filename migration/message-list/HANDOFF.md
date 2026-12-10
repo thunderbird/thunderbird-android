@@ -7,27 +7,27 @@ State as of 2026-12-10, branch `issue-12060-message-list-behaviour-inventory`, c
 - **Coverage:** every in-scope site is covered by a row or a not-behaviour entry: `python3 coverage.py sites.tsv inventory.tsv not-behaviour.tsv` gives `covered 764/764 sites`.
 - **Rows:** 260 in `inventory.tsv`, of which 9 are `retired` (duplicates or moved rows, kept only for coverage). Of the 251 live rows:
 
-  | keep | bug-port | accepted-difference | blocked |
-  |---|---|---|---|
-  | 212 | 23 | 15 | 1 |
+  | keep | port | bug-port | accepted-difference | blocked |
+  |---|---|---|---|---|
+  | 177 | 35 | 23 | 15 | 1 |
 
+- **Decision A:** every live row has a `new_state_status` (127 present, 78 partial, 46 missing). Of the present/partial rows, 111 have evidence only in the new-state fragment, a legacy fork that isn't reused. `port` rows are mostly the row UI (`MessageItem`), the swipe component, notifications hosting and two use cases. Swipe actions, pull-to-refresh and selection reconciliation are UI-only or missing in the new-state list.
 - **Review:** every live row was extracted, reviewed by one Opus and one Sonnet skeptic, and revised once. All are `confirmed`.
 - **Device checks:** 33 open questions were run on emulators; results are in `DEVICE-CHECKS.md` and in each row's notes. 14 rows still carry an open `UNKNOWN` (mostly timing races or setups that can't be built by hand).
-- **Joint audit:** `audit.md`. All 17 inventory-side fixes are applied, and 12 of the 13 rule/decision items were settled on 2026-12-10 (DECISIONS.md, "Joint audit gate").
+- **Joint audit:** `audit.md`. All 17 inventory-side fixes are applied, and all 13 rule/decision items were settled on 2026-12-10 (DECISIONS.md, "Joint audit gate").
 - **Bugs outside the list:** `EXTERNAL-BUGS.md` lists defects in code the rewrite keeps, split into crashes fixed in legacy first (T0a) and defects plumbed through as-is (T0b). Several are confirmed on device. None have issues yet.
 - **Cost:** `cost-log.tsv`, about 6.7M tokens in total.
 
 ## Decisions waiting for you
 
-1. **Decision A per row (audit 4.6):** `new_state_status` is `unchecked` everywhere. The maintainer will give a heuristic for when to reuse the new-state list's code. Apply it per row, setting `new_state_status` and moving `keep` rows to `port` where it says so, and escalate ambiguous rows.
+None.
 
 ## Remaining work
 
-1. **Decision A pass** (above).
-2. **Draft issues for `EXTERNAL-BUGS.md`** for maintainer review. Crash (T0a) issues come first, since they form the first chunk. Nothing is to be posted without the maintainer's OK.
-3. **Query type design:** `MessageListQuery` plus the `LocalMessageSearch` adapter and typed queries (DECISIONS 2026-12-10). This includes where the typed storage queries live, since `MessageListRepository` is in `legacy:*`.
-4. **Implementation chunking:** cut chunks from the starting order in DECISIONS, the dependency table in `audit.md` and the rewrite plan's phases, and review them before creating issues.
-5. **Open device questions** that weren't settled (see `DEVICE-CHECKS.md`):
+1. **Draft issues for `EXTERNAL-BUGS.md`** for maintainer review. Crash (T0a) issues come first, since they form the first chunk. Nothing is to be posted without the maintainer's OK.
+2. **Query type design:** `MessageListQuery` plus the `LocalMessageSearch` adapter and typed queries (DECISIONS 2026-12-10). This includes where the typed storage queries live, since `MessageListRepository` is in `legacy:*`.
+3. **Implementation chunking:** cut chunks from the starting order in DECISIONS, the dependency table in `audit.md` and the rewrite plan's phases, and review them before creating issues.
+4. **Open device questions** that weren't settled (see `DEVICE-CHECKS.md`):
    - ML-KEY-004 and ML-CHROME-008 are timing races.
    - ML-VIEW-024 needs an account with no Outbox.
    - ML-NOTIF-004 and the push/polling part of ML-CHROME-015 are untested.

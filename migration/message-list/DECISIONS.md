@@ -12,7 +12,7 @@ Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFra
 - **Parity:** plan for full parity; item animation feel is an accepted difference.
 - **Rollout:** behind a new feature flag.
 - **Reader paging** (`MessageViewContainerFragment` swiping through the list's data): assume it stays, behind a small interface. Whether it's worth the cost is a product question (RFC open question).
-- **Dialogs:** the five confirmations move to Compose (`AlertDialog` from `components/ui/bolt`). Archive setup, error notifications and the folder picker stay Android-side.
+- **Dialogs:** revised on 2026-12-10, see below.
 - **Other defaults:**
   - New common types for message references and sort, mapped at the bridge.
   - Of the reload behaviour, fix only the debounce.
@@ -69,4 +69,15 @@ The 2026-11 notes said to ignore the new-state list (`MessageListFragment`, flag
   - The detailed design is follow-up work.
 - **ML-ROW-028:** landing on the default folder after a settings relaunch is a defect (ML-ROW-039, T0b).
 - **ML-ROW-019:** the bare check icon for messages with no display address is a defect fixed in the rewrite (ML-ROW-040, `accepted-difference`).
+- **Dialogs (replaces the 2026-11 decision):** every dialog the list shows moves to Compose, as design doc 0004 recommends:
+  - the five confirmations, using `AlertDialog` from `components/ui/bolt`;
+  - archive setup, ported from the new-state list's Compose dialogs;
+  - the error notifications dialog.
+
+  The folder picker (`ChooseFolderActivity`) is an Activity, not a dialog, so it stays.
+- **Decision A** follows design doc 0004's recommended option 2, with these gaps filled:
+  - The state machine is replaced by a UDF ViewModel with slices.
+  - New-state UI and standalone use cases are ported ("start from that code"; the inventory row stays the spec).
+  - Partial UI is ported and fixed in place unless rewriting is simpler.
+  - Per-row rules A0–A4 are in `TRIAGE.md`.
 - **Chunk order (starting point):** legacy crash fixes → bridge contract → views + rows rendering → refresh → sort domain → operations (as commands) → click + selection → swipe → menu + search → chrome + notifications → hotkeys → host scenarios. Chunks are still cut and reviewed by a maintainer before issues are created.
