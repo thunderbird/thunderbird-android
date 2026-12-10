@@ -25,7 +25,7 @@ list are listed in [Appendix A](#appendix-a-functional-gaps-between-the-new-stat
 In order to have a clean architecture, we should explicitly dispense with some legacy implementation choices:
 
 * Do not use `SearchConditionTreeNode` within the new list, and replace it with a specific query type comprised of a scope (unified, folder, account) + filters (text, thread, new). The full flexibility of this condition tree is never actually used anywhere.
-* Remove `MessageListCache` and prune the loaded list to roughly what's on screen, as there is no need to have a global overlay of modified data if we only fetch visible data from the DB. This will require proper pagination (Paging3?)
+* Remove `MessageListCache` and prune the loaded list to roughly what's on screen, as there is no need to have a global overlay of modified data if we only fetch visible data from the DB. This will require proper pagination (see Decision B below)
 * There are several fragment-based dialogs triggered from the list today, and while not part of the list itself, replacing them is straightforward enough that we can do it at the same time.
 
 ### Decision A: How Much of the New-State Message List to Keep?
@@ -48,17 +48,23 @@ In order to have a clean architecture, we should explicitly dispense with some l
 
 We have an opportunity now to use sensible pagination + DB-level sorting instead, with some tradeoffs:
 
-1. Paginated queries (**recommended**)
+1. Introduce pagination (**recommended**)
    * Until the global database arrives, this would require sophisticated merging of cursors and results across account databases, but is feasible
    * Inconsistency may arise where in-memory and DB sorting disagree (e.g. in-memory senders use resolved names, DB today cannot)
    * Resolves an entire class of old issues (e.g. [#3472](https://github.com/thunderbird/thunderbird-android/issues/3472)) related to excessive memory usage.
+   * Just need to choose an approach to pagination:
+     * Option 1a: Use Paging3 (**recommended**)
+       * Use the latest KMP-compatible version (3.4+)
+       * Plug in a custom `PagingSource`
+     * Option 1b: Custom pagination
+       * Proposed option if Paging3 cannot be sensibly configured to work across databases or if the benefits aren't worth the amount of customization we have to do.
 2. Keep the in-memory list
    * Simplest solution as some of the existing load path can be kept
    * Will need to be revisited after global database lands
 
 ## Alternatives Considered
 
-* Rewriting the entire UI, so everything on that screen, including the toolbar. However, because the toolbar sits outside `LegacyMessageListFragment`, which is a clean boundary for the rewrite, I consider it out of scope. That goes for anything else currently inside `MessageHomeActivity`.
+* Rewriting the entire UI, so everything on that screen (i.e. within `MessageHomeActivity`). However, `LegacyMessageListFragment`, gives us a cleaner boundary and smaller scope for the rewrite, so I consider UI in the activity but outside the fragment as out of scope. Plus, the earlier rewrite created `MessageListFragmentBridgeContract.kt`, which defines an interface between the two, passing through toolbar action mode changes, searches, etc.
 * Doing the differential tests based on lightweight KMP UI JVM tests. While this might work for the newly rewritten code, we will still need heavyweight e2e tests that agents can use to compare legacy vs rewrite behaviour.
 
 ## Migration and Rollout
@@ -67,8 +73,8 @@ No migration should be needed as the changes all work on existing data. For roll
 
 ### Decision C: Where does rewrite work land?
 
-1. Behind a feature flag on `main`.
-2. A long-lived feature branch, if we're concerned about issues surfacing into non-rewrite code, or want to relax our review process on `main`. (**recommended** as merging to main creates a review bottleneck)
+1. Behind a feature flag on `main`, using stacked PRs to unblock serial work (**recommended**).
+2. A long-lived feature branch, if we're concerned about issues surfacing into non-rewrite code, or want to relax our review process on `main`.
 
 ## Testing and Verification
 

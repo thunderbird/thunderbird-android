@@ -32,7 +32,7 @@ Therefore, we should imagine a modern, more approachable, and more maintainable 
 
 ## Proposal Part One: Rewrite
 
-Create a new KMP feature module, and back it with new behavioural and performance tests covering the message list to prevent regressions. See the [Composable Message List technical design](../technical-designs/0004-composable-message-list.md) for more detail and open questions.
+Create a new KMP feature module, and back it with new behavioural tests to prevent regressions, and benchmark targets for dropped animation/scrolling frames and loading (informally referred to as jank). See the [Composable Message List technical design](../technical-designs/0004-composable-message-list.md) for more detail and open questions.
 
 ## Proposal Part Two: AI Assistance
 
