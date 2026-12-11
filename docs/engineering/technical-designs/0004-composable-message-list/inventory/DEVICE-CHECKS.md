@@ -63,15 +63,20 @@ Same build, API 37, `android-tester` agents. Each row's `notes` carries the resu
 | ML-KEY-006, 007, 008, 013 | confirmed        | Reader hotkey crashes ('y' on POP3; 'd', 'f', 'z', 'g', 'r' right after opening); 'v' no-op; key-up swallowed (logs)                                |
 | ML-SORT-011, ML-ROW-039   | confirmed        | Other types' global sort directions lost on restart; display-setting relaunch lands on the Unified Inbox                                            |
 
+## 2026-12-11
+
+Same build, API 37 emulator, maintainer by hand. Each row's `notes` carries the result under "Device check 2026-12-11".
+
+|      Row      | Result  |                                                                                          Observation                                                                                          |
+|---------------|---------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ML-SWIPE-008  | settled | With one row selected, the toolbar swaps from the ActionMode to the normal toolbar and back as the drag crosses the threshold; accepted difference: hide the whole selection during the swipe |
+| ML-ROW-019    | refuted | Repeated flings in a folder mixing no-From and normal rows: no no-From row showed another row's picture, even in motion                                                                       |
+| ML-CHROME-015 | refuted | GSM-throttled drawer Sync account started with the list showing and ended while Settings was open: no progress bar on return                                                                  |
+| ML-KEY-013    | settled | Pixel 3 (Android 12): volume keys give no feedback with the setting on or off; since Android 9 they adjust media volume, which never ticks. Won't file                                        |
+| ML-CHROME-009 | refuted | Push off, process dead, widget header tap: cold start into the unthreaded Unified Inbox; the test thread stayed as 3 rows, no visible second load                                             |
+
+| ML-OP-020, ML-REFRESH-004, ML-VIEW-024 | skipped | No plan impact: ML-OP-020 is fixed in the rewrite either way, the short spinner flash is animation, and an account without an Outbox can't be created through the UI |
+
 ## Needs a human
 
-Judgement calls (animation, flicker) and timing the agents couldn't settle by script. Build: Thunderbird foss debug at `90c4acceb1`.
-
-1. **ML-SWIPE-008, ActionMode flicker.** Select one row by tapping its contact picture. Drag it slowly past the left threshold and hold about 1 s (deselects), drag back to the right side and hold (reselects), release. Does the ActionMode's finish-and-restart cross-fade read as a flicker the new list must avoid or match?
-2. **ML-ROW-019, stale picture during a fling.** In a folder mixing messages with no From header and normal senders, fling quickly up and down. Does a no-From row ever show another row's picture, even briefly?
-3. **ML-CHROME-015, stuck progress bar.** Push on for the Inbox. Slow the network, send a large message so the push sync takes about 25 s, open Settings as soon as the bar shows, wait for the sync to end, then go back. Is the bar still visible with no sync running?
-4. **ML-KEY-013, lost key-up feedback.** On a real device, volume-key navigation on, in the message list press volume up or down. Compare the click or vibration with the setting off.
-5. **ML-CHROME-009, widget cold start.** Add the message list widget for an unthreaded list (e.g. a search), force-stop the app, open from the widget. Does the list load twice or flip to threaded?
-6. **ML-OP-020, delete confirmation after the folder is gone.** Open the delete confirmation in a folder, delete the folder from another client, let a folder-list refresh run with the dialog open (wait past the staleness threshold, then sync), rotate or kill the process, press Yes. Crash?
-7. **Short flashes, only if they matter:** the pull spinner for under 250 ms when a pull in search results starts a server search (ML-REFRESH-004).
-
+None left. The 2026-12-10 list was settled or skipped by the maintainer on 2026-12-11 (table above).

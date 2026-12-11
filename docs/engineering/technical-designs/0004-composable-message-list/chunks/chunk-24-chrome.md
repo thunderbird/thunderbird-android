@@ -36,8 +36,3 @@ None. Hotkey `c` reuses the compose path from here; ML-KEY-004 (chunk-25) assert
 ## Done when
 
 All 17 rows pass; with the setting off, no FAB and no list padding.
-
-## Open questions (maintainer decides)
-
-- UNKNOWN in ML-CHROME-009: whether a widget-opened cold start flips an unthreaded list. A launcher cold start doesn't reload or flip (device check 2026-12-10, `../inventory/DEVICE-CHECKS.md`); the widget case is on the needs-a-human list. Recommendation: if confirmed, reproduce for the unthreaded case.
-

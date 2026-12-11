@@ -36,8 +36,3 @@ Run, show and abort a server search from folder-scoped search results: starting 
 ## Done when
 
 All 14 rows pass at their layer. Reload behaviour is unchanged except the debounce (DECISIONS).
-
-## Open questions (maintainer decides)
-
-- UNKNOWN in ML-CHROME-015: whether the host's progress bar sticks when a background sync starts while resumed and ends while paused. A push sync entirely while paused leaves no bar (device check 2026-12-10, `../inventory/DEVICE-CHECKS.md`); the stuck case is on the needs-a-human list. Recommendation: reproduce legacy behaviour.
-

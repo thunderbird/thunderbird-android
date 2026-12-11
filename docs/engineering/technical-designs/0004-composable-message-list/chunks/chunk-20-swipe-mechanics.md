@@ -10,9 +10,9 @@ Build the swipe gesture: which swipes each row supports, thresholds, the reveale
 
 - **Port rows** start from `MessageListSwipeableItem`, `SwipeableRow`, `SwipeableRowState`, `SwipeBehaviour` and `MessageItemSwipeBackground`: ML-SWIPE-002 (actions from the global swipe settings, Archive variants per account), ML-SWIPE-003 (72dp threshold, no fling), ML-SWIPE-005 (toggled labels and icons), ML-SWIPE-007 (removing actions leave the row off screen until the list updates; non-removing actions spring back).
 - **Which swipes exist:** ML-SWIPE-001 (per action, folder and account; parameterised).
-- **Selection swipes:** ML-SWIPE-008 (deselect while swiping a selected row toward another action, reselect on spring-back), ML-SWIPE-020 (ToggleSelection swipe toggles the row's selection).
+- **Selection swipes:** ML-SWIPE-020 (ToggleSelection swipe toggles the row's selection).
 - **Pull-to-refresh:** ML-SWIPE-009 (disabled while a row is swiped).
-- **Accepted differences:** ML-SWIPE-004 and ML-SWIPE-021 (the in-drag look; screenshot or JVM UI, start and end states only), ML-SWIPE-006 (drag limit for non-removing actions), ML-SWIPE-016 (settings changes apply to an open list; assert the new behaviour).
+- **Accepted differences:** ML-SWIPE-004 and ML-SWIPE-021 (the in-drag look; screenshot or JVM UI, start and end states only), ML-SWIPE-006 (drag limit for non-removing actions), ML-SWIPE-016 (settings changes apply to an open list; assert the new behaviour), ML-SWIPE-008 (a swipe toward any action except ToggleSelection hides the whole selection and the ActionMode while it lasts, where legacy deselects only the swiped row; afterwards the selection comes back as legacy restores it).
 
 ## Builds on
 
@@ -33,5 +33,4 @@ All 12 rows pass. The swipe state of a row never survives its message leaving th
 ## Open questions (maintainer decides)
 
 - ML-SWIPE-002 UNKNOWN (account added while a unified list is open could crash legacy): not reachable through the UI, and the new list reads the current accounts. Recommendation: no extra work.
-- ML-SWIPE-008 UNKNOWN (ActionMode flicker on deselect and reselect): legacy finishes and restarts the ActionMode with a cross-fade each time (device check 2026-12-10, `../inventory/DEVICE-CHECKS.md`); whether that's a flicker to avoid is on the needs-a-human list. Recommendation: keep the selection transition in the ViewModel.
 
