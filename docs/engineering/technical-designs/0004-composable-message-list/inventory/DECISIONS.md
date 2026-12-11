@@ -63,6 +63,11 @@ Areas are extraction shards, not implementation chunks. Chunks are cut from the 
 
 Starting order: legacy crash fixes → bridge contract → views + rows rendering → refresh → sort domain → operations (as commands) → click + selection → swipe → menu + search → chrome + notifications → hotkeys → host scenarios. The bridge contract (ML-HOST-001..016 as an interface plus the shell) comes first with no behaviour assertions, and the host rows' scenarios run with the last chunk.
 
+The cut in `../chunks/` departs from the starting order in two places (maintainer, 2026-12-10):
+
+- Click and selection, then the ActionMode menu, come before operations, so every operation row has an e2e trigger in the chunk that owns it.
+- The contract chunk owns the five unit-level contract rows (ML-HOST-004, 010, 011, 012 and 014). The other host rows go to the last chunk.
+
 ### Area dependencies
 
 Functional edges (an area needs another area's rows to work or to be tested). ↔ marks a cycle.
