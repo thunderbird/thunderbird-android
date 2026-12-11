@@ -41,13 +41,13 @@ database and are stable while that record exists, including across application r
 They are not protocol identifiers, portable-profile identifiers, or synchronization identifiers. In particular, an
 IMAP UID, a folder server ID, and an RFC 5322 `Message-ID` header must not be used as a global database identifier.
 
-|   Identifier   |           Owner            |                                                                                                                                            Meaning and boundary                                                                                                                                             |
-|----------------|----------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `AccountId`    | `feature:account:api`      | The existing UUID-backed account identifier. Global-mail records retain its existing persisted value to establish account scope. Cutover neither replaces nor regenerates it. Account settings and profile runtime state remain outside the global mail database.                                           |
-| `FolderId`     | `feature:mail:folder:api`  | Identifies one local folder record across all accounts. It replaces the legacy account-local folder number at repository boundaries.                                                                                                                                                                        |
-| `MessageId`    | `feature:mail:message:api` | Identifies one local message record across all accounts. A message copied to another folder is a separate local record and therefore has a separate `MessageId`.                                                                                                                                            |
-| `ThreadId`     | `feature:mail:message:api` | Identifies one account-scoped conversation, which can contain local message records from Inbox, Sent, Archive, and other folders. It is a durable conversation aggregate, not a legacy numeric thread-root key. Thread operations use `ThreadId`. Operations on an individual local record use `MessageId`. |
-| `AttachmentId` | `feature:mail:message:api` | Identifies one persisted attachment record across all accounts. It is distinct from attachment access URIs and internal message-part primary keys.                                                                                                                                                          |
+|   Identifier   |           Owner            |                                                                                                                                                                                       Meaning and boundary                                                                                                                                                                                       |
+|----------------|----------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `AccountId`    | `feature:account:api`      | The existing UUID-backed account identifier. Global-mail records retain its existing persisted value to establish account scope. Cutover neither replaces nor regenerates it. Account settings and profile runtime state remain outside the global mail database.                                                                                                                                |
+| `FolderId`     | `feature:mail:folder:api`  | Identifies one local folder record across all accounts. It replaces the legacy account-local folder number at repository boundaries. A folder keeps its `FolderId` when it is moved, including to another account.                                                                                                                                                                               |
+| `MessageId`    | `feature:mail:message:api` | Identifies one local message record across all accounts. A move, within an account or to another account, keeps the `MessageId`. Only the folder, the account, and the server location, such as the IMAP UID, change. A message copied to another folder is a separate local record and therefore has a separate `MessageId`.                                                                    |
+| `ThreadId`     | `feature:mail:message:api` | Identifies one conversation, which can contain local message records from Inbox, Sent, Archive, and other folders. A conversation belongs to one account at a time. Moving it to another account keeps its `ThreadId`. It is a durable conversation aggregate, not a legacy numeric thread-root key. Thread operations use `ThreadId`. Operations on an individual local record use `MessageId`. |
+| `AttachmentId` | `feature:mail:message:api` | Identifies one persisted attachment record across all accounts. It is distinct from attachment access URIs and internal message-part primary keys. An attachment keeps its `AttachmentId` when its message is moved, including to another account. A copied message has separate attachment records with separate `AttachmentId` values.                                                         |
 
 RFC 0009 owns the UUID representation and generation policy for `FolderId`, `MessageId`, `ThreadId`, and `AttachmentId`.
 These types, along with `AccountId`, are the only identifiers that cross the mail repository boundary for this
@@ -63,18 +63,36 @@ and support SQLite features such as FTS, and never appear in a repository contra
 an integer internal search-document key mapped to a `MessageId`. A UUID-backed `MessageId` is never stored directly as
 `docid`.
 
+### Legacy-derived identifiers before cutover
+
+Until cutover, repository boundaries already use `FolderId` and `MessageId`, derived from legacy numeric IDs. A
+legacy-derived identifier encodes a key derived from the `AccountId` and the legacy number, so it is unique across all
+accounts, and a reference can consist of the identifier alone. Account creation and settings import reject an
+`AccountId` whose key is reserved or collides with the key of an existing account. The encoded key only routes a lookup
+to the account's legacy database. It has no meaning after cutover, and legacy-derived identifiers are never stored in
+the global database. `AttachmentId` has no legacy-derived form, because attachments are identified by message part until
+cutover. Legacy thread IDs follow the same scheme once they are typed.
+
+Accounts that existed before the key was introduced keep their `AccountId` and are not checked. If the key bits of such
+an `AccountId` are reserved, the key is taken from other bits of the same `AccountId`, so the account stays usable. Two
+such accounts can still share a key. A lookup by identifier therefore refuses a key that matches more than one account
+instead of choosing one of them.
+
+Cutover assigns every imported record a new identifier. The legacy-derived identifier is the source key of the
+identifier mapping, so references written before cutover resolve through that mapping.
+
 ### Identifier mapping and internal keys
 
 For imported data, the migrator records an account-qualified source key before linking dependent rows:
 
-| Logical record  |                     Source key                      | Target domain identifier |                                            Required dependent rewrite                                             |
-|-----------------|-----------------------------------------------------|--------------------------|-------------------------------------------------------------------------------------------------------------------|
-| Folder          | `(AccountId, legacy folder id)`                     | `FolderId`               | folder extra values, message folder references, queued-command folder references                                  |
-| Message         | `(AccountId, legacy message id)`                    | `MessageId`              | outbox state, notifications, full-text mapping, message part root, thread message reference                       |
-| Thread          | `(AccountId, legacy folder id, legacy thread root)` | `ThreadId`               | rebuild cross-folder memberships from message threading headers and rewrite threaded-list and thread-cache values |
-| Message part    | `(AccountId, legacy message-part id)`               | internal only            | part root and parent references, message root-part reference                                                      |
-| Attachment      | `(AccountId, legacy message-part id)`               | `AttachmentId`           | attachment-file lookup and access URI resolution                                                                  |
-| Pending command | `(AccountId, legacy command id)`                    | internal only            | command row identity and serialized folder references                                                             |
+| Logical record  |                           Source key                            | Target domain identifier |                                            Required dependent rewrite                                             |
+|-----------------|-----------------------------------------------------------------|--------------------------|-------------------------------------------------------------------------------------------------------------------|
+| Folder          | legacy-derived `FolderId` (`AccountId` key, legacy folder id)   | `FolderId`               | folder extra values, message folder references, queued-command folder references                                  |
+| Message         | legacy-derived `MessageId` (`AccountId` key, legacy message id) | `MessageId`              | outbox state, notifications, full-text mapping, message part root, thread message reference                       |
+| Thread          | `(AccountId, legacy folder id, legacy thread root)`             | `ThreadId`               | rebuild cross-folder memberships from message threading headers and rewrite threaded-list and thread-cache values |
+| Message part    | `(AccountId, legacy message-part id)`                           | internal only            | part root and parent references, message root-part reference                                                      |
+| Attachment      | `(AccountId, legacy message-part id)`                           | `AttachmentId`           | attachment-file lookup and access URI resolution                                                                  |
+| Pending command | `(AccountId, legacy command id)`                                | internal only            | command row identity and serialized folder and message references                                                 |
 
 The exact physical representation is internal, but it must enforce uniqueness of every source key and reject an import
 that maps one source key to multiple targets. Several legacy folder-local thread roots may map to one `ThreadId` when
@@ -110,9 +128,11 @@ account are available, it builds cross-folder `ThreadId` memberships from their 
 legacy folder-local thread-root mappings before rewriting threaded-list and cache values. It then validates all
 rewritten relationships before the global database is published. It translates serialized pending-command folder
 references to `FolderId` or to the chosen internal mapping before the command is eligible to execute. It also accepts
-supported pre-cutover message references, such as notification or activity references containing `(AccountId,
-legacyFolderId, UID)`, through the compatibility mapping until that support is intentionally retired. Newly created
-references use the global identifier model.
+supported pre-cutover references containing a legacy-derived `MessageId`, such as notification or activity references,
+through the compatibility mapping until that support is intentionally retired. A draft refers to the message it replies
+to or forwards by the RFC 5322 `Message-ID` in its `In-Reply-To` and `References` headers, not by a local identifier, so
+the reference stays valid across installations and needs no compatibility mapping. Newly created references use the
+global identifier model.
 
 Before step 6, global data is not visible to normal mail code. Any failure before that step keeps legacy storage
 authoritative. A later retry starts with a new unpublished import.
