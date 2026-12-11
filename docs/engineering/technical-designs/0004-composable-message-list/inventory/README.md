@@ -45,7 +45,7 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 | `observable_via`     | How a test sees it: UI, DB state, bridge callback. Drives the e2e driver layer                                                                               |
 | `test_layer`         | e2e, JVM UI or unit                                                                                                                                          |
 | `new_state_status`   | What the new-state list does: present, partial or missing. Notes flag rows whose evidence is only in the new-state fragment, a legacy fork that isn't reused |
-| `decision_sensitive` | Rows whose behaviour depends on an open decision: `B` (pagination), `host` (owned by `MessageHomeActivity`), `animation`                                     |
+| `decision_sensitive` | Rows whose behaviour depends on a design decision: `B` (pagination, settled), `host` (owned by `MessageHomeActivity`), `animation`                           |
 | `triage`             | `keep`, `port`, `bug-port`, `skip`, `accepted-difference`, `blocked`, `retired`, `unknown`, assigned by rule (see `TRIAGE.md`)                               |
 | `triaged_by`         | The `TRIAGE.md` rule that produced `triage`, `human`, or for `retired` rows the owning row's ID                                                              |
 | `notes`              | Open questions (`UNKNOWN: ...`), bug candidates, gotchas                                                                                                     |
@@ -64,14 +64,14 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 ## Status
 
 - **Coverage:** all 764 in-scope sites are covered by a row or a not-behaviour entry.
-- **Rows:** 267, of which 9 are `retired`. Of the 258 live rows: 182 `keep`, 36 `port`, 24 `bug-port`, 15 `accepted-difference` and 1 `blocked`. Seven rows were split out during chunking so each row is testable in its own chunk (notes: `Split from …`).
+- **Rows:** 267, of which 9 are `retired`. Of the 258 live rows: 182 `keep`, 36 `port`, 24 `bug-port`, 16 `accepted-difference`. Seven rows were split out during chunking so each row is testable in its own chunk (notes: `Split from …`).
 - **Review:** every live row was extracted, reviewed by one Opus and one Sonnet skeptic, revised once, and checked in a joint audit. Open questions are marked `UNKNOWN:` in `notes`.
 - **Pin:** line references are at `90c4acceb1`. List and host code has changed upstream since, so `sweep.py` against a newer tree drifts. To reproduce, sweep a checkout of the pin.
 
 ## Remaining work
 
 1. **Issues for `EXTERNAL-BUGS.md`,** crash (T0a) issues first, since they form the first chunk.
-2. **Query type design:** `MessageListQuery`, the `LocalMessageSearch` adapter and typed queries (`DECISIONS.md`). This includes where the typed storage queries live, since `MessageListRepository` is in `legacy:*`.
+2. **Data-layer design:** `MessageListQuery`, the `LocalMessageSearch` adapter and typed queries (`DECISIONS.md`), including where the typed storage queries live, since `MessageListRepository` is in `legacy:*`; and the Paging3 source across account databases that reproduces the legacy sort orders (chunks 04 and 05).
 3. **Implementation chunking:** cut in `../chunks/` (#12063). Waiting for maintainer review before issues are created.
 4. **Open device questions** (`DEVICE-CHECKS.md`):
    - ML-KEY-004 and ML-CHROME-008 are timing races.

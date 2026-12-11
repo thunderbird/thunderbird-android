@@ -4,7 +4,7 @@
 
 ## Waiting on
 
-A short design for the query type: `MessageListQuery` (scope plus text query), the bridge adapter that classifies the host's `LocalMessageSearch`, typed queries per shape, and where the typed storage queries live, given that `MessageListRepository` is in `legacy:*` (`../inventory/README.md`, Remaining work, item 2). Re-cut this chunk once that design is settled; it may split in two.
+A short data-layer design. It covers the paging source for chunk-05, and the query type: `MessageListQuery` (scope plus text query), the bridge adapter that classifies the host's `LocalMessageSearch`, typed queries per shape, and where the typed storage queries live, given that `MessageListRepository` is in `legacy:*` (`../inventory/README.md`, Remaining work, item 2). Re-cut this chunk once that design is settled; it may split in two.
 
 ## Goal
 
@@ -35,7 +35,7 @@ The rows cover:
 
 - Rendering is a plain debug list until chunk-06.
 - Sort order is fixed at date, newest first, until chunk-11, behind the sort type from chunk-03.
-- The loading strategy follows whatever chunk-05 settles. Until then, load the full match set, as legacy does.
+- Load the full match set until chunk-05 adds paging.
 
 ## Tests
 
