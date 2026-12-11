@@ -9,7 +9,7 @@ All line references are pinned to commit `90c4acceb1`.
 The inventory covers only what shipping builds run. Code behind flags that default to `false` with no overrides in `config/featureflag/thunderbird_mobile_featureflag.catalog.json` is out of scope:
 
 - `use_compose_for_message_list_items`: `ComposableMessageViewHolder`, `MessageItemContent` and the flag branches in `MessageListAdapter` and `MessageListLoader`.
-- `enable_message_list_new_state`: `MessageListFragment` and `MessageListFragmentFactory` (the new-state rewrite). The `new_state_status` column records what that list does, but its code is not part of the spec.
+- `enable_message_list_new_state`: `MessageListFragment` and `MessageListFragmentFactory` (the new-state rewrite). The `new_state_status` column records what that list does, but its code is not part of the spec. The fragment and its factory are being removed from `main` (2026-12-11); the `feature:mail:message:list` UI they host stays, and `new_state_status` describes it at the pinned commit.
 
 Exception: `display_in_app_notifications` is off in release but on in Thunderbird debug, daily and beta builds. The list's hosting of in-app notifications (banners, snackbars, filtering, actions) is in scope, marked `flag:display_in_app_notifications` in `decision_sensitive`. The notification feature itself (`feature:notification`) is not.
 
