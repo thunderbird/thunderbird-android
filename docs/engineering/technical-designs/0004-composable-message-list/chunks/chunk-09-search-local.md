@@ -36,7 +36,7 @@ Let the user search from a list: the toolbar search field with its state, submit
 
 All 10 rows pass.
 
-## Open questions
+## Decided
 
-- Whether the search field state survives in the ViewModel or in saved state alone. Recommendation: both, as the row needs process death; the ViewModel holds it for configuration changes.
+- The search field state lives in the ViewModel and is saved in `SavedStateHandle` for process death (`../inventory/DECISIONS.md`, KMP conventions).
 

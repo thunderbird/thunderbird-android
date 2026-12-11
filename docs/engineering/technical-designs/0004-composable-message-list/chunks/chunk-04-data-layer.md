@@ -47,7 +47,7 @@ The rows cover:
 
 All 10 rows pass, and every shape the host builds is either classified or rejected at the bridge.
 
-## Open questions
+## Open questions (maintainer decides)
 
 - The query type design, above.
 - Whether typed storage queries can live outside `legacy:*` before the global database arrives.

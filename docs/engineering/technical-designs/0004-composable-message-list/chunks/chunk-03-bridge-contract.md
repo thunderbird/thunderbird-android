@@ -11,8 +11,9 @@ Create the skeleton that every later chunk fills in: the new KMP module, the fea
 - **Module:** a new KMP feature module split into `:api` and `:internal` (ADR-0009), with new code in `commonMain` where possible. It is not a conversion of `feature:mail:message:list`.
 - **Feature flag:** a new flag, off by default, that makes the host create the new Fragment instead of `LegacyMessageListFragment`.
 - **Fragment shell:** implements the bridge interface for every member that ML-HOST-001..016 describe. It renders toolbar state hoisted into the ViewModel (menu, ActionMode, SearchView) on the host's View toolbar.
-- **ViewModel skeleton:** a `BaseViewModel` (`core:ui:contract`) with empty state, event and effect types, ready for slices.
+- **ViewModel skeleton:** a `BaseViewModel` (`core:ui:contract`) with empty state, event and effect types, ready for slices, and `SavedStateHandle` injected by Koin. Follow the KMP conventions in `../inventory/DECISIONS.md`.
 - **Common types:** message reference (account plus message ID) and sort type and direction, mapped at the bridge.
+- **List item types:** a sealed item type for everything the list shows: message row, footer and in-app notification banner. Each has a stable key (message items keyed by account plus message ID, so unified rows with the same local ID stay distinct) and a content type, so later chunks build the `LazyColumn` keys and position logic on the final shape. Footer and banner items render as empty stubs until chunk-10 and chunk-21.
 - **Interfaces with no implementation yet:**
   - the data interface (chunk-04);
   - the fire-and-forget commands interface for mutations and capability checks (capability half in chunk-14, mutations in chunks 15 to 17);
@@ -33,7 +34,7 @@ Every bridge member may be a no-op, or forward to an unimplemented ViewModel eve
 - The module builds for the JVM and Android targets, and detekt, Konsist and the ADR-0009 boundary checks pass.
 - With the flag off, nothing changes.
 
-## Open questions
+## Open questions (maintainer decides)
 
 - Module name and path. Recommendation: `feature:mail:message:list` stays as it is; the new module sits next to it with a distinct name chosen at implementation.
 

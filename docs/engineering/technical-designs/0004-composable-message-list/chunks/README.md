@@ -36,6 +36,7 @@ The chunks are tracked as a checklist in [#12068](https://github.com/thunderbird
   - `accepted-difference`: don't reproduce the defect. Test the fixed behaviour where the row describes one; animation rows assert start and end states only.
   - T0b rows (`test_layer` = `JVM (bridge)`): plumb the events through as-is, with a JVM check that the new list makes the same bridge calls as legacy. No e2e scenario.
 - **Independently testable:** everything a row needs to be implemented and tested comes from rows in the same or an earlier chunk, from code the rewrite keeps (host, reader, backend), or from the contract (chunk-03). Implementers never have to judge whether a row is testable yet.
+- **Open questions are not decisions.** A brief's "Open questions (maintainer decides)" section and any `UNKNOWN:` in a row's notes are for a maintainer. The recommendations are input for that decision, not defaults. An implementer must not act on one. Stop, and raise it in the chunk report before writing code that depends on it. A maintainer records the decision in the brief or the row, and only then is it in scope.
 - **Stubs:** a chunk may stub behaviour that a later chunk owns, marked `TODO(chunk-NN)` with the owning chunk. Each brief lists the stubs it expects. No row of the current or an earlier chunk may depend on a stub.
 - **Scenario IDs:** a row's e2e scenario ID is its inventory ID. The chunk's scenarios are its rows with an `e2e` test layer.
 - **Feature flag:** all new code is behind the rewrite's feature flag (chunk-03) until rollout.

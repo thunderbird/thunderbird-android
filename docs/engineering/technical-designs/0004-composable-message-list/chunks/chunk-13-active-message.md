@@ -20,6 +20,8 @@ chunk-07 for the active row colours (ML-ROW-013/014), chunk-11 for the sort engi
 
 ## Stubs allowed
 
+- Position logic (scroll targets, selectable counts) runs over chunk-03's typed item list, and must treat footer and banner items as non-message items even while their UI is a stub.
+
 - Hotkey paging in the reader (ML-KEY-009..011): chunk-23 asserts it on top of this chunk's paging.
 
 ## Tests
@@ -31,7 +33,7 @@ chunk-07 for the active row colours (ML-ROW-013/014), chunk-11 for the sort engi
 
 - After rotation and process death the highlight and the kept-in-list message return without the host setting them again.
 
-## Open questions
+## Open questions (maintainer decides)
 
 - The remembered positions have to be applied in chunk-05's paging source, through the sort hook, so a page boundary never splits the override order. Follow the data-layer design.
 
