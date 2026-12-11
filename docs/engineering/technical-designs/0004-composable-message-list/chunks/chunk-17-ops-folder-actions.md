@@ -38,3 +38,4 @@ All 12 rows pass on both lists, and every folder-wide action is offered in exact
 ## Open questions
 
 - ML-OP-004: real process death was not reproduced on device (foreground service). Recommendation: use `adb shell am kill` on a backgrounded app in the e2e run and accept the activity-recreation check if it can't be reproduced.
+

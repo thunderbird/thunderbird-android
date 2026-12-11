@@ -40,3 +40,4 @@ All 11 rows pass. Threaded operations act only on the row's folder (ML-OP-024), 
 ## Open questions
 
 - ML-OP-008 and ML-SEL-017 note that archive checks only the first message's account while the device checks each one. Recommendation: reproduce the per-message behaviour seen on device and the stated defect (ML-OP-009) by keeping the first-account check where the row says so.
+

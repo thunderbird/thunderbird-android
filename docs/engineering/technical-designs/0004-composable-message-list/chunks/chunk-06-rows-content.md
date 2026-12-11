@@ -38,3 +38,4 @@ chunk-04 for the row data (thread count, folder type, account) and the unified/m
 
 - Date formatting and contact lookup are platform-bound. Recommendation: define small interfaces in `:api` (date formatter, contact resolver) and bind Android implementations in `app-common`.
 - How 038 gets its day-change signal. Recommendation: a clock interface the test controls, with the ViewModel not subscribing to ticks, to keep the defect as legacy shows it.
+

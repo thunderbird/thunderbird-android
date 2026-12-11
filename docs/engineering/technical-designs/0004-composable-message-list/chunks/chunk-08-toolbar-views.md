@@ -37,3 +37,4 @@ chunk-06's reply/forward prefix stripping, for the thread title (ML-VIEW-007).
 ## Open questions
 
 - ML-VIEW-024: can an account with no Inbox, default folder or Outbox occur? Not checked on device. Recommendation: keep the throw as legacy does, and decide after the host scenarios.
+

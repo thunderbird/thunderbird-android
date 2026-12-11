@@ -32,3 +32,4 @@ All 9 rows pass on both lists, and every swipe action leaves the list, selection
 
 - ML-SWIPE-013 UNKNOWN (where the last-used folder is read back). Recommendation: reproduce only what ML-OP-011 says: the list's chooser doesn't preselect it.
 - ML-SWIPE-018 UNKNOWN (how the stuck row looks). Recommendation: assert that the row stays off screen until the list updates, and don't assert its look.
+
