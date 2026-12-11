@@ -22,7 +22,6 @@ The chunks are tracked as a checklist in [#12068](https://github.com/thunderbird
 - `legacy`: a fix in legacy code, before any rewrite chunk.
 - `prep`: a preparatory move in existing code, with no inventory rows.
 - `contract`: the module, the bridge contract and the Fragment shell.
-- `placeholder`: can't be fully cut yet; the brief names what it waits for.
 - `rewrite`: implements its rows in the new module.
 - `scenarios`: runs the host scenarios once every area exists.
 

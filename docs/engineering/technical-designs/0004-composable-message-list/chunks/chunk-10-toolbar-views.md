@@ -1,6 +1,6 @@
 # chunk-10: Toolbar title, list types and empty states
 
-**Kind:** rewrite · **Depends on:** chunk-06, chunk-08 · **Rows:** 11
+**Kind:** rewrite · **Depends on:** chunk-07, chunk-08 · **Rows:** 11
 
 ## Goal
 
@@ -31,7 +31,7 @@ chunk-08's reply/forward prefix stripping, for the thread title (ML-VIEW-007).
 
 ## Done when
 
-- Every list type chunk-06 classifies has a title, subtitle and empty state.
+- Every list type chunks 06 and 07 load has a title, subtitle and empty state.
 
 ## Open questions (maintainer decides)
 

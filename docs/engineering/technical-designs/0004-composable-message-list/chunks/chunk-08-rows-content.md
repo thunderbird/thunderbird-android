@@ -1,6 +1,6 @@
 # chunk-08: Row text content
 
-**Kind:** rewrite · **Depends on:** chunk-06 · **Rows:** 18
+**Kind:** rewrite · **Depends on:** chunk-07 · **Rows:** 18
 
 ## Goal
 
@@ -17,7 +17,7 @@ Render what each message row says: lines, preview, correspondent, date, icons an
 
 ## Builds on
 
-chunk-06 for the row data (thread count, folder type, account) and the unified/multi-account shape.
+chunk-06 and chunk-07 for the row data (thread count, folder type, account) and the unified/multi-account shape.
 
 ## Stubs allowed
 

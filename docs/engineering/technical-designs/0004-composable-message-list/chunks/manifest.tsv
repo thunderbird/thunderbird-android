@@ -4,11 +4,11 @@ chunk-02	Preparatory moves	prep	-	chunk-02-prep.md
 chunk-03	Typed query	prep	-	chunk-03-typed-query.md
 chunk-04	Write-through	prep	-	chunk-04-write-through.md
 chunk-05	Module, flag, bridge contract and Fragment shell	contract	chunk-02,chunk-03	chunk-05-bridge-contract.md
-chunk-06	Query type, data interface and loading	placeholder	chunk-04,chunk-05	chunk-06-data-layer.md
-chunk-07	Paging source	placeholder	chunk-06	chunk-07-paging.md
-chunk-08	Row text content	rewrite	chunk-06	chunk-08-rows-content.md
+chunk-06	Data interface and single-account loading	rewrite	chunk-04,chunk-05	chunk-06-data-layer.md
+chunk-07	Paging source, cross-account merge and threads	rewrite	chunk-06	chunk-07-paging.md
+chunk-08	Row text content	rewrite	chunk-07	chunk-08-rows-content.md
 chunk-09	Row styling, layout and display settings	rewrite	chunk-08	chunk-09-rows-styling.md
-chunk-10	Toolbar title, list types and empty states	rewrite	chunk-06,chunk-08	chunk-10-toolbar-views.md
+chunk-10	Toolbar title, list types and empty states	rewrite	chunk-07,chunk-08	chunk-10-toolbar-views.md
 chunk-11	Search field, local search results and menu gating	rewrite	chunk-10	chunk-11-search-local.md
 chunk-12	Pull-to-refresh, progress and folder footer	rewrite	chunk-10	chunk-12-refresh-footer.md
 chunk-13	Sort order, persistence and sort menu	rewrite	chunk-07,chunk-08,chunk-11	chunk-13-sort.md

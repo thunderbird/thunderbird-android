@@ -9,14 +9,11 @@ Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFra
 - **UI architecture:** a plain state/event/effect ViewModel (`BaseViewModel` in `core:ui:contract`), with slices, not a state machine.
 - **Reuse of the new-state list (Decision A):** design doc 0004's option 2. The state machine is replaced, and the new-state UI and standalone use cases are ported. Per-row rules are in `TRIAGE.md`.
 - **Data cut:** keep `MessageListRepository`, and replace the loader, mapper and LiveData with a typed common interface bridged in `app-common`.
-- **Query type:**
-  - The new list codes against its own `MessageListQuery` interface (scope + text query).
-  - The bridge wraps the host's `LocalMessageSearch` in an adapter that classifies the shapes the host builds and throws for unsupported ones: one account + folder, unified folder, thread, and text search over a scope. The throw happens at the bridge, and the error message never contains query text.
-  - The host still reads the original `LocalMessageSearch` back through the bridge.
-  - The legacy SQL builder (`SearchConditionTreeNode` → `SqlWhereClause`) is not reused: the list uses typed queries per shape.
-  - The detailed design is follow-up work.
+- **Data layer:** technical design 0006 (`../../0006-message-list-data-layer.md`), accepted 2026-12-10.
+  - **Query type:** a typed `MessageListQuery` (scope + text) replaces `LocalMessageSearch`'s condition tree before the rewrite (chunk-03), for the legacy list, the host and the new list alike. `SearchConditionTreeNode` and `SqlWhereClause` are deleted. There's no bridge adapter and no decoder for the old intent format.
+  - **Write-through:** the database is the source of truth, and `MessageListCache` is deleted before the rewrite (chunk-04). Failure handling stays as legacy does it; rollback is post-parity.
 - **Design doc 0004's open decisions** are settled on its recommended options (maintainer, 2026-12-10). A is option 2, as above. B is pagination with Paging3. C is behind a feature flag on `main`, with stacked PRs.
-- **Pagination (Decision B):** Paging3 (the KMP-compatible 3.4+) with a custom `PagingSource` across account databases. Custom pagination is the fallback only if Paging3 can't be made to work across databases. `MessageListCache` is removed. Pagination must reproduce the in-memory sort orders (ML-SORT-007, ML-SORT-014..017, ML-VIEW-014). Any DB schema change it needs must be minimal and escalated to a maintainer.
+- **Pagination (Decision B):** Paging3 (the KMP-compatible 3.4+) with a custom `PagingSource` across account databases. Custom pagination is the fallback only if Paging3 can't be made to work across databases. Pagination reproduces the in-memory sort orders (ML-SORT-007, ML-SORT-014..017, ML-VIEW-014), except Subject (`COLLATE LOCALIZED`, ML-SORT-018) and Sender (name extracted in SQL, ML-SORT-019), which are accepted differences. The only schema change is two indexes (migration 93).
 - **Commands:** one fire-and-forget interface for mutations and capability checks.
 - **Progress:**
   - The ViewModel tracks completion of a pull-to-refresh it triggered. It passes per-request listeners to the sync calls (`checkMail`, `synchronizeFolder`) and wraps them in a `callbackFlow`, as the drawer's `SyncAccount`/`SyncAllAccounts` do, but it also reports failures.
@@ -32,7 +29,7 @@ Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFra
 
 - **Reader paging** (`MessageViewContainerFragment` swiping through the list's data): assume it stays, behind a small interface. Whether it's worth the cost is a product question (RFC open question).
 
-- **Preparatory changes first:** move `DefaultFolderProvider`, the drawer Koin include, and the changelog `:internal` import.
+- **Preparatory changes first:** move `DefaultFolderProvider`, the drawer Koin include, and the changelog `:internal` import (chunk-02); then the typed query and write-through (chunk-03, chunk-04).
 
 - **Strings:** assume a supported path exists for porting translated strings to Compose resources.
 

@@ -3,7 +3,7 @@
 - Issue: [#12063](https://github.com/thunderbird/thunderbird-android/issues/12063)
 - RFC: [RFC 0010: Composable Message List](https://github.com/thunderbird/thunderbird-android/pull/12032)
 - Related designs: Composable Message List (0004), AI Rewrite Workflow (0005)
-- Status: **Draft**
+- Status: **Accepted**
 
 ## Summary
 
@@ -13,9 +13,9 @@ How the Compose message list gets its data:
 - the local database becomes the single source of truth;
 - a Paging3 source pages across the per-account databases and reproduces the legacy sort orders.
 
-Two preparatory chunks (the typed query and write-through) come before the rewrite. The only schema change is two indexes.
+Two preparatory chunks (the typed query and write-through, chunk-03 and chunk-04) come before the rewrite. The only schema change is two indexes.
 
-Chunks 04 and 05 (`0004-composable-message-list/chunks/`) are cut from this design. Settled inputs are in `0004-composable-message-list/inventory/DECISIONS.md`.
+Chunks 03, 04, 06 and 07 (`0004-composable-message-list/chunks/`) are cut from this design. Settled inputs are in `0004-composable-message-list/inventory/DECISIONS.md`.
 
 ## Current State
 
@@ -64,7 +64,7 @@ Maintainer, 2026-12-10:
 5. **Sender sorts by a name extracted in SQL** for the parity round. Contact-resolved names are an accepted difference: sorting on a Kotlin scalar function means a JNI call per matching row on every page, and an in-memory sort defeats paging.
 6. **`LOCALIZED` uses the device locale** that the database opens with, even when the app language differs (`AppLanguageManager`), for the parity round.
 
-### 1. Typed query (prep chunk)
+### 1. Typed query (chunk-03)
 
 A KMP type in an `:api` module that the host, the legacy list, widgets, notifications and the new list share:
 
@@ -98,7 +98,7 @@ data class MessageListQuery(
 
   The legacy list's behaviour must not change; its inventory scenarios are the regression check.
 
-### 2. Write-through (prep chunk)
+### 2. Write-through (chunk-04)
 
 - **Local writes through the repository:** each operation's local part (database write, queuing the pending command, the change notification) moves into a repository or use case that runs on `Dispatchers.IO.limitedParallelism(1)`, not on the shared controller thread. An action then reaches the database without waiting behind sync or send. A parallelism of 1 keeps actions in order, so pending commands are queued in the order the user acted (star then unstar must not swap). Both lists call this path through the controller's existing methods. Pending-command processing stays on the controller queue.
 - **Batched writes:** a move or delete of N messages is one transaction with one change notification, so the list never shows a half-moved set.
@@ -192,19 +192,19 @@ Considered and rejected:
 
 ### 7. Inventory impact
 
-Applied once this design is accepted:
+Applied (maintainer accepted, 2026-12-10):
 
-- **ML-SORT-007 and ML-VIEW-014:** split the Subject collation and the Sender key into `accepted-difference` rows, with the differences above.
+- **ML-SORT-007 and ML-VIEW-014:** the Subject collation and the Sender key are split into the `accepted-difference` rows ML-SORT-018 and ML-SORT-019, with the differences above.
 - **ML-SORT-017:** the deterministic representative row.
 - **ML-OP-013:** mark all as read becomes immediate, not delayed behind earlier queued commands.
 - **Timing rows:** removal "at once" and swipe rows (ML-OP-001/005/007/011, ML-SWIPE-007/010..013/018) now depend on the fast write path rather than the cache. Their scenarios stay the same and must pass on both lists after each write-through PR.
 
 ### 8. Chunk impact
 
-- **Two new prep chunks after chunk-02:** "Typed query" (section 1) and "Write-through" (section 2). Both change legacy code and are tested against the legacy list's scenarios. The manifest is renumbered when this design is accepted.
-- **chunk-06 (data interface):** `MessageListDataSource`, folder state, single-account typed paging queries, debounced invalidation.
-- **chunk-07 (paging source):** the cross-account merge, refresh keys, remembered-position overrides, the thread aggregate query, migration 93.
-- **chunks 13 and 15** use the sort keys and override hook above.
+- **Two new prep chunks after chunk-02:** chunk-03 "Typed query" (section 1) and chunk-04 "Write-through" (section 2). Both change legacy code and are tested against the legacy list's scenarios. Later chunks are renumbered by two.
+- **chunk-06 (data interface):** `MessageListDataSource`, folder state, single-account typed paging queries, debounced invalidation (ML-VIEW-001, 009, 018, 020, 022, 023, 028, 029).
+- **chunk-07 (paging source):** the cross-account merge, refresh keys, the override hook, the thread aggregate query, migration 93 (ML-VIEW-010, 012, 016). Chunks 08 and 10 build on it, so every rewrite chunk sees unified and threaded lists.
+- **chunk-13 and chunk-15** use the sort keys and override hook above.
 
 ## Migration and Rollout
 
