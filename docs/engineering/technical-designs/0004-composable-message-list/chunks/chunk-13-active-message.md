@@ -1,0 +1,36 @@
+# chunk-13: Active message, reader paging and remembered sort position
+
+**Kind:** rewrite · **Depends on:** chunk-11, chunk-12 · **Rows:** 10
+
+## Goal
+
+Make the list follow the message open in the reader: highlight its row, keep it in the list, scroll to it, and keep the three most recently opened messages where they were while sorting by Read/unread or Star.
+
+## Scope
+
+- **Highlight:** the active row (ML-ROW-015, host-owned), kept across rotation and process death (ML-CHROME-011). Port rows start from the new-state active-row handling.
+- **Scroll:** smooth scroll to the active row (ML-ROW-037) and the same behind the phone reader (ML-CHROME-012). A message not yet loaded causes no scroll and no retry.
+- **Keep in list:** the open message stays in the list even if it no longer matches the search (ML-VIEW-011). The data interface from chunk-04 takes the active message in its config.
+- **Host relay:** the reader pages through the list's current items in its order and filtering, behind the reader paging interface from chunk-03 (ML-HOST-003), and the host relays which message the reader shows (ML-HOST-005). Both are host rows, owned here because every other row in this chunk needs them.
+- **Remembered sort position:** the pre-open read/starred state (ML-SORT-014), the three-message window (015), and clearing when no message is active (016). Entries live in the ViewModel and survive rotation.
+
+## Builds on
+
+chunk-07 for the active row colours (ML-ROW-013/014), chunk-11 for the sort engine the overrides plug into, and chunk-12 for opening messages and for selection colour taking precedence (ML-ROW-015).
+
+## Stubs allowed
+
+- Hotkey paging in the reader (ML-KEY-009..011): chunk-23 asserts it on top of this chunk's paging.
+
+## Tests
+
+- e2e for all 10 rows, with a message opened by tapping its row, in split view and on the phone layout.
+- ML-SORT-014..016 are tested by opening messages and marking them read or starred.
+
+## Done when
+
+- After rotation and process death the highlight and the kept-in-list message return without the host setting them again.
+
+## Open questions
+
+- Pagination (chunk-05) must reproduce the remembered-position order. Recommendation: keep the overrides in the sort engine from chunk-11 and re-run these scenarios whenever chunk-05 changes loading.

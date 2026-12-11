@@ -1,0 +1,44 @@
+# chunk-22: FAB, list pane, recent changes, settings changes and menu layout
+
+**Kind:** rewrite · **Depends on:** chunk-17, chunk-20, chunk-21 · **Rows:** 15 (ML-OP-018, ML-MENU-002, 008, 013, ML-CHROME-001 to 009, 016, 017)
+
+## Goal
+
+Add the list's remaining chrome: the compose FAB and toolbar item, the recent-changes snackbar, live reaction to general settings, the menu layout and recompute, and clearing "new" flags when leaving the New messages list.
+
+## Scope
+
+- **Compose:** FAB with its padding, and the toolbar item when the setting hides the FAB (ML-CHROME-001, ML-MENU-008); composer opened with the list's account or the default (ML-OP-018, host row); show/hide on active state (ML-CHROME-002, host row); scroll hide, snackbar dodge and 16dp placement (ML-CHROME-003, 004; start and end states only).
+- **List pane:** the pane as a whole: pull-to-refresh area, list, centred empty state, banner, FAB and snackbar anchor (ML-CHROME-007). Its parts come from chunks 08, 10 and 21; this chunk asserts the composition.
+- **Menu:** layout and order (ML-MENU-002), recompute triggers (ML-MENU-013). Other rows own each item's visibility; this chunk owns the layout and that the menu follows list state.
+- **Recent changes:** snackbar lifetime and marked-seen rules (ML-CHROME-005, 006).
+- **Settings:** threading and date-format changes applied in place, including while stopped (ML-CHROME-008).
+- **New messages:** clear the "new" flags on leaving (ML-CHROME-016).
+- **bug-port:** unthreaded lists flip to threaded on any settings change (ML-CHROME-009); thread opened from New messages clears the flags at once (ML-CHROME-017).
+- All other rows are `keep`: write fresh. No port, accepted-difference or T0b rows. ML-CHROME-003 is the animation row: assert end states only.
+
+## Builds on
+
+- chunk-10: progress and refresh behaviour behind the menu triggers.
+- chunk-21: snackbars in the list pane that the FAB dodges.
+- Earlier chunks own each menu item's visibility, the threading and date rendering, and the swipe snackbar.
+
+## Stubs allowed
+
+- Hotkey `c` uses the compose path from here; its scenario is chunk-23.
+- None expected otherwise.
+
+## Tests
+
+- e2e scenarios for all 15 rows. ML-CHROME-004's inert insets means assert the 16dp margin only.
+- JVM UI tests for the FAB padding and menu order.
+- bug-port rows assert the defects (flip to threaded; empty list after Back).
+
+## Done when
+
+All 15 rows pass; with the setting off, no FAB and no list padding.
+
+## Open questions
+
+- UNKNOWN in ML-CHROME-003: the FAB's scroll-hidden offset after the phone reader closes. Recommendation: device check, then assert what legacy does.
+- UNKNOWN in ML-CHROME-008 and 009: whether a cold start into a list fires a second load or flip. Recommendation: device check; if confirmed, reproduce for the unthreaded case.

@@ -1,0 +1,25 @@
+id	title	kind	depends_on	brief
+chunk-01	Legacy crash fixes	legacy	-	chunk-01-crash-fixes.md
+chunk-02	Preparatory moves	prep	-	chunk-02-prep.md
+chunk-03	Module, flag, bridge contract and Fragment shell	contract	chunk-02	chunk-03-bridge-contract.md
+chunk-04	Query type, data interface and loading	placeholder	chunk-03	chunk-04-data-layer.md
+chunk-05	Loading strategy (Decision B)	placeholder	chunk-04	chunk-05-loading-strategy.md
+chunk-06	Row text content	rewrite	chunk-04	chunk-06-rows-content.md
+chunk-07	Row styling, layout and display settings	rewrite	chunk-06	chunk-07-rows-styling.md
+chunk-08	Toolbar title, list types and empty states	rewrite	chunk-04,chunk-06	chunk-08-toolbar-views.md
+chunk-09	Search field, local search results and menu gating	rewrite	chunk-08	chunk-09-search-local.md
+chunk-10	Pull-to-refresh, progress and folder footer	rewrite	chunk-08	chunk-10-refresh-footer.md
+chunk-11	Sort order, persistence and sort menu	rewrite	chunk-06,chunk-09	chunk-11-sort.md
+chunk-12	Opening messages and selection	rewrite	chunk-07,chunk-09	chunk-12-click-selection.md
+chunk-13	Active message, reader paging and remembered sort position	rewrite	chunk-11,chunk-12	chunk-13-active-message.md
+chunk-14	ActionMode menu, capability checks and select all	rewrite	chunk-12	chunk-14-action-mode.md
+chunk-15	Archive, move, copy, move to Drafts and flag commands	rewrite	chunk-13,chunk-14	chunk-15-ops-move-archive-flags.md
+chunk-16	Delete and spam commands with confirmations	rewrite	chunk-15	chunk-16-ops-delete-spam.md
+chunk-17	Folder-wide overflow actions	rewrite	chunk-16	chunk-17-ops-folder-actions.md
+chunk-18	Swipe gesture, visuals and selection swipes	rewrite	chunk-10,chunk-14	chunk-18-swipe-mechanics.md
+chunk-19	Swipe actions wired to commands	rewrite	chunk-16,chunk-18	chunk-19-swipe-actions.md
+chunk-20	Server search	rewrite	chunk-09,chunk-10	chunk-20-search-server.md
+chunk-21	In-app notifications and list item identity	rewrite	chunk-10,chunk-13,chunk-14	chunk-21-notifications.md
+chunk-22	FAB, list pane, recent changes, settings changes and menu layout	rewrite	chunk-17,chunk-20,chunk-21	chunk-22-chrome.md
+chunk-23	Hotkeys	rewrite	chunk-16,chunk-22	chunk-23-hotkeys.md
+chunk-24	Host scenarios	scenarios	chunk-01,chunk-05,chunk-19,chunk-23	chunk-24-host-scenarios.md

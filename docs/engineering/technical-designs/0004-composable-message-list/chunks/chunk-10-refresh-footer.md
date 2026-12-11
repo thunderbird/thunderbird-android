@@ -1,0 +1,38 @@
+# chunk-10: Pull-to-refresh, progress and folder footer
+
+**Kind:** rewrite · **Depends on:** chunk-08 · **Rows:** 13
+
+## Goal
+
+Make refreshing work: pull-to-refresh with correct availability and completion, the host's progress bar, and the single-folder footer ('Loading messages…', load more).
+
+## Scope
+
+- **Pull-to-refresh:** what a pull syncs per list type (ML-REFRESH-001), when it is enabled (002), when the spinner stops (004), and the reload of the not-yet-synced empty state when progress ends (007). Use `PullToRefreshBox`, wired to the ViewModel.
+- **Defects fixed by design:** the spinner stopping on a reload (014) and on the first of several syncs (015) are `accepted-difference` rows: don't reproduce them, and assert the fixed behaviour. The ViewModel passes per-request listeners to `checkMail` and `synchronizeFolder`, wraps them in a `callbackFlow` and reports failures (`../inventory/DECISIONS.md`, Progress).
+- **Progress bar:** the host bar's visibility and level (005, 006). The shell relays sync progress events to the host through the bridge. 006 is `e2e or JVM UI`: use JVM UI for the level calculation.
+- **Footer:** adapter mechanics (ML-ROW-034, port; start from the new-state `MessageListFooter`), text rules (008), layout (009, port, JVM UI), tap to load more (010), and the defect where extra taps raise the limit (013, `bug-port`: reproduce, mark `BUG(port)`, assert the defect).
+
+## Builds on
+
+chunk-08's empty state. The pane layout as a whole (ML-CHROME-007) is asserted in chunk-22. chunk-04 for the has-remote-folders and more-on-server flags.
+
+## Stubs allowed
+
+- The server-search clauses of 002, 004 and 005 (enable rules for a possible or started server search, spinner stop on search finish, bar on search start): `TODO(chunk-20)`, with ML-REFRESH-003/011/012 owning the rest.
+- Disabling the pull while a row is swiped (ML-REFRESH-002, ML-SWIPE-009): `TODO(chunk-18)`.
+- Search footers (ML-REFRESH-011/012): `TODO(chunk-20)`.
+
+## Tests
+
+- e2e for 11 rows; JVM UI for ML-REFRESH-009 and the level calculation in 006.
+- Sync is exercised against the Migadu test accounts, with the sync made slow enough to see 'Loading messages…'. Tests for 014 and 015 need two accounts.
+
+## Done when
+
+- The spinner stops only when every sync the pull started has finished or failed, and not on reloads or unrelated mail checks.
+
+## Open questions
+
+- ML-REFRESH-005/006 progress bar appearance is flagged UNKNOWN on device. Recommendation: assert the bridge calls (visibility and level) only, not pixels.
+- ML-REFRESH-004 asks whether disabling the swipe-refresh resets the spinner. Not relevant to `PullToRefreshBox`; recommendation: drop it.

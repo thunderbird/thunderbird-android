@@ -49,6 +49,7 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 | `triage`             | `keep`, `port`, `bug-port`, `skip`, `accepted-difference`, `blocked`, `retired`, `unknown`, assigned by rule (see `TRIAGE.md`)                               |
 | `triaged_by`         | The `TRIAGE.md` rule that produced `triage`, `human`, or for `retired` rows the owning row's ID                                                              |
 | `notes`              | Open questions (`UNKNOWN: ...`), bug candidates, gotchas                                                                                                     |
+| `chunk`              | Implementation chunk that owns the row (`../chunks/manifest.tsv`); `-` for retired rows                                                                      |
 
 ## Triage values
 
@@ -71,7 +72,7 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 
 1. **Issues for `EXTERNAL-BUGS.md`,** crash (T0a) issues first, since they form the first chunk.
 2. **Query type design:** `MessageListQuery`, the `LocalMessageSearch` adapter and typed queries (`DECISIONS.md`). This includes where the typed storage queries live, since `MessageListRepository` is in `legacy:*`.
-3. **Implementation chunking** from `DECISIONS.md` ("Implementation chunks"), reviewed before issues are created.
+3. **Implementation chunking:** cut in `../chunks/` (#12063). Waiting for maintainer review before issues are created.
 4. **Open device questions** (`DEVICE-CHECKS.md`):
    - ML-KEY-004 and ML-CHROME-008 are timing races.
    - ML-VIEW-024 needs an account with no Outbox.
