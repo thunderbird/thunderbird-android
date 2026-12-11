@@ -37,5 +37,5 @@ All 17 rows pass.
 
 ## Open questions (maintainer decides)
 
-- UNKNOWN in ML-KEY-004 and 015: `messageListFragment!!` with no list attached. Recommendation: not reachable; a device check of the onNewIntent paths settles it.
+None.
 

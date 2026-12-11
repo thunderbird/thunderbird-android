@@ -41,5 +41,5 @@ All 11 rows pass with the flag on, and nothing is added to the list with the fla
 
 ## Open questions (maintainer decides)
 
-- UNKNOWN in ML-NOTIF-004: whether the FAB moves with the snackbar. Recommendation: check on device in chunk-24.
+- ML-NOTIF-004: no production in-app notification uses the snackbar style (device check 2026-12-10, `../inventory/DEVICE-CHECKS.md`), so its e2e scenario needs a test-only notification. Recommendation: keep the row and drive it from a fake notification in the test.
 

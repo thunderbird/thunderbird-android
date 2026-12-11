@@ -39,6 +39,6 @@ All 16 rows pass; with the setting off, no FAB and no list padding.
 
 ## Open questions (maintainer decides)
 
-- UNKNOWN in ML-CHROME-003: the FAB's scroll-hidden offset after the phone reader closes. Recommendation: device check, then assert what legacy does.
-- UNKNOWN in ML-CHROME-008 and 009: whether a cold start into a list fires a second load or flip. Recommendation: device check; if confirmed, reproduce for the unthreaded case.
+- ML-CHROME-003: after the phone reader closes, a FAB that was scrolled off stays off-screen until the next scroll up (device check 2026-12-10, `../inventory/DEVICE-CHECKS.md`). Reproduce it or show the FAB? Recommendation: show it, as an accepted difference.
+- UNKNOWN in ML-CHROME-009: whether a widget-opened cold start flips an unthreaded list. A launcher cold start doesn't reload or flip (device check 2026-12-10, `../inventory/DEVICE-CHECKS.md`); the widget case is on the needs-a-human list. Recommendation: if confirmed, reproduce for the unthreaded case.
 

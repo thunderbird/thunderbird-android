@@ -34,6 +34,6 @@ chunk-10's empty state. The pane layout as a whole (ML-CHROME-007) is asserted i
 
 ## Open questions (maintainer decides)
 
-- ML-REFRESH-005/006 progress bar appearance is flagged UNKNOWN on device. Recommendation: assert the bridge calls (visibility and level) only, not pixels.
+- ML-REFRESH-005/006 progress bar appearance: now recorded on ML-REFRESH-005 (device check 2026-12-10, `../inventory/DEVICE-CHECKS.md`). Recommendation: assert the bridge calls (visibility and level) only, not pixels.
 - ML-REFRESH-004 asks whether disabling the swipe-refresh resets the spinner. Not relevant to `PullToRefreshBox`; recommendation: drop it.
 

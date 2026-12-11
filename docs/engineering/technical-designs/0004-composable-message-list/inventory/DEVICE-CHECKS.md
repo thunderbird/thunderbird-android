@@ -1,4 +1,6 @@
-# Device checks (2026-12-08)
+# Device checks
+
+## 2026-12-08
 
 Open questions from the inventory, run on API 37 emulators by `android-tester` agents. Build: Thunderbird foss debug at `90c4acceb1`. Accounts: `tb-test*@cyberdeck.dev` (IMAP; one POP3 account for the same address). Each row's `notes` carries the result under "Device check 2026-12-08". Screenshots and logs were kept in the agents' `/tmp/tb-<lease>/` folders and are not in the repo.
 
@@ -36,4 +38,40 @@ Open questions from the inventory, run on API 37 emulators by `android-tester` a
 | ML-ROW-019            | settled             | No-From message: bare dark check vs. the real selected state's filled blue circle; easy to confuse (maintainer call)                                   |
 | EXTERNAL-BUGS 4, 5, 6 | confirmed           | Reader hotkey crashes reproduced (POP3 'm'; Outbox 'g'/'z'; 'a' right after opening)                                                                   |
 
-Not checked: ML-KEY-004 and ML-CHROME-008 (timing races not reproducible by hand), ML-VIEW-024 (needs an account with no Outbox), ML-NOTIF-004.
+Not checked then: ML-KEY-004 and ML-CHROME-008 (timing races not reproducible by hand), ML-VIEW-024 (needs an account with no Outbox), ML-NOTIF-004. All but ML-VIEW-024 were checked on 2026-12-10.
+
+## 2026-12-10
+
+Same build, API 37, `android-tester` agents. Each row's `notes` carries the result under "Device check 2026-12-10". The recordings and crash logs worth keeping are in the maintainer's notes, not in the repo.
+
+|            Row            |      Result      |                                                                     Observation                                                                     |
+|---------------------------|------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|
+| ML-SEL-022                | settled          | Reached when the activity is recreated behind the phone reader with a selection; Back restarts the ActionMode (ML-SEL-012's clearing needs resumed) |
+| ML-KEY-004, ML-KEY-015    | not reproduced   | About 420 hotkeys during intent re-delivery and rotation; the fragment swap is synchronous, so treated as unreachable                               |
+| ML-VIEW-027               | refuted          | Search-expanded case: the search collapses, then the thread closes to the folder list; no empty thread                                              |
+| ML-ROW-019                | partly           | No stale picture once scrolling stops; during a fling needs a human                                                                                 |
+| ML-SEARCH-008, 010, 011   | settled          | Abort only on stop; toast shows 0.1-4 s later; a query-phase abort restores 'Load up to N more'; the bar is never visibly on                        |
+| ML-CHROME-015             | partly           | Push sync fully while paused leaves no bar; started-resumed, ended-paused needs a human                                                             |
+| ML-REFRESH-004            | confirmed        | Starting a row swipe hides the pull spinner at once while the sync continues                                                                        |
+| ML-REFRESH-005            | settled          | Bar appearance recorded in the row                                                                                                                  |
+| ML-CHROME-008, 009        | settled / partly | No settings reload on a launcher cold start; every new activity loads twice (sort initialisation); widget cold start needs a human                  |
+| ML-CHROME-003             | confirmed        | After the phone reader closes, a scroll-hidden FAB stays off-screen until the next scroll up                                                        |
+| ML-NOTIF-004              | unreachable      | No production in-app notification uses the snackbar style                                                                                           |
+| ML-SWIPE-008              | needs a human    | The ActionMode finishes and restarts with a cross-fade                                                                                              |
+| ML-SWIPE-018              | settled          | Slot shows only the swipe background and label; the footer stays below it                                                                           |
+| ML-OP-020                 | inconclusive     | Couldn't reach the error state with the dialog open                                                                                                 |
+| ML-KEY-006, 007, 008, 013 | confirmed        | Reader hotkey crashes ('y' on POP3; 'd', 'f', 'z', 'g', 'r' right after opening); 'v' no-op; key-up swallowed (logs)                                |
+| ML-SORT-011, ML-ROW-039   | confirmed        | Other types' global sort directions lost on restart; display-setting relaunch lands on the Unified Inbox                                            |
+
+## Needs a human
+
+Judgement calls (animation, flicker) and timing the agents couldn't settle by script. Build: Thunderbird foss debug at `90c4acceb1`.
+
+1. **ML-SWIPE-008, ActionMode flicker.** Select one row by tapping its contact picture. Drag it slowly past the left threshold and hold about 1 s (deselects), drag back to the right side and hold (reselects), release. Does the ActionMode's finish-and-restart cross-fade read as a flicker the new list must avoid or match?
+2. **ML-ROW-019, stale picture during a fling.** In a folder mixing messages with no From header and normal senders, fling quickly up and down. Does a no-From row ever show another row's picture, even briefly?
+3. **ML-CHROME-015, stuck progress bar.** Push on for the Inbox. Slow the network, send a large message so the push sync takes about 25 s, open Settings as soon as the bar shows, wait for the sync to end, then go back. Is the bar still visible with no sync running?
+4. **ML-KEY-013, lost key-up feedback.** On a real device, volume-key navigation on, in the message list press volume up or down. Compare the click or vibration with the setting off.
+5. **ML-CHROME-009, widget cold start.** Add the message list widget for an unthreaded list (e.g. a search), force-stop the app, open from the widget. Does the list load twice or flip to threaded?
+6. **ML-OP-020, delete confirmation after the folder is gone.** Open the delete confirmation in a folder, delete the folder from another client, let a folder-list refresh run with the dialog open (wait past the staleness threshold, then sync), rotate or kill the process, press Yes. Crash?
+7. **Short flashes, only if they matter:** the pull spinner for under 250 ms when a pull in search results starts a server search (ML-REFRESH-004).
+
