@@ -10,10 +10,10 @@ Implement the remaining selection commands: archive, move, copy, move to Drafts 
 
 - **Archive:** ML-OP-007 (per-folder thread archive, marks read, skips archive folder and accounts without one), ML-OP-009 (`bug-port`: in a multi-account selection only the first message's account is checked for move capability).
 - **Move and copy:** ML-OP-010 (folder chooser for the first message's account, excluded folder, no Outbox), ML-OP-011 (picked folder moves or copies, skips messages already there, remembered folder).
-- **Checks:** ML-OP-008 (refused when the list is empty, account missing or server can't move or copy; long toast for unsynced messages).
+- **Checks:** ML-OP-008 (move, copy and archive refused when the list is empty, account missing or server can't move or copy; long toast for unsynced messages). Spam's checks are chunk-16 (ML-OP-005).
 - **Move to Drafts:** ML-OP-012 (Outbox only).
 - **Read and star choice:** ML-SEL-006 (the ActionMode offers mark read or unread, star or unstar, from the selection; hidden in Outbox), tested by choosing them.
-- **Selection side effects:** ML-SEL-007 (which actions end selection mode), ML-SEL-017 (`bug-port`: archive and spam offered for accounts that can't move, and for messages already archived), ML-SEL-015 (`accepted-difference`: the read and star choice follows current data; assert the fixed behaviour).
+- **Selection side effects:** ML-SEL-007 (archive, move, copy and move to Drafts end selection mode; mark and select all don't), ML-SEL-017 (`bug-port`: archive and spam offered for accounts that can't move, choosing archive does nothing, and archive offered for messages already archived), ML-SEL-015 (`accepted-difference`: the read and star choice follows current data; assert the fixed behaviour).
 - **Star tap target:** ML-ROW-018 is `port`: start from `FavouriteButtonIcon`, but the target must be the 48dp full-height strip at the row's end, above the date, and a threaded row with more than one message toggles the whole thread.
 
 The folder picker (`ChooseFolderActivity`) stays an Activity; the shell launches it and forwards the result.
@@ -35,7 +35,7 @@ e2e for all rows, parameterised by account type (IMAP and POP3) and threaded set
 
 ## Done when
 
-All 11 rows pass. Threaded operations act only on the row's folder (ML-OP-024), checked against the unified, threaded Inbox case.
+All 11 rows pass.
 
 ## Open questions
 

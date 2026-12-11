@@ -13,6 +13,10 @@ The Compose message list rewrite cut into chunks (issue [#12063](https://github.
 
 Run `python3 check.py` after changing the manifest or the `chunk` column. It fails if a live row has no chunk or a chunk that isn't in the manifest, if a retired row has a chunk, if a brief is missing, or if a chunk depends on a later one.
 
+## Tracking
+
+The chunks are tracked as a checklist in [#12068](https://github.com/thunderbird/thunderbird-android/issues/12068), which links this manifest. A chunk gets its own issue only when it starts or needs discussion. The workflow reads its state from `manifest.tsv` and the per-chunk reports, not from issues.
+
 ## Kinds
 
 - `legacy`: a fix in legacy code, before any rewrite chunk.
@@ -31,7 +35,8 @@ Run `python3 check.py` after changing the manifest or the `chunk` column. It fai
   - `bug-port`: reproduce the defect, mark it `BUG(port)` in code, and assert the defect in the test.
   - `accepted-difference`: don't reproduce the defect. Test the fixed behaviour where the row describes one; animation rows assert start and end states only.
   - T0b rows (`test_layer` = `JVM (bridge)`): plumb the events through as-is, with a JVM check that the new list makes the same bridge calls as legacy. No e2e scenario.
-- **Stubs:** a chunk may stub behaviour that a later chunk owns, marked `TODO(chunk-NN)` with the owning chunk. Each brief lists the stubs it expects. A stub must not break a row owned by the current or an earlier chunk.
+- **Independently testable:** everything a row needs to be implemented and tested comes from rows in the same or an earlier chunk, from code the rewrite keeps (host, reader, backend), or from the contract (chunk-03). Implementers never have to judge whether a row is testable yet.
+- **Stubs:** a chunk may stub behaviour that a later chunk owns, marked `TODO(chunk-NN)` with the owning chunk. Each brief lists the stubs it expects. No row of the current or an earlier chunk may depend on a stub.
 - **Scenario IDs:** a row's e2e scenario ID is its inventory ID. The chunk's scenarios are its rows with an `e2e` test layer.
 - **Feature flag:** all new code is behind the rewrite's feature flag (chunk-03) until rollout.
 - **Base:** new code lives outside `legacy:*`, in the new KMP module (`../inventory/DECISIONS.md`, Architecture).

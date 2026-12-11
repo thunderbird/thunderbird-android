@@ -9,7 +9,7 @@ Run, show and abort a server search from folder-scoped search results: starting 
 ## Scope
 
 - **Start and gate:** menu item visibility and tap (ML-MENU-004, 005), the pull-to-refresh path with no connectivity check (ML-REFRESH-003), progress bar, footer and no-empty-state while running (ML-SEARCH-005).
-- **Progress and results:** "Fetching N results" and "Fetching L of N results" (ML-SEARCH-006); finish, leftover footer and empty state (ML-SEARCH-007); failure toast (ML-SEARCH-008).
+- **Progress and results:** "Fetching N results" and "Fetching L of N results", and the title set again (ML-SEARCH-006); finish, leftover footer and empty state (ML-SEARCH-007); failure toast (ML-SEARCH-008).
 - **Load more:** the "Load up to N more" footer (ML-REFRESH-011).
 - **Abort:** Back aborts a running search (ML-SEARCH-010).
 - **Lifecycle:** progress events from work the list started versus other syncs, while paused (ML-CHROME-015, host row).
@@ -24,7 +24,7 @@ Run, show and abort a server search from folder-scoped search results: starting 
 
 ## Stubs allowed
 
-- Menu layout and recompute when a search starts (ML-MENU-002, ML-MENU-013): `TODO(chunk-22)`. Update menu state explicitly for now.
+- Menu layout (ML-MENU-002): `TODO(chunk-22)`. Recompute (ML-MENU-013) exists from chunk-09; ML-MENU-004 owns the server-search-start trigger.
 - The host's Back and abort-on-stop wiring is exercised in chunk-24 only where it needs full-host navigation; the list-side abort is tested here.
 
 ## Tests

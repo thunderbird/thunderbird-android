@@ -1,6 +1,6 @@
 # chunk-04: Query type, data interface and loading
 
-**Kind:** placeholder · **Depends on:** chunk-03 · **Rows:** 13
+**Kind:** placeholder · **Depends on:** chunk-03 · **Rows:** 10
 
 ## Waiting on
 
@@ -24,10 +24,9 @@ Load the right messages for every list shape the host builds, and keep them up t
 
 The rows cover:
 
-- list shapes: single-account and single-folder classification, unified folders, thread display, and threads built per folder (ML-OP-024, T0b);
+- list shapes: single-account and single-folder classification, unified folders and thread display;
 - thread aggregation;
-- the flags the loader reports: more on server, has remote folders, not synced yet;
-- the load-failure defect (ML-VIEW-021, `bug-port`);
+- the flags the loader reports: has remote folders and not synced yet;
 - live updates while started, and no reload while stopped;
 - showing the previous list at once after rotation;
 - the defects that the ViewModel fixes by design: unordered loads (ML-VIEW-028) and the listener leak (ML-VIEW-029).
@@ -41,12 +40,12 @@ The rows cover:
 ## Tests
 
 - Unit tests for the query adapter, including the throw for unsupported shapes, with no query text in the message.
-- JVM tests of the data interface against a fake repository.
+- JVM tests of the data interface against a fake repository. The classification, aggregation and flag rows (ML-VIEW-001, 010, 018, 020) are `JVM (data)`: their UI effects are asserted by the rows that render them, in later chunks.
 - e2e scenarios for the e2e rows, run against both lists.
 
 ## Done when
 
-All 13 rows pass, and every shape the host builds is either classified or rejected at the bridge.
+All 10 rows pass, and every shape the host builds is either classified or rejected at the bridge.
 
 ## Open questions
 

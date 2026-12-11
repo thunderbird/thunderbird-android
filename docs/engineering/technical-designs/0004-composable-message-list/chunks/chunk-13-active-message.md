@@ -1,6 +1,6 @@
 # chunk-13: Active message, reader paging and remembered sort position
 
-**Kind:** rewrite · **Depends on:** chunk-11, chunk-12 · **Rows:** 10
+**Kind:** rewrite · **Depends on:** chunk-11, chunk-12 · **Rows:** 11
 
 ## Goal
 
@@ -12,7 +12,7 @@ Make the list follow the message open in the reader: highlight its row, keep it 
 - **Scroll:** smooth scroll to the active row (ML-ROW-037) and the same behind the phone reader (ML-CHROME-012). A message not yet loaded causes no scroll and no retry.
 - **Keep in list:** the open message stays in the list even if it no longer matches the search (ML-VIEW-011). The data interface from chunk-04 takes the active message in its config.
 - **Host relay:** the reader pages through the list's current items in its order and filtering, behind the reader paging interface from chunk-03 (ML-HOST-003), and the host relays which message the reader shows (ML-HOST-005). Both are host rows, owned here because every other row in this chunk needs them.
-- **Remembered sort position:** the pre-open read/starred state (ML-SORT-014), the three-message window (015), and clearing when no message is active (016). Entries live in the ViewModel and survive rotation.
+- **Remembered sort position:** the pre-open read/starred state (ML-SORT-014, and its cross-reference row ML-VIEW-015), the three-message window (015), and clearing when no message is active (016). Entries live in the ViewModel and survive rotation.
 
 ## Builds on
 
@@ -24,7 +24,7 @@ chunk-07 for the active row colours (ML-ROW-013/014), chunk-11 for the sort engi
 
 ## Tests
 
-- e2e for all 10 rows, with a message opened by tapping its row, in split view and on the phone layout.
+- e2e for all 11 rows, with a message opened by tapping its row, in split view and on the phone layout.
 - ML-SORT-014..016 are tested by opening messages and marking them read or starred.
 
 ## Done when

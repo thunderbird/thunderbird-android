@@ -68,6 +68,13 @@ The cut in `../chunks/` departs from the starting order in two places (maintaine
 - Click and selection, then the ActionMode menu, come before operations, so every operation row has an e2e trigger in the chunk that owns it.
 - The contract chunk owns the five unit-level contract rows (ML-HOST-004, 010, 011, 012 and 014). The other host rows go to the last chunk.
 
+**Rule for the cut** (maintainer, 2026-12-10): every row must be testable in its own chunk, with no unsatisfied implementation dependencies, so implementers never have to judge it. Any order that meets the rule is acceptable. To meet it:
+
+- rows moved to the chunk where everything they need exists, including local search before selection, and active message after selection; active message also owns ML-HOST-003 and 005;
+- clauses that a later chunk's row already asserts were trimmed, with a pointer to that row;
+- the rest became new rows in the right chunk (`Split from …` in `notes`);
+- data-layer rows whose UI effects are asserted by later rows are tested at the data interface (`JVM (data)`).
+
 ### Area dependencies
 
 Functional edges (an area needs another area's rows to work or to be tested). ↔ marks a cycle.

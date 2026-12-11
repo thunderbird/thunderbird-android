@@ -21,8 +21,7 @@ chunk-06's reply/forward prefix stripping, for the thread title (ML-VIEW-007).
 
 ## Stubs allowed
 
-- Empty-state variants that depend on search: `No results` and the pending-server-search check, `TODO(chunk-09)` and `TODO(chunk-20)` (ML-VIEW-019).
-- Title updates after a server search completes: `TODO(chunk-20)` (ML-VIEW-006).
+- 'Search results' title and 'No results' empty state: chunk-09 (ML-VIEW-031, 032). The 'Pull down to sync' hint: chunk-10 (ML-REFRESH-016). Title after a server query: chunk-20 (ML-SEARCH-006). None of this chunk's rows asserts them.
 
 ## Tests
 

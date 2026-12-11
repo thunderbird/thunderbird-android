@@ -1,6 +1,6 @@
 # chunk-09: Search field, local search results and menu gating
 
-**Kind:** rewrite · **Depends on:** chunk-08 · **Rows:** 7 (ML-SEARCH-001, 002, 003, 009, ML-MENU-001, 003, 012)
+**Kind:** rewrite · **Depends on:** chunk-08 · **Rows:** 10 (ML-SEARCH-001, 002, 003, 009, ML-MENU-001, 003, 012, 013, ML-VIEW-031, 032)
 
 ## Goal
 
@@ -11,7 +11,8 @@ Let the user search from a list: the toolbar search field with its state, submit
 - **Search field (toolbar state hoisted into the ViewModel, rendered by the shell):** expand, submit, trimming, no filtering while typing (ML-SEARCH-001); expanded state and unsubmitted text surviving rotation and process death (ML-SEARCH-003).
 - **Submit and scope:** the query goes to the host, which opens the search-results screen; scope rules for single-folder versus every other list (ML-SEARCH-002). The results list is a manual, unthreaded local search with the existing title and empty state (chunk-08).
 - **Visibility:** Search item shown everywhere except search results (ML-MENU-003); "Search everywhere" only in folder-scoped results, replacing the results in place (ML-MENU-012, host row; the host reads the query from its own intent).
-- **Menu gating:** the list's toolbar items appear only while it is the active pane and resumed (ML-MENU-001, host row). The Search item is the first item, so this is where the gate becomes testable.
+- **Menu gating and recompute:** the list's toolbar items appear only while it is the active pane and resumed (ML-MENU-001, host row), and the menu is recomputed when the list becomes active or inactive and after every load (ML-MENU-013). The Search item is the first item, so this is where both become testable; later chunks add items on top.
+- **Search results screen:** the 'Search results' title (ML-VIEW-031) and the 'No results' empty state (ML-VIEW-032).
 - Host coordination of the search field (Back, Search key, collapse triggers, ML-SEARCH-004) is chunk-12, where all its collapse triggers exist. Keep the three bridge members from chunk-03.
 - All rows are `keep`: write fresh, nothing to port. No bug-port, accepted-difference or T0b rows.
 
@@ -23,18 +24,17 @@ Let the user search from a list: the toolbar search field with its state, submit
 ## Stubs allowed
 
 - Hotkey gating while the field is expanded (ML-KEY-001, ML-KEY-014): `TODO(chunk-23)`.
-- Menu recompute after loads (ML-MENU-013): `TODO(chunk-22)`. Refresh the menu explicitly when search state changes.
 - The server-search item and pull-to-server-search: chunk-20.
 
 ## Tests
 
-- e2e scenarios for all 7 rows, run against both lists. ML-MENU-001 and ML-MENU-012 are host rows: drive them through the real host.
+- e2e scenarios for all 10 rows, run against both lists. ML-MENU-001 and ML-MENU-012 are host rows: drive them through the real host.
 - JVM tests for the ViewModel's search state (trim, empty rejection is platform behaviour, restore) against a fake host.
 - Rotation scenario for ML-SEARCH-003 as in DEVICE-CHECKS.md (two rotations while active).
 
 ## Done when
 
-All 7 rows pass.
+All 10 rows pass.
 
 ## Open questions
 
