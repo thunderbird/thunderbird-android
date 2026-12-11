@@ -1,8 +1,11 @@
 package com.fsck.k9.message;
 
 
+import androidx.annotation.Nullable;
+import net.thunderbird.feature.mail.message.composer.html.HtmlMessageBodySanitizer;
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
 
+import com.fsck.k9.helper.CrLfConverter;
 import com.fsck.k9.message.html.HtmlConverter;
 import com.fsck.k9.mail.Body;
 import com.fsck.k9.mail.internet.TextBody;
@@ -25,19 +28,36 @@ class TextBodyBuilder {
     private boolean mSignatureIsHtml = false;
 
     private String mMessageContent;
+    @Nullable
+    private String mHtmlMessageContent;
     private String mSignature;
     private String mQuotedText;
     private InsertableHtmlContent mQuotedTextHtml;
     private final GeneralSettingsManager generalSettingsManager;
     private final HtmlSignatureSanitizer htmlSignatureSanitizer;
     private final Logger logger;
+    @Nullable
+    private final HtmlMessageBodySanitizer htmlMessageBodySanitizer;
 
-    public TextBodyBuilder(String messageContent, GeneralSettingsManager generalSettingsManager,
-        HtmlSignatureSanitizer htmlSignatureSanitizer, Logger logger) {
+    public TextBodyBuilder(
+            String messageContent,
+            GeneralSettingsManager generalSettingsManager,
+            HtmlSignatureSanitizer htmlSignatureSanitizer,
+            Logger logger) {
+        this(messageContent, generalSettingsManager, htmlSignatureSanitizer, logger, null);
+    }
+
+    public TextBodyBuilder(
+            String messageContent,
+            GeneralSettingsManager generalSettingsManager,
+            HtmlSignatureSanitizer htmlSignatureSanitizer,
+            Logger logger,
+            @Nullable HtmlMessageBodySanitizer htmlMessageBodySanitizer) {
         mMessageContent = messageContent;
         this.generalSettingsManager = generalSettingsManager;
         this.htmlSignatureSanitizer = htmlSignatureSanitizer;
         this.logger = logger;
+        this.htmlMessageBodySanitizer = htmlMessageBodySanitizer;
     }
 
     /**
@@ -56,16 +76,16 @@ class TextBodyBuilder {
         // Get the user-supplied text
         String text = mMessageContent;
 
-        // Do we have to modify an existing message to include our reply?
-        if (mIncludeQuotedText) {
-            InsertableHtmlContent quotedHtmlContent = getQuotedTextHtml();
+        final InsertableHtmlContent quotedHtmlContent = resolveQuotedTextHtml();
 
+        // Do we have to modify an existing message to include our reply?
+        if (quotedHtmlContent != null) {
             if (generalSettingsManager.getConfig().getDebugging().isDebugLoggingEnabled()) {
                 logger.debug(TAG, null, () -> "insertable: " + quotedHtmlContent.toDebugString());
             }
 
             // Convert the text to HTML
-            text = textToHtmlFragment(text);
+            text = buildHtmlMessageFragment(text);
 
             // Save length of the body. This is used when thawing drafts.
             composedMessageLength = text.length();
@@ -112,7 +132,7 @@ class TextBodyBuilder {
 
         } else {
             // Convert the text to HTML
-            text = textToHtmlFragment(text);
+            text = buildHtmlMessageFragment(text);
 
             composedMessageLength = text.length();
             composedMessageOffset = HTML_AND_BODY_START.length();
@@ -221,8 +241,50 @@ class TextBodyBuilder {
         return mQuotedTextHtml;
     }
 
+    @Nullable
+    private InsertableHtmlContent resolveQuotedTextHtml() {
+        if (!mIncludeQuotedText) {
+            return null;
+        }
+        InsertableHtmlContent quotedHtmlContent = getQuotedTextHtml();
+        if (quotedHtmlContent == null && !isEmpty(mQuotedText)) {
+            return createQuotedHtmlFromPlainText(mQuotedText);
+        }
+        return quotedHtmlContent;
+    }
+
+    private String buildHtmlMessageFragment(String plainText) {
+        if (mHtmlMessageContent != null && htmlMessageBodySanitizer != null) {
+            return CrLfConverter.toCrLf(htmlMessageBodySanitizer.sanitize(mHtmlMessageContent));
+        }
+        return textToHtmlFragment(plainText);
+    }
+
+    static InsertableHtmlContent createQuotedHtmlFromPlainText(String plainQuotedText) {
+        String quotedFragment = "<blockquote class=\"gmail_quote\" "
+                + "style=\"margin: 0pt 0pt 0pt 0.8ex; border-left: 1px solid rgb(204, 204, 204); padding-left: 1ex;\">"
+                + HtmlConverter.textToHtmlFragment(plainQuotedText)
+                + "</blockquote>";
+        StringBuilder html = new StringBuilder();
+        html.append(HTML_AND_BODY_START);
+        int headerInsertionPoint = html.length();
+        html.append(quotedFragment);
+        int footerInsertionPoint = html.length();
+        html.append(HTML_AND_BODY_END);
+
+        InsertableHtmlContent insertable = new InsertableHtmlContent();
+        insertable.setQuotedContent(html);
+        insertable.setHeaderInsertionPoint(headerInsertionPoint);
+        insertable.setFooterInsertionPoint(footerInsertionPoint);
+        return insertable;
+    }
+
     private String textToHtmlFragment(String text) {
         return HtmlConverter.textToHtmlFragment(text);
+    }
+
+    public void setHtmlMessageContent(@Nullable String htmlMessageContent) {
+        mHtmlMessageContent = htmlMessageContent;
     }
 
     public void setSignature(String signature) {
