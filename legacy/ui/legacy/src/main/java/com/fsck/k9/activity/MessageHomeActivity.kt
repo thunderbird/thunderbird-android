@@ -1125,7 +1125,8 @@ open class MessageHomeActivity :
 
         val draftsFolderId = account.draftsFolderId
         if (draftsFolderId != null && folderId == draftsFolderId) {
-            displayMode = DisplayMode.MESSAGE_LIST
+            // Drafts open in the composer, not a message view: stay in split view, otherwise show the list
+            if (displayMode != DisplayMode.SPLIT_VIEW) displayMode = DisplayMode.MESSAGE_LIST
             MessageActions.actionEditDraft(this, messageReference)
         } else {
             val fragment = MessageViewContainerFragment.newInstance(
