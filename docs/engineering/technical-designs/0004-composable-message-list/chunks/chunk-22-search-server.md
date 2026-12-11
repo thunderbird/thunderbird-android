@@ -39,6 +39,5 @@ All 14 rows pass at their layer. Reload behaviour is unchanged except the deboun
 
 ## Open questions (maintainer decides)
 
-- UNKNOWN in ML-SEARCH-008, 010 and 011: toast on an abort while attached, and a late controller callback after an abort. Recommendation: check on device with the abort scenarios, then record the observed behaviour on the rows before asserting.
-- UNKNOWN in ML-CHROME-015: whether the host's progress bar sticks after a background sync ends while paused. Recommendation: reproduce legacy behaviour; check push or polling on device only if cheap.
+- UNKNOWN in ML-CHROME-015: whether the host's progress bar sticks when a background sync starts while resumed and ends while paused. A push sync entirely while paused leaves no bar (device check 2026-12-10, `../inventory/DEVICE-CHECKS.md`); the stuck case is on the needs-a-human list. Recommendation: reproduce legacy behaviour.
 

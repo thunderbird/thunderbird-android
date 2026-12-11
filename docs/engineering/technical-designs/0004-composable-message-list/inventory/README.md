@@ -72,11 +72,7 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 
 1. **Issues for `EXTERNAL-BUGS.md`,** crash (T0a) issues first, since they form the first chunk.
 2. **Implementation chunking:** cut in `../chunks/` (#12063). Waiting for maintainer review before issues are created.
-3. **Open device questions** (`DEVICE-CHECKS.md`):
-   - ML-KEY-004 and ML-CHROME-008 are timing races.
-   - ML-VIEW-024 needs an account with no Outbox.
-   - ML-NOTIF-004 and the push/polling part of ML-CHROME-015 are untested.
-   - The search-expanded case of ML-VIEW-027 is confirmed from code only.
+3. **Open device questions:** the "Needs a human" list in `DEVICE-CHECKS.md`, and ML-VIEW-024, which needs an account with no Outbox.
 
 ## Things worth knowing
 
