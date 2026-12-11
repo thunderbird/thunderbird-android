@@ -17,4 +17,12 @@ Defects found while building the inventory whose cause is in code the rewrite ke
 | ML-SORT-011        | T0b  | `K9.kt:167, 180`                                                                  | In multi-account views `K9.save` persists only the current sort type's direction and `loadPrefs` restores only that one, so other reversed types revert after a restart                                                                                                                               |
 | ML-ROW-039         | T0b  | `MessageHomeActivity.kt:1741-1748`                                                | After a list display setting changes, the relaunch carries no extras, so the user lands on the Unified Inbox or default folder instead of the folder they were in                                                                                                                                     |
 
+## Ported new-state code
+
+Defects in `feature:mail:message:list` code that the rewrite ports. They're fixed in the port (`DECISIONS.md`, Parity and bugs), with no separate issue: the new-state list is off everywhere and its fragment is being removed from `main`.
+
+| Inventory row |                         Where                         |                                                                                                                Bug                                                                                                                 |
+|---------------|-------------------------------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| ML-ROW-036    | `MessageList.kt:61, 141`; `MessageItemContent.kt:124` | Rows are keyed by `MessageItemUi.id`, set to the server UID instead of the account-scoped unique ID. A unified or multi-folder list with two equal UIDs crashes on a duplicate `LazyColumn` key (code reading, not device-checked) |
+
 Device-confirmed (DEVICE-CHECKS.md): all except the `check(isResumed)` crash, which is confirmed from code only, and ML-KEY-013's lost beep and vibration, confirmed in logs but not heard. ML-VIEW-027 was removed: on device the thread closes instead of leaving an empty thread.

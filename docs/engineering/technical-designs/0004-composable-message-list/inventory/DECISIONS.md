@@ -8,6 +8,7 @@ Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFra
 - **Toolbar:** keep `MessageHomeActivity`'s View toolbar. Toolbar state is hoisted into the screen's ViewModel, and a Fragment shell renders it (menu, ActionMode, SearchView).
 - **UI architecture:** a plain state/event/effect ViewModel (`BaseViewModel` in `core:ui:contract`), with slices, not a state machine.
 - **Reuse of the new-state list (Decision A):** design doc 0004's option 2. The state machine is replaced, and the new-state UI and standalone use cases are ported. Per-row rules are in `TRIAGE.md`.
+- **New-state fragment removed from `main`** (maintainer, 2026-12-11): `MessageListFragment`, `MessageListFragmentFactory` and their wiring in `UiDiModule` are deleted for an unrelated refactor. The rest of `feature:mail:message:list` stays and is still the source for `port` rows. No row ports from the fragment; rows that cite it treat it as a legacy fork that isn't reused, and line references stay pinned to `90c4acceb1`.
 - **Data cut:** keep `MessageListRepository`, and replace the loader, mapper and LiveData with a typed common interface bridged in `app-common`.
 - **Data layer:** the data-layer design (`../data-layer.md`), accepted 2026-12-10.
   - **Query type:** a typed `MessageListQuery` (scope + text) replaces `LocalMessageSearch`'s condition tree before the rewrite (chunk-03), for the legacy list, the host and the new list alike. `SearchConditionTreeNode` and `SqlWhereClause` are deleted. There's no bridge adapter and no decoder for the old intent format.
@@ -57,6 +58,7 @@ Patterns the new module follows. Each is already used in the repo, except saved 
 - **Defects in kept code** (host, reader, backend; `EXTERNAL-BUGS.md`):
   - Crashes (T0a) are fixed in legacy first, as the first chunk. Their scenarios assert the fixed behaviour on both lists and double as regression tests.
   - Other defects (T0b) are plumbed through as-is, with a JVM bridge-level check only.
+- **Defects in ported new-state code:** fixed in the port, never ported, and listed in `EXTERNAL-BUGS.md`. The new-state list is off everywhere, so they get no separate issue.
 - **Reload behaviour:** fix only the debounce, plus the pull-to-refresh completion above.
 - **Hotkeys and reader paging:** every hotkey and list interaction stays. Hotkeys are grouped in the `hotkeys` area.
 
