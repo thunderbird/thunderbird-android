@@ -8,7 +8,6 @@ import assertk.assertions.containsOnly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -36,7 +35,7 @@ import net.thunderbird.core.featureflag.provider.context.FeatureFlagContext
 import net.thunderbird.core.featureflag.provider.context.ImmutableFeatureFlagContext
 import net.thunderbird.core.featureflag.provider.evaluator.DefaultMultiFeatureFlagProviderEvaluator
 
-@OptIn(ExperimentalCoroutinesApi::class, ExperimentalUuidApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class RuntimeDebugOverrideFeatureFlagProviderTest {
 
     @Test
@@ -289,7 +288,6 @@ class RuntimeDebugOverrideFeatureFlagProviderTest {
     }
 }
 
-@OptIn(ExperimentalUuidApi::class)
 private class FakeFeatureFlagConfigStore(
     targetingKey: Uuid? = null,
     overrides: FlagOverrides = emptyMap(),

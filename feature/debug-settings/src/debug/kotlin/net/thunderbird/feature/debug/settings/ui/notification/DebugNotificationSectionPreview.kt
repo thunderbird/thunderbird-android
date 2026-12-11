@@ -8,7 +8,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import kotlin.uuid.ExperimentalUuidApi
 import kotlinx.collections.immutable.toPersistentList
 import net.thunderbird.components.ui.bolt.PreviewWithThemeLightDark
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
@@ -17,7 +16,6 @@ import net.thunderbird.feature.account.avatar.Avatar
 import net.thunderbird.feature.account.profile.AccountProfile
 import net.thunderbird.feature.notification.api.content.MailNotification
 
-@OptIn(ExperimentalUuidApi::class)
 @PreviewLightDark
 @Composable
 private fun DebugNotificationSectionPreview() {
@@ -49,7 +47,6 @@ private fun DebugNotificationSectionPreview() {
     }
 }
 
-@OptIn(ExperimentalUuidApi::class)
 @PreviewLightDark
 @Composable
 private fun PreviewSingleMailNotification() {

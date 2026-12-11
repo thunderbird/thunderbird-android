@@ -9,11 +9,9 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotEqualTo
 import assertk.assertions.isTrue
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import net.thunderbird.core.architecture.model.LegacyEntityIdFactory.ByteRepresentation
 
-@OptIn(ExperimentalUuidApi::class)
 class LegacyEntityIdFactoryTest {
 
     @Test

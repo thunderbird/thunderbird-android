@@ -7,7 +7,6 @@ import assertk.assertions.isNull
 import com.fsck.k9.mail.AuthType
 import com.fsck.k9.mail.ConnectionSecurity
 import com.fsck.k9.mail.ServerSettings
-import kotlin.uuid.ExperimentalUuidApi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -38,7 +37,7 @@ import net.thunderbird.feature.mail.folder.api.data.repository.PartialUpdatableF
 import net.thunderbird.feature.mail.folder.api.data.repository.RemoteFolderQueryRepository
 import org.junit.Test
 
-@OptIn(ExperimentalUuidApi::class, ExperimentalCoroutinesApi::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 class DefaultSpecialFolderUpdaterTest {
     private val accountId = AccountIdFactory.create()
     private val account = createAccount(accountId)

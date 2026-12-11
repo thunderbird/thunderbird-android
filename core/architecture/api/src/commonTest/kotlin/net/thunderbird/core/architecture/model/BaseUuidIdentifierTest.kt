@@ -5,10 +5,8 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isLessThan
 import assertk.assertions.isNotEqualTo
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class BaseUuidIdentifierTest {
 
     private class TestId(value: Uuid) : BaseUuidIdentifier(value)

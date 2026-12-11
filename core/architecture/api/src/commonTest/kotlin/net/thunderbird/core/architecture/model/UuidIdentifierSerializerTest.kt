@@ -3,13 +3,11 @@ package net.thunderbird.core.architecture.model
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
-@OptIn(ExperimentalUuidApi::class)
 class UuidIdentifierSerializerTest {
 
     @Serializable(with = TestIdSerializer::class)

@@ -5,7 +5,6 @@ import assertk.assertions.containsOnly
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -15,7 +14,6 @@ import net.thunderbird.core.configstore.backend.ConfigBackend
 import net.thunderbird.core.configstore.backend.ConfigBackendProvider
 import net.thunderbird.core.configstore.testing.TestConfigBackend
 
-@OptIn(ExperimentalUuidApi::class)
 class DefaultFeatureFlagConfigStoreTest {
 
     @Test

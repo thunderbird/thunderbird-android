@@ -8,7 +8,6 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotEqualTo
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 class AccountIdFactoryTest {
@@ -55,7 +54,6 @@ class AccountIdFactoryTest {
         }
     }
 
-    @OptIn(ExperimentalUuidApi::class)
     private fun Assert<String>.isUuid() = given { actual ->
         assertThat(Uuid.parse(actual).toString()).isEqualTo(actual)
     }

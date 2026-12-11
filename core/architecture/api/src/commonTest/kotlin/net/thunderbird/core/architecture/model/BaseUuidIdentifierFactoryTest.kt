@@ -3,16 +3,12 @@ package net.thunderbird.core.architecture.model
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 private class TestId(value: Uuid) : BaseUuidIdentifier(value)
 
-@OptIn(ExperimentalUuidApi::class)
 private object TestIdFactory : BaseUuidIdentifierFactory<TestId>(::TestId)
 
-@OptIn(ExperimentalUuidApi::class)
 class BaseUuidIdentifierFactoryTest {
 
     @Test
