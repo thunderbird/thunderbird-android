@@ -78,7 +78,7 @@ internal class DraftOperations(
             val localFolder = localStore.getFolder(folderId)
             localFolder.open()
 
-            localFolder.getMessage(existingDraftId)
+            localFolder.getMessage(LegacyMessageIdFactory.of(existingDraftId))
         }
 
         if (previousDraftMessage != null) {
@@ -121,7 +121,7 @@ internal class DraftOperations(
 
         val backend = messagingController.getBackend(accountId)
 
-        val uploadMessageId = command.uploadMessageId
+        val uploadMessageId = LegacyMessageIdFactory.of(command.uploadMessageId)
         val localMessage = localFolder.getMessage(uploadMessageId)
         if (localMessage == null) {
             logger.warn(tag = TAG) { "Couldn't find local copy of message to upload [ID: $uploadMessageId]" }
@@ -134,7 +134,7 @@ internal class DraftOperations(
             uploadMessage(backend, accountId, localFolder, localMessage)
         }
 
-        deleteMessage(backend, localFolder, command.deleteMessageId)
+        deleteMessage(backend, localFolder, LegacyMessageIdFactory.of(command.deleteMessageId))
     }
 
     private fun uploadMessage(
@@ -145,7 +145,7 @@ internal class DraftOperations(
     ) {
         val folderServerId = localFolder.serverId
         logger.debug(tag = TAG) {
-            "Uploading message [ID: ${localMessage.databaseId}] to remote folder '$folderServerId'"
+            "Uploading message [ID: ${localMessage.id}] to remote folder '$folderServerId'"
         }
 
         val fetchProfile = FetchProfile().apply {
@@ -158,7 +158,7 @@ internal class DraftOperations(
         if (messageServerId == null) {
             logger.warn(tag = TAG) {
                 "Failed to get a server ID for the uploaded message. " +
-                    "Removing local copy [ID: ${localMessage.databaseId}]"
+                    "Removing local copy [ID: ${localMessage.id}]"
             }
             localMessage.destroy()
         } else {
@@ -178,7 +178,7 @@ internal class DraftOperations(
         }
     }
 
-    private fun deleteMessage(backend: Backend, localFolder: LocalFolder, messageId: Long) {
+    private fun deleteMessage(backend: Backend, localFolder: LocalFolder, messageId: MessageId) {
         val messageServerId = localFolder.getMessageUidById(messageId) ?: run {
             logger.info(tag = TAG) {
                 "Couldn't find local copy of message [ID: $messageId] to be deleted. Skipping delete."

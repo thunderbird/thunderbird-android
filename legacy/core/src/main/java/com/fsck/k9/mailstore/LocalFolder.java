@@ -38,6 +38,7 @@ import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
+import net.thunderbird.feature.mail.message.MessageId;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
 import org.apache.commons.io.IOUtils;
 import org.apache.james.mime4j.util.MimeUtil;
@@ -467,7 +468,8 @@ public class LocalFolder {
         MessageHeaderParser.parse(new ByteArrayInputStream(header), part::addRawHeader);
     }
 
-    public String getMessageUidById(final long id) throws MessagingException {
+    public String getMessageUidById(final MessageId messageId) throws MessagingException {
+        final long id = LocalStore.toLegacyMessageId(messageId);
         return this.localStore.getDatabase().execute(false, new DbCallback<String>() {
             @Override
             public String doDbWork(final SQLiteDatabase db) throws MessagingException {
@@ -525,11 +527,12 @@ public class LocalFolder {
     }
 
     @Nullable
-    public LocalMessage getMessage(long messageId) throws MessagingException {
+    public LocalMessage getMessage(MessageId messageId) throws MessagingException {
+        final long legacyMessageId = LocalStore.toLegacyMessageId(messageId);
         return localStore.getDatabase().execute(false, db -> {
             open();
             final LocalMessage message = new LocalMessage(localStore,
-                messageId,
+                legacyMessageId,
                 LocalFolder.this,
                 generalSettingsManager,
                 localMessageUidPrefixProvider,
@@ -542,7 +545,7 @@ public class LocalFolder {
                             "LEFT JOIN message_parts ON (message_parts.id = messages.message_part_id) " +
                             "LEFT JOIN threads ON (threads.message_id = messages.id) " +
                             "WHERE messages.id = ? AND folder_id = ?",
-                    new String[] { Long.toString(messageId), Long.toString(databaseId) });
+                    new String[] { Long.toString(legacyMessageId), Long.toString(databaseId) });
             try {
                 if (cursor.moveToNext()) {
                     message.populateFromGetMessageCursor(cursor);

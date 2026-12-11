@@ -26,6 +26,8 @@ import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.feature.mail.folder.FolderId;
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
+import net.thunderbird.feature.mail.message.MessageId;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
 
@@ -247,6 +249,10 @@ public class LocalMessage extends MimeMessage {
 
     public long getDatabaseId() {
         return databaseId;
+    }
+
+    public MessageId getId() {
+        return LegacyMessageIdFactory.INSTANCE.of(databaseId);
     }
 
     public boolean hasCachedDecryptedSubject() {

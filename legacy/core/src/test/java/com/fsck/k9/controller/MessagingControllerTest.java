@@ -41,7 +41,8 @@ import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
 import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
-import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
+import net.thunderbird.feature.mail.message.MessageId;
+import net.thunderbird.feature.mail.message.MessageIdFactory;
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider;
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
@@ -83,6 +84,7 @@ public class MessagingControllerTest extends K9RobolectricTest {
     private static final FolderId FOLDER_ID = LegacyFolderIdFactory.INSTANCE.of(FOLDER_ID_RAW);
     private static final String FOLDER_NAME = "Folder";
     private static final long SENT_FOLDER_ID = 10;
+    private static final MessageId MESSAGE_TO_SEND_ID = MessageIdFactory.INSTANCE.create();
     private static final int MAXIMUM_SMALL_MESSAGE_SIZE = 1000;
 
     private MessagingController controller;
@@ -420,12 +422,12 @@ public class MessagingControllerTest extends K9RobolectricTest {
         when(localFolder.exists()).thenReturn(true);
         when(localFolder.getMessages()).thenReturn(Collections.singletonList(localMessageToSend1));
         when(localMessageToSend1.getUid()).thenReturn("localMessageToSend1");
-        when(localMessageToSend1.getDatabaseId()).thenReturn(42L);
+        when(localMessageToSend1.getId()).thenReturn(MESSAGE_TO_SEND_ID);
         when(localMessageToSend1.getHeader(K9.IDENTITY_HEADER)).thenReturn(new String[]{});
 
         OutboxState outboxState = new OutboxState(SendState.READY, 0, null, 0);
         OutboxStateRepository outboxStateRepository = mock(OutboxStateRepository.class);
-        when(outboxStateRepository.getOutboxState(LegacyMessageIdFactory.INSTANCE.of(42L))).thenReturn(outboxState);
+        when(outboxStateRepository.getOutboxState(MESSAGE_TO_SEND_ID)).thenReturn(outboxState);
 
         when(localStore.getOutboxStateRepository()).thenReturn(outboxStateRepository);
         controller.addListener(listener);

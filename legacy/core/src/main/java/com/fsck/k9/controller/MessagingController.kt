@@ -1132,7 +1132,7 @@ class MessagingController internal constructor(
                 localStore.setFlagForThreads(ids, flag, newState)
                 removeFlagForThreadsFromCache(accountId, ids, flag)
             } else {
-                localStore.setFlag(ids, flag, newState)
+                localStore.setFlag(ids.map(LegacyMessageIdFactory::of), flag, newState)
                 removeFlagFromCache(accountId, ids, flag)
             }
         } catch (e: MessagingException) {
@@ -1142,7 +1142,11 @@ class MessagingController internal constructor(
         // Read folder ID and UID of messages from the database
         val folderMap: Map<FolderId, List<String>>
         try {
-            folderMap = localStore.getFolderIdsAndUids(ids, threadedList)
+            folderMap = if (threadedList) {
+                localStore.getFolderIdsAndUidsForThreads(ids)
+            } else {
+                localStore.getFolderIdsAndUids(ids.map(LegacyMessageIdFactory::of))
+            }
         } catch (e: MessagingException) {
             logger.error(TAG, e) { "Couldn't get folder name and UID of messages" }
             return
@@ -1599,7 +1603,7 @@ class MessagingController internal constructor(
         val outboxStateRepository = localStore.outboxStateRepository
         var lastFailure: Exception? = null
         try {
-            val messageId = LegacyMessageIdFactory.of(message.databaseId)
+            val messageId = message.id
             val outboxState = outboxStateRepository.getOutboxState(messageId)
 
             val sendState = outboxState.sendState
@@ -1645,7 +1649,7 @@ class MessagingController internal constructor(
         outboxState: OutboxState, backend: Backend, onSent: () -> Unit,
     ): Exception? {
         val outboxStateRepository = localStore.outboxStateRepository
-        val messageId = LegacyMessageIdFactory.of(message.databaseId)
+        val messageId = message.id
         var lastFailure: Exception? = null
         try {
             if (message.getHeader(K9.IDENTITY_HEADER).size > 0 || message.isSet(Flag.DRAFT)) {
@@ -1717,7 +1721,7 @@ class MessagingController internal constructor(
 
             val messageStore = messageStoreManager.getMessageStore(accountId)
             val destinationMessageId = messageStore.moveMessage(
-                LegacyMessageIdFactory.of(message.databaseId),
+                message.id,
                 sentFolderId,
             )
 
@@ -1965,7 +1969,7 @@ class MessagingController internal constructor(
         val messageIds = ArrayList<MessageId>()
         val messageIdToUidMapping = HashMap<MessageId, String>()
         for (message in messages) {
-            val messageId = LegacyMessageIdFactory.of(message.databaseId)
+            val messageId = message.id
             messageIds.add(messageId)
             messageIdToUidMapping[messageId] = message.uid
         }
@@ -2234,7 +2238,7 @@ class MessagingController internal constructor(
         val messageIds = ArrayList<MessageId>()
         val messageIdToUidMapping = HashMap<MessageId, String>()
         for (message in messages) {
-            val messageId = LegacyMessageIdFactory.of(message.databaseId)
+            val messageId = message.id
             messageIds.add(messageId)
             messageIdToUidMapping[messageId] = message.uid
         }
