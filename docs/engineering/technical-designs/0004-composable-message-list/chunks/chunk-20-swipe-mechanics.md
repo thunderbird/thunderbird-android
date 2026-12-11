@@ -1,10 +1,10 @@
-# chunk-18: Swipe gesture, visuals and selection swipes
+# chunk-20: Swipe gesture, visuals and selection swipes
 
-**Kind:** rewrite · **Depends on:** chunk-10, chunk-14 · **Rows:** 12
+**Kind:** rewrite · **Depends on:** chunk-12, chunk-16 · **Rows:** 12
 
 ## Goal
 
-Build the swipe gesture: which swipes each row supports, thresholds, the revealed background, the release behaviour, and the swipes that toggle selection. Actions that change data are wired in chunk-19.
+Build the swipe gesture: which swipes each row supports, thresholds, the revealed background, the release behaviour, and the swipes that toggle selection. Actions that change data are wired in chunk-21.
 
 ## Scope
 
@@ -16,11 +16,11 @@ Build the swipe gesture: which swipes each row supports, thresholds, the reveale
 
 ## Builds on
 
-chunk-12 (via chunk-14): selection and ActionMode start/end. chunk-14: the capability half of the commands interface, for ML-SWIPE-001. chunk-10: pull-to-refresh enabling (ML-REFRESH-002).
+chunk-14 (via chunk-16): selection and ActionMode start/end. chunk-16: the capability half of the commands interface, for ML-SWIPE-001. chunk-12: pull-to-refresh enabling (ML-REFRESH-002).
 
 ## Stubs allowed
 
-- What a swipe does for Delete, Spam, Archive, Move, ToggleRead, ToggleStar, and the Archive snackbar and setup dialog: `TODO(chunk-19)` (ML-SWIPE-010..015). A fired removing action leaves the row off screen until the next list update.
+- What a swipe does for Delete, Spam, Archive, Move, ToggleRead, ToggleStar, and the Archive snackbar and setup dialog: `TODO(chunk-21)` (ML-SWIPE-010..015). A fired removing action leaves the row off screen until the next list update.
 
 ## Tests
 

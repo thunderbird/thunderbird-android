@@ -1,6 +1,6 @@
-# chunk-10: Pull-to-refresh, progress and folder footer
+# chunk-12: Pull-to-refresh, progress and folder footer
 
-**Kind:** rewrite · **Depends on:** chunk-08 · **Rows:** 16
+**Kind:** rewrite · **Depends on:** chunk-10 · **Rows:** 16
 
 ## Goal
 
@@ -13,15 +13,15 @@ Make refreshing work: pull-to-refresh with correct availability and completion, 
 - **Progress bar:** the host bar's visibility and level (005, 006). The shell relays sync progress events to the host through the bridge. 006 is `e2e or JVM UI`: use JVM UI for the level calculation.
 - **Loader flags:** more on server (ML-VIEW-017) and the load-failure defect (ML-VIEW-021, `bug-port`: empty state, pull still available, footer gone, thread closes), both asserted through this chunk's UI.
 - **Empty-state hint:** 'Pull down to sync' only when check-mail is allowed (ML-REFRESH-016).
-- **Footer:** the footer item type from chunk-03 gets its real UI here. Adapter mechanics (ML-ROW-034, port; start from the new-state `MessageListFooter`), text rules (008), layout (009, port, JVM UI), tap to load more (010), and the defect where extra taps raise the limit (013, `bug-port`: reproduce, mark `BUG(port)`, assert the defect).
+- **Footer:** the footer item type from chunk-05 gets its real UI here. Adapter mechanics (ML-ROW-034, port; start from the new-state `MessageListFooter`), text rules (008), layout (009, port, JVM UI), tap to load more (010), and the defect where extra taps raise the limit (013, `bug-port`: reproduce, mark `BUG(port)`, assert the defect).
 
 ## Builds on
 
-chunk-08's empty state. The pane layout as a whole (ML-CHROME-007) is asserted in chunk-22. chunk-04 for the has-remote-folders and more-on-server flags.
+chunk-10's empty state. The pane layout as a whole (ML-CHROME-007) is asserted in chunk-24. chunk-06 for the has-remote-folders and more-on-server flags.
 
 ## Stubs allowed
 
-- Server-search effects on pull-to-refresh, spinner and progress bar: chunk-20 (ML-REFRESH-003, 011, 012, ML-SEARCH-005..007). Swipe disabling the pull: chunk-18 (ML-SWIPE-009). None of this chunk's rows asserts them.
+- Server-search effects on pull-to-refresh, spinner and progress bar: chunk-22 (ML-REFRESH-003, 011, 012, ML-SEARCH-005..007). Swipe disabling the pull: chunk-20 (ML-SWIPE-009). None of this chunk's rows asserts them.
 
 ## Tests
 

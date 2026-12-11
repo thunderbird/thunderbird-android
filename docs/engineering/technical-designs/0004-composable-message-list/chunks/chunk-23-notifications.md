@@ -1,10 +1,10 @@
-# chunk-21: In-app notifications and list item identity
+# chunk-23: In-app notifications and list item identity
 
-**Kind:** rewrite · **Depends on:** chunk-10, chunk-13, chunk-14 · **Rows:** 11 (ML-ROW-033, 035, ML-VIEW-030, ML-MENU-010, ML-NOTIF-001 to 007)
+**Kind:** rewrite · **Depends on:** chunk-12, chunk-15, chunk-16 · **Rows:** 11 (ML-ROW-033, 035, ML-VIEW-030, ML-MENU-010, ML-NOTIF-001 to 007)
 
 ## Goal
 
-Host the in-app notifications in the new list (banner, inline banner item and snackbar) and run the post-load authentication check, all behind `display_in_app_notifications`. The banner item type exists from chunk-03, with a stub UI; this chunk gives it its real UI and asserts list item identity across messages, footer and banner.
+Host the in-app notifications in the new list (banner, inline banner item and snackbar) and run the post-load authentication check, all behind `display_in_app_notifications`. The banner item type exists from chunk-05, with a stub UI; this chunk gives it its real UI and asserts list item identity across messages, footer and banner.
 
 ## Scope
 
@@ -19,15 +19,15 @@ Host the in-app notifications in the new list (banner, inline banner item and sn
 
 ## Builds on
 
-- chunk-06: item rendering and the load that the banner item joins.
-- chunk-08: empty state and the load that triggers the auth check.
-- chunk-10: the footer item.
-- chunk-13 and chunk-14: active-message scroll and Select all, which must account for the banner item.
+- chunk-08: item rendering and the load that the banner item joins.
+- chunk-10: empty state and the load that triggers the auth check.
+- chunk-12: the footer item.
+- chunk-15 and chunk-16: active-message scroll and Select all, which must account for the banner item.
 
 ## Stubs allowed
 
-- FAB dodging a snackbar (ML-CHROME-003): `TODO(chunk-22)`.
-- Position-based logic in earlier chunks (active-message scroll in chunk-13, the Select all guard ML-SEL-005 in chunk-14) already runs over the typed item list from chunk-03, so the banner shifts nothing they haven't accounted for. Add a test per consumer with the banner present.
+- FAB dodging a snackbar (ML-CHROME-003): `TODO(chunk-24)`.
+- Position-based logic in earlier chunks (active-message scroll in chunk-15, the Select all guard ML-SEL-005 in chunk-16) already runs over the typed item list from chunk-05, so the banner shifts nothing they haven't accounted for. Add a test per consumer with the banner present.
 
 ## Tests
 
@@ -41,5 +41,5 @@ All 11 rows pass with the flag on, and nothing is added to the list with the fla
 
 ## Open questions (maintainer decides)
 
-- UNKNOWN in ML-NOTIF-004: whether the FAB moves with the snackbar. Recommendation: check on device in chunk-22.
+- UNKNOWN in ML-NOTIF-004: whether the FAB moves with the snackbar. Recommendation: check on device in chunk-24.
 

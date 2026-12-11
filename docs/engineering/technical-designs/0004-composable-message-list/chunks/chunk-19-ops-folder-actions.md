@@ -1,6 +1,6 @@
-# chunk-17: Folder-wide overflow actions
+# chunk-19: Folder-wide overflow actions
 
-**Kind:** rewrite · **Depends on:** chunk-16 · **Rows:** 13
+**Kind:** rewrite · **Depends on:** chunk-18 · **Rows:** 13
 
 ## Goal
 
@@ -16,15 +16,15 @@ Add the folder-wide overflow actions (mark all as read, empty spam, empty trash,
   - ML-MENU-016 `accepted-difference`: the Spam/Trash actions follow the account's current settings; assert the fixed behaviour.
   - ML-OP-023: Empty Spam/Trash from a search empties the whole folder (not a defect).
 - **Dialogs:** mark all as read, empty spam and empty trash confirmations move to Compose (`AlertDialog` from `components/ui/bolt`), reusing the Yes and No texts of the delete dialog.
-- **Restore:** ML-OP-004 covers all five confirmations surviving rotation and process death. Delete and spam were built in chunk-16; this chunk finishes and tests all five together. ML-OP-020 (`accepted-difference`): Yes on a delete confirmation restored into a list that fails to load must not crash; assert the fixed behaviour on a list opened on a missing folder (real in code, unconfirmed on device).
+- **Restore:** ML-OP-004 covers all five confirmations surviving rotation and process death. Delete and spam were built in chunk-18; this chunk finishes and tests all five together. ML-OP-020 (`accepted-difference`): Yes on a delete confirmation restored into a list that fails to load must not crash; assert the fixed behaviour on a list opened on a missing folder (real in code, unconfirmed on device).
 
 ## Builds on
 
-chunk-16: the dialog pattern and the commands interface. chunk-08: toolbar title (for send progress) and the error state. chunk-09: search results started from a folder.
+chunk-18: the dialog pattern and the commands interface. chunk-10: toolbar title (for send progress) and the error state. chunk-11: search results started from a folder.
 
 ## Stubs allowed
 
-- Overflow menu layout beyond these items: `TODO(chunk-22)` (ML-MENU-002).
+- Overflow menu layout beyond these items: `TODO(chunk-24)` (ML-MENU-002).
 - Sync notification text and authentication-failure handling stay in the backend.
 
 ## Tests

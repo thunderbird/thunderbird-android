@@ -1,6 +1,6 @@
-# chunk-23: Hotkeys
+# chunk-25: Hotkeys
 
-**Kind:** rewrite · **Depends on:** chunk-16, chunk-22 · **Rows:** 17 (ML-KEY-001, 003 to 018)
+**Kind:** rewrite · **Depends on:** chunk-18, chunk-24 · **Rows:** 17 (ML-KEY-001, 003 to 018)
 
 ## Goal
 
@@ -19,11 +19,11 @@ Make every hotkey work against the new list through the bridge's hotkey commands
 
 ## Builds on
 
-- chunk-16 and chunk-15: delete, archive, move, copy and flag commands, plus the dialogs, which hotkeys reuse.
-- chunk-11 and chunk-13: sort cycling, reader paging and the active-message relay (ML-HOST-003, 005) the paging keys use.
-- chunk-09 and chunk-12: the search view whose collapsed state gates hotkeys.
-- chunk-22: the compose path for `c`.
-- chunk-12 and chunk-14: selection toggle and the ActionMode start.
+- chunk-18 and chunk-17: delete, archive, move, copy and flag commands, plus the dialogs, which hotkeys reuse.
+- chunk-13 and chunk-15: sort cycling, reader paging and the active-message relay (ML-HOST-003, 005) the paging keys use.
+- chunk-11 and chunk-14: the search view whose collapsed state gates hotkeys.
+- chunk-24: the compose path for `c`.
+- chunk-14 and chunk-16: selection toggle and the ActionMode start.
 
 ## Tests
 

@@ -1,6 +1,6 @@
-# chunk-19: Swipe actions wired to commands
+# chunk-21: Swipe actions wired to commands
 
-**Kind:** rewrite · **Depends on:** chunk-16, chunk-18 · **Rows:** 9
+**Kind:** rewrite · **Depends on:** chunk-18, chunk-20 · **Rows:** 9
 
 ## Goal
 
@@ -14,11 +14,11 @@ Connect the swipe gesture to the commands interface: each swipe action calls the
 
 ## Builds on
 
-chunk-16 and chunk-15 for the commands and dialogs; chunk-18 for the swipe states and the deselect-and-reselect logic. The confirmation dialogs from chunk-16 are reused, not rebuilt.
+chunk-18 and chunk-17 for the commands and dialogs; chunk-20 for the swipe states and the deselect-and-reselect logic. The confirmation dialogs from chunk-18 are reused, not rebuilt.
 
 ## Stubs allowed
 
-- Hotkey versions of the same commands: `TODO(chunk-23)`.
+- Hotkey versions of the same commands: `TODO(chunk-25)`.
 
 ## Tests
 

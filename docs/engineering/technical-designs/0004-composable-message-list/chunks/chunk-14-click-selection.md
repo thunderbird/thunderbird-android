@@ -1,10 +1,10 @@
-# chunk-12: Opening messages and selection
+# chunk-14: Opening messages and selection
 
-**Kind:** rewrite · **Depends on:** chunk-07, chunk-09 · **Rows:** 22
+**Kind:** rewrite · **Depends on:** chunk-09, chunk-11 · **Rows:** 22
 
 ## Goal
 
-Make rows interactive: tapping opens a message or thread, long-press, the contact picture and tap-while-selecting manage the selection, and the selection state is kept per message, survives recreation and follows the list's active state. The ActionMode itself starts and ends here; what it offers is chunk-14.
+Make rows interactive: tapping opens a message or thread, long-press, the contact picture and tap-while-selecting manage the selection, and the selection state is kept per message, survives recreation and follows the list's active state. The ActionMode itself starts and ends here; what it offers is chunk-16.
 
 ## Scope
 
@@ -17,15 +17,15 @@ Make rows interactive: tapping opens a message or thread, long-press, the contac
 
 ## Builds on
 
-chunk-03 owns the unit-level contract for ActionMode start (ML-HOST-014), `finishActionMode` (ML-HOST-011) and active state (ML-HOST-004); this chunk adds the ViewModel behaviour behind them. chunk-07 provides row layout and the contact-picture setting.
+chunk-05 owns the unit-level contract for ActionMode start (ML-HOST-014), `finishActionMode` (ML-HOST-011) and active state (ML-HOST-004); this chunk adds the ViewModel behaviour behind them. chunk-09 provides row layout and the contact-picture setting.
 
 ## Stubs allowed
 
-- ActionMode menu items beyond title and count: `TODO(chunk-14)`.
-- Highlighting the opened message in split view (ML-ROW-015): `TODO(chunk-13)`.
-- Host side of open and thread (ML-HOST-007, 008) is asserted in chunk-24; the existing host already does it, so no stub is needed on the list side.
-- Hotkey gating while the search field is expanded (ML-KEY-014): `TODO(chunk-23)`.
-- Hotkey 's' (ML-KEY-015): `TODO(chunk-23)`.
+- ActionMode menu items beyond title and count: `TODO(chunk-16)`.
+- Highlighting the opened message in split view (ML-ROW-015): `TODO(chunk-15)`.
+- Host side of open and thread (ML-HOST-007, 008) is asserted in chunk-26; the existing host already does it, so no stub is needed on the list side.
+- Hotkey gating while the search field is expanded (ML-KEY-014): `TODO(chunk-25)`.
+- Hotkey 's' (ML-KEY-015): `TODO(chunk-25)`.
 
 ## Tests
 
