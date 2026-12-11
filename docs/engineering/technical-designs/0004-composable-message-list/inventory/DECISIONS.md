@@ -15,7 +15,8 @@ Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFra
   - The host still reads the original `LocalMessageSearch` back through the bridge.
   - The legacy SQL builder (`SearchConditionTreeNode` → `SqlWhereClause`) is not reused: the list uses typed queries per shape.
   - The detailed design is follow-up work.
-- **Pagination (Decision B, open):** whatever it picks must reproduce the in-memory sort orders (ML-SORT-007, ML-SORT-014..017, ML-VIEW-014). Any DB schema change it needs must be minimal and escalated to a maintainer.
+- **Design doc 0004's open decisions** are settled on its recommended options (maintainer, 2026-12-10). A is option 2, as above. B is pagination with Paging3. C is behind a feature flag on `main`, with stacked PRs.
+- **Pagination (Decision B):** Paging3 (the KMP-compatible 3.4+) with a custom `PagingSource` across account databases. Custom pagination is the fallback only if Paging3 can't be made to work across databases. `MessageListCache` is removed. Pagination must reproduce the in-memory sort orders (ML-SORT-007, ML-SORT-014..017, ML-VIEW-014). Any DB schema change it needs must be minimal and escalated to a maintainer.
 - **Commands:** one fire-and-forget interface for mutations and capability checks.
 - **Progress:**
   - The ViewModel tracks completion of a pull-to-refresh it triggered. It passes per-request listeners to the sync calls (`checkMail`, `synchronizeFolder`) and wraps them in a `callbackFlow`, as the drawer's `SyncAccount`/`SyncAllAccounts` do, but it also reports failures.

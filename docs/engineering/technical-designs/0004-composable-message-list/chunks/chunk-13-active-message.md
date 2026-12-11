@@ -33,5 +33,5 @@ chunk-07 for the active row colours (ML-ROW-013/014), chunk-11 for the sort engi
 
 ## Open questions
 
-- Pagination (chunk-05) must reproduce the remembered-position order. Recommendation: keep the overrides in the sort engine from chunk-11 and re-run these scenarios whenever chunk-05 changes loading.
+- The remembered positions have to be applied in chunk-05's paging source, through the sort hook, so a page boundary never splits the override order. Follow the data-layer design.
 
