@@ -12,7 +12,7 @@ The Compose message list rewrite cut into chunks (issue [#12063](https://github.
 | `check.py`                   | Checks the manifest against the inventory and prints rows per chunk                                 |
 | `../inventory/inventory.tsv` | The `chunk` column assigns each live row to exactly one chunk (`-` for retired rows)                |
 
-Run `python3 check.py` after changing the manifest or the `chunk` column. It fails if a live row has no chunk or a chunk that isn't in the manifest, if a retired row has a chunk, if a brief is missing, or if a chunk depends on a later one.
+Run `python3 check.py` after changing the manifest or the `chunk` column. It fails if a live row has no chunk or a chunk that isn't in the manifest, if a retired or skipped row has a chunk, if a brief is missing, or if a chunk depends on a later one.
 
 ## Tracking
 
@@ -33,6 +33,7 @@ The chunks are tracked as a checklist in [#12068](https://github.com/thunderbird
   - `keep`: written fresh in the new module.
   - `port`: start from the new-state list's UI code. All of the row's logic is still implemented in the new ViewModel.
   - `bug-port`: reproduce the defect, mark it `BUG(port)` in code, and assert the defect in the test.
+  - `skip`: not implemented; the row has no chunk.
   - `accepted-difference`: don't reproduce the defect. Test the fixed behaviour where the row describes one; animation rows assert start and end states only.
   - T0b rows (`test_layer` = `JVM (bridge)`): plumb the events through as-is, with a JVM check that the new list makes the same bridge calls as legacy. No e2e scenario.
 - **Independently testable:** everything a row needs to be implemented and tested comes from rows in the same or an earlier chunk, from code the rewrite keeps (host, reader, backend), or from the contract (chunk-05). Implementers never have to judge whether a row is testable yet.
