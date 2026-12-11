@@ -16,9 +16,14 @@ Fix the T0a crashes in `../inventory/EXTERNAL-BUGS.md` in legacy code, before an
 
   The fix makes the hotkeys skip actions the reader menu would hide or can't run yet. chunk-25's scenarios assert it.
 
+- **Promoted T0b defects** (maintainer 2026-12-11; fixed here because they derail other scenarios, rows owned elsewhere):
+
+  - the host losing its current account in unified folders after recreation or Back from a thread display: Back leaves the app (ML-HOST-018) and the drawer highlights a single account (ML-HOST-019); one cause in `MessageHomeActivity`, rows owned by chunk-26;
+  - the display-settings relaunch landing in the Unified Inbox or default folder instead of the current folder (ML-ROW-039), row owned by chunk-24.
+
 ## Out of scope
 
-The T0b defects in `EXTERNAL-BUGS.md`. They are plumbed through as-is by the chunks that own their rows.
+The other T0b defects in `EXTERNAL-BUGS.md`. They are plumbed through as-is by the chunks that own their rows.
 
 ## Tests
 

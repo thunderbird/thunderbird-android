@@ -1,6 +1,6 @@
 # chunk-24: FAB, list pane, recent changes, settings changes and menu layout
 
-**Kind:** rewrite · **Depends on:** chunk-19, chunk-22, chunk-23 · **Rows:** 17 (ML-OP-018, ML-MENU-002, 008, ML-ROW-028, 039, ML-CHROME-001 to 009, 016 to 018)
+**Kind:** rewrite · **Depends on:** chunk-01, chunk-19, chunk-22, chunk-23 · **Rows:** 17 (ML-OP-018, ML-MENU-002, 008, ML-ROW-028, 039, ML-CHROME-001 to 009, 016 to 018)
 
 ## Goal
 
@@ -29,7 +29,7 @@ None. Hotkey `c` reuses the compose path from here; ML-KEY-004 (chunk-25) assert
 
 ## Tests
 
-- e2e scenarios for 15 rows; JVM bridge check for ML-ROW-039. ML-ROW-028 changes each setting in turn and returns to the list. ML-CHROME-004's inert insets means assert the 16dp margin only.
+- e2e scenarios for all 17 rows. ML-ROW-039 asserts the fixed relaunch (back in the same folder), fixed in legacy by chunk-01. ML-ROW-028 changes each setting in turn and returns to the list. ML-CHROME-004's inert insets means assert the 16dp margin only.
 - JVM UI tests for the FAB padding and menu order.
 - bug-port rows assert the defects (flip to threaded; empty list after Back).
 

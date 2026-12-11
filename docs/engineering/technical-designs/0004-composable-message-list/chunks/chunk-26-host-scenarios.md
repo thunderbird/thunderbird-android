@@ -12,7 +12,7 @@ Run the host scenarios against the new list once every area exists. Rows are `ke
 - **Account indicator:** the list tells the host whether to show it (ML-HOST-006). Reader paging and the active-message relay (ML-HOST-003, 005) are chunk-15's.
 - **Opening and navigation:** open a message or draft, show a thread, Back from the list (ML-HOST-007, 008, 015); search submit (ML-HOST-013).
 - **Toolbar:** title, subtitle, progress level and re-sending the title (ML-HOST-009).
-- **T0b `JVM (bridge)`:** the lost account on unified folders (ML-HOST-018) and the stale drawer (ML-HOST-019): JVM check that the new list makes the same bridge calls as legacy, no e2e.
+- **Promoted T0b, fixed in legacy by chunk-01:** the lost account on unified folders (ML-HOST-018) and the stale drawer (ML-HOST-019). e2e scenarios assert the fixed behaviour on both lists.
 - **Re-run ML-HOST-017** (chunk-01's scenario: split view after a Draft opens): run it against the new list and confirm it asserts the fixed behaviour.
 
 ## Builds on
@@ -27,7 +27,6 @@ None. Remove every `TODO(chunk-26)` left by earlier chunks. A scenario that fail
 ## Tests
 
 - e2e scenarios for 11 rows, plus ML-HOST-017, on phone and split-view layouts and across rotation, run against both lists.
-- JVM bridge checks for ML-HOST-018 and 019.
 
 ## Done when
 
