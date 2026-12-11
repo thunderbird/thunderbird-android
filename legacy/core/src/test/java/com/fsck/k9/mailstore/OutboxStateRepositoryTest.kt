@@ -17,10 +17,12 @@ import org.junit.Before
 import org.junit.Test
 import org.koin.core.component.inject
 
+private val ACCOUNT_ID = AccountIdFactory.create()
+
 @OptIn(ExperimentalTime::class)
 class OutboxStateRepositoryTest : K9RobolectricTest() {
     private val localStoreProvider: LocalStoreProvider by inject()
-    private val messageId = LegacyMessageIdFactory.of(42)
+    private val messageId = LegacyMessageIdFactory.of(ACCOUNT_ID.value, 42)
     private val nonLegacyMessageId = MessageIdFactory.create()
     private val now = Instant.parse("2026-01-01T00:00:00Z")
     private lateinit var database: LockableDatabase
@@ -32,7 +34,7 @@ class OutboxStateRepositoryTest : K9RobolectricTest() {
         database.execute(false) { db ->
             db.execSQL("INSERT INTO messages (id) VALUES (42)")
         }
-        testSubject = OutboxStateRepository(database, TestClock(now))
+        testSubject = OutboxStateRepository(database, TestClock(now), ACCOUNT_ID)
     }
 
     @Test
@@ -131,6 +133,24 @@ class OutboxStateRepositoryTest : K9RobolectricTest() {
         assertThat(testSubject.getOutboxState(messageId)).isEqualTo(
             OutboxState(SendState.RETRIES_EXCEEDED, 5, null, now.toEpochMilliseconds()),
         )
+    }
+
+    @Test
+    fun `getOutboxState rejects a message id created without an account`() {
+        // Act & Assert
+        assertFailure {
+            testSubject.getOutboxState(LegacyMessageIdFactory.of(42))
+        }.isInstanceOf<IllegalArgumentException>()
+            .hasMessage("Message ID does not belong to this account")
+    }
+
+    @Test
+    fun `getOutboxState rejects a message id of another account`() {
+        // Act & Assert
+        assertFailure {
+            testSubject.getOutboxState(LegacyMessageIdFactory.of(AccountIdFactory.create().value, 42))
+        }.isInstanceOf<IllegalArgumentException>()
+            .hasMessage("Message ID does not belong to this account")
     }
 
     @Test

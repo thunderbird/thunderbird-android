@@ -469,7 +469,7 @@ public class LocalFolder {
     }
 
     public String getMessageUidById(final MessageId messageId) throws MessagingException {
-        final long id = LocalStore.toLegacyMessageId(messageId);
+        final long id = localStore.toLegacyMessageId(messageId);
         return this.localStore.getDatabase().execute(false, new DbCallback<String>() {
             @Override
             public String doDbWork(final SQLiteDatabase db) throws MessagingException {
@@ -528,7 +528,7 @@ public class LocalFolder {
 
     @Nullable
     public LocalMessage getMessage(MessageId messageId) throws MessagingException {
-        final long legacyMessageId = LocalStore.toLegacyMessageId(messageId);
+        final long legacyMessageId = localStore.toLegacyMessageId(messageId);
         return localStore.getDatabase().execute(false, db -> {
             open();
             final LocalMessage message = new LocalMessage(localStore,

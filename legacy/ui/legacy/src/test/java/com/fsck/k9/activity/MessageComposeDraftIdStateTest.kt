@@ -5,10 +5,12 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import net.thunderbird.core.android.testing.RobolectricTest
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import net.thunderbird.feature.mail.message.MessageIdFactory
 import org.junit.Test
 
+private val ACCOUNT_ID = AccountIdFactory.create()
 private const val STATE_KEY_DRAFT_ID = "com.fsck.k9.activity.MessageCompose.draftId"
 
 class MessageComposeDraftIdStateTest : RobolectricTest() {
@@ -19,7 +21,7 @@ class MessageComposeDraftIdStateTest : RobolectricTest() {
         val outState = Bundle()
 
         // Act
-        MessageCompose.putDraftId(outState, LegacyMessageIdFactory.of(42L))
+        MessageCompose.putDraftId(outState, LegacyMessageIdFactory.of(ACCOUNT_ID.value, 42L))
 
         // Assert
         assertThat(outState.getLong(STATE_KEY_DRAFT_ID)).isEqualTo(42L)
@@ -44,10 +46,10 @@ class MessageComposeDraftIdStateTest : RobolectricTest() {
         val savedInstanceState = Bundle().apply { putLong(STATE_KEY_DRAFT_ID, 42L) }
 
         // Act
-        val result = MessageCompose.getDraftId(savedInstanceState)
+        val result = MessageCompose.getDraftId(savedInstanceState, ACCOUNT_ID)
 
         // Assert
-        assertThat(result).isEqualTo(LegacyMessageIdFactory.of(42L))
+        assertThat(result).isEqualTo(LegacyMessageIdFactory.of(ACCOUNT_ID.value, 42L))
     }
 
     @Test
@@ -57,7 +59,7 @@ class MessageComposeDraftIdStateTest : RobolectricTest() {
         val savedInstanceState = Bundle().apply { putString(STATE_KEY_DRAFT_ID, draftId.toString()) }
 
         // Act
-        val result = MessageCompose.getDraftId(savedInstanceState)
+        val result = MessageCompose.getDraftId(savedInstanceState, ACCOUNT_ID)
 
         // Assert
         assertThat(result).isEqualTo(draftId)
@@ -66,7 +68,7 @@ class MessageComposeDraftIdStateTest : RobolectricTest() {
     @Test
     fun `missing draft id should be read as no draft`() {
         // Act
-        val result = MessageCompose.getDraftId(Bundle())
+        val result = MessageCompose.getDraftId(Bundle(), ACCOUNT_ID)
 
         // Assert
         assertThat(result).isNull()
@@ -78,7 +80,7 @@ class MessageComposeDraftIdStateTest : RobolectricTest() {
         val savedInstanceState = Bundle().apply { putLong(STATE_KEY_DRAFT_ID, -1L) }
 
         // Act
-        val result = MessageCompose.getDraftId(savedInstanceState)
+        val result = MessageCompose.getDraftId(savedInstanceState, ACCOUNT_ID)
 
         // Assert
         assertThat(result).isNull()
@@ -90,7 +92,7 @@ class MessageComposeDraftIdStateTest : RobolectricTest() {
         val savedInstanceState = Bundle().apply { putString(STATE_KEY_DRAFT_ID, "not a message id") }
 
         // Act
-        val result = MessageCompose.getDraftId(savedInstanceState)
+        val result = MessageCompose.getDraftId(savedInstanceState, ACCOUNT_ID)
 
         // Assert
         assertThat(result).isNull()

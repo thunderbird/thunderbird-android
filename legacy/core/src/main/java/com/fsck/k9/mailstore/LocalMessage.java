@@ -252,7 +252,7 @@ public class LocalMessage extends MimeMessage {
     }
 
     public MessageId getId() {
-        return LegacyMessageIdFactory.INSTANCE.of(databaseId);
+        return LegacyMessageIdFactory.INSTANCE.of(localStore.getAccountId().getValue(), databaseId);
     }
 
     public boolean hasCachedDecryptedSubject() {

@@ -205,7 +205,7 @@ private class CursorMessageAccessor(
     val accountId: AccountId,
 ) : MessageDetailsAccessor {
     override val id: MessageId
-        get() = LegacyMessageIdFactory.of(cursor.getLong(0))
+        get() = LegacyMessageIdFactory.of(accountId.value, cursor.getLong(0))
     override val messageServerId: String
         get() = cursor.getString(1)
     override val folderId: FolderId

@@ -814,15 +814,16 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     /**
      * Reads a draft ID stored by {@link #putDraftId(Bundle, MessageId)}, either as legacy number or as text.
      *
+     * @param accountId The ID of the account the draft belongs to, used for a legacy number.
      * @return The draft ID, or {@code null} if none is stored or the stored value can't be read.
      */
     @Nullable
     @SuppressWarnings("deprecation")
-    static MessageId getDraftId(@NonNull Bundle savedInstanceState) {
+    static MessageId getDraftId(@NonNull Bundle savedInstanceState, AccountId accountId) {
         Object value = savedInstanceState.get(STATE_KEY_DRAFT_ID);
         try {
             if (value instanceof Long) {
-                return LegacyMessageIdFactory.INSTANCE.of((Long) value);
+                return LegacyMessageIdFactory.INSTANCE.of(accountId.getValue(), (Long) value);
             } else if (value instanceof String) {
                 return MessageIdFactory.INSTANCE.of((String) value);
             }
@@ -853,7 +854,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         quotedMessagePresenter.onRestoreInstanceState(savedInstanceState);
         attachmentPresenter.onRestoreInstanceState(savedInstanceState);
 
-        draftMessageId = getDraftId(savedInstanceState);
+        draftMessageId = getDraftId(savedInstanceState, account.getId());
         identity = BundleCompat.getParcelable(savedInstanceState, STATE_IDENTITY, Identity.class);
         identityChanged = savedInstanceState.getBoolean(STATE_IDENTITY_CHANGED);
         repliedToMessageId = savedInstanceState.getString(STATE_IN_REPLY_TO);

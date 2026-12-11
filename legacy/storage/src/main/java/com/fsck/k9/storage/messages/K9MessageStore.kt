@@ -85,7 +85,7 @@ class K9MessageStore(
             messageData,
             existingMessageId?.toLegacyId(),
         )
-        return LegacyMessageIdFactory.of(legacyMessageId)
+        return LegacyMessageIdFactory.of(accountId.value, legacyMessageId)
     }
 
     override fun copyMessage(messageId: MessageId, destinationFolderId: FolderId): MessageId {
@@ -93,7 +93,7 @@ class K9MessageStore(
             messageId.toLegacyId(),
             destinationFolderId.toLegacyId(),
         )
-        return LegacyMessageIdFactory.of(legacyMessageId)
+        return LegacyMessageIdFactory.of(accountId.value, legacyMessageId)
     }
 
     override fun moveMessage(messageId: MessageId, destinationFolderId: FolderId): MessageId {
@@ -101,7 +101,7 @@ class K9MessageStore(
             messageId.toLegacyId(),
             destinationFolderId.toLegacyId(),
         )
-        return LegacyMessageIdFactory.of(legacyMessageId)
+        return LegacyMessageIdFactory.of(accountId.value, legacyMessageId)
     }
 
     override fun setFlag(messageIds: Collection<MessageId>, flag: Flag, set: Boolean) {
@@ -126,7 +126,7 @@ class K9MessageStore(
 
     override fun getMessageServerIds(messageIds: Collection<MessageId>): Map<MessageId, String> {
         return retrieveMessageOperations.getMessageServerIds(messageIds.map { it.toLegacyId() })
-            .mapKeys { (legacyMessageId, _) -> LegacyMessageIdFactory.of(legacyMessageId) }
+            .mapKeys { (legacyMessageId, _) -> LegacyMessageIdFactory.of(accountId.value, legacyMessageId) }
     }
 
     override fun getMessageServerIds(folderId: FolderId): Set<String> {
@@ -139,7 +139,7 @@ class K9MessageStore(
 
     override fun getMessageId(folderId: FolderId, messageServerId: String): MessageId? {
         return retrieveMessageOperations.getMessageId(folderId.toLegacyId(), messageServerId)
-            ?.let(LegacyMessageIdFactory::of)
+            ?.let { legacyMessageId -> LegacyMessageIdFactory.of(accountId.value, legacyMessageId) }
     }
 
     override fun getMessageFlags(folderId: FolderId, messageServerId: String): Set<Flag> {
@@ -343,9 +343,12 @@ class K9MessageStore(
         }
         return LegacyFolderIdFactory.toLegacyId(this)
     }
-}
 
-private fun MessageId.toLegacyId(): Long {
-    require(LegacyMessageIdFactory.isLegacy(this)) { "Message ID is not backed by legacy storage" }
-    return LegacyMessageIdFactory.toLegacyId(this)
+    private fun MessageId.toLegacyId(): Long {
+        require(LegacyMessageIdFactory.isLegacy(this)) { "Message ID is not backed by legacy storage" }
+        require(LegacyMessageIdFactory.belongsToAccount(this, accountId.value)) {
+            "Message ID does not belong to this account"
+        }
+        return LegacyMessageIdFactory.toLegacyId(this)
+    }
 }

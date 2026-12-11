@@ -210,7 +210,7 @@ public class LocalStore {
         database.open();
 
         Clock clock = DI.get(Clock.class);
-        outboxStateRepository = new OutboxStateRepository(database, clock);
+        outboxStateRepository = new OutboxStateRepository(database, clock, accountId);
     }
 
     public static int getDbVersion() {
@@ -244,14 +244,17 @@ public class LocalStore {
         return getFolder(LegacyFolderIdFactory.INSTANCE.toLegacyId(folderId));
     }
 
-    static long toLegacyMessageId(MessageId messageId) {
+    long toLegacyMessageId(MessageId messageId) {
         if (!LegacyMessageIdFactory.INSTANCE.isLegacy(messageId)) {
             throw new IllegalArgumentException("Message ID is not backed by legacy storage");
+        }
+        if (!LegacyMessageIdFactory.INSTANCE.belongsToAccount(messageId, accountId.getValue())) {
+            throw new IllegalArgumentException("Message ID does not belong to this account");
         }
         return LegacyMessageIdFactory.INSTANCE.toLegacyId(messageId);
     }
 
-    private static List<Long> toLegacyMessageIds(List<MessageId> messageIds) {
+    private List<Long> toLegacyMessageIds(List<MessageId> messageIds) {
         List<Long> legacyMessageIds = new ArrayList<>(messageIds.size());
         for (MessageId messageId : messageIds) {
             legacyMessageIds.add(toLegacyMessageId(messageId));

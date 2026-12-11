@@ -1368,7 +1368,7 @@ class MessageListFragment :
 //            val threadRootId = messageItemUi.threadRoot
 //            messagingController.setFlagForThreads(account.id, listOf(threadRootId), flag, newState)
         } else {
-            val messageId = LegacyMessageIdFactory.of(messageItemUi.id.toLong())
+            val messageId = LegacyMessageIdFactory.of(account.id.value, messageItemUi.id.toLong())
             messagingController.setFlag(account.id, listOf(messageId), flag, newState)
         }
     }

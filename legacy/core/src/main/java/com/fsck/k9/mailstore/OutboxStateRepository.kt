@@ -7,6 +7,7 @@ import net.thunderbird.core.android.common.database.getIntOrThrow
 import net.thunderbird.core.android.common.database.getLongOrThrow
 import net.thunderbird.core.android.common.database.getStringOrNull
 import net.thunderbird.core.android.common.database.getStringOrThrow
+import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import net.thunderbird.feature.mail.message.MessageId
 
@@ -15,6 +16,7 @@ class OutboxStateRepository
 constructor(
     private val database: LockableDatabase,
     private val clock: Clock,
+    private val accountId: AccountId,
 ) {
 
     fun getOutboxState(messageId: MessageId): OutboxState {
@@ -122,6 +124,9 @@ constructor(
 
     private fun MessageId.toLegacyId(): Long {
         require(LegacyMessageIdFactory.isLegacy(this)) { "Message ID is not backed by legacy storage" }
+        require(LegacyMessageIdFactory.belongsToAccount(this, accountId.value)) {
+            "Message ID does not belong to this account"
+        }
         return LegacyMessageIdFactory.toLegacyId(this)
     }
 

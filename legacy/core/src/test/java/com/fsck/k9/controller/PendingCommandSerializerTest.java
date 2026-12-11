@@ -31,8 +31,8 @@ public class PendingCommandSerializerTest extends K9RobolectricTest {
     static final AccountId ACCOUNT_ID = AccountIdFactory.INSTANCE.create();
     static final FolderId SOURCE_FOLDER_ID = LegacyFolderIdFactory.INSTANCE.of(ACCOUNT_ID.getValue(), 42);
     static final FolderId DEST_FOLDER_ID = LegacyFolderIdFactory.INSTANCE.of(ACCOUNT_ID.getValue(), 23);
-    static final MessageId UPLOAD_MESSAGE_ID = LegacyMessageIdFactory.INSTANCE.of(7);
-    static final MessageId DELETE_MESSAGE_ID = LegacyMessageIdFactory.INSTANCE.of(8);
+    static final MessageId UPLOAD_MESSAGE_ID = LegacyMessageIdFactory.INSTANCE.of(ACCOUNT_ID.getValue(), 7);
+    static final MessageId DELETE_MESSAGE_ID = LegacyMessageIdFactory.INSTANCE.of(ACCOUNT_ID.getValue(), 8);
     static final HashMap<String, String> UID_MAP = new HashMap<>();
     public static final boolean IS_COPY = true;
 
@@ -151,6 +151,22 @@ public class PendingCommandSerializerTest extends K9RobolectricTest {
     public void testSerialize__withMessageNotBackedByLegacyStorage__shouldFail() {
         PendingCommand pendingCommand = PendingReplace.create(
                 SOURCE_FOLDER_ID, MessageIdFactory.INSTANCE.create(), DELETE_MESSAGE_ID);
+
+        pendingCommandSerializer.serialize(pendingCommand);
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void testSerialize__withMessageOfAnotherAccount__shouldFail() {
+        PendingCommand pendingCommand = PendingReplace.create(
+                SOURCE_FOLDER_ID, LegacyMessageIdFactory.INSTANCE.of(AccountIdFactory.INSTANCE.create().getValue(), 7), DELETE_MESSAGE_ID);
+
+        pendingCommandSerializer.serialize(pendingCommand);
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void testSerialize__withMessageCreatedWithoutAccount__shouldFail() {
+        PendingCommand pendingCommand = PendingReplace.create(
+                SOURCE_FOLDER_ID, LegacyMessageIdFactory.INSTANCE.of(7), DELETE_MESSAGE_ID);
 
         pendingCommandSerializer.serialize(pendingCommand);
     }
