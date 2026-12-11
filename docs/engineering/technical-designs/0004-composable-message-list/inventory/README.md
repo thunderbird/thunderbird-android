@@ -64,16 +64,15 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 ## Status
 
 - **Coverage:** all 764 in-scope sites are covered by a row or a not-behaviour entry.
-- **Rows:** 267, of which 9 are `retired`. Of the 258 live rows: 182 `keep`, 36 `port`, 24 `bug-port`, 16 `accepted-difference`. Seven rows were split out during chunking so each row is testable in its own chunk (notes: `Split from …`).
+- **Rows:** 269, of which 9 are `retired`. Of the 260 live rows: 182 `keep`, 36 `port`, 24 `bug-port`, 18 `accepted-difference`. Nine rows were split out: seven during chunking so each row is testable in its own chunk, and two for design 0006's sort differences (notes: `Split from …`).
 - **Review:** every live row was extracted, reviewed by one Opus and one Sonnet skeptic, revised once, and checked in a joint audit. Open questions are marked `UNKNOWN:` in `notes`.
 - **Pin:** line references are at `90c4acceb1`. List and host code has changed upstream since, so `sweep.py` against a newer tree drifts. To reproduce, sweep a checkout of the pin.
 
 ## Remaining work
 
 1. **Issues for `EXTERNAL-BUGS.md`,** crash (T0a) issues first, since they form the first chunk.
-2. **Data-layer design:** `MessageListQuery`, the `LocalMessageSearch` adapter and typed queries (`DECISIONS.md`), including where the typed storage queries live, since `MessageListRepository` is in `legacy:*`; and the Paging3 source across account databases that reproduces the legacy sort orders (chunks 04 and 05).
-3. **Implementation chunking:** cut in `../chunks/` (#12063). Waiting for maintainer review before issues are created.
-4. **Open device questions** (`DEVICE-CHECKS.md`):
+2. **Implementation chunking:** cut in `../chunks/` (#12063). Waiting for maintainer review before issues are created.
+3. **Open device questions** (`DEVICE-CHECKS.md`):
    - ML-KEY-004 and ML-CHROME-008 are timing races.
    - ML-VIEW-024 needs an account with no Outbox.
    - ML-NOTIF-004 and the push/polling part of ML-CHROME-015 are untested.

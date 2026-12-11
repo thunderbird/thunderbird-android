@@ -1,32 +1,19 @@
-# chunk-07: Paging source
+# chunk-07: Paging source, cross-account merge and threads
 
-**Kind:** placeholder · **Depends on:** chunk-06 · **Rows:** 1 (ML-VIEW-016)
-
-## Waiting on
-
-The data-layer design that chunk-06 also waits on. It must cover the paging source as well as the query type (`../inventory/README.md`, Remaining work, item 2).
+**Kind:** rewrite · **Depends on:** chunk-06 · **Rows:** 3 (ML-VIEW-010, 012, 016)
 
 ## Goal
 
-Load the list in pages as the user scrolls, instead of loading every matching message (Decision B in design doc 0004: pagination). This sits behind the data interface from chunk-06.
-
-## Settled inputs
-
-`../inventory/DECISIONS.md`, Architecture:
-
-- Use Paging3 (the KMP-compatible 3.4+) with a custom `PagingSource` that merges results across account databases. Fall back to custom pagination only if Paging3 can't be made to work across databases.
-- Remove `MessageListCache`.
-- Pagination must reproduce the legacy sort orders (ML-SORT-007, ML-SORT-014..017, ML-VIEW-014). The hard cases:
-  - the Sender sort, which uses the displayed (contact-resolved) name;
-  - the remembered pre-open positions;
-  - the thread aggregates;
-  - the cross-account merge.
-- Any DB schema change must be minimal and escalated to a maintainer.
+Complete the Paging3 source: lists across accounts, the threaded list, refresh keys, and the indexes. Follow section 4 of design 0006 (`../../0006-message-list-data-layer.md`), and section 6 for migration 93.
 
 ## Scope
 
-- **ML-VIEW-016** (`accepted-difference`): the new list doesn't hold every matching message. Assert that scrolling reaches every matching message, in order, and that only the remote 'load more' footer (ML-REFRESH-008/010, chunk-12) fetches from the server.
-- **Sort hook:** the paging source orders by date, newest first. It exposes the hook that chunk-13 fills with every sort type and direction, and that chunk-15 fills with the remembered positions.
+- **Cross-account merge:** the k-way merge over per-account pages for unified folders and all-account search, with one cursor per account in the page key, and a stable account order for ties (ML-VIEW-012).
+- **Threads:** the query-time thread aggregate, with the deterministic representative row (newest date, then highest ID) (ML-VIEW-010).
+- **Refresh keys:** `getRefreshKey` from the anchor item, so a refresh keeps the scroll position.
+- **ML-VIEW-016** (`accepted-difference`): the list doesn't hold every matching message. Assert that scrolling reaches every matching message, in order, and that only the remote 'load more' footer (ML-REFRESH-008/010, chunk-12) fetches from the server.
+- **Migration 93:** the `msg_list_date` and `msg_list_internal_date` indexes, replacing `msg_folder_id_deleted_date`.
+- **Sort hook:** the merge comparator and per-account queries take the sort key that chunk-13 fills with every sort type and direction, and the override set that chunk-15 fills with remembered positions.
 
 ## Stubs allowed
 
@@ -34,9 +21,10 @@ The other sort types: `TODO(chunk-13)`. Remembered positions: `TODO(chunk-15)`.
 
 ## Tests
 
-- Unit tests of the paging source against fake account stores, including the cross-account merge and page boundaries.
-- An e2e scenario for ML-VIEW-016 on a folder larger than several pages.
+- Unit tests of the paging source against fake account stores: merge order equals a reference sort, page boundaries, refresh keys and ties across accounts.
+- `MigrationTo93Test`, and `StoreSchemaDefinitionTest`'s fresh-versus-migrated comparison.
+- e2e scenarios for ML-VIEW-012 and ML-VIEW-016, the latter on a folder larger than several pages.
 
 ## Done when
 
-ML-VIEW-016 passes, and chunk-06's rows still pass on top of paging.
+All 3 rows pass, and chunk-06's rows still pass.
