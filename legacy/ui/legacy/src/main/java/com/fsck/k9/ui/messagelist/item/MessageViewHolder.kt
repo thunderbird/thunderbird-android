@@ -26,11 +26,11 @@ import com.fsck.k9.mail.Address
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.messagelist.MessageListAppearance
 import com.fsck.k9.ui.messagelist.MessageListItem
+import com.fsck.k9.ui.messagelist.MessageListItemKey
 import com.google.android.material.textview.MaterialTextView
 import java.util.Locale
 import kotlin.math.max
 import net.thunderbird.core.preference.display.visualSettings.message.list.UiDensity
-import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.R as MessageListR
 
 @Suppress("TooManyFunctions")
@@ -43,7 +43,7 @@ class MessageViewHolder(
     private val colors: MessageViewHolderColors,
 ) : MessageListViewHolder(view) {
 
-    var messageId: MessageId? = null
+    var itemKey: MessageListItemKey? = null
 
     val selectedView: View = view.findViewById(R.id.selected)
     val contactPictureView: ImageView = view.findViewById(R.id.contact_picture)
@@ -77,7 +77,7 @@ class MessageViewHolder(
             }
         }
 
-        messageId = messageListItem.messageId
+        itemKey = messageListItem.key
 
         with(messageListItem) {
             val foregroundColor = selectForegroundColor(isSelected, isRead, isActive)

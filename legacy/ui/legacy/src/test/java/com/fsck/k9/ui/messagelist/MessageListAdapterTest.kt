@@ -106,6 +106,24 @@ class MessageListAdapterTest : RobolectricTest() {
     }
 
     @Test
+    fun `selectMessage should only select the given message when a message of another account has the same id`() {
+        // Arrange
+        val testSubject = createAdapter()
+        val messageId = MessageIdFactory.create()
+        val message = createMessageListItem(messageId = messageId)
+        val otherAccount = createLegacyAccount().copy(id = AccountIdFactory.create())
+        val otherMessage = createMessageListItem(account = otherAccount, messageId = messageId)
+        testSubject.viewItems = listOf(MessageListViewItem.Message(message), MessageListViewItem.Message(otherMessage))
+
+        // Act
+        testSubject.selectMessage(message)
+
+        // Assert
+        assertThat(testSubject.selectedMessages).containsExactly(message)
+        assertThat(testSubject.isSelected(otherMessage)).isFalse()
+    }
+
+    @Test
     fun withoutShowAccountIndicator_shouldHideAccountIndicator() {
         val adapter = createAdapter(showAccountIndicator = false)
 

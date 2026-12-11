@@ -25,7 +25,6 @@ import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.account.avatar.AvatarMonogramCreator
-import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.notification.api.content.InAppNotification
 import net.thunderbird.feature.notification.api.ui.action.NotificationAction
 
@@ -61,11 +60,11 @@ class MessageListAdapter internal constructor(
             field = value
             val messages = value.filterMessageListItem()
             accountUuids = messages.map { it.account.id.toString() }.toSet()
-            messagesMap = messages.associateBy { it.messageId }
+            messagesMap = messages.associateBy { it.key }
 
             if (selected.isNotEmpty()) {
-                val messageIds = messagesMap.keys
-                selected = selected.intersect(messageIds)
+                val keys = messagesMap.keys
+                selected = selected.intersect(keys)
             }
 
             val diffResult = DiffUtil.calculateDiff(
@@ -75,7 +74,7 @@ class MessageListAdapter internal constructor(
         }
 
     private val messages get() = viewItems.filterMessageListItem()
-    private var messagesMap = emptyMap<MessageId, MessageListItem>()
+    private var messagesMap = emptyMap<MessageListItemKey, MessageListItem>()
     private var accountUuids = emptySet<String>()
 
     var activeMessage: MessageReference? = null
@@ -91,14 +90,14 @@ class MessageListAdapter internal constructor(
             newPosition?.let { position -> notifyItemChanged(position) }
         }
 
-    var selected: Set<MessageId> = emptySet()
+    var selected: Set<MessageListItemKey> = emptySet()
         private set(value) {
             if (value == field) return
 
             // Selection removed
             field.asSequence()
-                .filter { messageId -> messageId !in value }
-                .mapNotNull { messageId -> messagesMap[messageId] }
+                .filter { key -> key !in value }
+                .mapNotNull { key -> messagesMap[key] }
                 .mapNotNull { messageListItem -> getPosition(messageListItem) }
                 .forEach { position ->
                     notifyItemChanged(position)
@@ -106,8 +105,8 @@ class MessageListAdapter internal constructor(
 
             // Selection added
             value.asSequence()
-                .filter { messageId -> messageId !in field }
-                .mapNotNull { messageId -> messagesMap[messageId] }
+                .filter { key -> key !in field }
+                .mapNotNull { key -> messagesMap[key] }
                 .mapNotNull { messageListItem -> getPosition(messageListItem) }
                 .forEach { position ->
                     notifyItemChanged(position)
@@ -178,8 +177,8 @@ class MessageListAdapter internal constructor(
 
     private fun getItem(position: Int): MessageListItem = (viewItems[position] as MessageListViewItem.Message).item
 
-    fun getItemById(messageId: MessageId): MessageListItem? {
-        return messagesMap[messageId]
+    fun getItemByKey(key: MessageListItemKey): MessageListItem? {
+        return messagesMap[key]
     }
 
     fun getItem(messageReference: MessageReference): MessageListItem? {
@@ -313,16 +312,16 @@ class MessageListAdapter internal constructor(
     }
 
     fun isSelected(item: MessageListItem): Boolean {
-        return item.messageId in selected
+        return item.key in selected
     }
 
     fun toggleSelection(item: MessageListItem) {
-        if (messagesMap[item.messageId] == null) {
+        if (messagesMap[item.key] == null) {
             // MessageListItem is no longer in the list
             return
         }
 
-        if (item.messageId in selected) {
+        if (item.key in selected) {
             deselectMessage(item)
         } else {
             selectMessage(item)
@@ -330,28 +329,28 @@ class MessageListAdapter internal constructor(
     }
 
     fun selectMessage(item: MessageListItem) {
-        selected = selected + item.messageId
+        selected = selected + item.key
     }
 
     fun deselectMessage(item: MessageListItem) {
-        selected = selected - item.messageId
+        selected = selected - item.key
     }
 
     fun selectAll() {
-        val messageIds = messagesMap.keys.toSet()
-        selected = messageIds
+        val keys = messagesMap.keys.toSet()
+        selected = keys
     }
 
     fun clearSelected() {
         selected = emptySet()
     }
 
-    fun restoreSelected(selectedIds: Set<MessageId>) {
-        if (selectedIds.isEmpty()) {
+    fun restoreSelected(selectedKeys: Set<MessageListItemKey>) {
+        if (selectedKeys.isEmpty()) {
             clearSelected()
         } else {
-            val messageIds = messagesMap.keys
-            selected = selectedIds.intersect(messageIds)
+            val keys = messagesMap.keys
+            selected = selectedKeys.intersect(keys)
         }
     }
 
@@ -364,7 +363,7 @@ class MessageListAdapter internal constructor(
                     .asSequence()
                     .filterIsInstance<MessageListViewItem.Message>()
                     .map { it.item }
-                    .filter { it.messageId in selected }
+                    .filter { it.key in selected }
                     .sumOf { it.threadCount.coerceAtLeast(1) }
         }
     }
@@ -372,10 +371,10 @@ class MessageListAdapter internal constructor(
     private fun getItemFromView(view: View): MessageListItem? {
         if (featureFlagProvider.provide(GeneratedFeatureFlagKey.USE_COMPOSE_FOR_MESSAGE_LIST_ITEMS).isEnabled()) {
             val messageViewHolder = view.tag as ComposableMessageViewHolder
-            return messageViewHolder.messageId?.let { getItemById(it) }
+            return messageViewHolder.itemKey?.let { getItemByKey(it) }
         } else {
             val messageViewHolder = view.tag as MessageViewHolder
-            return messageViewHolder.messageId?.let { getItemById(it) }
+            return messageViewHolder.itemKey?.let { getItemByKey(it) }
         }
     }
 
@@ -400,7 +399,7 @@ private class MessageListDiffCallback(
                 if newItem is MessageListViewItem.InAppNotificationBannerList -> true
 
             is MessageListViewItem.Message
-                if newItem is MessageListViewItem.Message -> oldItem.item.messageId == newItem.item.messageId
+                if newItem is MessageListViewItem.Message -> oldItem.item.key == newItem.item.key
 
             is MessageListViewItem.Footer if newItem is MessageListViewItem.Footer -> true
             else -> false

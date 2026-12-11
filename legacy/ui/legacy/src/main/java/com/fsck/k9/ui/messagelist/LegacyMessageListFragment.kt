@@ -256,7 +256,7 @@ class LegacyMessageListFragment :
     private var showingThreadedList = false
     private var isThreadDisplay = false
     private var activeMessage: MessageReference? = null
-    private var rememberedSelected: Set<MessageId>? = null
+    private var rememberedSelected: Set<MessageListItemKey>? = null
     private var lastMessageClick = 0L
 
     final override lateinit var localSearch: LocalMessageSearch
@@ -376,8 +376,11 @@ class LegacyMessageListFragment :
     }
 
     private fun restoreSelectedMessages(savedInstanceState: Bundle) {
-        rememberedSelected = savedInstanceState.getStringArray(STATE_SELECTED_MESSAGE_IDS)
-            ?.mapTo(mutableSetOf()) { messageId -> MessageIdFactory.of(messageId) }
+        val accountIds = savedInstanceState.getStringArray(STATE_SELECTED_ACCOUNT_IDS) ?: return
+        val messageIds = savedInstanceState.getStringArray(STATE_SELECTED_MESSAGE_IDS) ?: return
+        rememberedSelected = accountIds.zip(messageIds).mapTo(mutableSetOf()) { (accountId, messageId) ->
+            MessageListItemKey(AccountIdFactory.of(accountId), MessageIdFactory.of(messageId))
+        }
     }
 
     private fun decodeArguments(): Error? {
@@ -886,10 +889,9 @@ class LegacyMessageListFragment :
 
         if (error != null) return
 
-        outState.putStringArray(
-            STATE_SELECTED_MESSAGE_IDS,
-            adapter.selected.map { messageId -> messageId.toString() }.toTypedArray(),
-        )
+        val selected = adapter.selected.toList()
+        outState.putStringArray(STATE_SELECTED_ACCOUNT_IDS, selected.map { it.accountId.toString() }.toTypedArray())
+        outState.putStringArray(STATE_SELECTED_MESSAGE_IDS, selected.map { it.messageId.toString() }.toTypedArray())
         outState.putBoolean(STATE_REMOTE_SEARCH_PERFORMED, isRemoteSearch)
         searchView?.let { searchView ->
             outState.putString(STATE_SEARCH_VIEW_QUERY, searchView.query.toString())
@@ -1947,7 +1949,7 @@ class LegacyMessageListFragment :
             val recyclerView = recyclerView ?: return null
             val focusedView = recyclerView.focusedChild ?: return null
             val viewHolder = recyclerView.findContainingViewHolder(focusedView) as? MessageViewHolder ?: return null
-            return viewHolder.messageId?.let { adapter.getItemById(it) }
+            return viewHolder.itemKey?.let { adapter.getItemByKey(it) }
         }
 
     private val selectedMessages: List<MessageReference>
@@ -2786,6 +2788,7 @@ class LegacyMessageListFragment :
         protected const val ARG_THREADED_LIST = "showingThreadedList"
         protected const val ARG_IS_THREAD_DISPLAY = "isThreadedDisplay"
 
+        protected const val STATE_SELECTED_ACCOUNT_IDS = "selectedAccountIds"
         protected const val STATE_SELECTED_MESSAGE_IDS = "selectedMessageIds"
         protected const val STATE_ACTIVE_MESSAGES = "activeMessages"
         protected const val STATE_ACTIVE_MESSAGE = "activeMessage"
