@@ -85,6 +85,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.notification.api.NotificationManager
@@ -1457,7 +1458,7 @@ class MessagingController internal constructor(
 
             val localStore = localStoreProvider.getInstance(accountId)
             val outboxStateRepository = localStore.outboxStateRepository
-            outboxStateRepository.initializeOutboxState(LegacyMessageIdFactory.of(messageId))
+            outboxStateRepository.initializeOutboxState(messageId)
 
             sendPendingMessages(accountId, listener)
         } catch (e: Exception) {
@@ -1716,7 +1717,7 @@ class MessagingController internal constructor(
 
             val messageStore = messageStoreManager.getMessageStore(accountId)
             val destinationMessageId = messageStore.moveMessage(
-                message.databaseId,
+                LegacyMessageIdFactory.of(message.databaseId),
                 sentFolderId,
             )
 
@@ -1961,15 +1962,15 @@ class MessagingController internal constructor(
 
         val messageStore = messageStoreManager.getMessageStore(accountId)
 
-        val messageIds = ArrayList<Long>()
-        val messageIdToUidMapping = HashMap<Long, String>()
+        val messageIds = ArrayList<MessageId>()
+        val messageIdToUidMapping = HashMap<MessageId, String>()
         for (message in messages) {
-            val messageId = message.databaseId
+            val messageId = LegacyMessageIdFactory.of(message.databaseId)
             messageIds.add(messageId)
             messageIdToUidMapping[messageId] = message.uid
         }
 
-        val resultIdMapping: Map<Long, Long>?
+        val resultIdMapping: Map<MessageId, MessageId>?
         if (operation == MoveOrCopyFlavor.COPY) {
             resultIdMapping = messageStore.copyMessages(messageIds, destFolderId)
 
@@ -1995,7 +1996,7 @@ class MessagingController internal constructor(
             }
         }
 
-        val destinationMapping: Map<Long, String> =
+        val destinationMapping: Map<MessageId, String> =
             messageStore.getMessageServerIds(resultIdMapping.values)
 
         val uidMap = HashMap<String?, String?>()
@@ -2075,7 +2076,7 @@ class MessagingController internal constructor(
         }
 
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        val messageServerId = messageStore.getMessageServerId(messageId)
+        val messageServerId = messageStore.getMessageServerId(LegacyMessageIdFactory.of(messageId))
         if (messageServerId != null) {
             val messageReference = MessageReference(accountId, folderId, messageServerId)
             deleteMessages(listOf(messageReference), skipTrashFolder)
@@ -2230,18 +2231,18 @@ class MessagingController internal constructor(
     ): HashMap<String?, String?> {
         val messageStore = messageStoreManager.getMessageStore(accountId)
 
-        val messageIds = ArrayList<Long>()
-        val messageIdToUidMapping = HashMap<Long, String>()
+        val messageIds = ArrayList<MessageId>()
+        val messageIdToUidMapping = HashMap<MessageId, String>()
         for (message in messages) {
-            val messageId = message.databaseId
+            val messageId = LegacyMessageIdFactory.of(message.databaseId)
             messageIds.add(messageId)
             messageIdToUidMapping[messageId] = message.uid
         }
 
-        val moveMessageIdMapping: Map<Long, Long> =
+        val moveMessageIdMapping: Map<MessageId, MessageId> =
             messageStore.moveMessages(messageIds, trashFolderId)
 
-        val destinationMapping: Map<Long, String> =
+        val destinationMapping: Map<MessageId, String> =
             messageStore.getMessageServerIds(moveMessageIdMapping.values)
         val uidMap = HashMap<String?, String?>()
         for ((sourceMessageId, destinationMessageId) in moveMessageIdMapping) {

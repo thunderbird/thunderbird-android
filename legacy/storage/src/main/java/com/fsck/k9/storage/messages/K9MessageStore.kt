@@ -20,6 +20,8 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.FolderDetails
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 
@@ -73,20 +75,37 @@ class K9MessageStore(
         saveMessageOperations.saveRemoteMessage(folderId.toLegacyId(), messageServerId, messageData)
     }
 
-    override fun saveLocalMessage(folderId: FolderId, messageData: SaveMessageData, existingMessageId: Long?): Long {
-        return saveMessageOperations.saveLocalMessage(folderId.toLegacyId(), messageData, existingMessageId)
+    override fun saveLocalMessage(
+        folderId: FolderId,
+        messageData: SaveMessageData,
+        existingMessageId: MessageId?,
+    ): MessageId {
+        val legacyMessageId = saveMessageOperations.saveLocalMessage(
+            folderId.toLegacyId(),
+            messageData,
+            existingMessageId?.toLegacyId(),
+        )
+        return LegacyMessageIdFactory.of(legacyMessageId)
     }
 
-    override fun copyMessage(messageId: Long, destinationFolderId: FolderId): Long {
-        return copyMessageOperations.copyMessage(messageId, destinationFolderId.toLegacyId())
+    override fun copyMessage(messageId: MessageId, destinationFolderId: FolderId): MessageId {
+        val legacyMessageId = copyMessageOperations.copyMessage(
+            messageId.toLegacyId(),
+            destinationFolderId.toLegacyId(),
+        )
+        return LegacyMessageIdFactory.of(legacyMessageId)
     }
 
-    override fun moveMessage(messageId: Long, destinationFolderId: FolderId): Long {
-        return moveMessageOperations.moveMessage(messageId, destinationFolderId.toLegacyId())
+    override fun moveMessage(messageId: MessageId, destinationFolderId: FolderId): MessageId {
+        val legacyMessageId = moveMessageOperations.moveMessage(
+            messageId.toLegacyId(),
+            destinationFolderId.toLegacyId(),
+        )
+        return LegacyMessageIdFactory.of(legacyMessageId)
     }
 
-    override fun setFlag(messageIds: Collection<Long>, flag: Flag, set: Boolean) {
-        flagMessageOperations.setFlag(messageIds, flag, set)
+    override fun setFlag(messageIds: Collection<MessageId>, flag: Flag, set: Boolean) {
+        flagMessageOperations.setFlag(messageIds.map { it.toLegacyId() }, flag, set)
     }
 
     override fun setMessageFlag(folderId: FolderId, messageServerId: String, flag: Flag, set: Boolean) {
@@ -101,12 +120,13 @@ class K9MessageStore(
         updateMessageOperations.clearNewMessageState()
     }
 
-    override fun getMessageServerId(messageId: Long): String? {
-        return retrieveMessageOperations.getMessageServerId(messageId)
+    override fun getMessageServerId(messageId: MessageId): String? {
+        return retrieveMessageOperations.getMessageServerId(messageId.toLegacyId())
     }
 
-    override fun getMessageServerIds(messageIds: Collection<Long>): Map<Long, String> {
-        return retrieveMessageOperations.getMessageServerIds(messageIds)
+    override fun getMessageServerIds(messageIds: Collection<MessageId>): Map<MessageId, String> {
+        return retrieveMessageOperations.getMessageServerIds(messageIds.map { it.toLegacyId() })
+            .mapKeys { (legacyMessageId, _) -> LegacyMessageIdFactory.of(legacyMessageId) }
     }
 
     override fun getMessageServerIds(folderId: FolderId): Set<String> {
@@ -117,8 +137,9 @@ class K9MessageStore(
         return retrieveMessageOperations.isMessagePresent(folderId.toLegacyId(), messageServerId)
     }
 
-    override fun getMessageId(folderId: FolderId, messageServerId: String): Long? {
+    override fun getMessageId(folderId: FolderId, messageServerId: String): MessageId? {
         return retrieveMessageOperations.getMessageId(folderId.toLegacyId(), messageServerId)
+            ?.let(LegacyMessageIdFactory::of)
     }
 
     override fun getMessageFlags(folderId: FolderId, messageServerId: String): Set<Flag> {
@@ -322,4 +343,9 @@ class K9MessageStore(
         }
         return LegacyFolderIdFactory.toLegacyId(this)
     }
+}
+
+private fun MessageId.toLegacyId(): Long {
+    require(LegacyMessageIdFactory.isLegacy(this)) { "Message ID is not backed by legacy storage" }
+    return LegacyMessageIdFactory.toLegacyId(this)
 }

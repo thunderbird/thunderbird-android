@@ -8,6 +8,7 @@ import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.FolderDetails
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 
 /**
@@ -29,21 +30,25 @@ interface MessageStore {
      * @param existingMessageId The message with this ID is replaced if not `null`.
      * @return The message ID of the saved message.
      */
-    fun saveLocalMessage(folderId: FolderId, messageData: SaveMessageData, existingMessageId: Long? = null): Long
+    fun saveLocalMessage(
+        folderId: FolderId,
+        messageData: SaveMessageData,
+        existingMessageId: MessageId? = null,
+    ): MessageId
 
     /**
      * Copy a message to another folder.
      *
-     * @return The message's database ID in the destination folder.
+     * @return The message's ID in the destination folder.
      */
-    fun copyMessage(messageId: Long, destinationFolderId: FolderId): Long
+    fun copyMessage(messageId: MessageId, destinationFolderId: FolderId): MessageId
 
     /**
      * Copy messages to another folder.
      *
-     * @return A mapping of the original message database ID to the new message database ID.
+     * @return A mapping of the original message ID to the new message ID.
      */
-    fun copyMessages(messageIds: Collection<Long>, destinationFolderId: FolderId): Map<Long, Long> {
+    fun copyMessages(messageIds: Collection<MessageId>, destinationFolderId: FolderId): Map<MessageId, MessageId> {
         return messageIds
             .map { messageId ->
                 messageId to copyMessage(messageId, destinationFolderId)
@@ -54,17 +59,17 @@ interface MessageStore {
     /**
      * Move a message to another folder.
      *
-     * @return The message's database ID in the destination folder. This will most likely be different from the
+     * @return The message's ID in the destination folder. This will most likely be different from the
      *   messageId passed to this function.
      */
-    fun moveMessage(messageId: Long, destinationFolderId: FolderId): Long
+    fun moveMessage(messageId: MessageId, destinationFolderId: FolderId): MessageId
 
     /**
      * Move messages to another folder.
      *
-     * @return A mapping of the original message database ID to the new message database ID.
+     * @return A mapping of the original message ID to the new message ID.
      */
-    fun moveMessages(messageIds: Collection<Long>, destinationFolderId: FolderId): Map<Long, Long> {
+    fun moveMessages(messageIds: Collection<MessageId>, destinationFolderId: FolderId): Map<MessageId, MessageId> {
         return messageIds
             .map { messageId ->
                 messageId to moveMessage(messageId, destinationFolderId)
@@ -75,7 +80,7 @@ interface MessageStore {
     /**
      * Set message flags.
      */
-    fun setFlag(messageIds: Collection<Long>, flag: Flag, set: Boolean)
+    fun setFlag(messageIds: Collection<MessageId>, flag: Flag, set: Boolean)
 
     /**
      * Set or remove a flag on a message.
@@ -95,14 +100,14 @@ interface MessageStore {
     /**
      * Retrieve the server ID for a given message.
      */
-    fun getMessageServerId(messageId: Long): String?
+    fun getMessageServerId(messageId: MessageId): String?
 
     /**
      * Retrieve the server IDs for the given messages.
      *
-     * @return A mapping of the message database ID to the message server ID.
+     * @return A mapping of the message ID to the message server ID.
      */
-    fun getMessageServerIds(messageIds: Collection<Long>): Map<Long, String>
+    fun getMessageServerIds(messageIds: Collection<MessageId>): Map<MessageId, String>
 
     /**
      * Retrieve server IDs for all remote messages in the given folder.
@@ -115,11 +120,11 @@ interface MessageStore {
     fun isMessagePresent(folderId: FolderId, messageServerId: String): Boolean
 
     /**
-     * Retrieve the database ID of a message.
+     * Retrieve the ID of a message.
      *
-     * @return The message's database ID, or `null` if the message isn't in the store.
+     * @return The message's ID, or `null` if the message isn't in the store.
      */
-    fun getMessageId(folderId: FolderId, messageServerId: String): Long?
+    fun getMessageId(folderId: FolderId, messageServerId: String): MessageId?
 
     /**
      * Get the flags associated with a message.

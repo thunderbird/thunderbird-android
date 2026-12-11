@@ -16,6 +16,8 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import org.jetbrains.annotations.NotNull
 import org.koin.core.component.KoinComponent
@@ -83,7 +85,7 @@ internal class DraftOperations(
             previousDraftMessage.delete()
 
             val deleteMessageId = previousDraftMessage.databaseId
-            val command = PendingReplace.create(folderId, messageId, deleteMessageId)
+            val command = PendingReplace.create(folderId, messageId.toLegacyId(), deleteMessageId)
             messagingController.queuePendingCommand(accountId, command)
         } else {
             val fakeMessageServerId = messageStore.getMessageServerId(messageId)
@@ -95,7 +97,7 @@ internal class DraftOperations(
 
         messagingController.processPendingCommands(accountId)
 
-        return messageId
+        return messageId.toLegacyId()
     }
 
     private fun saveDraftLocally(
@@ -108,7 +110,8 @@ internal class DraftOperations(
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val messageData = message.toSaveMessageData(plaintextSubject)
 
-        return messageStore.saveLocalMessage(folderId, messageData, existingDraftId)
+        return messageStore.saveLocalMessage(folderId, messageData, existingDraftId?.let(LegacyMessageIdFactory::of))
+            .toLegacyId()
     }
 
     fun processPendingReplace(command: PendingReplace, accountId: AccountId) {
@@ -192,5 +195,10 @@ internal class DraftOperations(
 
     private fun Message.toSaveMessageData(subject: String?): SaveMessageData {
         return saveMessageDataCreator.createSaveMessageData(this, MessageDownloadState.FULL, subject)
+    }
+
+    private fun MessageId.toLegacyId(): Long {
+        require(LegacyMessageIdFactory.isLegacy(this)) { "Message ID is not backed by legacy storage" }
+        return LegacyMessageIdFactory.toLegacyId(this)
     }
 }
