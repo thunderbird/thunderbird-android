@@ -9,6 +9,7 @@ The Compose message list rewrite cut into chunks (issue [#12063](https://github.
 | `manifest.tsv`               | One row per chunk, in implementation order: `id`, `title`, `kind`, `depends_on`, `brief`            |
 | `chunk-NN-*.md`              | Brief per chunk: goal, what it builds on, scope, allowed stubs, tests, done-when and open questions |
 | `../data-layer.md`           | Data-layer design that chunks 03, 04, 06 and 07 are cut from                                        |
+| `PROGRESS.md`                | Checklist of chunks, ticked as their PRs merge                                                      |
 | `check.py`                   | Checks the manifest against the inventory and prints rows per chunk                                 |
 | `../inventory/inventory.tsv` | The `chunk` column assigns each live row to exactly one chunk (`-` for retired rows)                |
 
@@ -16,7 +17,7 @@ Run `python3 check.py` after changing the manifest or the `chunk` column. It fai
 
 ## Tracking
 
-The chunks are tracked as a checklist in [#12068](https://github.com/thunderbird/thunderbird-android/issues/12068), which links this manifest. A chunk gets its own issue only when it starts or needs discussion. The workflow reads its state from `manifest.tsv` and the per-chunk reports, not from issues.
+`PROGRESS.md` is the checklist of chunks; tick a chunk when its PR merges. [#12068](https://github.com/thunderbird/thunderbird-android/issues/12068) tracks the rewrite as a whole. A chunk gets its own issue only when it starts or needs discussion. The workflow reads its state from `manifest.tsv` and the per-chunk reports, not from issues.
 
 ## Kinds
 
