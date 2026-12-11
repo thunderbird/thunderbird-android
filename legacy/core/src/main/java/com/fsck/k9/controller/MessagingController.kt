@@ -84,6 +84,7 @@ import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.notification.api.NotificationManager
@@ -1456,7 +1457,7 @@ class MessagingController internal constructor(
 
             val localStore = localStoreProvider.getInstance(accountId)
             val outboxStateRepository = localStore.outboxStateRepository
-            outboxStateRepository.initializeOutboxState(messageId)
+            outboxStateRepository.initializeOutboxState(LegacyMessageIdFactory.of(messageId))
 
             sendPendingMessages(accountId, listener)
         } catch (e: Exception) {
@@ -1597,7 +1598,7 @@ class MessagingController internal constructor(
         val outboxStateRepository = localStore.outboxStateRepository
         var lastFailure: Exception? = null
         try {
-            val messageId = message.databaseId
+            val messageId = LegacyMessageIdFactory.of(message.databaseId)
             val outboxState = outboxStateRepository.getOutboxState(messageId)
 
             val sendState = outboxState.sendState
@@ -1643,7 +1644,7 @@ class MessagingController internal constructor(
         outboxState: OutboxState, backend: Backend, onSent: () -> Unit,
     ): Exception? {
         val outboxStateRepository = localStore.outboxStateRepository
-        val messageId = message.databaseId
+        val messageId = LegacyMessageIdFactory.of(message.databaseId)
         var lastFailure: Exception? = null
         try {
             if (message.getHeader(K9.IDENTITY_HEADER).size > 0 || message.isSet(Flag.DRAFT)) {

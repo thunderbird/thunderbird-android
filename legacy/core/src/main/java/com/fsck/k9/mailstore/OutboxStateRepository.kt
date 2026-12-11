@@ -1,12 +1,14 @@
 package com.fsck.k9.mailstore
 
 import android.content.ContentValues
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 import net.thunderbird.core.android.common.database.getIntOrThrow
 import net.thunderbird.core.android.common.database.getLongOrThrow
 import net.thunderbird.core.android.common.database.getStringOrNull
 import net.thunderbird.core.android.common.database.getStringOrThrow
-import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.MessageId
 
 class OutboxStateRepository
 @OptIn(ExperimentalTime::class)
@@ -15,13 +17,14 @@ constructor(
     private val clock: Clock,
 ) {
 
-    fun getOutboxState(messageId: Long): OutboxState {
+    fun getOutboxState(messageId: MessageId): OutboxState {
+        val legacyMessageId = messageId.toLegacyId()
         return database.execute(false) { db ->
             db.query(
                 TABLE_NAME,
                 COLUMNS,
                 "$COLUMN_MESSAGE_ID = ?",
-                arrayOf(messageId.toString()),
+                arrayOf(legacyMessageId.toString()),
                 null,
                 null,
                 null,
@@ -42,10 +45,11 @@ constructor(
         }
     }
 
-    fun initializeOutboxState(messageId: Long) {
+    fun initializeOutboxState(messageId: MessageId) {
+        val legacyMessageId = messageId.toLegacyId()
         database.execute(false) { db ->
             val contentValues = ContentValues().apply {
-                put(COLUMN_MESSAGE_ID, messageId)
+                put(COLUMN_MESSAGE_ID, legacyMessageId)
                 put(COLUMN_SEND_STATE, SendState.READY.databaseName)
             }
 
@@ -53,35 +57,39 @@ constructor(
         }
     }
 
-    fun removeOutboxState(messageId: Long) {
+    fun removeOutboxState(messageId: MessageId) {
+        val legacyMessageId = messageId.toLegacyId()
         database.execute(false) { db ->
-            db.delete(TABLE_NAME, "$COLUMN_MESSAGE_ID = ?", arrayOf(messageId.toString()))
+            db.delete(TABLE_NAME, "$COLUMN_MESSAGE_ID = ?", arrayOf(legacyMessageId.toString()))
         }
     }
 
-    fun incrementSendAttempts(messageId: Long) {
+    fun incrementSendAttempts(messageId: MessageId) {
+        val legacyMessageId = messageId.toLegacyId()
         database.execute(false) { db ->
             db.execSQL(
                 "UPDATE $TABLE_NAME " +
                     "SET $COLUMN_NUMBER_OF_SEND_ATTEMPTS = $COLUMN_NUMBER_OF_SEND_ATTEMPTS + 1 " +
                     "WHERE $COLUMN_MESSAGE_ID = ?",
-                arrayOf(messageId.toString()),
+                arrayOf(legacyMessageId.toString()),
             )
         }
     }
 
-    fun decrementSendAttempts(messageId: Long) {
+    fun decrementSendAttempts(messageId: MessageId) {
+        val legacyMessageId = messageId.toLegacyId()
         database.execute(false) { db ->
             db.execSQL(
                 "UPDATE $TABLE_NAME " +
                     "SET $COLUMN_NUMBER_OF_SEND_ATTEMPTS = $COLUMN_NUMBER_OF_SEND_ATTEMPTS - 1 " +
                     "WHERE $COLUMN_MESSAGE_ID = ?",
-                arrayOf(messageId.toString()),
+                arrayOf(legacyMessageId.toString()),
             )
         }
     }
 
-    fun setSendAttemptError(messageId: Long, errorMessage: String) {
+    fun setSendAttemptError(messageId: MessageId, errorMessage: String) {
+        val legacyMessageId = messageId.toLegacyId()
         @OptIn(ExperimentalTime::class)
         val sendErrorTimestamp = clock.now().toEpochMilliseconds()
 
@@ -92,11 +100,12 @@ constructor(
                 put(COLUMN_ERROR, errorMessage)
             }
 
-            db.update(TABLE_NAME, contentValues, "$COLUMN_MESSAGE_ID = ?", arrayOf(messageId.toString()))
+            db.update(TABLE_NAME, contentValues, "$COLUMN_MESSAGE_ID = ?", arrayOf(legacyMessageId.toString()))
         }
     }
 
-    fun setSendAttemptsExceeded(messageId: Long) {
+    fun setSendAttemptsExceeded(messageId: MessageId) {
+        val legacyMessageId = messageId.toLegacyId()
         @OptIn(ExperimentalTime::class)
         val sendErrorTimestamp = clock.now().toEpochMilliseconds()
 
@@ -107,8 +116,13 @@ constructor(
                 putNull(COLUMN_ERROR)
             }
 
-            db.update(TABLE_NAME, contentValues, "$COLUMN_MESSAGE_ID = ?", arrayOf(messageId.toString()))
+            db.update(TABLE_NAME, contentValues, "$COLUMN_MESSAGE_ID = ?", arrayOf(legacyMessageId.toString()))
         }
+    }
+
+    private fun MessageId.toLegacyId(): Long {
+        require(LegacyMessageIdFactory.isLegacy(this)) { "Message ID is not backed by legacy storage" }
+        return LegacyMessageIdFactory.toLegacyId(this)
     }
 
     companion object {

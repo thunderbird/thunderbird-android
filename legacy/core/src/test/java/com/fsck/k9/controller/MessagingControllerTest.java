@@ -41,6 +41,7 @@ import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
 import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider;
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
@@ -424,7 +425,7 @@ public class MessagingControllerTest extends K9RobolectricTest {
 
         OutboxState outboxState = new OutboxState(SendState.READY, 0, null, 0);
         OutboxStateRepository outboxStateRepository = mock(OutboxStateRepository.class);
-        when(outboxStateRepository.getOutboxState(42L)).thenReturn(outboxState);
+        when(outboxStateRepository.getOutboxState(LegacyMessageIdFactory.INSTANCE.of(42L))).thenReturn(outboxState);
 
         when(localStore.getOutboxStateRepository()).thenReturn(outboxStateRepository);
         controller.addListener(listener);

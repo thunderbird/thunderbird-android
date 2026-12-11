@@ -16,6 +16,7 @@ dependencies {
     api(projects.core.android.network)
     api(libs.tb.mobile.components.core.outcome)
     api(projects.feature.mail.folder.api)
+    api(projects.feature.mail.message.api)
     api(projects.feature.account.storage.legacy)
 
     api(projects.feature.search.implLegacy)
