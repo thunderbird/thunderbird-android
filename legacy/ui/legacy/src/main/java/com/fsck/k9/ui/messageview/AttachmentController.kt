@@ -107,7 +107,7 @@ class AttachmentController internal constructor(
                         DocumentsContract.createDocument(
                             contentResolver,
                             rootDocUri,
-                            it,
+                            getSaveAttachmentMimeType(displayName, it),
                             displayName
                         )
                     }
