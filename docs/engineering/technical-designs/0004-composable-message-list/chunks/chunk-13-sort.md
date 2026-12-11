@@ -14,7 +14,7 @@ Sort the list the way legacy does, pick the sort per account or globally, persis
 - **Persistence:** single-account to the account, multi-account to global settings (009, 010). ML-SORT-011 (global persistence loses other types' directions) is T0b, `JVM (bridge)`: check the calls only.
 - **Menu:** the Sort by… submenu with a `• ` marker (003). The new-state Compose menu is not reused, because the spec is a 7-item submenu; build it in the shell as hoisted toolbar state. Its position in the toolbar is ML-MENU-002 (chunk-24).
 
-Implement the order in chunk-07's paging source, through its sort hook, not over a loaded list, with the sort keys in design 0006, section 5 (`../../0006-message-list-data-layer.md`). Subject and Sender are accepted differences (ML-SORT-018, ML-SORT-019).
+Implement the order in chunk-07's paging source, through its sort hook, not over a loaded list, with the sort keys in the data-layer design, section 5 (`../data-layer.md`). Subject and Sender are accepted differences (ML-SORT-018, ML-SORT-019).
 
 ## Stubs allowed
 

@@ -1,8 +1,10 @@
-# Technical Design: Message List Data Layer
+# Message List Data Layer
+
+An implementation design for the rewrite in technical design 0004, kept with the inventory and chunks it feeds. It isn't a numbered technical design.
 
 - Issue: [#12063](https://github.com/thunderbird/thunderbird-android/issues/12063)
 - RFC: [RFC 0010: Composable Message List](https://github.com/thunderbird/thunderbird-android/pull/12032)
-- Related designs: Composable Message List (0004), AI Rewrite Workflow (0005)
+- Parent design: Composable Message List (0004), with the AI Rewrite Workflow (0005)
 - Status: **Accepted**
 
 ## Summary
@@ -15,7 +17,7 @@ How the Compose message list gets its data:
 
 Two preparatory chunks (the typed query and write-through, chunk-03 and chunk-04) come before the rewrite. The only schema change is two indexes.
 
-Chunks 03, 04, 06 and 07 (`0004-composable-message-list/chunks/`) are cut from this design. Settled inputs are in `0004-composable-message-list/inventory/DECISIONS.md`.
+Chunks 03, 04, 06 and 07 (`chunks/`) are cut from this design. Settled inputs are in `inventory/DECISIONS.md`.
 
 ## Current State
 
@@ -66,19 +68,19 @@ Maintainer, 2026-12-10:
 
 ### 1. Typed query (chunk-03)
 
-A KMP type in an `:api` module that the host, the legacy list, widgets, notifications and the new list share:
+A KMP type in a new `feature:search:api` module (next to `feature:search:impl-legacy`) that the host, the legacy list, widgets, notifications and the new list share. The scope is named `MessageListQueryScope` to avoid confusion with the new-state list's Compose `MessageListScope`:
 
 ```kotlin
-sealed interface MessageListScope {
-    data class Folder(val accountId: AccountId, val folderId: Long) : MessageListScope
-    data class Unified(val role: FolderRole) : MessageListScope
-    data class Thread(val accountId: AccountId, val threadRootId: Long) : MessageListScope
-    data class NewMessages(val accountId: AccountId) : MessageListScope
-    data class AllAccounts(val accountId: AccountId? = null) : MessageListScope // manual search only
+sealed interface MessageListQueryScope {
+    data class Folder(val accountId: AccountId, val folderId: Long) : MessageListQueryScope
+    data class Unified(val role: FolderRole) : MessageListQueryScope
+    data class Thread(val accountId: AccountId, val threadRootId: Long) : MessageListQueryScope
+    data class NewMessages(val accountId: AccountId) : MessageListQueryScope
+    data class AllAccounts(val accountId: AccountId? = null) : MessageListQueryScope // manual search only
 }
 
 data class MessageListQuery(
-    val scope: MessageListScope,
+    val scope: MessageListQueryScope,
     val text: String? = null, // manual search: sender, to, cc, bcc, subject, or full text
 )
 ```
@@ -100,7 +102,8 @@ data class MessageListQuery(
 
 ### 2. Write-through (chunk-04)
 
-- **Local writes through the repository:** each operation's local part (database write, queuing the pending command, the change notification) moves into a repository or use case that runs on `Dispatchers.IO.limitedParallelism(1)`, not on the shared controller thread. An action then reaches the database without waiting behind sync or send. A parallelism of 1 keeps actions in order, so pending commands are queued in the order the user acted (star then unstar must not swap). Both lists call this path through the controller's existing methods. Pending-command processing stays on the controller queue.
+- **Local writes through the repository:** each operation's local part (database write, queuing the pending command, the change notification) moves into a repository that runs on `Dispatchers.IO.limitedParallelism(1)`, not on the shared controller thread. An action then reaches the database without waiting behind sync or send. A parallelism of 1 keeps actions in order, so pending commands are queued in the order the user acted (star then unstar must not swap). Both lists call this path through the controller's existing methods. Pending-command processing stays on the controller queue.
+- **Modules:** the repository interface and its storage port are in `feature:mail:message:api`, which `legacy:core` can depend on. The repository's logic (ordering, batching, notification) is in a new `feature:mail:message:internal`. The storage port's implementation is a thin adapter over `LocalStore` in `app-common`, like `DefaultLegacyAccountRepository`. No new code goes into `legacy:*`, and the global database (RFC 0007) replaces only the adapter.
 - **Batched writes:** a move or delete of N messages is one transaction with one change notification, so the list never shows a half-moved set.
 - **Mark all as read** writes locally first. `PendingMarkAllAsRead` becomes server-only.
 - **Removals:** first the flag overlay, then suppression, then `MessageListCache` and `CacheAwareMessageMapper`. `syncFlagChanged` (`MessagingController.kt:2932`) checks the deleted placeholder instead of `isMessageSuppressed`.
@@ -121,7 +124,7 @@ data class MessageListQuery(
   - `pagingData(query, sort, overrides, activeMessage): Flow<PagingData<MessageListItem>>`;
   - `folderState(query): Flow<MessageListFolderState>`;
   - `changes(): Flow<Unit>`.
-- The Android implementation sits in `app-common` (ADR-0009) and calls new typed paging methods on `MessageStore` in `legacy/storage`. Storage queries stay in legacy until the global database (RFC 0007). The new module never sees them.
+- **Modules:** the implementation, including the paging source and the cross-account merge (section 4), is in the new list's `:internal`, coded against a `MessageListStore` port for per-account typed queries and folder metadata. The port's implementation is a thin adapter in `app-common` over new typed paging methods on `MessageStore` in `legacy/storage`. The SQL stays in legacy storage until the global database (RFC 0007), which then replaces only the adapter. The new module never sees legacy types.
 - **`MessageListFolderState`** replaces the loader's per-load flags with a flow computed from folder metadata, not from a message load:
   - `hasMoreOnServer` (single non-local folder, from `more_messages`);
   - `hasRemoteFolders`;

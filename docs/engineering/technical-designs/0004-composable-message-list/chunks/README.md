@@ -8,6 +8,7 @@ The Compose message list rewrite cut into chunks (issue [#12063](https://github.
 |------------------------------|-----------------------------------------------------------------------------------------------------|
 | `manifest.tsv`               | One row per chunk, in implementation order: `id`, `title`, `kind`, `depends_on`, `brief`            |
 | `chunk-NN-*.md`              | Brief per chunk: goal, what it builds on, scope, allowed stubs, tests, done-when and open questions |
+| `../data-layer.md`           | Data-layer design that chunks 03, 04, 06 and 07 are cut from                                        |
 | `check.py`                   | Checks the manifest against the inventory and prints rows per chunk                                 |
 | `../inventory/inventory.tsv` | The `chunk` column assigns each live row to exactly one chunk (`-` for retired rows)                |
 

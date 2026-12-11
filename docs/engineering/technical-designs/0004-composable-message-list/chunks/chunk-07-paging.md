@@ -4,7 +4,7 @@
 
 ## Goal
 
-Complete the Paging3 source: lists across accounts, the threaded list, refresh keys, and the indexes. Follow section 4 of design 0006 (`../../0006-message-list-data-layer.md`), and section 6 for migration 93.
+Complete the Paging3 source: lists across accounts, the threaded list, refresh keys, and the indexes. Follow section 4 of the data-layer design (`../data-layer.md`), and section 6 for migration 93.
 
 ## Scope
 

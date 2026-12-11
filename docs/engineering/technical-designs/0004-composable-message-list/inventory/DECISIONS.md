@@ -9,7 +9,7 @@ Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFra
 - **UI architecture:** a plain state/event/effect ViewModel (`BaseViewModel` in `core:ui:contract`), with slices, not a state machine.
 - **Reuse of the new-state list (Decision A):** design doc 0004's option 2. The state machine is replaced, and the new-state UI and standalone use cases are ported. Per-row rules are in `TRIAGE.md`.
 - **Data cut:** keep `MessageListRepository`, and replace the loader, mapper and LiveData with a typed common interface bridged in `app-common`.
-- **Data layer:** technical design 0006 (`../../0006-message-list-data-layer.md`), accepted 2026-12-10.
+- **Data layer:** the data-layer design (`../data-layer.md`), accepted 2026-12-10.
   - **Query type:** a typed `MessageListQuery` (scope + text) replaces `LocalMessageSearch`'s condition tree before the rewrite (chunk-03), for the legacy list, the host and the new list alike. `SearchConditionTreeNode` and `SqlWhereClause` are deleted. There's no bridge adapter and no decoder for the old intent format.
   - **Write-through:** the database is the source of truth, and `MessageListCache` is deleted before the rewrite (chunk-04). Failure handling stays as legacy does it; rollback is post-parity.
 - **Design doc 0004's open decisions** are settled on its recommended options (maintainer, 2026-12-10). A is option 2, as above. B is pagination with Paging3. C is behind a feature flag on `main`, with stacked PRs.
