@@ -84,7 +84,6 @@ import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
-import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
@@ -2086,15 +2085,15 @@ class MessagingController internal constructor(
         }
     }
 
-    fun deleteDraftSkippingTrashFolder(accountId: AccountId, messageId: Long) {
+    fun deleteDraftSkippingTrashFolder(accountId: AccountId, messageId: MessageId) {
         deleteDraft(accountId, messageId, true)
     }
 
-    fun deleteDraft(accountId: AccountId, messageId: Long) {
+    fun deleteDraft(accountId: AccountId, messageId: MessageId) {
         deleteDraft(accountId, messageId, false)
     }
 
-    private fun deleteDraft(accountId: AccountId, messageId: Long, skipTrashFolder: Boolean) {
+    private fun deleteDraft(accountId: AccountId, messageId: MessageId, skipTrashFolder: Boolean) {
         val account = accountManager.findById(accountId)
         if (account == null) {
             logger.warn(TAG) { "Account not found $accountId" }
@@ -2107,7 +2106,7 @@ class MessagingController internal constructor(
         }
 
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        val messageServerId = messageStore.getMessageServerId(LegacyMessageIdFactory.of(messageId))
+        val messageServerId = messageStore.getMessageServerId(messageId)
         if (messageServerId != null) {
             val messageReference = MessageReference(accountId, folderId, messageServerId)
             deleteMessages(listOf(messageReference), skipTrashFolder)
@@ -2706,13 +2705,18 @@ class MessagingController internal constructor(
     /**
      * Save a draft message.
      */
-    fun saveDraft(accountId: AccountId, message: Message, existingDraftId: Long?, plaintextSubject: String?): Long? {
+    fun saveDraft(
+        accountId: AccountId,
+        message: Message,
+        existingDraftId: MessageId?,
+        plaintextSubject: String?,
+    ): MessageId? {
         return draftOperations.saveDraft(accountId, message, existingDraftId, plaintextSubject)
     }
 
-    fun getId(message: Message?): Long? {
+    fun getId(message: Message?): MessageId? {
         if (message is LocalMessage) {
-            return message.databaseId
+            return message.id
         } else {
             logger.warn(TAG) { "MessagingController.getId() called without a LocalMessage" }
             return null

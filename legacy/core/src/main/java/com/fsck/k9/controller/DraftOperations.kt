@@ -16,7 +16,6 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import org.jetbrains.annotations.NotNull
@@ -38,9 +37,9 @@ internal class DraftOperations(
     fun saveDraft(
         accountId: AccountId,
         message: Message,
-        existingDraftId: Long?,
+        existingDraftId: MessageId?,
         plaintextSubject: String?,
-    ): Long? {
+    ): MessageId? {
         val account = accountManager.findById(accountId) ?: return null
         return try {
             val draftsFolderId = account.draftsFolderId
@@ -63,9 +62,9 @@ internal class DraftOperations(
         accountId: AccountId,
         message: Message,
         folderId: FolderId,
-        existingDraftId: Long?,
+        existingDraftId: MessageId?,
         subject: String?,
-    ): Long {
+    ): MessageId {
         val messageStore = messageStoreManager.getMessageStore(accountId)
 
         val messageId = messageStore.saveLocalMessage(
@@ -78,14 +77,14 @@ internal class DraftOperations(
             val localFolder = localStore.getFolder(folderId)
             localFolder.open()
 
-            localFolder.getMessage(LegacyMessageIdFactory.of(existingDraftId))
+            localFolder.getMessage(existingDraftId)
         }
 
         if (previousDraftMessage != null) {
             previousDraftMessage.delete()
 
-            val deleteMessageId = previousDraftMessage.databaseId
-            val command = PendingReplace.create(folderId, messageId.toLegacyId(), deleteMessageId)
+            val deleteMessageId = previousDraftMessage.id
+            val command = PendingReplace.create(folderId, messageId, deleteMessageId)
             messagingController.queuePendingCommand(accountId, command)
         } else {
             val fakeMessageServerId = messageStore.getMessageServerId(messageId)
@@ -97,21 +96,20 @@ internal class DraftOperations(
 
         messagingController.processPendingCommands(accountId)
 
-        return messageId.toLegacyId()
+        return messageId
     }
 
     private fun saveDraftLocally(
         accountId: AccountId,
         message: Message,
         folderId: FolderId,
-        existingDraftId: Long?,
+        existingDraftId: MessageId?,
         plaintextSubject: String?,
-    ): Long {
+    ): MessageId {
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val messageData = message.toSaveMessageData(plaintextSubject)
 
-        return messageStore.saveLocalMessage(folderId, messageData, existingDraftId?.let(LegacyMessageIdFactory::of))
-            .toLegacyId()
+        return messageStore.saveLocalMessage(folderId, messageData, existingDraftId)
     }
 
     fun processPendingReplace(command: PendingReplace, accountId: AccountId) {
@@ -121,7 +119,7 @@ internal class DraftOperations(
 
         val backend = messagingController.getBackend(accountId)
 
-        val uploadMessageId = LegacyMessageIdFactory.of(command.uploadMessageId)
+        val uploadMessageId = command.uploadMessageId
         val localMessage = localFolder.getMessage(uploadMessageId)
         if (localMessage == null) {
             logger.warn(tag = TAG) { "Couldn't find local copy of message to upload [ID: $uploadMessageId]" }
@@ -134,7 +132,7 @@ internal class DraftOperations(
             uploadMessage(backend, accountId, localFolder, localMessage)
         }
 
-        deleteMessage(backend, localFolder, LegacyMessageIdFactory.of(command.deleteMessageId))
+        deleteMessage(backend, localFolder, command.deleteMessageId)
     }
 
     private fun uploadMessage(
@@ -195,10 +193,5 @@ internal class DraftOperations(
 
     private fun Message.toSaveMessageData(subject: String?): SaveMessageData {
         return saveMessageDataCreator.createSaveMessageData(this, MessageDownloadState.FULL, subject)
-    }
-
-    private fun MessageId.toLegacyId(): Long {
-        require(LegacyMessageIdFactory.isLegacy(this)) { "Message ID is not backed by legacy storage" }
-        return LegacyMessageIdFactory.toLegacyId(this)
     }
 }

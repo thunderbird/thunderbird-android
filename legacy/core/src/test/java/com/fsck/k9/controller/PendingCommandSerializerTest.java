@@ -8,11 +8,15 @@ import com.fsck.k9.controller.MessagingControllerCommands.PendingAppend;
 import com.fsck.k9.controller.MessagingControllerCommands.PendingCommand;
 import com.fsck.k9.controller.MessagingControllerCommands.PendingEmptyTrash;
 import com.fsck.k9.controller.MessagingControllerCommands.PendingMoveOrCopy;
+import com.fsck.k9.controller.MessagingControllerCommands.PendingReplace;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
 import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.feature.mail.folder.FolderIdFactory;
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
+import net.thunderbird.feature.mail.message.MessageId;
+import net.thunderbird.feature.mail.message.MessageIdFactory;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -27,6 +31,8 @@ public class PendingCommandSerializerTest extends K9RobolectricTest {
     static final AccountId ACCOUNT_ID = AccountIdFactory.INSTANCE.create();
     static final FolderId SOURCE_FOLDER_ID = LegacyFolderIdFactory.INSTANCE.of(ACCOUNT_ID.getValue(), 42);
     static final FolderId DEST_FOLDER_ID = LegacyFolderIdFactory.INSTANCE.of(ACCOUNT_ID.getValue(), 23);
+    static final MessageId UPLOAD_MESSAGE_ID = LegacyMessageIdFactory.INSTANCE.of(7);
+    static final MessageId DELETE_MESSAGE_ID = LegacyMessageIdFactory.INSTANCE.of(8);
     static final HashMap<String, String> UID_MAP = new HashMap<>();
     public static final boolean IS_COPY = true;
 
@@ -101,6 +107,50 @@ public class PendingCommandSerializerTest extends K9RobolectricTest {
     @Test(expected = RuntimeException.class)
     public void testSerialize__withFolderNotBackedByLegacyStorage__shouldFail() {
         PendingCommand pendingCommand = PendingAppend.create(FolderIdFactory.INSTANCE.create(), UID);
+
+        pendingCommandSerializer.serialize(pendingCommand);
+    }
+
+    @Test
+    public void testSerializeDeserialize__withMessageIds() {
+        PendingCommand pendingCommand = PendingReplace.create(SOURCE_FOLDER_ID, UPLOAD_MESSAGE_ID, DELETE_MESSAGE_ID);
+
+        String serializedCommand = pendingCommandSerializer.serialize(pendingCommand);
+        PendingReplace unserializedCommand = (PendingReplace) pendingCommandSerializer.unserialize(
+                DATABASE_ID, pendingCommand.getCommandName(), serializedCommand);
+
+        assertEquals(DATABASE_ID, unserializedCommand.databaseId);
+        assertEquals(SOURCE_FOLDER_ID, unserializedCommand.folderId);
+        assertEquals(UPLOAD_MESSAGE_ID, unserializedCommand.uploadMessageId);
+        assertEquals(DELETE_MESSAGE_ID, unserializedCommand.deleteMessageId);
+    }
+
+    @Test
+    public void testSerialize__shouldStoreMessagesAsLegacyNumbers() {
+        PendingCommand pendingCommand = PendingReplace.create(SOURCE_FOLDER_ID, UPLOAD_MESSAGE_ID, DELETE_MESSAGE_ID);
+
+        String serializedCommand = pendingCommandSerializer.serialize(pendingCommand);
+
+        assertTrue(serializedCommand, serializedCommand.contains("\"uploadMessageId\":7"));
+        assertTrue(serializedCommand, serializedCommand.contains("\"deleteMessageId\":8"));
+    }
+
+    @Test
+    public void testDeserialize__withMessagesStoredAsLegacyNumbers() {
+        String storedCommand = "{\"folderId\":42,\"uploadMessageId\":7,\"deleteMessageId\":8}";
+
+        PendingReplace unserializedCommand = (PendingReplace) pendingCommandSerializer.unserialize(
+                DATABASE_ID, MessagingControllerCommands.COMMAND_REPLACE, storedCommand);
+
+        assertEquals(SOURCE_FOLDER_ID, unserializedCommand.folderId);
+        assertEquals(UPLOAD_MESSAGE_ID, unserializedCommand.uploadMessageId);
+        assertEquals(DELETE_MESSAGE_ID, unserializedCommand.deleteMessageId);
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void testSerialize__withMessageNotBackedByLegacyStorage__shouldFail() {
+        PendingCommand pendingCommand = PendingReplace.create(
+                SOURCE_FOLDER_ID, MessageIdFactory.INSTANCE.create(), DELETE_MESSAGE_ID);
 
         pendingCommandSerializer.serialize(pendingCommand);
     }
