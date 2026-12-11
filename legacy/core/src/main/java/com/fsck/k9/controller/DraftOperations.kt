@@ -15,6 +15,7 @@ import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import org.jetbrains.annotations.NotNull
 import org.koin.core.component.KoinComponent
@@ -40,7 +41,8 @@ internal class DraftOperations(
     ): Long? {
         val account = accountManager.findById(accountId) ?: return null
         return try {
-            val draftsFolderId = account.draftsFolderId ?: error("No Drafts folder configured")
+            val draftsFolderId = account.draftsFolderId
+                ?: error("No Drafts folder configured")
 
             val messageId = if (messagingController.supportsUpload(accountId)) {
                 saveAndUploadDraft(accountId, message, draftsFolderId, existingDraftId, plaintextSubject)
@@ -58,13 +60,16 @@ internal class DraftOperations(
     private fun saveAndUploadDraft(
         accountId: AccountId,
         message: Message,
-        folderId: Long,
+        folderId: FolderId,
         existingDraftId: Long?,
         subject: String?,
     ): Long {
         val messageStore = messageStoreManager.getMessageStore(accountId)
 
-        val messageId = messageStore.saveLocalMessage(folderId, message.toSaveMessageData(subject))
+        val messageId = messageStore.saveLocalMessage(
+            folderId = folderId,
+            messageData = message.toSaveMessageData(subject),
+        )
 
         val previousDraftMessage = existingDraftId?.let {
             val localStore = messagingController.getLocalStoreOrThrow(accountId)
@@ -96,7 +101,7 @@ internal class DraftOperations(
     private fun saveDraftLocally(
         accountId: AccountId,
         message: Message,
-        folderId: Long,
+        folderId: FolderId,
         existingDraftId: Long?,
         plaintextSubject: String?,
     ): Long {
@@ -160,7 +165,12 @@ internal class DraftOperations(
             localFolder.changeUid(localMessage)
 
             for (listener in messagingController.listeners) {
-                listener.messageUidChanged(accountId, localFolder.databaseId, oldUid, localMessage.uid)
+                listener.messageUidChanged(
+                    accountId,
+                    localFolder.folderId,
+                    oldUid,
+                    localMessage.uid,
+                )
             }
         }
     }

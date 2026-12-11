@@ -36,6 +36,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -50,7 +51,7 @@ import org.mockito.kotlin.stubbing
 
 private const val ACCOUNT_NAME = "Personal"
 private const val ACCOUNT_COLOR = 0xFF112233L.toInt()
-private const val FOLDER_ID = 42L
+private val FOLDER_ID = FolderIdFactory.create()
 private const val TIMESTAMP = 23L
 
 @OptIn(ExperimentalTime::class)

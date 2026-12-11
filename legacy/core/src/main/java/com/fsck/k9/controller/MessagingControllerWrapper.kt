@@ -10,7 +10,6 @@ import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
 /**
  * A wrapper around [MessagingController] that takes care of loading the account by [AccountId] and
@@ -21,13 +20,13 @@ class MessagingControllerWrapper(
     private val messagingController: MessagingController,
 ) : FolderSynchronizer {
 
-    fun loadMoreMessages(accountId: AccountId, folderId: Long) {
+    fun loadMoreMessages(accountId: AccountId, folderId: FolderId) {
         messagingController.loadMoreMessages(accountId, folderId)
     }
 
     fun loadSearchResults(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
         messageServerIds: List<String>,
         listener: MessagingListener,
     ) {
@@ -40,7 +39,7 @@ class MessagingControllerWrapper(
 
     fun searchRemoteMessages(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
         query: String?,
         requiredFlags: Set<Flag>?,
         forbiddenFlags: Set<Flag>?,
@@ -54,7 +53,7 @@ class MessagingControllerWrapper(
         listener,
     )
 
-    fun expunge(id: AccountId, folderId: Long) {
+    fun expunge(id: AccountId, folderId: FolderId) {
         messagingController.expunge(id, folderId)
     }
 
@@ -80,9 +79,9 @@ class MessagingControllerWrapper(
 
     fun moveMessagesInThread(
         id: AccountId,
-        folderId: Long,
+        folderId: FolderId,
         messages: List<MessageReference>,
-        destinationFolderId: Long,
+        destinationFolderId: FolderId,
     ) {
         messagingController.moveMessagesInThread(
             id,
@@ -94,9 +93,9 @@ class MessagingControllerWrapper(
 
     fun moveMessages(
         id: AccountId,
-        folderId: Long,
+        folderId: FolderId,
         messages: List<MessageReference>,
-        destinationFolderId: Long,
+        destinationFolderId: FolderId,
     ) {
         messagingController.moveMessages(
             id,
@@ -108,9 +107,9 @@ class MessagingControllerWrapper(
 
     fun copyMessagesInThread(
         id: AccountId,
-        folderId: Long,
+        folderId: FolderId,
         messages: List<MessageReference>,
-        destinationFolderId: Long,
+        destinationFolderId: FolderId,
     ) {
         messagingController.copyMessagesInThread(
             id,
@@ -122,9 +121,9 @@ class MessagingControllerWrapper(
 
     fun copyMessages(
         id: AccountId,
-        folderId: Long,
+        folderId: FolderId,
         messages: List<MessageReference>,
-        destinationFolderId: Long,
+        destinationFolderId: FolderId,
     ) {
         messagingController.copyMessages(
             id,
@@ -134,7 +133,7 @@ class MessagingControllerWrapper(
         )
     }
 
-    fun moveToDraftsFolder(id: AccountId, folderId: Long, messages: List<MessageReference>) {
+    fun moveToDraftsFolder(id: AccountId, folderId: FolderId, messages: List<MessageReference>) {
         messagingController.moveToDraftsFolder(id, folderId, messages)
     }
 
@@ -146,12 +145,12 @@ class MessagingControllerWrapper(
         messagingController.emptyTrash(id, null)
     }
 
-    fun synchronizeMailbox(id: AccountId, folderId: Long, notify: Boolean, listener: MessagingListener?) {
+    fun synchronizeMailbox(id: AccountId, folderId: FolderId, notify: Boolean, listener: MessagingListener?) {
         messagingController.synchronizeMailbox(id, folderId, notify, listener)
     }
 
     override fun synchronizeFolder(accountId: AccountId, folderId: FolderId, listener: MessagingListener?) {
-        messagingController.synchronizeMailbox(accountId, LegacyFolderIdFactory.toLegacyId(folderId), false, listener)
+        messagingController.synchronizeMailbox(accountId, folderId, false, listener)
     }
 
     fun checkMail(
@@ -178,7 +177,7 @@ class MessagingControllerWrapper(
         return messagingController.isPushCapable(accountId)
     }
 
-    fun markAllMessagesRead(accountId: AccountId, folderId: Long) {
+    fun markAllMessagesRead(accountId: AccountId, folderId: FolderId) {
         messagingController.markAllMessagesRead(accountId, folderId)
     }
 

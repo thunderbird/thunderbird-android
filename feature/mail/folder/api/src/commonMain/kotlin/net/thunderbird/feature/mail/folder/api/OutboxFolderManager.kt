@@ -4,6 +4,7 @@ import androidx.annotation.Discouraged
 import kotlinx.coroutines.runBlocking
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 
 /**
  * Manages outbox folders for accounts.
@@ -15,24 +16,28 @@ public interface OutboxFolderManager {
     /**
      * Gets the folder ID of the outbox folder for the given account.
      *
+     * The outbox folder is created if the account doesn't have one.
+     *
      * @param accountId The ID of the account.
-     * @param createIfMissing If true, the outbox folder will be created if it does not exist.
      * @return The folder ID of the outbox folder.
-     * @throws IllegalStateException If the outbox folder could not be found.
+     * @throws Exception If the outbox folder is missing and could not be created.
      */
-    public suspend fun getOutboxFolderId(accountId: AccountId, createIfMissing: Boolean = true): Long
+    public suspend fun getOutboxFolderId(accountId: AccountId): FolderId
 
     /**
      * Gets the outbox folder ID for the given account.
+     *
+     * The outbox folder is created if the account doesn't have one.
      *
      * This is a blocking call and should not be used on the main thread.
      *
      * @param accountId The account ID.
      * @return The outbox folder ID.
+     * @throws Exception If the outbox folder is missing and could not be created.
      */
     @Discouraged(message = "Avoid blocking calls from the main thread. Use getOutboxFolderId instead.")
-    public fun getOutboxFolderIdSync(accountId: AccountId, createIfMissing: Boolean = true): Long = runBlocking {
-        getOutboxFolderId(accountId, createIfMissing)
+    public fun getOutboxFolderIdSync(accountId: AccountId): FolderId = runBlocking {
+        getOutboxFolderId(accountId)
     }
 
     /**
@@ -42,7 +47,7 @@ public interface OutboxFolderManager {
      * @return An [Outcome] that resolves to the ID of the created outbox folder on success,
      * or an [Exception] on failure.
      */
-    public suspend fun createOutboxFolder(accountId: AccountId): Outcome<Long, Exception>
+    public suspend fun createOutboxFolder(accountId: AccountId): Outcome<FolderId, Exception>
 
     /**
      * Checks if there are any pending messages in the outbox for the given account.
@@ -51,38 +56,4 @@ public interface OutboxFolderManager {
      * @return `true` if there are pending messages, `false` otherwise.
      */
     public suspend fun hasPendingMessages(accountId: AccountId): Boolean
-}
-
-/**
- * Gets the folder ID of the outbox folder for the given account.
- *
- * @param accountId The ID of the account.
- * @return The folder ID of the outbox folder.
- * @throws IllegalStateException If the outbox folder could not be found.
- */
-@Discouraged(
-    message = "This is a wrapper for Java compatibility. " +
-        "Always use getOutboxFolderIdSync(uuid: AccountId) instead on Kotlin files.",
-)
-@JvmOverloads
-public fun OutboxFolderManager.getOutboxFolderIdSync(accountId: AccountId, createIfMissing: Boolean = true): Long {
-    return getOutboxFolderIdSync(accountId, createIfMissing = createIfMissing)
-}
-
-/**
- * Checks if there are pending messages in the outbox folder for the given account.
- *
- * This is a blocking call and should not be used on the main thread.
- * This is a wrapper for Java compatibility. Always use `hasPendingMessages(uuid: AccountId): Boolean`
- * instead on Kotlin files.
- *
- * @param accountId The ID of the account.
- * @return True if there are pending messages, false otherwise.
- */
-@Discouraged(
-    message = "This is a wrapper for Java compatibility. " +
-        "Always use hasPendingMessages(uuid: AccountId): Boolean instead on Kotlin files.",
-)
-public fun OutboxFolderManager.hasPendingMessagesSync(accountId: AccountId): Boolean = runBlocking {
-    hasPendingMessages(accountId)
 }

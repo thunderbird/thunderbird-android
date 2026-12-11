@@ -9,6 +9,7 @@ import kotlin.test.Test
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.runTest
 import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.navigation.drawer.dropdown.FolderDrawerState
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.DrawerContract.Effect
@@ -49,7 +50,7 @@ internal class DrawerViewKtTest : ComposeTest() {
         viewModel.effect(
             Effect.OpenFolder(
                 accountId = ACCOUNT_ID,
-                folderId = 1,
+                folderId = FolderIdFactory.create(),
             ),
         )
 

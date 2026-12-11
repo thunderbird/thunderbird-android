@@ -7,6 +7,7 @@ import androidx.activity.result.contract.ActivityResultContract
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.ui.choosefolder.ChooseFolderActivity.Action
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 
 class ChooseFolderResultContract(
     private val action: Action,
@@ -25,8 +26,13 @@ class ChooseFolderResultContract(
 
     override fun parseResult(resultCode: Int, intent: Intent?): Result? {
         return intent.takeIf { resultCode == Activity.RESULT_OK }?.let {
+            // A result without a selected folder is treated like a cancelled selection.
+            val selectedFolderId = ChooseFolderActivity.parseFolderId(
+                it.getStringExtra(ChooseFolderActivity.RESULT_SELECTED_FOLDER_ID),
+            ) ?: return null
+
             Result(
-                folderId = it.getLongExtra(ChooseFolderActivity.RESULT_SELECTED_FOLDER_ID, -1L),
+                folderId = selectedFolderId,
                 folderDisplayName = it.getStringExtra(ChooseFolderActivity.RESULT_FOLDER_DISPLAY_NAME)!!,
                 messageReference = it.getStringExtra(ChooseFolderActivity.RESULT_MESSAGE_REFERENCE),
             )
@@ -35,13 +41,13 @@ class ChooseFolderResultContract(
 
     data class Input(
         val accountId: AccountId,
-        val currentFolderId: Long? = null,
-        val scrollToFolderId: Long? = null,
+        val currentFolderId: FolderId? = null,
+        val scrollToFolderId: FolderId? = null,
         val messageReference: MessageReference? = null,
     )
 
     data class Result(
-        val folderId: Long,
+        val folderId: FolderId,
         val folderDisplayName: String,
         val messageReference: String?,
     )

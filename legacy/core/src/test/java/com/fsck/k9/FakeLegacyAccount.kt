@@ -11,6 +11,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderId
 
 object FakeLegacyAccount {
 
@@ -60,7 +61,7 @@ object FakeLegacyAccount {
     @JvmOverloads
     fun create(
         id: AccountId = ACCOUNT_ID,
-        sentFolderId: Long? = null,
+        sentFolderId: FolderId? = null,
         remoteSearchNumResults: Int = 0,
     ): LegacyAccount = ACCOUNT.copy(
         id = id,

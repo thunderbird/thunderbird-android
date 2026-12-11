@@ -7,6 +7,7 @@ import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.account.profile.AccountProfileRepository
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
 import net.thunderbird.feature.mail.folder.api.data.repository.RemoteFolderQueryRepository
@@ -21,7 +22,7 @@ private const val TAG = "LoadFolderInformationSideEffect"
 
 internal class LoadFolderInformationSideEffect(
     private val accountIds: Set<AccountId>,
-    private val folderId: Long?,
+    private val folderId: FolderId?,
     dispatch: suspend (MessageListEvent) -> Unit,
     private val logger: Logger,
     private val folderQueryRepository: FolderQueryRepository,
@@ -59,7 +60,7 @@ internal class LoadFolderInformationSideEffect(
         return ConsumeResult.Consumed
     }
 
-    private suspend fun consumeSingleAccountFolder(folderId: Long): ConsumeResult {
+    private suspend fun consumeSingleAccountFolder(folderId: FolderId): ConsumeResult {
         val accountId = accountIds.first()
         val folder = folderQueryRepository
             .findById(accountId, folderId)

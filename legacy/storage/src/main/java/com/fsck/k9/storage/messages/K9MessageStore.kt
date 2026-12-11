@@ -17,6 +17,8 @@ import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
@@ -67,32 +69,32 @@ class K9MessageStore(
     private val keyValueStoreOperations = KeyValueStoreOperations(database)
     private val databaseOperations = DatabaseOperations(database, storageFilesProvider, logger)
 
-    override fun saveRemoteMessage(folderId: Long, messageServerId: String, messageData: SaveMessageData) {
-        saveMessageOperations.saveRemoteMessage(folderId, messageServerId, messageData)
+    override fun saveRemoteMessage(folderId: FolderId, messageServerId: String, messageData: SaveMessageData) {
+        saveMessageOperations.saveRemoteMessage(folderId.toLegacyId(), messageServerId, messageData)
     }
 
-    override fun saveLocalMessage(folderId: Long, messageData: SaveMessageData, existingMessageId: Long?): Long {
-        return saveMessageOperations.saveLocalMessage(folderId, messageData, existingMessageId)
+    override fun saveLocalMessage(folderId: FolderId, messageData: SaveMessageData, existingMessageId: Long?): Long {
+        return saveMessageOperations.saveLocalMessage(folderId.toLegacyId(), messageData, existingMessageId)
     }
 
-    override fun copyMessage(messageId: Long, destinationFolderId: Long): Long {
-        return copyMessageOperations.copyMessage(messageId, destinationFolderId)
+    override fun copyMessage(messageId: Long, destinationFolderId: FolderId): Long {
+        return copyMessageOperations.copyMessage(messageId, destinationFolderId.toLegacyId())
     }
 
-    override fun moveMessage(messageId: Long, destinationFolderId: Long): Long {
-        return moveMessageOperations.moveMessage(messageId, destinationFolderId)
+    override fun moveMessage(messageId: Long, destinationFolderId: FolderId): Long {
+        return moveMessageOperations.moveMessage(messageId, destinationFolderId.toLegacyId())
     }
 
     override fun setFlag(messageIds: Collection<Long>, flag: Flag, set: Boolean) {
         flagMessageOperations.setFlag(messageIds, flag, set)
     }
 
-    override fun setMessageFlag(folderId: Long, messageServerId: String, flag: Flag, set: Boolean) {
-        flagMessageOperations.setMessageFlag(folderId, messageServerId, flag, set)
+    override fun setMessageFlag(folderId: FolderId, messageServerId: String, flag: Flag, set: Boolean) {
+        flagMessageOperations.setMessageFlag(folderId.toLegacyId(), messageServerId, flag, set)
     }
 
-    override fun setNewMessageState(folderId: Long, messageServerId: String, newMessage: Boolean) {
-        updateMessageOperations.setNewMessageState(folderId, messageServerId, newMessage)
+    override fun setNewMessageState(folderId: FolderId, messageServerId: String, newMessage: Boolean) {
+        updateMessageOperations.setNewMessageState(folderId.toLegacyId(), messageServerId, newMessage)
     }
 
     override fun clearNewMessageState() {
@@ -107,20 +109,24 @@ class K9MessageStore(
         return retrieveMessageOperations.getMessageServerIds(messageIds)
     }
 
-    override fun getMessageServerIds(folderId: Long): Set<String> {
-        return retrieveMessageOperations.getMessageServerIds(folderId)
+    override fun getMessageServerIds(folderId: FolderId): Set<String> {
+        return retrieveMessageOperations.getMessageServerIds(folderId.toLegacyId())
     }
 
-    override fun isMessagePresent(folderId: Long, messageServerId: String): Boolean {
-        return retrieveMessageOperations.isMessagePresent(folderId, messageServerId)
+    override fun isMessagePresent(folderId: FolderId, messageServerId: String): Boolean {
+        return retrieveMessageOperations.isMessagePresent(folderId.toLegacyId(), messageServerId)
     }
 
-    override fun getMessageFlags(folderId: Long, messageServerId: String): Set<Flag> {
-        return retrieveMessageOperations.getMessageFlags(folderId, messageServerId)
+    override fun getMessageId(folderId: FolderId, messageServerId: String): Long? {
+        return retrieveMessageOperations.getMessageId(folderId.toLegacyId(), messageServerId)
     }
 
-    override fun getAllMessagesAndEffectiveDates(folderId: Long): Map<String, Long?> {
-        return retrieveMessageOperations.getAllMessagesAndEffectiveDates(folderId)
+    override fun getMessageFlags(folderId: FolderId, messageServerId: String): Set<Flag> {
+        return retrieveMessageOperations.getMessageFlags(folderId.toLegacyId(), messageServerId)
+    }
+
+    override fun getAllMessagesAndEffectiveDates(folderId: FolderId): Map<String, Long?> {
+        return retrieveMessageOperations.getAllMessagesAndEffectiveDates(folderId.toLegacyId())
     }
 
     override fun <T> getMessages(
@@ -145,28 +151,28 @@ class K9MessageStore(
         return retrieveMessageListOperations.getThread(threadId, sortOrder, messageMapper)
     }
 
-    override fun getOldestMessageDate(folderId: Long): Date? {
-        return retrieveMessageOperations.getOldestMessageDate(folderId)
+    override fun getOldestMessageDate(folderId: FolderId): Date? {
+        return retrieveMessageOperations.getOldestMessageDate(folderId.toLegacyId())
     }
 
-    override fun getHeaders(folderId: Long, messageServerId: String): List<Header> {
-        return retrieveMessageOperations.getHeaders(folderId, messageServerId)
+    override fun getHeaders(folderId: FolderId, messageServerId: String): List<Header> {
+        return retrieveMessageOperations.getHeaders(folderId.toLegacyId(), messageServerId)
     }
 
-    override fun getHeaders(folderId: Long, messageServerId: String, headerNames: Set<String>): List<Header> {
-        return retrieveMessageOperations.getHeaders(folderId, messageServerId, headerNames)
+    override fun getHeaders(folderId: FolderId, messageServerId: String, headerNames: Set<String>): List<Header> {
+        return retrieveMessageOperations.getHeaders(folderId.toLegacyId(), messageServerId, headerNames)
     }
 
-    override fun destroyMessages(folderId: Long, messageServerIds: Collection<String>) {
-        deleteMessageOperations.destroyMessages(folderId, messageServerIds)
+    override fun destroyMessages(folderId: FolderId, messageServerIds: Collection<String>) {
+        deleteMessageOperations.destroyMessages(folderId.toLegacyId(), messageServerIds)
     }
 
     @Throws(MessagingException::class)
-    override fun createFolders(folders: List<CreateFolderInfo>): Set<Long> =
-        createFolderOperations.createFolders(folders)
+    override fun createFolders(folders: List<CreateFolderInfo>): Set<FolderId> =
+        createFolderOperations.createFolders(folders).mapTo(mutableSetOf(), LegacyFolderIdFactory::of)
 
-    override fun <T> getFolder(folderId: Long, mapper: FolderMapper<T>): T? {
-        return retrieveFolderOperations.getFolder(folderId, mapper)
+    override fun <T> getFolder(folderId: FolderId, mapper: FolderMapper<T>): T? {
+        return retrieveFolderOperations.getFolder(folderId.toLegacyId(), mapper)
     }
 
     override fun <T> getFolder(folderServerId: String, mapper: FolderMapper<T>): T? {
@@ -179,26 +185,26 @@ class K9MessageStore(
 
     override fun <T> getDisplayFolders(
         includeHiddenFolders: Boolean,
-        outboxFolderId: Long?,
+        outboxFolderId: FolderId?,
         mapper: FolderMapper<T>,
     ): List<T> {
-        return retrieveFolderOperations.getDisplayFolders(includeHiddenFolders, outboxFolderId, mapper)
+        return retrieveFolderOperations.getDisplayFolders(includeHiddenFolders, outboxFolderId?.toLegacyId(), mapper)
     }
 
-    override fun getFolderId(folderServerId: String): Long? {
-        return retrieveFolderOperations.getFolderId(folderServerId)
+    override fun getFolderId(folderServerId: String): FolderId? {
+        return retrieveFolderOperations.getFolderId(folderServerId)?.let(LegacyFolderIdFactory::of)
     }
 
-    override fun getFolderServerId(folderId: Long): String? {
-        return retrieveFolderOperations.getFolderServerId(folderId)
+    override fun getFolderServerId(folderId: FolderId): String? {
+        return retrieveFolderOperations.getFolderServerId(folderId.toLegacyId())
     }
 
-    override fun getMessageCount(folderId: Long): Int {
-        return retrieveFolderOperations.getMessageCount(folderId)
+    override fun getMessageCount(folderId: FolderId): Int {
+        return retrieveFolderOperations.getMessageCount(folderId.toLegacyId())
     }
 
-    override fun getUnreadMessageCount(folderId: Long): Int {
-        return retrieveFolderOperations.getUnreadMessageCount(folderId)
+    override fun getUnreadMessageCount(folderId: FolderId): Int {
+        return retrieveFolderOperations.getUnreadMessageCount(folderId.toLegacyId())
     }
 
     override fun getUnreadMessageCount(conditions: SearchConditionTreeNode?): Int {
@@ -221,40 +227,40 @@ class K9MessageStore(
         updateFolderOperations.updateFolderSettings(folderDetails)
     }
 
-    override fun setVisible(folderId: Long, visible: Boolean) {
-        updateFolderOperations.setVisible(folderId, visible)
+    override fun setVisible(folderId: FolderId, visible: Boolean) {
+        updateFolderOperations.setVisible(folderId.toLegacyId(), visible)
     }
 
-    override fun setSyncEnabled(folderId: Long, enable: Boolean) {
-        updateFolderOperations.setSyncEnabled(folderId, enable)
+    override fun setSyncEnabled(folderId: FolderId, enable: Boolean) {
+        updateFolderOperations.setSyncEnabled(folderId.toLegacyId(), enable)
     }
 
-    override fun setPushEnabled(folderId: Long, enable: Boolean) {
-        updateFolderOperations.setPushEnabled(folderId, enable)
+    override fun setPushEnabled(folderId: FolderId, enable: Boolean) {
+        updateFolderOperations.setPushEnabled(folderId.toLegacyId(), enable)
     }
 
-    override fun setNotificationsEnabled(folderId: Long, enable: Boolean) {
-        updateFolderOperations.setNotificationsEnabled(folderId, enable)
+    override fun setNotificationsEnabled(folderId: FolderId, enable: Boolean) {
+        updateFolderOperations.setNotificationsEnabled(folderId.toLegacyId(), enable)
     }
 
-    override fun hasMoreMessages(folderId: Long): MoreMessages {
-        return retrieveFolderOperations.hasMoreMessages(folderId)
+    override fun hasMoreMessages(folderId: FolderId): MoreMessages {
+        return retrieveFolderOperations.hasMoreMessages(folderId.toLegacyId())
     }
 
-    override fun setMoreMessages(folderId: Long, moreMessages: MoreMessages) {
-        updateFolderOperations.setMoreMessages(folderId, moreMessages)
+    override fun setMoreMessages(folderId: FolderId, moreMessages: MoreMessages) {
+        updateFolderOperations.setMoreMessages(folderId.toLegacyId(), moreMessages)
     }
 
-    override fun setLastChecked(folderId: Long, timestamp: Long) {
-        updateFolderOperations.setLastChecked(folderId, timestamp)
+    override fun setLastChecked(folderId: FolderId, timestamp: Long) {
+        updateFolderOperations.setLastChecked(folderId.toLegacyId(), timestamp)
     }
 
-    override fun setStatus(folderId: Long, status: String?) {
-        updateFolderOperations.setStatus(folderId, status)
+    override fun setStatus(folderId: FolderId, status: String?) {
+        updateFolderOperations.setStatus(folderId.toLegacyId(), status)
     }
 
-    override fun setVisibleLimit(folderId: Long, visibleLimit: Int) {
-        updateFolderOperations.setVisibleLimit(folderId, visibleLimit)
+    override fun setVisibleLimit(folderId: FolderId, visibleLimit: Int) {
+        updateFolderOperations.setVisibleLimit(folderId.toLegacyId(), visibleLimit)
     }
 
     override fun setPushDisabled() {
@@ -285,23 +291,28 @@ class K9MessageStore(
         keyValueStoreOperations.setExtraNumber(name, value)
     }
 
-    override fun getFolderExtraString(folderId: Long, name: String): String? {
-        return keyValueStoreOperations.getFolderExtraString(folderId, name)
+    override fun getFolderExtraString(folderId: FolderId, name: String): String? {
+        return keyValueStoreOperations.getFolderExtraString(folderId.toLegacyId(), name)
     }
 
-    override fun setFolderExtraString(folderId: Long, name: String, value: String?) {
-        return keyValueStoreOperations.setFolderExtraString(folderId, name, value)
+    override fun setFolderExtraString(folderId: FolderId, name: String, value: String?) {
+        return keyValueStoreOperations.setFolderExtraString(folderId.toLegacyId(), name, value)
     }
 
-    override fun getFolderExtraNumber(folderId: Long, name: String): Long? {
-        return keyValueStoreOperations.getFolderExtraNumber(folderId, name)
+    override fun getFolderExtraNumber(folderId: FolderId, name: String): Long? {
+        return keyValueStoreOperations.getFolderExtraNumber(folderId.toLegacyId(), name)
     }
 
-    override fun setFolderExtraNumber(folderId: Long, name: String, value: Long) {
-        return keyValueStoreOperations.setFolderExtraNumber(folderId, name, value)
+    override fun setFolderExtraNumber(folderId: FolderId, name: String, value: Long) {
+        return keyValueStoreOperations.setFolderExtraNumber(folderId.toLegacyId(), name, value)
     }
 
     override fun compact() {
         return databaseOperations.compact()
     }
+}
+
+private fun FolderId.toLegacyId(): Long {
+    require(LegacyFolderIdFactory.isLegacy(this)) { "Folder ID is not backed by legacy storage" }
+    return LegacyFolderIdFactory.toLegacyId(this)
 }

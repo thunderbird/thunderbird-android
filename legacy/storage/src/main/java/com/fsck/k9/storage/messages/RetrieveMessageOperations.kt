@@ -101,6 +101,22 @@ internal class RetrieveMessageOperations(
         }
     }
 
+    fun getMessageId(folderId: Long, messageServerId: String): Long? {
+        return lockableDatabase.execute(false) { db ->
+            db.query(
+                "messages",
+                arrayOf("id"),
+                "folder_id = ? AND uid = ?",
+                arrayOf(folderId.toString(), messageServerId),
+                null,
+                null,
+                null,
+            ).use { cursor ->
+                if (cursor.moveToFirst()) cursor.getLong(0) else null
+            }
+        }
+    }
+
     fun getMessageFlags(folderId: Long, messageServerId: String): Set<Flag> {
         return lockableDatabase.execute(false) { db ->
             db.query(

@@ -1,13 +1,14 @@
 package app.k9mail.legacy.mailstore
 
 import com.fsck.k9.mail.FolderType
+import net.thunderbird.feature.mail.folder.FolderId
 
 fun interface FolderMapper<T> {
     fun map(folder: FolderDetailsAccessor): T
 }
 
 interface FolderDetailsAccessor {
-    val id: Long
+    val id: FolderId
     val serverId: String?
     val name: String
     val type: FolderType

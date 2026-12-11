@@ -34,6 +34,8 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.FolderType
@@ -48,9 +50,9 @@ import org.mockito.kotlin.never
 import org.mockito.kotlin.verify
 import org.mockito.kotlin.whenever
 
-private const val OUTBOX_FOLDER_ID = 100L
-private const val INBOX_FOLDER_ID = 1L
-private const val REGULAR_FOLDER_ID = 42L
+private val OUTBOX_FOLDER_ID = FolderIdFactory.create()
+private val INBOX_FOLDER_ID = FolderIdFactory.create()
+private val REGULAR_FOLDER_ID = FolderIdFactory.create()
 
 @Suppress("MaxLineLength")
 class DefaultFolderDetailsRepositoryTest {
@@ -291,7 +293,7 @@ class DefaultFolderDetailsRepositoryTest {
             messageStoreManager,
         ).invoke(
             accountUuid = accountId,
-            folderId = inboxFolderDetails?.folder?.id ?: 0L,
+            folderId = checkNotNull(inboxFolderDetails).folder.id,
             enabled = true,
         )
 
@@ -354,12 +356,15 @@ class DefaultFolderDetailsRepositoryTest {
         assertThat(folderList.first()).isNull()
     }
 
-    private fun stubGetFolder(folderId: Long, accessor: FolderDetailsAccessor) {
-        whenever(messageStore.getFolder<FolderDetails?>(eq(folderId), any())).thenAnswer { invocation ->
+    private fun stubGetFolder(folderId: FolderId, accessor: FolderDetailsAccessor) {
+        whenever(
+            messageStore.getFolder<FolderDetails?>(eq(folderId), any()),
+        ).thenAnswer { invocation ->
             val mapper = invocation.getArgument<FolderMapper<FolderDetails?>>(1)
             mapper.map(accessor)
         }
     }
+
     private fun stubGetFolders(accessor: FolderDetailsAccessor) {
         whenever(messageStore.getFolders<FolderDetails>(eq(true), any())).thenAnswer { invocation ->
             val mapper = invocation.getArgument<FolderMapper<FolderDetails?>>(1)
@@ -368,7 +373,7 @@ class DefaultFolderDetailsRepositoryTest {
     }
 }
 
-private fun createFolderDetails(id: Long): FolderDetails {
+private fun createFolderDetails(id: FolderId): FolderDetails {
     return FolderDetails(
         folder = Folder(
             id = id,
@@ -427,7 +432,7 @@ private fun createLegacyAccount(id: AccountId): LegacyAccount {
 }
 
 private class FakeFolderDetailsAccessor(
-    override val id: Long,
+    override val id: FolderId,
     override val name: String = "Folder",
     override val serverId: String? = "serverId",
     override val type: K9FolderType = K9FolderType.REGULAR,
@@ -447,10 +452,12 @@ private class FakeFolderDetailsAccessor(
 }
 
 private class FakeOutboxFolderManager(
-    private val outboxFolderId: Long,
+    private val outboxFolderId: FolderId,
 ) : OutboxFolderManager {
-    override suspend fun getOutboxFolderId(accountId: AccountId, createIfMissing: Boolean): Long = outboxFolderId
-    override suspend fun createOutboxFolder(accountId: AccountId): Outcome<Long, Exception> =
+    override suspend fun getOutboxFolderId(accountId: AccountId): FolderId =
+        outboxFolderId
+
+    override suspend fun createOutboxFolder(accountId: AccountId): Outcome<FolderId, Exception> =
         error("Not implemented")
 
     override suspend fun hasPendingMessages(accountId: AccountId): Boolean = error("Not implemented")

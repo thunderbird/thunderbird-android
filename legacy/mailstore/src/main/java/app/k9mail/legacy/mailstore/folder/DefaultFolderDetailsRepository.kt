@@ -11,6 +11,7 @@ import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
@@ -29,7 +30,7 @@ class DefaultFolderDetailsRepository(
     private val messageStoreManager: MessageStoreManager,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : FolderDetailsRepository {
-    override suspend fun findById(accountId: AccountId, folderId: Long): Outcome<FolderDetails?, FolderError> =
+    override suspend fun findById(accountId: AccountId, folderId: FolderId): Outcome<FolderDetails?, FolderError> =
         withContext(ioDispatcher) {
             logger.verbose(TAG) {
                 "$LOG_ID finding folder details for account '$accountId' and folder '$folderId'"
@@ -47,7 +48,7 @@ class DefaultFolderDetailsRepository(
             val folderDetails = messageStore.getFolder(folderId) { folder ->
                 FolderDetails(
                     folder = Folder(
-                        id = folder.id,
+                        id = folderId,
                         name = folder.name,
                         type = folder.getFolderType(account, outboxFolderId),
                         isLocalOnly = folder.isLocalOnly,

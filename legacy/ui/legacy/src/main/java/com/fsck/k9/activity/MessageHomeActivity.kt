@@ -71,8 +71,11 @@ import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.account.usecase.GetDefaultAccountId
 import net.thunderbird.feature.funding.api.FundingManager
 import net.thunderbird.feature.funding.api.FundingType
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawer
 import net.thunderbird.feature.navigation.drawer.dropdown.DropDownDrawer
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -573,8 +576,9 @@ open class MessageHomeActivity :
                 if (searchAccountIdRaw != null) {
                     search.addAccountId(AccountIdFactory.of(searchAccountIdRaw))
                     // searches started from a folder list activity will provide an account, but no folder
-                    if (appData.containsKey(EXTRA_SEARCH_FOLDER)) {
-                        val folderId = appData.getLong(EXTRA_SEARCH_FOLDER)
+                    val folderId = appData.getString(EXTRA_SEARCH_FOLDER)
+                        ?.let { runCatching { FolderIdFactory.of(it) }.getOrNull() }
+                    if (folderId != null) {
                         search.addAllowedFolder(folderId)
                     }
                 } else if (BuildConfig.DEBUG) {
@@ -733,7 +737,7 @@ open class MessageHomeActivity :
         }
     }
 
-    private fun openFolder(accountId: AccountId, folderId: Long) {
+    private fun openFolder(accountId: AccountId, folderId: FolderId) {
         if (displayMode == DisplayMode.SPLIT_VIEW) {
             removeMessageViewContainerFragment()
             showMessageViewPlaceHolder()
@@ -746,7 +750,7 @@ open class MessageHomeActivity :
         performSearch(search)
     }
 
-    private fun openFolderImmediately(accountId: AccountId, folderId: Long) {
+    private fun openFolderImmediately(accountId: AccountId, folderId: FolderId) {
         openFolder(accountId, folderId)
         commitOpenFolderTransaction()
     }
@@ -1221,13 +1225,13 @@ open class MessageHomeActivity :
         return true
     }
 
-    override fun startSearch(query: String, accountId: AccountId?, folderId: Long?): Boolean {
+    override fun startSearch(query: String, accountId: AccountId?, folderId: FolderId?): Boolean {
         // If this search was started from a MessageList of a single folder, pass along that folder info
         // so that we can enable remote search.
         val appData = if (accountId != null && folderId != null) {
             Bundle().apply {
                 putString(EXTRA_SEARCH_ACCOUNT, accountId.toString())
-                putLong(EXTRA_SEARCH_FOLDER, folderId)
+                putString(EXTRA_SEARCH_FOLDER, folderId.toString())
             }
         } else {
             // TODO Handle the case where we're searching from within a search result.

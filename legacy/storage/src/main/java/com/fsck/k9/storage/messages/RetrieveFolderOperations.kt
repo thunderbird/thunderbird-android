@@ -10,6 +10,8 @@ import com.fsck.k9.mailstore.FolderNotFoundException
 import com.fsck.k9.mailstore.LockableDatabase
 import com.fsck.k9.mailstore.toFolderType
 import net.thunderbird.core.android.common.database.map
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.sql.SqlWhereClause
 
@@ -197,8 +199,8 @@ WHERE (messages.empty = 0 AND messages.deleted = 0 AND $condition) $where
 }
 
 private class CursorFolderAccessor(val cursor: Cursor) : FolderDetailsAccessor {
-    override val id: Long
-        get() = cursor.getLong(0)
+    override val id: FolderId
+        get() = LegacyFolderIdFactory.of(cursor.getLong(0))
 
     override val name: String
         get() = cursor.getString(1)

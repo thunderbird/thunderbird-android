@@ -15,6 +15,7 @@ import net.thunderbird.components.ui.bolt.PreviewLightDarkLandscape
 import net.thunderbird.components.ui.bolt.PreviewWithThemesLightDark
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogContract.State
@@ -28,27 +29,12 @@ private class ChooseArchiveFolderDialogContentParamsCol :
             State.ChooseArchiveFolder(
                 isLoadingFolders = false,
                 folders = listOf(
-                    RemoteFolder(
-                        id = 1,
-                        serverId = "1",
-                        name = "[Gmail]/All Mail",
-                        type = FolderType.REGULAR,
-                    ),
-                    RemoteFolder(id = 2, serverId = "2", name = "[Gmail]/Draft", type = FolderType.REGULAR),
-                    RemoteFolder(
-                        id = 3,
-                        serverId = "3",
-                        name = "[Gmail]/Sent Mail",
-                        type = FolderType.REGULAR,
-                    ),
-                    RemoteFolder(id = 3, serverId = "3", name = "[Gmail]/Spam", type = FolderType.REGULAR),
-                    RemoteFolder(id = 3, serverId = "3", name = "[Gmail]/Trash", type = FolderType.REGULAR),
-                    RemoteFolder(
-                        id = 3,
-                        serverId = "3",
-                        name = "[Gmail]/Another Folder",
-                        type = FolderType.REGULAR,
-                    ),
+                    createRemoteFolder(serverId = "1", name = "[Gmail]/All Mail"),
+                    createRemoteFolder(serverId = "2", name = "[Gmail]/Draft"),
+                    createRemoteFolder(serverId = "3", name = "[Gmail]/Sent Mail"),
+                    createRemoteFolder(serverId = "3", name = "[Gmail]/Spam"),
+                    createRemoteFolder(serverId = "3", name = "[Gmail]/Trash"),
+                    createRemoteFolder(serverId = "3", name = "[Gmail]/Another Folder"),
                 ),
             ),
             State.ChooseArchiveFolder(
@@ -57,6 +43,13 @@ private class ChooseArchiveFolderDialogContentParamsCol :
             ),
         ),
     )
+
+private fun createRemoteFolder(serverId: String, name: String) = RemoteFolder(
+    id = FolderIdFactory.create(),
+    serverId = serverId,
+    name = name,
+    type = FolderType.REGULAR,
+)
 
 @PreviewLightDarkLandscape
 @Composable

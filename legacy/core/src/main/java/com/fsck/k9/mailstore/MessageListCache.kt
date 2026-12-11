@@ -5,10 +5,10 @@ import app.k9mail.legacy.mailstore.MessageListRepository
 import kotlin.collections.set
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 
 typealias MessageId = Long
 typealias ThreadId = Long
-typealias FolderId = Long
 typealias FlagValue = Boolean
 
 /**
@@ -87,7 +87,7 @@ class MessageListCache private constructor(private val accountId: AccountId) {
         synchronized(hiddenMessageCache) {
             for (message in messages) {
                 val messageId = message.databaseId
-                val folderId = message.folder.databaseId
+                val folderId = message.folder.folderId
                 hiddenMessageCache[messageId] = folderId
             }
         }
@@ -95,7 +95,7 @@ class MessageListCache private constructor(private val accountId: AccountId) {
         notifyChange()
     }
 
-    fun isMessageHidden(messageId: Long, folderId: Long): Boolean {
+    fun isMessageHidden(messageId: Long, folderId: FolderId): Boolean {
         synchronized(hiddenMessageCache) {
             val hiddenInFolder = hiddenMessageCache[messageId]
             return hiddenInFolder == folderId
@@ -106,7 +106,7 @@ class MessageListCache private constructor(private val accountId: AccountId) {
         synchronized(hiddenMessageCache) {
             for (message in messages) {
                 val messageId = message.databaseId
-                val folderId = message.folder.databaseId
+                val folderId = message.folder.folderId
                 val hiddenInFolder = hiddenMessageCache[messageId]
                 if (hiddenInFolder == folderId) {
                     hiddenMessageCache.remove(messageId)

@@ -14,13 +14,12 @@ import net.thunderbird.components.core.outcome.fold
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderDetailsRepository
 
 private const val TAG = "FolderSettingsViewModel"
-
-private const val NO_FOLDER_ID = 0L
 
 class FolderSettingsViewModel(
     private val accountManager: LegacyAccountManager,
@@ -33,12 +32,12 @@ class FolderSettingsViewModel(
     private var folderSettingsLiveData: LiveData<FolderSettingsResult>? = null
 
     private lateinit var accountId: AccountId
-    private var folderId: Long = NO_FOLDER_ID
+    private var folderId: FolderId? = null
 
     val showClearFolderInMenu: Boolean
-        get() = this::accountId.isInitialized && folderId != NO_FOLDER_ID
+        get() = this::accountId.isInitialized && folderId != null
 
-    fun getFolderSettingsLiveData(accountId: AccountId, folderId: Long): LiveData<FolderSettingsResult> {
+    fun getFolderSettingsLiveData(accountId: AccountId, folderId: FolderId): LiveData<FolderSettingsResult> {
         return folderSettingsLiveData ?: createFolderSettingsLiveData(accountId, folderId).also {
             folderSettingsLiveData = it
         }
@@ -46,7 +45,7 @@ class FolderSettingsViewModel(
 
     private fun createFolderSettingsLiveData(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
     ): LiveData<FolderSettingsResult> {
         return liveData(context = viewModelScope.coroutineContext) {
             val folderDetails = folderDetailsRepository.loadFolderDetails(accountId, folderId)
@@ -73,7 +72,7 @@ class FolderSettingsViewModel(
 
     private suspend fun FolderDetailsRepository.loadFolderDetails(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
     ): FolderDetails? = withContext(ioDispatcher) {
         findById(accountId, folderId).fold(onSuccess = { it }, onFailure = { null })
     }
@@ -83,6 +82,7 @@ class FolderSettingsViewModel(
     }
 
     fun onClearFolderConfirmation() {
+        val folderId = checkNotNull(folderId) { "No folder loaded" }
         messagingController.clearFolder(accountId, folderId)
     }
 

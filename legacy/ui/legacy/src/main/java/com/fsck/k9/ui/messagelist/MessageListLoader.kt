@@ -18,10 +18,13 @@ import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
+import net.thunderbird.feature.search.legacy.api.SearchAttribute
+import net.thunderbird.feature.search.legacy.api.SearchCondition
 import net.thunderbird.feature.search.legacy.sql.SqlWhereClause
 
 private const val TAG = "MessageListLoader"
@@ -82,7 +85,9 @@ class MessageListLoader(
         val unifiedFolderRole = search.unifiedFolderRole
         val folderIds = when {
             unifiedFolderRole != null -> accounts.mapNotNull { account ->
-                account.folderIdFor(unifiedFolderRole, outboxFolderManager)?.let { folderId -> account to folderId }
+                account.folderIdFor(unifiedFolderRole, outboxFolderManager)?.let { folderId ->
+                    account to folderId
+                }
             }
 
             accounts.size == 1 && search.folderIds.size == 1 -> listOf(accounts[0] to search.folderIds[0])
@@ -92,9 +97,11 @@ class MessageListLoader(
         return folderIds.mapNotNull { (account, folderId) -> loadFolder(account, folderId) }
     }
 
-    private fun loadFolder(account: LegacyAccount, folderId: Long): LocalFolder? {
+    private fun loadFolder(account: LegacyAccount, folderId: FolderId): LocalFolder? {
         return try {
-            localStoreProvider.getInstance(account.id).getFolder(folderId).apply { open() }
+            localStoreProvider.getInstance(account.id)
+                .getFolder(folderId)
+                .apply { open() }
         } catch (e: MessagingException) {
             logger.warn(tag = TAG, throwable = e) { "Couldn't load folder $folderId" }
             null
@@ -145,9 +152,21 @@ class MessageListLoader(
         val activeMessage = config.activeMessage
         val selectActive = activeMessage != null && activeMessage.accountId == account.id
         if (selectActive && activeMessage != null) {
-            query.append("(${MessageColumns.UID} = ? AND ${MessageColumns.FOLDER_ID} = ?) OR (")
+            val folderClause = SqlWhereClause.Builder()
+                .withConditions(
+                    SearchConditionTreeNode.Builder(
+                        SearchCondition(
+                            MessageSearchField.FOLDER,
+                            SearchAttribute.EQUALS,
+                            activeMessage.folderId.toString(),
+                        ),
+                    ).build(),
+                )
+                .build()
+
+            query.append("(${MessageColumns.UID} = ? AND ${folderClause.selection}) OR (")
             queryArgs.add(activeMessage.uid)
-            queryArgs.add(activeMessage.folderId.toString())
+            queryArgs.addAll(folderClause.selectionArgs)
         }
 
         val whereClause = SqlWhereClause.Builder()

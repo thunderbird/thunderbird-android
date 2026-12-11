@@ -100,6 +100,25 @@ class RetrieveMessageOperationsTest : RobolectricTest() {
     }
 
     @Test
+    fun `get message id`() {
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid1")
+        val messageId = sqliteDatabase.createMessage(folderId = 2, uid = "uid1")
+
+        val result = retrieveMessageOperations.getMessageId(folderId = 2, messageServerId = "uid1")
+
+        assertThat(result).isEqualTo(messageId)
+    }
+
+    @Test
+    fun `get message id of non-existent message`() {
+        sqliteDatabase.createMessage(folderId = 1, uid = "uid1")
+
+        val result = retrieveMessageOperations.getMessageId(folderId = 2, messageServerId = "uid1")
+
+        assertThat(result).isNull()
+    }
+
+    @Test
     fun `get message flags`() {
         sqliteDatabase.createMessage(
             folderId = 1,

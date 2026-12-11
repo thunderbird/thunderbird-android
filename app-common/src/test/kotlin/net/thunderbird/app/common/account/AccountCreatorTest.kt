@@ -31,6 +31,7 @@ import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
@@ -174,8 +175,10 @@ class AccountCreatorTest {
         )
         accountManager.createSync(initialAccount)
         whenever(backendManager.getBackend(accountId)).thenReturn(backend)
+        val inboxFolderId = FolderIdFactory.create()
+        val sentFolderId = FolderIdFactory.create()
         whenever(backend.refreshFolderList()).doAnswer {
-            accountManager.updateSync(accountId) { it.copy(inboxFolderId = 42L, sentFolderId = 43L) }
+            accountManager.updateSync(accountId) { it.copy(inboxFolderId = inboxFolderId, sentFolderId = sentFolderId) }
             "/"
         }
 
@@ -184,8 +187,8 @@ class AccountCreatorTest {
 
         // Assert
         val savedAccount = requireNotNull(accountManager.findById(accountId))
-        assertThat(savedAccount.inboxFolderId).isEqualTo(42L)
-        assertThat(savedAccount.sentFolderId).isEqualTo(43L)
+        assertThat(savedAccount.inboxFolderId).isEqualTo(inboxFolderId)
+        assertThat(savedAccount.sentFolderId).isEqualTo(sentFolderId)
         assertThat(savedAccount.lastFolderListRefreshTime).isGreaterThan(0L)
     }
 

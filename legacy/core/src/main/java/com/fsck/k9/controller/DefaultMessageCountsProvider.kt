@@ -21,6 +21,7 @@ import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchAccount
@@ -74,7 +75,7 @@ internal class DefaultMessageCountsProvider(
     }
 
     @Suppress("TooGenericExceptionCaught")
-    override fun getUnreadMessageCount(accountId: AccountId, folderId: Long): Int {
+    override fun getUnreadMessageCount(accountId: AccountId, folderId: FolderId): Int {
         return try {
             val messageStore = messageStoreManager.getMessageStore(accountId)
             val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
@@ -96,7 +97,7 @@ internal class DefaultMessageCountsProvider(
             send(getMessageCounts(search))
 
             val folderStatusChangedListener = object : SimpleMessagingListener() {
-                override fun folderStatusChanged(accountId: AccountId, folderId: Long) {
+                override fun folderStatusChanged(accountId: AccountId, folderId: FolderId) {
                     trySendBlocking(getMessageCounts(search))
                 }
             }
@@ -147,7 +148,7 @@ internal class DefaultMessageCountsProvider(
      *
      * The Inbox will always be included even if one of the special folders is configured to point to the Inbox.
      */
-    private fun LocalMessageSearch.excludeSpecialFolders(account: LegacyAccount, outboxFolderId: Long) {
+    private fun LocalMessageSearch.excludeSpecialFolders(account: LegacyAccount, outboxFolderId: FolderId) {
         this.excludeSpecialFolder(account.trashFolderId)
         this.excludeSpecialFolder(account.draftsFolderId)
         this.excludeSpecialFolder(account.spamFolderId)
@@ -165,7 +166,7 @@ internal class DefaultMessageCountsProvider(
         }
     }
 
-    private fun LocalMessageSearch.excludeSpecialFolder(folderId: Long?) {
+    private fun LocalMessageSearch.excludeSpecialFolder(folderId: FolderId?) {
         if (folderId != null) {
             and(
                 MessageSearchField.FOLDER,

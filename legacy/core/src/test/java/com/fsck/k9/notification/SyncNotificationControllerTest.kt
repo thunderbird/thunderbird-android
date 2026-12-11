@@ -15,10 +15,10 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.notification.api.NotificationId
 import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.Test
-import org.mockito.ArgumentMatchers.anyLong
 import org.mockito.Mockito.verify
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doReturn
@@ -30,6 +30,7 @@ private const val ACCOUNT_NUMBER = 1
 private const val ACCOUNT_NAME = "TestAccount"
 private const val FOLDER_SERVER_ID = "INBOX"
 private const val FOLDER_NAME = "Inbox"
+private val FOLDER_ID = FolderIdFactory.create()
 private const val TEST_ICON_ID = 0xCAFE
 private const val NOTIFICATION_ID = 101
 
@@ -75,7 +76,7 @@ class SyncNotificationControllerTest : RobolectricTest() {
         notificationHelper = notificationHelper,
         actionBuilder = createActionBuilder(contentIntent),
         resourceProvider = resourceProvider,
-        outboxFolderManager = FakeOutboxFolderManager(outboxFolderId = 33L),
+        outboxFolderManager = FakeOutboxFolderManager(outboxFolderId = FolderIdFactory.create()),
         iconResourceProvider = iconResourceProvider,
         accountManager = accountManager,
         notificationIdRegistry = notificationIdRegistry,
@@ -177,7 +178,7 @@ class SyncNotificationControllerTest : RobolectricTest() {
     private fun createActionBuilder(contentIntent: PendingIntent): NotificationActionCreator {
         return mock {
             on {
-                createViewFolderPendingIntent(eq(accountId), anyLong())
+                createViewFolderPendingIntent(eq(accountId), any())
             } doReturn contentIntent
         }
     }
@@ -185,6 +186,7 @@ class SyncNotificationControllerTest : RobolectricTest() {
     private fun createFakeLocalFolder(): LocalFolder {
         return mock {
             on { serverId } doReturn FOLDER_SERVER_ID
+            on { folderId } doReturn FOLDER_ID
             on { name } doReturn FOLDER_NAME
         }
     }

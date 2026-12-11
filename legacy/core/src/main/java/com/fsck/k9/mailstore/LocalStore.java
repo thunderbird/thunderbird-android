@@ -48,6 +48,8 @@ import com.fsck.k9.message.extractors.AttachmentInfoExtractor;
 import kotlin.time.Clock;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.feature.account.AccountId;
+import net.thunderbird.feature.mail.folder.FolderId;
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
 import net.thunderbird.feature.search.legacy.LocalMessageSearch;
 import net.thunderbird.feature.search.legacy.api.SearchAttribute;
@@ -226,8 +228,15 @@ public class LocalStore {
         return new LocalFolder(this, serverId, generalSettingsManager, localMessageUidPrefixProvider, logger);
     }
 
-    public LocalFolder getFolder(long folderId) {
+    private LocalFolder getFolder(long folderId) {
         return new LocalFolder(this, folderId, generalSettingsManager, localMessageUidPrefixProvider, logger);
+    }
+
+    public LocalFolder getFolder(FolderId folderId) {
+        if (!LegacyFolderIdFactory.INSTANCE.isLegacy(folderId)) {
+            throw new IllegalArgumentException("Folder ID is not backed by legacy storage");
+        }
+        return getFolder(LegacyFolderIdFactory.INSTANCE.toLegacyId(folderId));
     }
 
     public LocalFolder getFolder(String serverId, String name, FolderType type) {
@@ -598,13 +607,13 @@ public class LocalStore {
 
     @Nullable
     private LocalMessage loadLocalMessageByMessageId(long messageId) throws MessagingException {
-        Map<Long, List<String>> folderIdsAndUids = getFolderIdsAndUids(Collections.singletonList(messageId), false);
+        Map<FolderId, List<String>> folderIdsAndUids = getFolderIdsAndUids(Collections.singletonList(messageId), false);
         if (folderIdsAndUids.isEmpty()) {
             return null;
         }
 
-        Map.Entry<Long, List<String>> entry = folderIdsAndUids.entrySet().iterator().next();
-        long folderId = entry.getKey();
+        Map.Entry<FolderId, List<String>> entry = folderIdsAndUids.entrySet().iterator().next();
+        FolderId folderId = entry.getKey();
         String uid = entry.getValue().get(0);
 
         LocalFolder folder = getFolder(folderId);
@@ -685,13 +694,13 @@ public class LocalStore {
         public String type;
     }
 
-    public long createLocalFolder(String folderName, FolderType type) throws MessagingException {
+    public FolderId createLocalFolder(String folderName, FolderType type) throws MessagingException {
         return createLocalFolder(folderName, type, 0, MoreMessages.FALSE);
     }
 
-    public long createLocalFolder(
+    public FolderId createLocalFolder(
         String folderName, FolderType type, int visibleLimit, MoreMessages moreMessages) throws MessagingException {
-        return database.execute(true, (DbCallback<Long>) db -> {
+        long databaseId = database.execute(true, (DbCallback<Long>) db -> {
             ContentValues values = new ContentValues();
             values.put("name", folderName);
             values.putNull("server_id");
@@ -703,6 +712,12 @@ public class LocalStore {
 
             return db.insert("folders", null, values);
         });
+
+        if (databaseId == -1) {
+            throw new MessagingException("Folder could not be created");
+        }
+
+        return LegacyFolderIdFactory.INSTANCE.of(databaseId);
     }
 
     static String serializeFlags(Iterable<Flag> flags) {
@@ -949,10 +964,10 @@ public class LocalStore {
      * @return The list of UIDs for the messages grouped by folder ID.
      *
      */
-    public Map<Long, List<String>> getFolderIdsAndUids(final List<Long> messageIds,
+    public Map<FolderId, List<String>> getFolderIdsAndUids(final List<Long> messageIds,
             final boolean threadedList) throws MessagingException {
 
-        final Map<Long, List<String>> folderMap = new HashMap<>();
+        final Map<FolderId, List<String>> folderMap = new HashMap<>();
 
         doBatchSetSelection(new BatchSetSelection() {
 
@@ -992,7 +1007,7 @@ public class LocalStore {
                 try {
                     while (cursor.moveToNext()) {
                         String uid = cursor.getString(0);
-                        Long folderId = cursor.getLong(1);
+                        FolderId folderId = LegacyFolderIdFactory.INSTANCE.of(cursor.getLong(1));
 
                         List<String> uidList = folderMap.get(folderId);
                         if (uidList == null) {

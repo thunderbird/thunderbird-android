@@ -10,6 +10,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
@@ -32,7 +33,7 @@ class DefaultFolderQueryRepository(
 
     override suspend fun findById(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
     ): Outcome<Folder?, FolderError> = withContext(ioDispatcher) {
         logger.verbose(TAG) { "$LOG_ID getting folder by id '$folderId' from account '$accountId'" }
         val account = getAccountById(accountId)
@@ -42,7 +43,7 @@ class DefaultFolderQueryRepository(
         logger.verbose(TAG) { "$LOG_ID found outbox folder id '$outboxFolderId' for account '$accountId'" }
         val folder = messageStore.getFolder(folderId) { folder ->
             Folder(
-                id = folder.id,
+                id = folderId,
                 name = folder.name,
                 type = folder.getFolderType(account, outboxFolderId),
                 isLocalOnly = folder.isLocalOnly,
@@ -55,7 +56,7 @@ class DefaultFolderQueryRepository(
 
     override suspend fun findFolderServerIdById(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
     ): Outcome<FolderServerId?, FolderError> = withContext(ioDispatcher) {
         logger.verbose(TAG) { "$LOG_ID getting folder server_id by id '$folderId' from account '$accountId'" }
         val messageStore = messageStoreManager.getMessageStore(accountId)
@@ -70,7 +71,7 @@ class DefaultFolderQueryRepository(
     override suspend fun findIdByServerId(
         accountId: AccountId,
         folderServerId: FolderServerId,
-    ): Outcome<Long?, FolderError> = withContext(ioDispatcher) {
+    ): Outcome<FolderId?, FolderError> = withContext(ioDispatcher) {
         logger.verbose(TAG) { "$LOG_ID getting folder id by server_id '$folderServerId' from account '$accountId'" }
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val folderId = messageStore.getFolderId(folderServerId.serverId)
@@ -81,7 +82,7 @@ class DefaultFolderQueryRepository(
 
     override suspend fun isPresent(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
     ): Boolean = withContext(ioDispatcher) {
         val messageStore = messageStoreManager.getMessageStore(accountId)
         messageStore.getFolder(folderId) { true } ?: false

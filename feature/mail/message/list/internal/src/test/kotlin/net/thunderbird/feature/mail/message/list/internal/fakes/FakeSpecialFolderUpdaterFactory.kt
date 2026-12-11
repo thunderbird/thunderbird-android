@@ -1,6 +1,7 @@
 package net.thunderbird.feature.mail.message.list.internal.fakes
 
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.mail.folder.api.SpecialFolderUpdater
@@ -23,7 +24,7 @@ internal class FakeSpecialFolderUpdater : SpecialFolderUpdater {
 
     override fun setSpecialFolder(
         type: FolderType,
-        folderId: Long?,
+        folderId: FolderId?,
         selection: SpecialFolderSelection,
     ) {
         setSpecialFolderCalls += SetSpecialFolderCall(
@@ -35,7 +36,7 @@ internal class FakeSpecialFolderUpdater : SpecialFolderUpdater {
 
     data class SetSpecialFolderCall(
         val type: FolderType,
-        val folderId: Long?,
+        val folderId: FolderId?,
         val selection: SpecialFolderSelection,
     )
 }

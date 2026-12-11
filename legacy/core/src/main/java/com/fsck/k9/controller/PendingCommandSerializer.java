@@ -30,7 +30,9 @@ public class PendingCommandSerializer {
 
 
     private PendingCommandSerializer() {
-        Moshi moshi = new Moshi.Builder().build();
+        Moshi moshi = new Moshi.Builder()
+                .add(new LegacyFolderIdJsonAdapter())
+                .build();
         HashMap<String, JsonAdapter<? extends PendingCommand>> adapters = new HashMap<>();
 
         adapters.put(MessagingControllerCommands.COMMAND_MOVE_OR_COPY, moshi.adapter(PendingMoveOrCopy.class));

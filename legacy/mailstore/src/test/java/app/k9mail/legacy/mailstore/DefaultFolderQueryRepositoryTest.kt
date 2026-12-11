@@ -25,6 +25,8 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.FolderType
@@ -34,9 +36,9 @@ import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.whenever
 
-private const val OUTBOX_FOLDER_ID = 100L
-private const val INBOX_FOLDER_ID = 1L
-private const val REGULAR_FOLDER_ID = 42L
+private val OUTBOX_FOLDER_ID = FolderIdFactory.create()
+private val INBOX_FOLDER_ID = FolderIdFactory.create()
+private val REGULAR_FOLDER_ID = FolderIdFactory.create()
 
 @Suppress("MaxLineLength")
 class DefaultFolderQueryRepositoryTest {
@@ -93,7 +95,10 @@ class DefaultFolderQueryRepositoryTest {
     @Test
     fun `findById should return Success with mapped folder for a regular folder`() = runTest {
         // Arrange
-        stubGetFolder<Folder?>(REGULAR_FOLDER_ID, FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID, name = "Regular"))
+        stubGetFolder<Folder?>(
+            REGULAR_FOLDER_ID,
+            FakeFolderDetailsAccessor(id = REGULAR_FOLDER_ID, name = "Regular"),
+        )
 
         // Act
         val result = testSubject.findById(accountId, REGULAR_FOLDER_ID)
@@ -299,7 +304,7 @@ class DefaultFolderQueryRepositoryTest {
         )
     }
 
-    private fun <T> stubGetFolder(folderId: Long, accessor: FolderDetailsAccessor?) {
+    private fun <T> stubGetFolder(folderId: FolderId, accessor: FolderDetailsAccessor?) {
         whenever(messageStore.getFolder<T>(eq(folderId), any())).thenAnswer { invocation ->
             val mapper = invocation.getArgument<FolderMapper<T>>(1)
             accessor?.let { mapper.map(it) }
@@ -344,10 +349,12 @@ private fun createLegacyAccount(id: AccountId): LegacyAccount {
 }
 
 private class FakeOutboxFolderManager(
-    private val outboxFolderId: Long,
+    private val outboxFolderId: FolderId,
 ) : OutboxFolderManager {
-    override suspend fun getOutboxFolderId(accountId: AccountId, createIfMissing: Boolean): Long = outboxFolderId
-    override suspend fun createOutboxFolder(accountId: AccountId): Outcome<Long, Exception> =
+    override suspend fun getOutboxFolderId(accountId: AccountId): FolderId =
+        outboxFolderId
+
+    override suspend fun createOutboxFolder(accountId: AccountId): Outcome<FolderId, Exception> =
         error("Not implemented")
 
     override suspend fun hasPendingMessages(accountId: AccountId): Boolean = error("Not implemented")

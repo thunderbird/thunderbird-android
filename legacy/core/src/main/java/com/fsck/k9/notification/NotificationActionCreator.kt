@@ -4,18 +4,17 @@ import android.app.PendingIntent
 import app.k9mail.legacy.message.controller.MessageReference
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 
 interface NotificationActionCreator {
     fun createViewMessagePendingIntent(messageReference: MessageReference): PendingIntent
 
-    fun createViewFolderPendingIntent(accountId: AccountId, folderId: Long): PendingIntent
+    fun createViewFolderPendingIntent(accountId: AccountId, folderId: FolderId): PendingIntent
 
     fun createViewMessagesPendingIntent(
         accountId: AccountId,
         messageReferences: List<MessageReference>,
     ): PendingIntent
-
-    fun createViewFolderListPendingIntent(accountId: AccountId): PendingIntent
 
     fun createDismissAllMessagesPendingIntent(accountId: AccountId): PendingIntent
 

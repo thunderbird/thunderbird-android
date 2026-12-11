@@ -21,6 +21,8 @@ import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
@@ -173,32 +175,32 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
             throw UnsupportedOperationException()
         }
 
-        override fun getUnreadMessageCount(accountId: AccountId, folderId: Long): Int {
+        override fun getUnreadMessageCount(accountId: AccountId, folderId: FolderId): Int {
             return FOLDER_UNREAD_COUNT
         }
     }
 
     private fun createDefaultFolderStrategy(): DefaultFolderProvider = mock {
-        on { getDefaultFolder(accountId) } doReturn FOLDER_ID
+        on { getDefaultFolder(ACCOUNT_ID) } doReturn FOLDER_ID
     }
 
     private fun createFolderQueryRepository(): FolderQueryRepository = object : FolderQueryRepository {
-        override suspend fun findById(accountId: AccountId, folderId: Long): Outcome<Folder?, FolderError> {
+        override suspend fun findById(accountId: AccountId, folderId: FolderId): Outcome<Folder?, FolderError> {
             val folder = FOLDER.takeIf { accountId == account.id && folderId == FOLDER_ID }
             return Outcome.success(folder)
         }
 
         override suspend fun findFolderServerIdById(
             accountId: AccountId,
-            folderId: Long,
+            folderId: FolderId,
         ): Outcome<FolderServerId?, FolderError> = Outcome.success(null)
 
         override suspend fun findIdByServerId(
             accountId: AccountId,
             folderServerId: FolderServerId,
-        ): Outcome<Long?, FolderError> = Outcome.success(null)
+        ): Outcome<FolderId?, FolderError> = Outcome.success(null)
 
-        override suspend fun isPresent(accountId: AccountId, folderId: Long): Boolean = false
+        override suspend fun isPresent(accountId: AccountId, folderId: FolderId): Boolean = false
     }
 
     private fun createFolderNameFormatter(): FolderNameFormatter = mock {
@@ -213,7 +215,7 @@ class UnreadWidgetDataProviderTest : AutoCloseKoinTest() {
     companion object {
         val ACCOUNT_ID = AccountIdFactory.create()
         const val ACCOUNT_NAME = "Test account"
-        const val FOLDER_ID = 23L
+        val FOLDER_ID = FolderIdFactory.create()
         const val SEARCH_ACCOUNT_UNREAD_COUNT = 1
         const val ACCOUNT_UNREAD_COUNT = 2
         const val FOLDER_UNREAD_COUNT = 3

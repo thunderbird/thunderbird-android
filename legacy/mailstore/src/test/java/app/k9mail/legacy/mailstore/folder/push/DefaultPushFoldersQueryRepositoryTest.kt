@@ -20,6 +20,8 @@ import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.folder.api.data.FolderError
@@ -27,8 +29,8 @@ import org.mockito.kotlin.argumentCaptor
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify
 
-private const val INBOX_FOLDER_ID = 1L
-private const val ARCHIVE_FOLDER_ID = 2L
+private val INBOX_FOLDER_ID = FolderIdFactory.create()
+private val ARCHIVE_FOLDER_ID = FolderIdFactory.create()
 
 @Suppress("MaxLineLength")
 class DefaultPushFoldersQueryRepositoryTest {
@@ -247,7 +249,7 @@ class DefaultPushFoldersQueryRepositoryTest {
     }
 
     private fun createRemoteFolderDetails(
-        id: Long,
+        id: FolderId,
         name: String,
         isPushEnabled: Boolean,
     ): RemoteFolderDetails = RemoteFolderDetails(

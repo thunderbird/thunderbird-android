@@ -80,7 +80,10 @@ internal class MessageDetailsViewModel(
                 val account = accountManager.findById(messageReference.accountId) ?: error("Account not found")
                 val messageDetails = messageRepository.getMessageDetails(messageReference)
 
-                val folder = folderQueryRepository.findById(account.id, folderId = messageReference.folderId)
+                val folder = folderQueryRepository.findById(
+                    accountId = account.id,
+                    folderId = messageReference.folderId,
+                )
                     .fold(
                         onSuccess = { it },
                         onFailure = { error ->

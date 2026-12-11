@@ -4,6 +4,7 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.junit.Test
 
 class LastSelectedFolderStoreTest {
@@ -31,7 +32,7 @@ class LastSelectedFolderStoreTest {
     }
 
     private companion object {
-        const val FIRST_FOLDER_ID = 1L
-        const val SECOND_FOLDER_ID = 2L
+        val FIRST_FOLDER_ID = FolderIdFactory.create()
+        val SECOND_FOLDER_ID = FolderIdFactory.create()
     }
 }

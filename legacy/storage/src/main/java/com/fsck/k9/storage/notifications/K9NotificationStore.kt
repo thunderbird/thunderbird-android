@@ -5,6 +5,7 @@ import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.mailstore.LockableDatabase
 import com.fsck.k9.notification.NotificationStore
 import com.fsck.k9.notification.NotificationStoreOperation
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
 class K9NotificationStore(private val lockableDatabase: LockableDatabase) : NotificationStore {
     override fun persistNotificationChanges(operations: List<NotificationStoreOperation>) {
@@ -43,7 +44,7 @@ class K9NotificationStore(private val lockableDatabase: LockableDatabase) : Noti
         database.execSQL(
             "INSERT INTO notifications(message_id, notification_id, timestamp) " +
                 "SELECT id, ?, ? FROM messages WHERE folder_id = ? AND uid = ?",
-            arrayOf<Any>(notificationId, timestamp, messageReference.folderId, messageReference.uid),
+            arrayOf<Any>(notificationId, timestamp, messageReference.legacyFolderId, messageReference.uid),
         )
     }
 
@@ -51,7 +52,7 @@ class K9NotificationStore(private val lockableDatabase: LockableDatabase) : Noti
         database.execSQL(
             "UPDATE notifications SET notification_id = ? WHERE message_id IN " +
                 "(SELECT id FROM messages WHERE folder_id = ? AND uid = ?)",
-            arrayOf<Any>(notificationId, messageReference.folderId, messageReference.uid),
+            arrayOf<Any>(notificationId, messageReference.legacyFolderId, messageReference.uid),
         )
     }
 
@@ -59,14 +60,20 @@ class K9NotificationStore(private val lockableDatabase: LockableDatabase) : Noti
         database.execSQL(
             "UPDATE notifications SET notification_id = NULL WHERE message_id IN " +
                 "(SELECT id FROM messages WHERE folder_id = ? AND uid = ?)",
-            arrayOf<Any>(messageReference.folderId, messageReference.uid),
+            arrayOf<Any>(messageReference.legacyFolderId, messageReference.uid),
         )
     }
 
     private fun removeNotification(database: SQLiteDatabase, messageReference: MessageReference) {
         database.execSQL(
             "DELETE FROM notifications WHERE message_id IN (SELECT id FROM messages WHERE folder_id = ? AND uid = ?)",
-            arrayOf<Any>(messageReference.folderId, messageReference.uid),
+            arrayOf<Any>(messageReference.legacyFolderId, messageReference.uid),
         )
     }
 }
+
+private val MessageReference.legacyFolderId: Long
+    get() {
+        require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
+        return LegacyFolderIdFactory.toLegacyId(folderId)
+    }

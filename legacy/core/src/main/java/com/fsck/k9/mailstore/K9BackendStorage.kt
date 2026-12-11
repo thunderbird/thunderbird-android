@@ -7,6 +7,7 @@ import com.fsck.k9.backend.api.BackendFolderUpdater
 import com.fsck.k9.backend.api.BackendStorage
 import com.fsck.k9.backend.api.FolderInfo
 import kotlinx.coroutines.runBlocking
+import net.thunderbird.feature.mail.folder.FolderId
 import com.fsck.k9.mail.FolderType as RemoteFolderType
 
 class K9BackendStorage(
@@ -48,7 +49,7 @@ class K9BackendStorage(
             listeners.forEach { it.onBeforeFolderListRefresh() }
         }
 
-        override fun createFolders(folders: List<FolderInfo>): Set<Long> {
+        override fun createFolders(folders: List<FolderInfo>): Set<FolderId> {
             if (folders.isEmpty()) return emptySet()
 
             val createFolderInfo = folders.map { folderInfo ->

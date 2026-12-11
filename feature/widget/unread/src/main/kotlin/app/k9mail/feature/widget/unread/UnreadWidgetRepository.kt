@@ -5,6 +5,9 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
 internal class UnreadWidgetRepository(
     private val context: Context,
@@ -16,7 +19,10 @@ internal class UnreadWidgetRepository(
         val appWidgetId = configuration.appWidgetId
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit {
             putString(PREF_PREFIX_KEY + appWidgetId, configuration.accountId.toString())
-            putString(PREF_PREFIX_KEY + appWidgetId + PREF_FOLDER_ID_SUFFIX_KEY, configuration.folderId?.toString())
+            putString(
+                PREF_PREFIX_KEY + appWidgetId + PREF_FOLDER_ID_SUFFIX_KEY,
+                configuration.folderId?.let(::toStoredFolderId),
+            )
         }
     }
 
@@ -31,7 +37,8 @@ internal class UnreadWidgetRepository(
 
         val accountIdRaw = prefs.getString(PREF_PREFIX_KEY + appWidgetId, null) ?: return null
         val accountId = runCatching { AccountIdFactory.of(accountIdRaw) }.getOrNull() ?: return null
-        val folderId = prefs.getString(PREF_PREFIX_KEY + appWidgetId + PREF_FOLDER_ID_SUFFIX_KEY, null)?.toLongOrNull()
+        val folderId = prefs.getString(PREF_PREFIX_KEY + appWidgetId + PREF_FOLDER_ID_SUFFIX_KEY, null)
+            ?.let(::fromStoredFolderId)
 
         val configuration = UnreadWidgetConfiguration(appWidgetId, accountId, folderId)
 
@@ -61,7 +68,32 @@ internal class UnreadWidgetRepository(
 
         private const val PREF_PREFIX_KEY = "unread_widget."
         private const val PREF_FOLDER_ID_SUFFIX_KEY = ".folder_id"
+
+        /**
+         * Converts a folder ID to its stored form: a folder backed by legacy storage is stored as its legacy number,
+         * the format older versions wrote and can read; any other folder as its [FolderId] text.
+         */
+        internal fun toStoredFolderId(folderId: FolderId): String {
+            return if (LegacyFolderIdFactory.isLegacy(folderId)) {
+                LegacyFolderIdFactory.toLegacyId(folderId).toString()
+            } else {
+                folderId.toString()
+            }
+        }
+
+        /**
+         * Reads a stored folder ID: a non-negative number is a legacy folder, any other text a [FolderId]. Returns
+         * `null` for a negative number or unreadable text.
+         */
+        internal fun fromStoredFolderId(value: String): FolderId? {
+            val legacyFolderId = value.toLongOrNull()
+            return if (legacyFolderId != null) {
+                legacyFolderId.takeIf { it >= 0 }?.let(LegacyFolderIdFactory::of)
+            } else {
+                runCatching { FolderIdFactory.of(value) }.getOrNull()
+            }
+        }
     }
 }
 
-data class UnreadWidgetConfiguration(val appWidgetId: Int, val accountId: AccountId, val folderId: Long?)
+data class UnreadWidgetConfiguration(val appWidgetId: Int, val accountId: AccountId, val folderId: FolderId?)
