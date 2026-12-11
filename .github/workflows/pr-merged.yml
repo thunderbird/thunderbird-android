@@ -40,7 +40,7 @@ jobs:
             release) milestone_index=2 ;;
           esac
           echo "$milestone_index"
-          MILESTONES=$(gh api repos/$GITHUB_REPOSITORY/milestones --jq "
+          MILESTONES=$(gh api "repos/$GITHUB_REPOSITORY/milestones" --jq "
                 map(select(.state == \"open\" and .due_on != null))
                 | sort_by(.due_on) | reverse")
           MILESTONE_COUNT=$(echo "$MILESTONES" | jq "length")
@@ -51,7 +51,7 @@ jobs:
           echo "$MILESTONES" | jq -r "
                 .[${milestone_index}] | { number, title }
                 | to_entries
-                | map(.key + \"=\" + (.value|tostring)) | join(\"\n\")" | tee -a $GITHUB_OUTPUT
+                | map(.key + \"=\" + (.value|tostring)) | join(\"\n\")" | tee -a "$GITHUB_OUTPUT"
 
       - name: Thank you
         if: |

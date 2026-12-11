@@ -17,7 +17,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          MILESTONE_COUNT=$(gh api repos/$GITHUB_REPOSITORY/milestones --jq "
+          MILESTONE_COUNT=$(gh api "repos/$GITHUB_REPOSITORY/milestones" --jq "
             map(select(.state == \"open\" and .due_on != null)) | length")
           if [ "$MILESTONE_COUNT" -ne 3 ]; then
             echo "::error::Expected exactly 3 open milestones with due dates, but found ${MILESTONE_COUNT}. Please contact the release operations team."
