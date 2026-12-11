@@ -1,6 +1,6 @@
 # chunk-11: Sort order, persistence and sort menu
 
-**Kind:** rewrite · **Depends on:** chunk-06, chunk-09 · **Rows:** 15
+**Kind:** rewrite · **Depends on:** chunk-05, chunk-06, chunk-09 · **Rows:** 15
 
 ## Goal
 

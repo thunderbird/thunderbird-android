@@ -9,7 +9,7 @@ chunk-07	Row styling, layout and display settings	rewrite	chunk-06	chunk-07-rows
 chunk-08	Toolbar title, list types and empty states	rewrite	chunk-04,chunk-06	chunk-08-toolbar-views.md
 chunk-09	Search field, local search results and menu gating	rewrite	chunk-08	chunk-09-search-local.md
 chunk-10	Pull-to-refresh, progress and folder footer	rewrite	chunk-08	chunk-10-refresh-footer.md
-chunk-11	Sort order, persistence and sort menu	rewrite	chunk-06,chunk-09	chunk-11-sort.md
+chunk-11	Sort order, persistence and sort menu	rewrite	chunk-05,chunk-06,chunk-09	chunk-11-sort.md
 chunk-12	Opening messages and selection	rewrite	chunk-07,chunk-09	chunk-12-click-selection.md
 chunk-13	Active message, reader paging and remembered sort position	rewrite	chunk-11,chunk-12	chunk-13-active-message.md
 chunk-14	ActionMode menu, capability checks and select all	rewrite	chunk-12	chunk-14-action-mode.md

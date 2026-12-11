@@ -18,7 +18,7 @@ Run the host scenarios against the new list once every area exists. Rows are `ke
 ## Builds on
 
 - Chunks 1 to 23 supply the effects these rows cite. Most scenarios exercise paths already tested at unit level in chunk-03 and per area.
-- chunk-05: the loading strategy, so the scenarios run on the final data path.
+- chunk-05: paging, so the scenarios run on the final data path.
 
 ## Stubs allowed
 
