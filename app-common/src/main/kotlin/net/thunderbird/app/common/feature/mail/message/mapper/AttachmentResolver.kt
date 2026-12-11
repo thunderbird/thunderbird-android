@@ -18,6 +18,7 @@ import net.thunderbird.app.common.feature.mail.message.mapper.DefaultMessageData
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.message.MessageAttachment
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.MimeType
 import net.thunderbird.feature.mail.message.orDefault
 import okio.ByteString.Companion.toByteString
@@ -109,7 +110,7 @@ internal class AttachmentResolver(
      * version comes from the backing file's metadata and stale versions are deleted; otherwise it's a hash
      * of the decoded content. Content is written to a temporary file and atomically renamed.
      *
-     * @param messageId The local database ID of the message the part belongs to, if known.
+     * @param messageId The ID of the message the part belongs to, if known.
      * @param messageServerId The server ID of the message the part belongs to, if known.
      * @param messageHeaderId The `Message-ID` header value of the message the part belongs to, if known.
      * @param accountId The ID of the account the part belongs to.
@@ -117,7 +118,7 @@ internal class AttachmentResolver(
      * @throws IOException if the content can't be copied into the cache directory.
      */
     fun Part.resolveAttachmentFile(
-        messageId: Long?,
+        messageId: MessageId?,
         messageServerId: String?,
         messageHeaderId: String?,
         accountId: AccountId,

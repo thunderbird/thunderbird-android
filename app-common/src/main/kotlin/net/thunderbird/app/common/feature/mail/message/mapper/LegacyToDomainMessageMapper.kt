@@ -197,7 +197,7 @@ internal class LegacyToDomainMessageMapper(
             val resolvedName = resolveAttachmentName()
 
             val copiedFile = resolveAttachmentFile(
-                messageId = (message as? LocalMessage)?.databaseId,
+                messageId = (message as? LocalMessage)?.id,
                 messageServerId = message.uid,
                 messageHeaderId = message.messageId,
                 accountId = accountId,
