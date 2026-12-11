@@ -15,7 +15,13 @@ import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 internal val settingsUiDiModule = module {
-    viewModel { SettingsViewModel(accountManager = get()) }
+    viewModel {
+        SettingsViewModel(
+            accountManager = get(),
+            fundingManager = get(),
+            brandNameProvider = get(),
+        )
+    }
 
     viewModel {
         GeneralSettingsViewModel(
