@@ -17,6 +17,8 @@ import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
+import net.thunderbird.core.preference.display.inboxSettings.DisplayInboxSettings
+import net.thunderbird.core.preference.display.inboxSettings.DisplayInboxSettingsPreferenceManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
@@ -29,12 +31,16 @@ import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull
+import org.mockito.kotlin.argumentCaptor
+import org.mockito.kotlin.clearInvocations
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
+import org.mockito.kotlin.verify
 
 private const val UNREAD_COUNT = 2
 private const val STARRED_COUNT = 3
+private const val INBOX_FOLDER_ID = 1L
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class DefaultMessageCountsProviderTest {
@@ -63,6 +69,7 @@ class DefaultMessageCountsProviderTest {
         messageStoreManager = messageStoreManager,
         messagingControllerRegistry = messagingControllerRegistry,
         outboxFolderManager = FakeOutboxFolderManager(),
+        displayInboxSettingsPreferenceManager = inboxSettings(),
         logger = TestLogger(),
     )
 
@@ -74,6 +81,7 @@ class DefaultMessageCountsProviderTest {
             messageStoreManager = messageStoreManager,
             messagingControllerRegistry = messagingControllerRegistry,
             outboxFolderManager = FakeOutboxFolderManager(),
+            displayInboxSettingsPreferenceManager = inboxSettings(),
             logger = TestLogger(),
         )
 
@@ -107,6 +115,7 @@ class DefaultMessageCountsProviderTest {
             messageStoreManager = messageStoreManager,
             messagingControllerRegistry = messagingControllerRegistry,
             outboxFolderManager = FakeOutboxFolderManager(),
+            displayInboxSettingsPreferenceManager = inboxSettings(),
             logger = TestLogger(),
         )
 
@@ -141,6 +150,7 @@ class DefaultMessageCountsProviderTest {
             messageStoreManager = messageStoreManager,
             messagingControllerRegistry = messagingControllerRegistry,
             outboxFolderManager = FakeOutboxFolderManager(),
+            displayInboxSettingsPreferenceManager = inboxSettings(),
             logger = TestLogger(),
         )
 
@@ -148,6 +158,41 @@ class DefaultMessageCountsProviderTest {
 
         assertThat(messageCounts.unread).isEqualTo(UNREAD_COUNT)
         assertThat(messageCounts.starred).isEqualTo(STARRED_COUNT)
+    }
+
+    @Test
+    fun `getMessageCounts() with count only Inbox should count unread messages in the Inbox only`() {
+        val (unreadConditions, starredConditions) = recordAccountConditions(
+            inboxFolderId = INBOX_FOLDER_ID,
+            isCountOnlyInbox = true,
+        )
+        val (_, starredConditionsCountingAll) = recordAccountConditions(
+            inboxFolderId = INBOX_FOLDER_ID,
+            isCountOnlyInbox = false,
+        )
+
+        assertThat(unreadConditions).isEqualTo(folderCondition(INBOX_FOLDER_ID).toString())
+        assertThat(starredConditions).isEqualTo(starredConditionsCountingAll)
+    }
+
+    @Test
+    fun `getMessageCounts() without count only Inbox should count unread messages in all displayable folders`() {
+        val (unreadConditions, starredConditions) = recordAccountConditions(
+            inboxFolderId = INBOX_FOLDER_ID,
+            isCountOnlyInbox = false,
+        )
+
+        assertThat(unreadConditions).isEqualTo(starredConditions)
+    }
+
+    @Test
+    fun `getMessageCounts() with count only Inbox should count all displayable folders while the Inbox is unknown`() {
+        val (unreadConditions, starredConditions) = recordAccountConditions(
+            inboxFolderId = null,
+            isCountOnlyInbox = true,
+        )
+
+        assertThat(unreadConditions).isEqualTo(starredConditions)
     }
 
     @Test
@@ -179,6 +224,7 @@ class DefaultMessageCountsProviderTest {
             messageStoreManager = messageStoreManager,
             messagingControllerRegistry = registry,
             outboxFolderManager = FakeOutboxFolderManager(),
+            displayInboxSettingsPreferenceManager = inboxSettings(),
             logger = TestLogger(),
             coroutineContext = UnconfinedTestDispatcher(testScheduler),
         )
@@ -201,4 +247,40 @@ class DefaultMessageCountsProviderTest {
 
     private fun folderCondition(folderId: Long) =
         SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, folderId.toString())
+
+    private fun inboxSettings(isCountOnlyInbox: Boolean = false) = mock<DisplayInboxSettingsPreferenceManager> {
+        on { getConfig() } doReturn DisplayInboxSettings(isCountOnlyInbox = isCountOnlyInbox)
+    }
+
+    /**
+     * Returns, as text, the conditions [DefaultMessageCountsProvider.getMessageCounts] uses to count unread and
+     * starred messages of an account with the given Inbox and a Trash and Sent folder.
+     */
+    private fun recordAccountConditions(
+        inboxFolderId: Long?,
+        isCountOnlyInbox: Boolean,
+    ): Pair<String, String> {
+        clearInvocations(messageStore)
+        val account = account.copy(inboxFolderId = inboxFolderId, trashFolderId = 2L, sentFolderId = 3L)
+        val accountManager = mock<LegacyAccountManager> {
+            on { findById(ACCOUNT_ID) } doReturn account
+        }
+        val messageCountsProvider = DefaultMessageCountsProvider(
+            accountManager = accountManager,
+            messageStoreManager = messageStoreManager,
+            messagingControllerRegistry = messagingControllerRegistry,
+            outboxFolderManager = FakeOutboxFolderManager(),
+            displayInboxSettingsPreferenceManager = inboxSettings(isCountOnlyInbox),
+            logger = TestLogger(),
+        )
+
+        val messageCounts = messageCountsProvider.getMessageCounts(ACCOUNT_ID)
+
+        assertThat(messageCounts).isEqualTo(MessageCounts(unread = UNREAD_COUNT, starred = STARRED_COUNT))
+        val unreadConditions = argumentCaptor<SearchConditionTreeNode>()
+        val starredConditions = argumentCaptor<SearchConditionTreeNode>()
+        verify(messageStore).getUnreadMessageCount(unreadConditions.capture())
+        verify(messageStore).getStarredMessageCount(starredConditions.capture())
+        return unreadConditions.firstValue.toString() to starredConditions.firstValue.toString()
+    }
 }
