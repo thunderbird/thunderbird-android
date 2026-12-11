@@ -115,7 +115,6 @@ import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract
 import net.thunderbird.feature.changelog.internal.ui.RecentChangesViewModel
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
-import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.domain.DomainContract
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogFragmentFactory
@@ -1550,7 +1549,7 @@ class LegacyMessageListFragment :
             val threadRootId = messageListItem.threadRoot
             messagingController.setFlagForThreads(account.id, listOf(threadRootId), flag, newState)
         } else {
-            val messageId = LegacyMessageIdFactory.of(messageListItem.databaseId)
+            val messageId = messageListItem.messageId
             messagingController.setFlag(account.id, listOf(messageId), flag, newState)
         }
 
@@ -1573,7 +1572,7 @@ class LegacyMessageListFragment :
                 threadRootIdList.add(messageListItem.threadRoot)
             } else {
                 val messageIdList = messageMap.getOrPut(account) { mutableListOf() }
-                messageIdList.add(LegacyMessageIdFactory.of(messageListItem.databaseId))
+                messageIdList.add(messageListItem.messageId)
             }
         }
 

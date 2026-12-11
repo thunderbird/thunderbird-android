@@ -5,6 +5,7 @@ import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.mail.Address
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.message.MessageId
 
 data class MessageListItem(
     val account: LegacyAccount,
@@ -25,7 +26,7 @@ data class MessageListItem(
     val uniqueId: Long,
     val folderId: FolderId,
     val messageUid: String,
-    val databaseId: Long,
+    val messageId: MessageId,
     val threadRoot: Long,
     @get:ColorInt
     val contactColor: Int,

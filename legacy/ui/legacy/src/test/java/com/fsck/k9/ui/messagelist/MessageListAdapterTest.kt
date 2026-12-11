@@ -42,6 +42,8 @@ import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.MessageIdFactory
 import org.junit.Test
 import org.mockito.kotlin.mock
 import org.robolectric.Robolectric
@@ -467,7 +469,7 @@ class MessageListAdapterTest : RobolectricTest() {
         uniqueId: Long = 0L,
         folderId: FolderId = FolderIdFactory.create(),
         messageUid: String = "irrelevant",
-        databaseId: Long = 0L,
+        messageId: MessageId = MessageIdFactory.create(),
         threadRoot: Long = 0L,
     ): MessageListItem {
         return MessageListItem(
@@ -489,7 +491,7 @@ class MessageListAdapterTest : RobolectricTest() {
             uniqueId,
             folderId,
             messageUid,
-            databaseId,
+            messageId,
             threadRoot,
             contactColor = -1,
         )

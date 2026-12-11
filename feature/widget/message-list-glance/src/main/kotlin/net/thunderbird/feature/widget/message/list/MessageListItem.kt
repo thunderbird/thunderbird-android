@@ -1,6 +1,7 @@
 package net.thunderbird.feature.widget.message.list
 
 import app.k9mail.legacy.message.controller.MessageReference
+import net.thunderbird.feature.mail.message.MessageId
 
 internal data class MessageListItem(
     val displayName: String,
@@ -18,5 +19,5 @@ internal data class MessageListItem(
     val sortMessageDate: Long,
     val sortInternalDate: Long,
     val sortIsStarred: Boolean,
-    val sortDatabaseId: Long,
+    val sortMessageId: MessageId,
 )

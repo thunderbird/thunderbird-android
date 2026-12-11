@@ -253,7 +253,7 @@ class MessageListLoader(
                 compareBy<MessageListItem>(!config.sortAscending) { it.hasAttachments }
                     .thenByDate(config)
             }
-        }.thenByDescending { it.databaseId }
+        }.thenByDescending { it.messageId }
 
         return this.sortedWith(comparator)
     }
