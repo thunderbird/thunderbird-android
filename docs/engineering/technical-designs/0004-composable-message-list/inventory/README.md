@@ -64,7 +64,7 @@ The inventory is complete when every in-scope site in `sites.tsv` is covered by 
 ## Status
 
 - **Coverage:** all 764 in-scope sites are covered by a row or a not-behaviour entry.
-- **Rows:** 269, of which 9 are `retired`. Of the 260 live rows: 182 `keep`, 36 `port`, 24 `bug-port`, 18 `accepted-difference`. Nine rows were split out: seven during chunking so each row is testable in its own chunk, and two for the data-layer design's sort differences (notes: `Split from …`).
+- **Rows:** 270, of which 9 are `retired`. Of the 261 live rows: 182 `keep`, 35 `port`, 23 `bug-port`, 19 `accepted-difference`, 2 `skip`. Ten rows were split out: seven during chunking so each row is testable in its own chunk, two for the data-layer design's sort differences, and one from a device check (notes: `Split from …`).
 - **Review:** every live row was extracted, reviewed by one Opus and one Sonnet skeptic, revised once, and checked in a joint audit. Open questions are marked `UNKNOWN:` in `notes`.
 - **Pin:** line references are at `90c4acceb1`. List and host code has changed upstream since, so `sweep.py` against a newer tree drifts. To reproduce, sweep a checkout of the pin.
 

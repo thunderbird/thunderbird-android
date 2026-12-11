@@ -35,9 +35,9 @@ def main():
     per_chunk = defaultdict(list)
     for row in rows:
         chunk = row["chunk"]
-        if row["triage"] == "retired":
+        if row["triage"] in ("retired", "skip"):
             if chunk != "-":
-                errors.append(f"{row['id']}: retired but assigned to {chunk}")
+                errors.append(f"{row['id']}: {row['triage']} but assigned to {chunk}")
         elif chunk not in order:
             errors.append(f"{row['id']}: chunk {chunk or '(empty)'} not in manifest")
         else:

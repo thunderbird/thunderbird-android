@@ -1,6 +1,6 @@
 # chunk-24: FAB, list pane, recent changes, settings changes and menu layout
 
-**Kind:** rewrite · **Depends on:** chunk-19, chunk-22, chunk-23 · **Rows:** 16 (ML-OP-018, ML-MENU-002, 008, ML-ROW-028, 039, ML-CHROME-001 to 009, 016, 017)
+**Kind:** rewrite · **Depends on:** chunk-19, chunk-22, chunk-23 · **Rows:** 17 (ML-OP-018, ML-MENU-002, 008, ML-ROW-028, 039, ML-CHROME-001 to 009, 016 to 018)
 
 ## Goal
 
@@ -15,7 +15,7 @@ Add the list's remaining chrome: the compose FAB and toolbar item, the recent-ch
 - **Settings:** threading and date-format changes applied in place, including while stopped (ML-CHROME-008); the display-settings set that makes the host relaunch the activity (ML-ROW-028, host-owned), which covers settings rendered by chunks 08 to 23, so the new list must expose them to `MessageListActivityConfig`; ML-ROW-039 (T0b, `JVM (bridge)`): the relaunch loses the folder, bridge check only.
 - **New messages:** clear the "new" flags on leaving (ML-CHROME-016).
 - **bug-port:** unthreaded lists flip to threaded on any settings change (ML-CHROME-009); thread opened from New messages clears the flags at once (ML-CHROME-017).
-- All other rows are `keep`: write fresh. No port, accepted-difference or T0b rows. ML-CHROME-003 is the animation row: assert end states only.
+- ML-CHROME-018 is `accepted-difference`: the FAB is shown when the list returns from the phone reader. All other rows are `keep`: write fresh. No port rows. ML-CHROME-003 is the animation row: assert end states only.
 
 ## Builds on
 
@@ -35,10 +35,9 @@ None. Hotkey `c` reuses the compose path from here; ML-KEY-004 (chunk-25) assert
 
 ## Done when
 
-All 16 rows pass; with the setting off, no FAB and no list padding.
+All 17 rows pass; with the setting off, no FAB and no list padding.
 
 ## Open questions (maintainer decides)
 
-- ML-CHROME-003: after the phone reader closes, a FAB that was scrolled off stays off-screen until the next scroll up (device check 2026-12-10, `../inventory/DEVICE-CHECKS.md`). Reproduce it or show the FAB? Recommendation: show it, as an accepted difference.
 - UNKNOWN in ML-CHROME-009: whether a widget-opened cold start flips an unthreaded list. A launcher cold start doesn't reload or flip (device check 2026-12-10, `../inventory/DEVICE-CHECKS.md`); the widget case is on the needs-a-human list. Recommendation: if confirmed, reproduce for the unthreaded case.
 
