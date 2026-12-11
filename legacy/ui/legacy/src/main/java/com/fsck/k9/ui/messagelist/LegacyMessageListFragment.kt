@@ -115,6 +115,8 @@ import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract
 import net.thunderbird.feature.changelog.internal.ui.RecentChangesViewModel
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.domain.DomainContract
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogFragmentFactory
 import net.thunderbird.feature.navigation.changelog.api.ChangeLogMode
@@ -1548,7 +1550,7 @@ class LegacyMessageListFragment :
             val threadRootId = messageListItem.threadRoot
             messagingController.setFlagForThreads(account.id, listOf(threadRootId), flag, newState)
         } else {
-            val messageId = messageListItem.databaseId
+            val messageId = LegacyMessageIdFactory.of(messageListItem.databaseId)
             messagingController.setFlag(account.id, listOf(messageId), flag, newState)
         }
 
@@ -1558,7 +1560,7 @@ class LegacyMessageListFragment :
     private fun setFlagForSelected(flag: Flag, newState: Boolean) {
         if (adapter.selected.isEmpty()) return
 
-        val messageMap = mutableMapOf<LegacyAccount, MutableList<Long>>()
+        val messageMap = mutableMapOf<LegacyAccount, MutableList<MessageId>>()
         val threadMap = mutableMapOf<LegacyAccount, MutableList<Long>>()
         val accounts = mutableSetOf<LegacyAccount>()
 
@@ -1571,7 +1573,7 @@ class LegacyMessageListFragment :
                 threadRootIdList.add(messageListItem.threadRoot)
             } else {
                 val messageIdList = messageMap.getOrPut(account) { mutableListOf() }
-                messageIdList.add(messageListItem.databaseId)
+                messageIdList.add(LegacyMessageIdFactory.of(messageListItem.databaseId))
             }
         }
 

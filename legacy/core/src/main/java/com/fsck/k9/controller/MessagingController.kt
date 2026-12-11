@@ -301,7 +301,7 @@ class MessagingController internal constructor(
     }
 
     fun isMessageSuppressed(message: LocalMessage): Boolean {
-        val messageId = message.databaseId
+        val messageId = message.id
         val folderId = message.folder.folderId
 
         val cache = MessageListCache.getCache(message.folder.accountId)
@@ -309,7 +309,7 @@ class MessagingController internal constructor(
     }
 
     private fun setFlagInCache(
-        accountId: AccountId, messageIds: List<Long>,
+        accountId: AccountId, messageIds: List<MessageId>,
         flag: Flag, newState: Boolean,
     ) {
         val cache = MessageListCache.getCache(accountId)
@@ -317,7 +317,7 @@ class MessagingController internal constructor(
     }
 
     private fun removeFlagFromCache(
-        accountId: AccountId, messageIds: List<Long>,
+        accountId: AccountId, messageIds: List<MessageId>,
         flag: Flag,
     ) {
         val cache = MessageListCache.getCache(accountId)
@@ -333,11 +333,11 @@ class MessagingController internal constructor(
     }
 
     private fun removeFlagForThreadsFromCache(
-        accountId: AccountId, messageIds: List<Long>,
+        accountId: AccountId, threadRootIds: List<Long>,
         flag: Flag,
     ) {
         val cache = MessageListCache.getCache(accountId)
-        cache.removeFlagForThreads(messageIds, flag)
+        cache.removeFlagForThreads(threadRootIds, flag)
     }
 
     fun refreshFolderList(accountId: AccountId) {
@@ -1096,12 +1096,12 @@ class MessagingController internal constructor(
     }
 
     fun setFlag(
-        accountId: AccountId, messageIds: List<Long>, flag: Flag,
+        accountId: AccountId, messageIds: List<MessageId>, flag: Flag,
         newState: Boolean,
     ) {
         setFlagInCache(accountId, messageIds, flag, newState)
 
-        putBackground("setFlag", null) { setFlagSynchronous(accountId, messageIds, flag, newState, false) }
+        putBackground("setFlag", null) { setFlagSynchronous(accountId, messageIds, flag, newState) }
     }
 
     fun setFlagForThreads(
@@ -1110,12 +1110,49 @@ class MessagingController internal constructor(
     ) {
         setFlagForThreadsInCache(accountId, threadRootIds, flag, newState)
 
-        putBackground("setFlagForThreads", null) { setFlagSynchronous(accountId, threadRootIds, flag, newState, true) }
+        putBackground("setFlagForThreads", null) {
+            setFlagForThreadsSynchronous(accountId, threadRootIds, flag, newState)
+        }
     }
 
     private fun setFlagSynchronous(
-        accountId: AccountId, ids: List<Long>,
-        flag: Flag, newState: Boolean, threadedList: Boolean,
+        accountId: AccountId, messageIds: List<MessageId>,
+        flag: Flag, newState: Boolean,
+    ) {
+        updateFlagSynchronous(
+            accountId,
+            flag,
+            newState,
+            setFlagInLocalStore = { localStore ->
+                localStore.setFlag(messageIds, flag, newState)
+                removeFlagFromCache(accountId, messageIds, flag)
+            },
+            getFolderIdsAndUids = { localStore -> localStore.getFolderIdsAndUids(messageIds) },
+        )
+    }
+
+    private fun setFlagForThreadsSynchronous(
+        accountId: AccountId, threadRootIds: List<Long>,
+        flag: Flag, newState: Boolean,
+    ) {
+        updateFlagSynchronous(
+            accountId,
+            flag,
+            newState,
+            setFlagInLocalStore = { localStore ->
+                localStore.setFlagForThreads(threadRootIds, flag, newState)
+                removeFlagForThreadsFromCache(accountId, threadRootIds, flag)
+            },
+            getFolderIdsAndUids = { localStore -> localStore.getFolderIdsAndUidsForThreads(threadRootIds) },
+        )
+    }
+
+    private fun updateFlagSynchronous(
+        accountId: AccountId,
+        flag: Flag,
+        newState: Boolean,
+        setFlagInLocalStore: (LocalStore) -> Unit,
+        getFolderIdsAndUids: (LocalStore) -> Map<FolderId, List<String>>,
     ) {
         val localStore: LocalStore?
         try {
@@ -1128,13 +1165,7 @@ class MessagingController internal constructor(
         // Update affected messages in the database. This should be as fast as possible so the UI
         // can be updated with the new state.
         try {
-            if (threadedList) {
-                localStore.setFlagForThreads(ids, flag, newState)
-                removeFlagForThreadsFromCache(accountId, ids, flag)
-            } else {
-                localStore.setFlag(ids.map(LegacyMessageIdFactory::of), flag, newState)
-                removeFlagFromCache(accountId, ids, flag)
-            }
+            setFlagInLocalStore(localStore)
         } catch (e: MessagingException) {
             logger.error(TAG, e) { "Couldn't set flags in local database" }
         }
@@ -1142,11 +1173,7 @@ class MessagingController internal constructor(
         // Read folder ID and UID of messages from the database
         val folderMap: Map<FolderId, List<String>>
         try {
-            folderMap = if (threadedList) {
-                localStore.getFolderIdsAndUidsForThreads(ids)
-            } else {
-                localStore.getFolderIdsAndUids(ids.map(LegacyMessageIdFactory::of))
-            }
+            folderMap = getFolderIdsAndUids(localStore)
         } catch (e: MessagingException) {
             logger.error(TAG, e) { "Couldn't get folder name and UID of messages" }
             return
@@ -1358,7 +1385,7 @@ class MessagingController internal constructor(
             }
 
             // Also mark the message as read in the cache
-            val messageIds = listOf(message.databaseId)
+            val messageIds = listOf(message.id)
             setFlagInCache(accountId, messageIds, Flag.SEEN, true)
         }
 
@@ -1383,8 +1410,8 @@ class MessagingController internal constructor(
     }
 
     private fun markMessageAsRead(accountId: AccountId, message: LocalMessage) {
-        val messageIds = listOf(message.databaseId)
-        setFlagSynchronous(accountId, messageIds, Flag.SEEN, true, false)
+        val messageIds = listOf(message.id)
+        setFlagSynchronous(accountId, messageIds, Flag.SEEN, true)
     }
 
     private fun markMessageAsNotNew(accountId: AccountId, message: LocalMessage) {

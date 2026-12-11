@@ -6,20 +6,17 @@ import kotlin.collections.set
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
-
-typealias MessageId = Long
-typealias ThreadId = Long
-typealias FlagValue = Boolean
+import net.thunderbird.feature.mail.message.MessageId
 
 /**
  * Cache to bridge the time needed to write (user-initiated) changes to the database.
  */
 class MessageListCache private constructor(private val accountId: AccountId) {
-    private val messageCache = mutableMapOf<MessageId, MutableMap<Flag, FlagValue>>()
-    private val threadCache = mutableMapOf<ThreadId, MutableMap<Flag, FlagValue>>()
+    private val messageCache = mutableMapOf<MessageId, MutableMap<Flag, Boolean>>()
+    private val threadCache = mutableMapOf<Long, MutableMap<Flag, Boolean>>()
     private val hiddenMessageCache = mutableMapOf<MessageId, FolderId>()
 
-    fun getFlagForMessage(messageId: Long, flag: Flag): Boolean? {
+    fun getFlagForMessage(messageId: MessageId, flag: Flag): Boolean? {
         synchronized(messageCache) {
             val columnMap = messageCache[messageId]
             return columnMap?.get(flag)
@@ -33,7 +30,7 @@ class MessageListCache private constructor(private val accountId: AccountId) {
         }
     }
 
-    fun setFlagForMessages(messageIds: List<Long>, flag: Flag, value: Boolean) {
+    fun setFlagForMessages(messageIds: List<MessageId>, flag: Flag, value: Boolean) {
         synchronized(messageCache) {
             for (messageId in messageIds) {
                 val columnMap = messageCache.getOrPut(messageId) { mutableMapOf() }
@@ -55,7 +52,7 @@ class MessageListCache private constructor(private val accountId: AccountId) {
         notifyChange()
     }
 
-    fun removeFlagForMessages(messageIds: List<Long>, flag: Flag) {
+    fun removeFlagForMessages(messageIds: List<MessageId>, flag: Flag) {
         synchronized(messageCache) {
             for (messageId in messageIds) {
                 val columnMap = messageCache[messageId]
@@ -86,7 +83,7 @@ class MessageListCache private constructor(private val accountId: AccountId) {
     fun hideMessages(messages: List<LocalMessage>) {
         synchronized(hiddenMessageCache) {
             for (message in messages) {
-                val messageId = message.databaseId
+                val messageId = message.id
                 val folderId = message.folder.folderId
                 hiddenMessageCache[messageId] = folderId
             }
@@ -95,7 +92,7 @@ class MessageListCache private constructor(private val accountId: AccountId) {
         notifyChange()
     }
 
-    fun isMessageHidden(messageId: Long, folderId: FolderId): Boolean {
+    fun isMessageHidden(messageId: MessageId, folderId: FolderId): Boolean {
         synchronized(hiddenMessageCache) {
             val hiddenInFolder = hiddenMessageCache[messageId]
             return hiddenInFolder == folderId
@@ -105,7 +102,7 @@ class MessageListCache private constructor(private val accountId: AccountId) {
     fun unhideMessages(messages: List<LocalMessage>) {
         synchronized(hiddenMessageCache) {
             for (message in messages) {
-                val messageId = message.databaseId
+                val messageId = message.id
                 val folderId = message.folder.folderId
                 val hiddenInFolder = hiddenMessageCache[messageId]
                 if (hiddenInFolder == folderId) {

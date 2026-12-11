@@ -12,6 +12,7 @@ import java.util.UUID
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.message.MessageIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -21,7 +22,7 @@ import org.koin.dsl.module
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
-private const val MESSAGE_ID = 1L
+private val MESSAGE_ID = MessageIdFactory.create()
 private val FOLDER_ID = FolderIdFactory.create()
 
 class MessageListCacheTest {
@@ -34,7 +35,7 @@ class MessageListCacheTest {
     }
 
     private val localMessage = mock<LocalMessage> {
-        on { databaseId } doReturn MESSAGE_ID
+        on { id } doReturn MESSAGE_ID
         on { folder } doReturn localFolder
     }
 
@@ -76,26 +77,26 @@ class MessageListCacheTest {
 
     @Test
     fun `getFlagForMessage() returns value set for message`() {
-        cache.setFlagForMessages(listOf(1L), Flag.SEEN, true)
+        cache.setFlagForMessages(listOf(MESSAGE_ID), Flag.SEEN, true)
 
-        val result = cache.getFlagForMessage(1L, Flag.SEEN)
+        val result = cache.getFlagForMessage(MESSAGE_ID, Flag.SEEN)
 
         assertThat(result).isNotNull().isTrue()
     }
 
     @Test
     fun `getFlagForMessage() with unknown message ID returns null`() {
-        val result = cache.getFlagForMessage(1L, Flag.SEEN)
+        val result = cache.getFlagForMessage(MESSAGE_ID, Flag.SEEN)
 
         assertThat(result).isNull()
     }
 
     @Test
     fun `getFlagForMessage() returns null when removed`() {
-        cache.setFlagForMessages(listOf(1L), Flag.FLAGGED, false)
-        cache.removeFlagForMessages(listOf(1L), Flag.FLAGGED)
+        cache.setFlagForMessages(listOf(MESSAGE_ID), Flag.FLAGGED, false)
+        cache.removeFlagForMessages(listOf(MESSAGE_ID), Flag.FLAGGED)
 
-        val result = cache.getFlagForMessage(1L, Flag.FLAGGED)
+        val result = cache.getFlagForMessage(MESSAGE_ID, Flag.FLAGGED)
 
         assertThat(result).isNull()
     }

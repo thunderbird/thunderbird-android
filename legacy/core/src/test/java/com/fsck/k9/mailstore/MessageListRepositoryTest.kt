@@ -16,6 +16,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -119,7 +120,7 @@ class MessageListRepositoryTest {
             ),
         )
         MessageListCache.getCache(accountId).apply {
-            setFlagForMessages(listOf(MESSAGE_ID), Flag.SEEN, true)
+            setFlagForMessages(listOf(LegacyMessageIdFactory.of(MESSAGE_ID)), Flag.SEEN, true)
             setValueForThreads(listOf(THREAD_ROOT), Flag.FLAGGED, false)
         }
 
@@ -192,7 +193,7 @@ class MessageListRepositoryTest {
             ),
         )
         MessageListCache.getCache(accountId).apply {
-            setFlagForMessages(listOf(MESSAGE_ID), Flag.SEEN, true)
+            setFlagForMessages(listOf(LegacyMessageIdFactory.of(MESSAGE_ID)), Flag.SEEN, true)
             setValueForThreads(listOf(THREAD_ROOT), Flag.FLAGGED, false)
         }
 
@@ -290,7 +291,7 @@ class MessageListRepositoryTest {
             ),
         )
         MessageListCache.getCache(accountId).apply {
-            setFlagForMessages(listOf(MESSAGE_ID), Flag.SEEN, true)
+            setFlagForMessages(listOf(LegacyMessageIdFactory.of(MESSAGE_ID)), Flag.SEEN, true)
             setValueForThreads(listOf(THREAD_ROOT), Flag.FLAGGED, false)
         }
 
@@ -428,7 +429,7 @@ class MessageListRepositoryTest {
         }
 
         val localMessage = mock<LocalMessage> {
-            on { databaseId } doReturn messageId
+            on { id } doReturn LegacyMessageIdFactory.of(messageId)
             on { folder } doReturn localFolder
         }
 
