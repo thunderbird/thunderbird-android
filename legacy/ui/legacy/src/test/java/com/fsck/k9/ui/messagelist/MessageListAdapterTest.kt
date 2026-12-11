@@ -13,7 +13,10 @@ import androidx.core.view.isGone
 import androidx.core.view.isVisible
 import assertk.Assert
 import assertk.assertThat
+import assertk.assertions.containsExactly
+import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEqualTo
+import assertk.assertions.isFalse
 import assertk.assertions.isNull
 import assertk.assertions.support.expected
 import com.fsck.k9.FontSizes
@@ -69,6 +72,37 @@ class MessageListAdapterTest : RobolectricTest() {
         val view = adapter.createAndBindView()
 
         assertThat(view.accountIndicatorView).isVisible()
+    }
+
+    @Test
+    fun `selectMessage should only select the given message when another message has the same row id`() {
+        // Arrange
+        val testSubject = createAdapter()
+        val message = createMessageListItem(uniqueId = 42L)
+        val otherMessage = createMessageListItem(uniqueId = 42L)
+        testSubject.viewItems = listOf(MessageListViewItem.Message(message), MessageListViewItem.Message(otherMessage))
+
+        // Act
+        testSubject.selectMessage(message)
+
+        // Assert
+        assertThat(testSubject.selectedMessages).containsExactly(message)
+        assertThat(testSubject.isSelected(otherMessage)).isFalse()
+    }
+
+    @Test
+    fun `selectAll should select all messages when messages have the same row id`() {
+        // Arrange
+        val testSubject = createAdapter()
+        val message = createMessageListItem(uniqueId = 42L)
+        val otherMessage = createMessageListItem(uniqueId = 42L)
+        testSubject.viewItems = listOf(MessageListViewItem.Message(message), MessageListViewItem.Message(otherMessage))
+
+        // Act
+        testSubject.selectAll()
+
+        // Assert
+        assertThat(testSubject.selectedMessages).containsExactlyInAnyOrder(message, otherMessage)
     }
 
     @Test

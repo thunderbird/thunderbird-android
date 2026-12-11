@@ -7,6 +7,7 @@ import com.fsck.k9.ui.messagelist.MessageListItem
 import net.thunderbird.core.android.common.contact.ContactRepository
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.account.avatar.AvatarMonogramCreator
+import net.thunderbird.feature.mail.message.MessageId
 
 /**
  * A composable view holder for message list items.
@@ -24,10 +25,10 @@ class ComposableMessageViewHolder(
     private val avatarMonogramCreator: AvatarMonogramCreator,
 ) : MessageListViewHolder(composeView) {
 
-    var uniqueId: Long = -1L
+    var messageId: MessageId? = null
 
     fun bind(item: MessageListItem, isActive: Boolean, isSelected: Boolean) {
-        uniqueId = item.uniqueId
+        messageId = item.messageId
 
         composeView.setContent {
             themeProvider.WithTheme {

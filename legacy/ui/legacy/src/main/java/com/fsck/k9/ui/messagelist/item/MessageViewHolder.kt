@@ -30,6 +30,7 @@ import com.google.android.material.textview.MaterialTextView
 import java.util.Locale
 import kotlin.math.max
 import net.thunderbird.core.preference.display.visualSettings.message.list.UiDensity
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.R as MessageListR
 
 @Suppress("TooManyFunctions")
@@ -42,7 +43,7 @@ class MessageViewHolder(
     private val colors: MessageViewHolderColors,
 ) : MessageListViewHolder(view) {
 
-    var uniqueId: Long = -1L
+    var messageId: MessageId? = null
 
     val selectedView: View = view.findViewById(R.id.selected)
     val contactPictureView: ImageView = view.findViewById(R.id.contact_picture)
@@ -76,7 +77,7 @@ class MessageViewHolder(
             }
         }
 
-        uniqueId = messageListItem.uniqueId
+        messageId = messageListItem.messageId
 
         with(messageListItem) {
             val foregroundColor = selectForegroundColor(isSelected, isRead, isActive)

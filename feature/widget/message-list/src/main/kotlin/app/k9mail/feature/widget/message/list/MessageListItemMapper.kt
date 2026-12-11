@@ -75,10 +75,6 @@ internal class MessageListItemMapper(
     }
 
     private fun createUniqueId(account: LegacyAccount, messageId: MessageId): Long {
-        return ((account.accountNumber + 1).toLong() shl ACCOUNT_NUMBER_BIT_SHIFT) xor messageId.toItemIdentifier()
-    }
-
-    private companion object {
-        const val ACCOUNT_NUMBER_BIT_SHIFT = 52
+        return messageId.toItemIdentifier(account.accountNumber)
     }
 }

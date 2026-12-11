@@ -70,6 +70,6 @@ class MessageListItemMapper(
     }
 
     private fun createUniqueId(account: LegacyAccount, messageId: MessageId): Long {
-        return ((account.accountNumber + 1).toLong() shl 52) xor messageId.toItemIdentifier()
+        return messageId.toItemIdentifier(account.accountNumber)
     }
 }
