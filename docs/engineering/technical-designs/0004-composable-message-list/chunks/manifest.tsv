@@ -22,6 +22,6 @@ chunk-20	Swipe gesture, visuals and selection swipes	rewrite	chunk-12,chunk-16	c
 chunk-21	Swipe actions wired to commands	rewrite	chunk-18,chunk-20	chunk-21-swipe-actions.md
 chunk-22	Server search	rewrite	chunk-11,chunk-12	chunk-22-search-server.md
 chunk-23	In-app notifications and list item identity	rewrite	chunk-12,chunk-15,chunk-16	chunk-23-notifications.md
-chunk-24	FAB, list pane, recent changes, settings changes and menu layout	rewrite	chunk-19,chunk-22,chunk-23	chunk-24-chrome.md
+chunk-24	FAB, list pane, recent changes, settings changes and menu layout	rewrite	chunk-01,chunk-19,chunk-22,chunk-23	chunk-24-chrome.md
 chunk-25	Hotkeys	rewrite	chunk-18,chunk-24	chunk-25-hotkeys.md
 chunk-26	Host scenarios	scenarios	chunk-01,chunk-07,chunk-21,chunk-25	chunk-26-host-scenarios.md

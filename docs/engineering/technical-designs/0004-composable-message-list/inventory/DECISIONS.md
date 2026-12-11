@@ -57,7 +57,7 @@ Patterns the new module follows. Each is already used in the repo, except saved 
 - **Legacy defects in list code:** replicate them (`bug-port`), mark them `BUG(port)`, and fix them after parity, tracking the count. The exceptions are crashes, leaks, data loss and staleness that the ViewModel fixes by design; these are fixed in the rewrite (`TRIAGE.md`, T1/T2).
 - **Defects in kept code** (host, reader, backend; `EXTERNAL-BUGS.md`):
   - Crashes (T0a) are fixed in legacy first, as the first chunk. Their scenarios assert the fixed behaviour on both lists and double as regression tests.
-  - Other defects (T0b) are plumbed through as-is, with a JVM bridge-level check only.
+  - Other defects (T0b) are plumbed through as-is, with a JVM bridge-level check only. Exception: ML-HOST-018/019 and ML-ROW-039 are fixed in legacy first with the crashes, because they derail other scenarios (maintainer, 2026-12-11).
 - **Defects in ported new-state code:** fixed in the port, never ported, and listed in `EXTERNAL-BUGS.md`. The new-state list is off everywhere, so they get no separate issue.
 - **Reload behaviour:** fix only the debounce, plus the pull-to-refresh completion above.
 - **Hotkeys and reader paging:** every hotkey and list interaction stays. Hotkeys are grouped in the `hotkeys` area.
