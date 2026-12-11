@@ -52,7 +52,7 @@ class FundingReminderTest {
     /**
      * The reference timestamp is when the app was first installed with a version that has support
      * for our donation appeals. If it is 0, or coming from an old version of the app with outdated appeals,
-     * it should update to the current time. This will be unchanged
+     * it should update to the current time. This will be unchanged during subsequent appeals if previously set.
      */
     @Test
     fun `should set reference timestamp when not set`() {
