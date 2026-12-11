@@ -30,7 +30,7 @@ Chunks 04 and 05 (`0004-composable-message-list/chunks/`) are cut from this desi
   - the drawer count query;
   - per-folder counts;
   - legacy `INTEGRATE` blobs, which can only arrive by decoding.
-- No searches are persisted. Notification and widget `PendingIntent`s carry the search as JSON (`search_bytes`), so old blobs can outlive an upgrade. Launcher shortcuts carry only an action and extras.
+- No searches are persisted. Notification and widget `PendingIntent`s carry the search as JSON (`search_bytes`). After an update, `MY_PACKAGE_REPLACED` starts the app and `Core.init` re-posts every new-mail notification with fresh intents (`Core.kt:44,90`). Widget intents are rebuilt on each widget update. Launcher shortcuts carry only an action and extras.
 - There are about 45 call sites in 12 modules, and 13 test files.
 
 **Load path.** `MessageListLoader` → `DefaultMessageListRepository` (with the `MessageListCache` overlay) → `RetrieveMessageListOperations`.
@@ -87,10 +87,10 @@ data class MessageListQuery(
 - The scope keeps the optional single folder of a folder-scoped search (`Folder` with `text`).
 - Multi-folder searches are dropped: `addAllowedFolder` ANDs equalities, so they never matched anything.
 - The drawer and widget counts get a dedicated typed method on `MessageStore`, for example `getCounts(excludeFolderIds, includeFolderId, visibleOnly)`, instead of shape F.
-- **Transport:** a new intent extra holds the new serialized type. A compat decoder keeps reading the old `search_bytes` JSON, including `INTEGRATE` blobs. A decode failure falls back to the default list instead of crashing (`MessageHomeActivity.kt:608-620` handles only `null` today).
+- **Transport:** a new intent extra holds the new serialized type. There's no decoder for the old `search_bytes` format, since notifications are re-posted on update and widget intents refresh. A missing or undecodable search falls back to the default list instead of crashing (`MessageHomeActivity.kt:608-620` handles only `null` today), which covers the rare stale tap.
 - **Storage:** typed per-shape queries in `RetrieveMessageListOperations` and `RetrieveFolderOperations`. Columns are table-qualified. The `addPrefixToSelection` helper (`RetrieveMessageListOperations.kt:70`) moves into `legacy/storage`. `LocalStore.searchForMessages` becomes a direct `threads.root = ?` query.
 - **PR sequence:**
-  1. the new type and the compat decoder;
+  1. the new type, the new intent extra and the decode fallback;
   2. producers: `MessageHomeActivity`, notifications, widgets, compose;
   3. consumers: both list fragments, the loaders, `NotificationOperations`;
   4. the store API and counts;
@@ -212,7 +212,7 @@ The prep chunks ship on `main` without a flag, as refactors whose legacy-list sc
 
 ## Testing and Verification
 
-- **Typed query:** compat decoder tests with JSON blobs captured from current and older releases, including `INTEGRATE`, garbage and empty input.
+- **Typed query:** serializer round-trip tests, and fallback tests for a missing, old-format, garbage or empty extra.
 - **Write-through:** tests per operation for ordering, batching and a single notification; the existing failure behaviour is unchanged.
 - **Paging source:** unit tests against fake account stores: merge order equals a reference sort, page boundaries, overrides, refresh keys, and ties across accounts.
 - **Migration 93:** `MigrationTo93Test`, plus `StoreSchemaDefinitionTest`'s fresh-versus-migrated comparison.
@@ -220,5 +220,4 @@ The prep chunks ship on `main` without a flag, as refactors whose legacy-list sc
 
 ## Open Technical Questions (maintainer decides)
 
-1. **How long to keep the compat decoder.** Recommendation: at least two releases after the typed query ships, then re-evaluate.
-
+None open.
