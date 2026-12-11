@@ -37,7 +37,7 @@ None. Hotkey `c` reuses the compose path from here; ML-KEY-004 (chunk-23) assert
 
 All 16 rows pass; with the setting off, no FAB and no list padding.
 
-## Open questions
+## Open questions (maintainer decides)
 
 - UNKNOWN in ML-CHROME-003: the FAB's scroll-hidden offset after the phone reader closes. Recommendation: device check, then assert what legacy does.
 - UNKNOWN in ML-CHROME-008 and 009: whether a cold start into a list fires a second load or flip. Recommendation: device check; if confirmed, reproduce for the unthreaded case.

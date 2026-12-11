@@ -22,7 +22,7 @@ Existing tests pass. The unread widget and notification tests cover `DefaultFold
 - Neither the list code in `legacy:ui:legacy` nor the new module needs the drawer or changelog `:internal` modules.
 - `./gradlew build` passes.
 
-## Open questions
+## Open questions (maintainer decides)
 
 - Target module for `DefaultFolderProvider`. Recommendation: the `:api` module of the folder or account feature that the widget and notification code already depend on. Decide when implementing.
 

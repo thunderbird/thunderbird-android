@@ -35,7 +35,7 @@ chunk-06's correspondent name resolution for the Sender sort (007).
 
 - A sort change reloads the list and moves the `•` marker, and survives restart per account.
 
-## Open questions
+## Decided
 
-- The toast is a platform effect in a KMP module. Recommendation: an effect handled by the shell fragment.
+- The sort toast is a ViewModel effect handled by the shell (`../inventory/DECISIONS.md`, KMP conventions).
 

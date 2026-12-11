@@ -13,7 +13,7 @@ Make refreshing work: pull-to-refresh with correct availability and completion, 
 - **Progress bar:** the host bar's visibility and level (005, 006). The shell relays sync progress events to the host through the bridge. 006 is `e2e or JVM UI`: use JVM UI for the level calculation.
 - **Loader flags:** more on server (ML-VIEW-017) and the load-failure defect (ML-VIEW-021, `bug-port`: empty state, pull still available, footer gone, thread closes), both asserted through this chunk's UI.
 - **Empty-state hint:** 'Pull down to sync' only when check-mail is allowed (ML-REFRESH-016).
-- **Footer:** adapter mechanics (ML-ROW-034, port; start from the new-state `MessageListFooter`), text rules (008), layout (009, port, JVM UI), tap to load more (010), and the defect where extra taps raise the limit (013, `bug-port`: reproduce, mark `BUG(port)`, assert the defect).
+- **Footer:** the footer item type from chunk-03 gets its real UI here. Adapter mechanics (ML-ROW-034, port; start from the new-state `MessageListFooter`), text rules (008), layout (009, port, JVM UI), tap to load more (010), and the defect where extra taps raise the limit (013, `bug-port`: reproduce, mark `BUG(port)`, assert the defect).
 
 ## Builds on
 
@@ -32,7 +32,7 @@ chunk-08's empty state. The pane layout as a whole (ML-CHROME-007) is asserted i
 
 - The spinner stops only when every sync the pull started has finished or failed, and not on reloads or unrelated mail checks.
 
-## Open questions
+## Open questions (maintainer decides)
 
 - ML-REFRESH-005/006 progress bar appearance is flagged UNKNOWN on device. Recommendation: assert the bridge calls (visibility and level) only, not pixels.
 - ML-REFRESH-004 asks whether disabling the swipe-refresh resets the spinner. Not relevant to `PullToRefreshBox`; recommendation: drop it.

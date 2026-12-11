@@ -35,7 +35,7 @@ e2e for all rows. Split-view parts of ML-CLICK-001 and ML-SEL-012 need a tablet 
 
 All 22 rows pass on both lists, and the legacy and new list agree on guards (200 ms, inactive pane).
 
-## Open questions
+## Open questions (maintainer decides)
 
 - ML-ROW-019 UNKNOWN (stale Glide load overwriting the check): a Glide-specific defect. Recommendation: don't reproduce it; Compose image loading has no recycled views.
 

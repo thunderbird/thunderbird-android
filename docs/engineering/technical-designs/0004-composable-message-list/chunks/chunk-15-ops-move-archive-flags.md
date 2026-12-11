@@ -37,7 +37,7 @@ e2e for all rows, parameterised by account type (IMAP and POP3) and threaded set
 
 All 11 rows pass.
 
-## Open questions
+## Decided
 
-- ML-OP-008 and ML-SEL-017 note that archive checks only the first message's account while the device checks each one. Recommendation: reproduce the per-message behaviour seen on device and the stated defect (ML-OP-009) by keeping the first-account check where the row says so.
+- Account capability (can move or copy) is checked for the first message's account only, as legacy does (`LegacyMessageListFragment.kt:1717-1745`). The per-message check is the unsynced-message check. ML-OP-009, ML-SEL-017 and ML-SEL-024 stay `bug-port`. The all-accounts rule comes after parity (`../inventory/POST-PARITY.md`).
 

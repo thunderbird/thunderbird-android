@@ -35,7 +35,7 @@ Make every hotkey work against the new list through the bridge's hotkey commands
 
 All 17 rows pass.
 
-## Open questions
+## Open questions (maintainer decides)
 
 - UNKNOWN in ML-KEY-004 and 015: `messageListFragment!!` with no list attached. Recommendation: not reachable; a device check of the onNewIntent paths settles it.
 

@@ -4,7 +4,7 @@
 
 ## Goal
 
-Host the in-app notifications in the new list (banner, inline banner item and snackbar) and run the post-load authentication check, all behind `display_in_app_notifications`. With the banner item in place, finish list item identity across messages, footer and banner.
+Host the in-app notifications in the new list (banner, inline banner item and snackbar) and run the post-load authentication check, all behind `display_in_app_notifications`. The banner item type exists from chunk-03, with a stub UI; this chunk gives it its real UI and asserts list item identity across messages, footer and banner.
 
 ## Scope
 
@@ -27,7 +27,7 @@ Host the in-app notifications in the new list (banner, inline banner item and sn
 ## Stubs allowed
 
 - FAB dodging a snackbar (ML-CHROME-003): `TODO(chunk-22)`.
-- Position-based behaviour from earlier chunks (active-message scroll in chunk-13, the Select all guard ML-SEL-005 in chunk-14) must account for the banner item. If their tests assume no banner item, update them here.
+- Position-based logic in earlier chunks (active-message scroll in chunk-13, the Select all guard ML-SEL-005 in chunk-14) already runs over the typed item list from chunk-03, so the banner shifts nothing they haven't accounted for. Add a test per consumer with the banner present.
 
 ## Tests
 
@@ -39,8 +39,7 @@ Host the in-app notifications in the new list (banner, inline banner item and sn
 
 All 11 rows pass with the flag on, and nothing is added to the list with the flag off.
 
-## Open questions
+## Open questions (maintainer decides)
 
-- Position-based logic from earlier chunks (scroll to top, active-message scroll, ML-SEL-005) in the presence of the first item. Recommendation: model the banner as a list item in the ViewModel's item list so indexes stay consistent, and add a test per consumer.
 - UNKNOWN in ML-NOTIF-004: whether the FAB moves with the snackbar. Recommendation: check on device in chunk-22.
 

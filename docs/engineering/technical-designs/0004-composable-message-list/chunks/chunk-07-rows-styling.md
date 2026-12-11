@@ -29,7 +29,7 @@ Make rows look like legacy rows: weight, colours, sizes, density, layout, star d
 
 - All 9 rows pass at their test layer.
 
-## Open questions
+## Open questions (maintainer decides)
 
 - Font sizes (026) have no source in the new-state preferences. Recommendation: read them from the same settings the legacy row uses, through the preferences interface.
 

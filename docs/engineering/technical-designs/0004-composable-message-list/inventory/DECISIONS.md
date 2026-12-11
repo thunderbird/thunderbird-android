@@ -40,8 +40,21 @@ Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFra
 
 - **Benchmarks:** a separate plan.
 
+## KMP conventions
+
+Patterns the new module follows. Each is already used in the repo, except saved state, where this is the first use (maintainer, 2026-12-10).
+
+- **Platform services:** an interface in `commonMain`, with an `Android…` implementation (ADR-0004) bound in `app-common` or the app modules (ADR-0009; `docs/architecture/module-organization.md`). Example: `StringsResourceManager` → `AndroidResourceManager`. Date formatting and contact lookup get new interfaces in this pattern.
+- **Time:** inject `kotlin.time.Clock` (bound in `core:common`); tests use `TestClock`.
+- **Platform UI side effects** (toasts, snackbars, launching activities such as the folder chooser): a `BaseViewModel` effect, handled by the screen or Fragment shell (`docs/architecture/ui-architecture.md`, Effects).
+- **Strings:** Compose Multiplatform resources (`Res.string`), as in `components/ui/bolt`, `core/featureflag`, `feature/notification` and `feature/mail/message/reader`.
+- **Saved state:** `SavedStateHandle` from the KMP lifecycle-viewmodel-savedstate library, injected by Koin. Each slice saves only the small state the rows require across process death: selection, search field, open dialogs, active message.
+- **List items:** a sealed item type (message, footer, banner) with stable keys and content types, defined in chunk-03.
+- The new-state list (`feature:mail:message:list`) is Android-only (`src/main`). Porting its UI means moving that code into `commonMain` of the new module.
+
 ## Parity and bugs
 
+- **Capabilities across accounts:** keep legacy's first-account capability check (ML-OP-009, ML-SEL-017, ML-SEL-024 stay `bug-port`) until parity. After parity, capabilities consider every account of the selected messages (`POST-PARITY.md`).
 - **Parity:** plan for full parity. Animation feel is an accepted difference, and tests assert only start and end states. Work deferred past parity is in `POST-PARITY.md`.
 - **Legacy defects in list code:** replicate them (`bug-port`), mark them `BUG(port)`, and fix them after parity, tracking the count. The exceptions are crashes, leaks, data loss and staleness that the ViewModel fixes by design; these are fixed in the rewrite (`TRIAGE.md`, T1/T2).
 - **Defects in kept code** (host, reader, backend; `EXTERNAL-BUGS.md`):
