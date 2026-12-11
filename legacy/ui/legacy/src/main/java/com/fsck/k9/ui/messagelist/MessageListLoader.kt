@@ -144,7 +144,7 @@ class MessageListLoader(
 
         val activeMessage = config.activeMessage
         val selectActive = activeMessage != null && activeMessage.accountId == account.id
-        if (selectActive && activeMessage != null) {
+        if (selectActive) {
             query.append("(${MessageColumns.UID} = ? AND ${MessageColumns.FOLDER_ID} = ?) OR (")
             queryArgs.add(activeMessage.uid)
             queryArgs.add(activeMessage.folderId.toString())

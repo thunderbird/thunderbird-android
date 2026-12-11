@@ -41,7 +41,7 @@ class QuoteDateFormatterTest {
         originalLocale = Locale.getDefault()
         originalTimeZone = TimeZone.getDefault()
         TimeZone.setDefault(TimeZone.getTimeZone("GMT+02:00"))
-        whenever(generalSettingsManager.getSettings()) doReturn fakeGeneralSettings
+        whenever(generalSettingsManager.getConfig()) doReturn fakeGeneralSettings
     }
 
     @After
@@ -52,7 +52,7 @@ class QuoteDateFormatterTest {
 
     @Test
     fun hideTimeZoneEnabled_UsLocale() {
-        whenever(generalSettingsManager.getSettings()) doReturn
+        whenever(generalSettingsManager.getConfig()) doReturn
             fakeGeneralSettings.copy(privacy = fakeGeneralSettings.privacy.copy(isHideTimeZone = true))
         Locale.setDefault(Locale.US)
 
@@ -63,7 +63,7 @@ class QuoteDateFormatterTest {
 
     @Test
     fun hideTimeZoneEnabled_GermanyLocale() {
-        whenever(generalSettingsManager.getSettings()) doReturn
+        whenever(generalSettingsManager.getConfig()) doReturn
             fakeGeneralSettings.copy(privacy = fakeGeneralSettings.privacy.copy(isHideTimeZone = true))
         Locale.setDefault(Locale.GERMANY)
 
