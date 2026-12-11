@@ -58,10 +58,11 @@ Chunks 04 and 05 (`0004-composable-message-list/chunks/`) are cut from this desi
 Maintainer, 2026-12-10:
 
 1. **Typed query cleanup before the rewrite:** remove `SearchConditionTreeNode` and `SqlWhereClause`, and reduce `LocalMessageSearch` to a typed query that both the legacy and new lists use. This replaces the bridge adapter in `DECISIONS.md`, and pulls the post-parity item "remove the legacy search SQL builder" forward.
-2. **Write-through before the rewrite:** the database is the source of truth, local changes are rolled back on sync failure, ViewModel state is derived from the database, and `MessagingController` is only a requery trigger. `MessageListCache` is deleted.
+2. **Write-through before the rewrite:** the database is the source of truth, ViewModel state is derived from the database, and `MessagingController` is only a requery trigger. `MessageListCache` is deleted. Failure handling stays as legacy does it: no rollback, with the next sync reconciling. Rollback is post-parity work.
 3. **Pagination with Paging3** (Decision B), across the per-account databases.
 4. **Subject sorts with `COLLATE LOCALIZED`:** Android's ICU collator at primary strength (`external/sqlite` `android/sqlite3_android.cpp:450`, present since API 24), so case- and accent-insensitive and locale-aware. An accepted difference from legacy's code-point `CASE_INSENSITIVE_ORDER`.
 5. **Sender sorts by a name extracted in SQL** for the parity round. Contact-resolved names are an accepted difference: sorting on a Kotlin scalar function means a JNI call per matching row on every page, and an in-memory sort defeats paging.
+6. **`LOCALIZED` uses the device locale** that the database opens with, even when the app language differs (`AppLanguageManager`), for the parity round.
 
 ### 1. Typed query (prep chunk)
 
@@ -99,19 +100,18 @@ data class MessageListQuery(
 
 ### 2. Write-through (prep chunk)
 
-- **Fast local-write path:** local database writes run on a dedicated path, not the shared controller thread, so an action reaches the database without waiting behind sync or send. Pending-command processing stays on the controller queue.
+- **Local writes through the repository:** each operation's local part (database write, queuing the pending command, the change notification) moves into a repository or use case that runs on `Dispatchers.IO.limitedParallelism(1)`, not on the shared controller thread. An action then reaches the database without waiting behind sync or send. A parallelism of 1 keeps actions in order, so pending commands are queued in the order the user acted (star then unstar must not swap). Both lists call this path through the controller's existing methods. Pending-command processing stays on the controller queue.
 - **Batched writes:** a move or delete of N messages is one transaction with one change notification, so the list never shows a half-moved set.
 - **Mark all as read** writes locally first. `PendingMarkAllAsRead` becomes server-only.
 - **Removals:** first the flag overlay, then suppression, then `MessageListCache` and `CacheAwareMessageMapper`. `syncFlagChanged` (`MessagingController.kt:2932`) checks the deleted placeholder instead of `isMessageSuppressed`.
-- **Rollback:** on a permanent failure or an unexpected exception (the only cases where a command is dropped today), the command's rollback hook runs and the user gets feedback. Transient failures stay queued, as in offline mode. The exact rollback per operation is open question 1.
+- **Failure handling, unchanged from legacy:** transient failures stay queued and are retried. A permanent failure or unexpected exception drops the command without rollback (`MessagingController.kt:750-802`), and the next folder sync reconciles flags and deletions from the server. One existing gap remains: a dropped move leaves the source as a deleted placeholder, so the message can stay hidden locally. Rollback is in `POST-PARITY.md`.
 - **Requery trigger:** `MessagingController` keeps notifying through `MessageListRepository.notifyMessageListChanged`. The new list's data source listens and debounces.
 - **PR sequence** (refined from the survey):
   1. the local-write path and batched moves;
   2. mark all as read locally first;
   3. drop the flag overlay;
   4. drop suppression;
-  5. delete the cache;
-  6. rollback.
+  5. delete the cache.
 
   Each PR is checked against the legacy list's inventory scenarios. Rows whose timing depends on the write are noted under Inventory impact.
 
@@ -141,7 +141,7 @@ data class MessageListQuery(
   - Cross-account ties, which legacy leaves arbitrary (ML-SORT-007), break by a stable account order.
 - **Refresh:** `getRefreshKey` returns the key of the item at the anchor position, so a refresh after invalidation keeps the scroll position.
 - **Remembered positions** (ML-SORT-014..016, at most 3 messages): the read or starred value is replaced at query time, for example `CASE WHEN id IN (…) THEN ? ELSE read END`, both in the sort key and in the merge comparator.
-- **Threads:** the aggregate stays a query-time `GROUP BY`, restricted by the scope filter first. The representative row becomes deterministic (newest date, then highest ID), so keysets are stable across pages. Per-page cost is O(live messages in scope), measured with the perf harness before chunk-05 is accepted. Fallback without schema change: cache the ordered `(root, key)` list per invalidation and page details by ID.
+- **Threads:** the aggregate stays a query-time `GROUP BY`, restricted by the scope filter first. The representative row becomes deterministic (newest date, then highest ID), so keysets are stable across pages. Per-page cost is O(live messages in scope). This is a potential performance hotspot, to be considered with the rest of the list's performance work; this design adds no mitigation.
 - **Page sizes** are tuning constants, measured with the perf harness.
 
 ### 5. Sort keys under paging
@@ -178,8 +178,8 @@ The empty-list difference also shows in unified lists, where legacy sorts outgoi
 
 All schema changes, settled now (migration 93):
 
-- `CREATE INDEX msg_list_date ON messages(folder_id, deleted, empty, date, id)`
-- `CREATE INDEX msg_list_internal_date ON messages(folder_id, deleted, empty, internal_date, id)`, which supersedes `msg_folder_id_deleted_date` (open question 5)
+- `CREATE INDEX msg_list_date ON messages(folder_id, deleted, date, id)`
+- `CREATE INDEX msg_list_internal_date ON messages(folder_id, deleted, internal_date, id)`, replacing `msg_folder_id_deleted_date(folder_id, deleted, internal_date)`. The old index is a prefix of the new one, so SQLite can serve every query that used it from the new one, and keeping both would only cost writes and space. It's used only implicitly, by queries that filter by folder and order by arrival. `empty = 0` is checked per row, which is cheap because placeholders are rare.
 - Mirrored in `dbCreateDatabaseFromScratch`, with a `MigrationTo93Test`. The global-database importer needs no entry, since indexes aren't data.
 - Index builds are O(n log n) inside the upgrade transaction: seconds for 10⁵ rows, with no per-row Kotlin loop.
 
@@ -190,8 +190,6 @@ Considered and rejected:
 - Stored thread aggregates: high risk under moves and re-rooting, and RFC 0007 rebuilds threads anyway.
 - An account-wide index for unified lists: SQLite can't use it with `folder_id IN (…)` ordering.
 
-Not schema: `PendingSetFlag` gains a nullable previous-state field for rollback (Moshi JSON in `pending_commands`). Old queued commands without it are tolerated.
-
 ### 7. Inventory impact
 
 Applied once this design is accepted:
@@ -200,7 +198,6 @@ Applied once this design is accepted:
 - **ML-SORT-017:** the deterministic representative row.
 - **ML-OP-013:** mark all as read becomes immediate, not delayed behind earlier queued commands.
 - **Timing rows:** removal "at once" and swipe rows (ML-OP-001/005/007/011, ML-SWIPE-007/010..013/018) now depend on the fast write path rather than the cache. Their scenarios stay the same and must pass on both lists after each write-through PR.
-- **New rows:** feedback after a rolled-back action, once open question 1 is settled.
 
 ### 8. Chunk impact
 
@@ -216,28 +213,12 @@ The prep chunks ship on `main` without a flag, as refactors whose legacy-list sc
 ## Testing and Verification
 
 - **Typed query:** compat decoder tests with JSON blobs captured from current and older releases, including `INTEGRATE`, garbage and empty input.
-- **Write-through:** tests per operation for batching, one notification, rollback on a permanent failure and no rollback on a transient one. Leak regression tests for the early returns.
+- **Write-through:** tests per operation for ordering, batching and a single notification; the existing failure behaviour is unchanged.
 - **Paging source:** unit tests against fake account stores: merge order equals a reference sort, page boundaries, overrides, refresh keys, and ties across accounts.
 - **Migration 93:** `MigrationTo93Test`, plus `StoreSchemaDefinitionTest`'s fresh-versus-migrated comparison.
-- **Performance:** the message list perf harness on a 10⁵-message account, for Date and threaded loads, per page and on refresh, before chunk-05 is accepted.
+- **Performance:** measured with the rest of the list's performance work. Threaded paging is the known hotspot.
 
 ## Open Technical Questions (maintainer decides)
 
-1. **Rollback per operation.** Recommendation:
-
-   - flags: true undo from the stored previous state;
-   - move, archive and spam: move back if the destination row still has its local UID, otherwise resync the source folder;
-   - delete and empty trash or spam: resync, as the data is gone locally.
-
-   In every case, show feedback (a snackbar, via an effect) and add an inventory row for it.
-
-2. **Where the fast local-write path lives.** Recommendation: a single-thread executor in `legacy/core` next to `MessagingController`, until the writes move into a coroutine data layer with the global database.
-
-3. **Thread aggregate cost.** Recommendation: query-time, as designed. Switch to the per-invalidation key snapshot only if the perf harness shows a page over the budget.
-
-4. **Locale for `LOCALIZED`.** The database collator uses the device locale at open, while the app language can differ (`AppLanguageManager`). Recommendation: accept the device locale for the parity round.
-
-5. **Drop `msg_folder_id_deleted_date`.** Recommendation: drop it in migration 93, as `msg_list_internal_date` covers it.
-
-6. **How long to keep the compat decoder.** Recommendation: at least two releases after the typed query ships, then re-evaluate.
+1. **How long to keep the compat decoder.** Recommendation: at least two releases after the typed query ships, then re-evaluate.
 
