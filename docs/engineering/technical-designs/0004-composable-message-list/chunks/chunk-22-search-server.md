@@ -1,6 +1,6 @@
-# chunk-20: Server search
+# chunk-22: Server search
 
-**Kind:** rewrite · **Depends on:** chunk-09, chunk-10 · **Rows:** 14 (ML-SEARCH-005, 006, 007, 008, 010, 011, 012, ML-REFRESH-003, 011, 012, ML-MENU-004, 005, 006, ML-CHROME-015)
+**Kind:** rewrite · **Depends on:** chunk-11, chunk-12 · **Rows:** 14 (ML-SEARCH-005, 006, 007, 008, 010, 011, 012, ML-REFRESH-003, 011, 012, ML-MENU-004, 005, 006, ML-CHROME-015)
 
 ## Goal
 
@@ -19,13 +19,13 @@ Run, show and abort a server search from folder-scoped search results: starting 
 
 ## Builds on
 
-- chunk-10: progress bar, footer plumbing, pull-to-refresh completion and the remote "load more" footer, which this chunk adds server-search states to.
-- chunk-09: the search-results list and the title.
+- chunk-12: progress bar, footer plumbing, pull-to-refresh completion and the remote "load more" footer, which this chunk adds server-search states to.
+- chunk-11: the search-results list and the title.
 
 ## Stubs allowed
 
-- Menu layout (ML-MENU-002): `TODO(chunk-22)`. Recompute (ML-MENU-013) exists from chunk-09; ML-MENU-004 owns the server-search-start trigger.
-- The host's Back and abort-on-stop wiring is exercised in chunk-24 only where it needs full-host navigation; the list-side abort is tested here.
+- Menu layout (ML-MENU-002): `TODO(chunk-24)`. Recompute (ML-MENU-013) exists from chunk-11; ML-MENU-004 owns the server-search-start trigger.
+- The host's Back and abort-on-stop wiring is exercised in chunk-26 only where it needs full-host navigation; the list-side abort is tested here.
 
 ## Tests
 

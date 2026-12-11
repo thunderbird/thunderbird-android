@@ -1,6 +1,6 @@
-# chunk-08: Toolbar title, list types and empty states
+# chunk-10: Toolbar title, list types and empty states
 
-**Kind:** rewrite · **Depends on:** chunk-04, chunk-06 · **Rows:** 11
+**Kind:** rewrite · **Depends on:** chunk-06, chunk-08 · **Rows:** 11
 
 ## Goal
 
@@ -17,21 +17,21 @@ New-state composables: the shell's title logic is evidence only; the error layou
 
 ## Builds on
 
-chunk-06's reply/forward prefix stripping, for the thread title (ML-VIEW-007).
+chunk-08's reply/forward prefix stripping, for the thread title (ML-VIEW-007).
 
 ## Stubs allowed
 
-- 'Search results' title and 'No results' empty state: chunk-09 (ML-VIEW-031, 032). The 'Pull down to sync' hint: chunk-10 (ML-REFRESH-016). Title after a server query: chunk-20 (ML-SEARCH-006). None of this chunk's rows asserts them.
+- 'Search results' title and 'No results' empty state: chunk-11 (ML-VIEW-031, 032). The 'Pull down to sync' hint: chunk-12 (ML-REFRESH-016). Title after a server query: chunk-22 (ML-SEARCH-006). None of this chunk's rows asserts them.
 
 ## Tests
 
 - e2e for the 10 e2e rows; one JVM bridge check for ML-VIEW-027.
-- The Folder not found select-all crash fix (ML-VIEW-025) is tested in chunk-14, with Select all.
-- Thread rows (007, 008) are opened by launching the host with a thread search, since row taps arrive in chunk-12.
+- The Folder not found select-all crash fix (ML-VIEW-025) is tested in chunk-16, with Select all.
+- Thread rows (007, 008) are opened by launching the host with a thread search, since row taps arrive in chunk-14.
 
 ## Done when
 
-- Every list type chunk-04 classifies has a title, subtitle and empty state.
+- Every list type chunk-06 classifies has a title, subtitle and empty state.
 
 ## Open questions (maintainer decides)
 

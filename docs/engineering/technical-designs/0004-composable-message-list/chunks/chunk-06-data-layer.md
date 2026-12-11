@@ -1,10 +1,10 @@
-# chunk-04: Query type, data interface and loading
+# chunk-06: Query type, data interface and loading
 
-**Kind:** placeholder · **Depends on:** chunk-03 · **Rows:** 10
+**Kind:** placeholder · **Depends on:** chunk-04, chunk-05 · **Rows:** 10
 
 ## Waiting on
 
-A short data-layer design. It covers the paging source for chunk-05, and the query type: `MessageListQuery` (scope plus text query), the bridge adapter that classifies the host's `LocalMessageSearch`, typed queries per shape, and where the typed storage queries live, given that `MessageListRepository` is in `legacy:*` (`../inventory/README.md`, Remaining work, item 2). Re-cut this chunk once that design is settled; it may split in two.
+A short data-layer design. It covers the paging source for chunk-07, and the query type: `MessageListQuery` (scope plus text query), the bridge adapter that classifies the host's `LocalMessageSearch`, typed queries per shape, and where the typed storage queries live, given that `MessageListRepository` is in `legacy:*` (`../inventory/README.md`, Remaining work, item 2). Re-cut this chunk once that design is settled; it may split in two.
 
 ## Goal
 
@@ -33,9 +33,9 @@ The rows cover:
 
 ## Stubs allowed
 
-- Rendering is a plain debug list until chunk-06.
-- Sort order is fixed at date, newest first, until chunk-11, behind the sort type from chunk-03.
-- Load the full match set until chunk-05 adds paging.
+- Rendering is a plain debug list until chunk-08.
+- Sort order is fixed at date, newest first, until chunk-13, behind the sort type from chunk-05.
+- Load the full match set until chunk-07 adds paging.
 
 ## Tests
 

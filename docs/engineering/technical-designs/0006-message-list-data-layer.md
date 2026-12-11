@@ -115,7 +115,7 @@ data class MessageListQuery(
 
   Each PR is checked against the legacy list's inventory scenarios. Rows whose timing depends on the write are noted under Inventory impact.
 
-### 3. Data interface (chunk-04)
+### 3. Data interface (chunk-06)
 
 - **`MessageListDataSource`**, in the new module's `commonMain` `:api`:
   - `pagingData(query, sort, overrides, activeMessage): Flow<PagingData<MessageListItem>>`;
@@ -129,7 +129,7 @@ data class MessageListQuery(
 - **The active message** stays in the list even when it doesn't match (ML-VIEW-011), through the same `(uid, folder_id)` OR clause legacy uses (`MessageListLoader.kt:130-166`), passed as a parameter.
 - **Debounce:** change notifications are debounced before they invalidate the paging source, which is the decided debounce fix. The interval is a tuning constant, measured with the perf harness.
 
-### 4. Paging source (chunk-05)
+### 4. Paging source (chunk-07)
 
 - **Paging3** `paging-common`, the KMP-compatible 3.4+. It's a new dependency, decided under Decision B. Custom pagination is the fallback only if Paging3 can't merge across databases.
 - **Keyset per account:** each account query pages with `WHERE (sort key, tie-breaks) after cursor ORDER BY … LIMIT n`.
@@ -202,13 +202,13 @@ Applied once this design is accepted:
 ### 8. Chunk impact
 
 - **Two new prep chunks after chunk-02:** "Typed query" (section 1) and "Write-through" (section 2). Both change legacy code and are tested against the legacy list's scenarios. The manifest is renumbered when this design is accepted.
-- **chunk-04 (data interface):** `MessageListDataSource`, folder state, single-account typed paging queries, debounced invalidation.
-- **chunk-05 (paging source):** the cross-account merge, refresh keys, remembered-position overrides, the thread aggregate query, migration 93.
-- **chunks 11 and 13** use the sort keys and override hook above.
+- **chunk-06 (data interface):** `MessageListDataSource`, folder state, single-account typed paging queries, debounced invalidation.
+- **chunk-07 (paging source):** the cross-account merge, refresh keys, remembered-position overrides, the thread aggregate query, migration 93.
+- **chunks 13 and 15** use the sort keys and override hook above.
 
 ## Migration and Rollout
 
-The prep chunks ship on `main` without a flag, as refactors whose legacy-list scenarios must pass unchanged, apart from the inventory rows listed above. Migration 93 ships with the first release that contains chunk-05. The paging data source is behind the rewrite's feature flag, with the rest of the new list.
+The prep chunks ship on `main` without a flag, as refactors whose legacy-list scenarios must pass unchanged, apart from the inventory rows listed above. Migration 93 ships with the first release that contains chunk-07. The paging data source is behind the rewrite's feature flag, with the rest of the new list.
 
 ## Testing and Verification
 

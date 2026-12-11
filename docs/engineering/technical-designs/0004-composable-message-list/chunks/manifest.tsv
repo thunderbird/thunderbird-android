@@ -1,25 +1,27 @@
 id	title	kind	depends_on	brief
 chunk-01	Legacy crash fixes	legacy	-	chunk-01-crash-fixes.md
 chunk-02	Preparatory moves	prep	-	chunk-02-prep.md
-chunk-03	Module, flag, bridge contract and Fragment shell	contract	chunk-02	chunk-03-bridge-contract.md
-chunk-04	Query type, data interface and loading	placeholder	chunk-03	chunk-04-data-layer.md
-chunk-05	Paging source	placeholder	chunk-04	chunk-05-paging.md
-chunk-06	Row text content	rewrite	chunk-04	chunk-06-rows-content.md
-chunk-07	Row styling, layout and display settings	rewrite	chunk-06	chunk-07-rows-styling.md
-chunk-08	Toolbar title, list types and empty states	rewrite	chunk-04,chunk-06	chunk-08-toolbar-views.md
-chunk-09	Search field, local search results and menu gating	rewrite	chunk-08	chunk-09-search-local.md
-chunk-10	Pull-to-refresh, progress and folder footer	rewrite	chunk-08	chunk-10-refresh-footer.md
-chunk-11	Sort order, persistence and sort menu	rewrite	chunk-05,chunk-06,chunk-09	chunk-11-sort.md
-chunk-12	Opening messages and selection	rewrite	chunk-07,chunk-09	chunk-12-click-selection.md
-chunk-13	Active message, reader paging and remembered sort position	rewrite	chunk-11,chunk-12	chunk-13-active-message.md
-chunk-14	ActionMode menu, capability checks and select all	rewrite	chunk-12	chunk-14-action-mode.md
-chunk-15	Archive, move, copy, move to Drafts and flag commands	rewrite	chunk-13,chunk-14	chunk-15-ops-move-archive-flags.md
-chunk-16	Delete and spam commands with confirmations	rewrite	chunk-15	chunk-16-ops-delete-spam.md
-chunk-17	Folder-wide overflow actions	rewrite	chunk-16	chunk-17-ops-folder-actions.md
-chunk-18	Swipe gesture, visuals and selection swipes	rewrite	chunk-10,chunk-14	chunk-18-swipe-mechanics.md
-chunk-19	Swipe actions wired to commands	rewrite	chunk-16,chunk-18	chunk-19-swipe-actions.md
-chunk-20	Server search	rewrite	chunk-09,chunk-10	chunk-20-search-server.md
-chunk-21	In-app notifications and list item identity	rewrite	chunk-10,chunk-13,chunk-14	chunk-21-notifications.md
-chunk-22	FAB, list pane, recent changes, settings changes and menu layout	rewrite	chunk-17,chunk-20,chunk-21	chunk-22-chrome.md
-chunk-23	Hotkeys	rewrite	chunk-16,chunk-22	chunk-23-hotkeys.md
-chunk-24	Host scenarios	scenarios	chunk-01,chunk-05,chunk-19,chunk-23	chunk-24-host-scenarios.md
+chunk-03	Typed query	prep	-	chunk-03-typed-query.md
+chunk-04	Write-through	prep	-	chunk-04-write-through.md
+chunk-05	Module, flag, bridge contract and Fragment shell	contract	chunk-02,chunk-03	chunk-05-bridge-contract.md
+chunk-06	Query type, data interface and loading	placeholder	chunk-04,chunk-05	chunk-06-data-layer.md
+chunk-07	Paging source	placeholder	chunk-06	chunk-07-paging.md
+chunk-08	Row text content	rewrite	chunk-06	chunk-08-rows-content.md
+chunk-09	Row styling, layout and display settings	rewrite	chunk-08	chunk-09-rows-styling.md
+chunk-10	Toolbar title, list types and empty states	rewrite	chunk-06,chunk-08	chunk-10-toolbar-views.md
+chunk-11	Search field, local search results and menu gating	rewrite	chunk-10	chunk-11-search-local.md
+chunk-12	Pull-to-refresh, progress and folder footer	rewrite	chunk-10	chunk-12-refresh-footer.md
+chunk-13	Sort order, persistence and sort menu	rewrite	chunk-07,chunk-08,chunk-11	chunk-13-sort.md
+chunk-14	Opening messages and selection	rewrite	chunk-09,chunk-11	chunk-14-click-selection.md
+chunk-15	Active message, reader paging and remembered sort position	rewrite	chunk-13,chunk-14	chunk-15-active-message.md
+chunk-16	ActionMode menu, capability checks and select all	rewrite	chunk-14	chunk-16-action-mode.md
+chunk-17	Archive, move, copy, move to Drafts and flag commands	rewrite	chunk-15,chunk-16	chunk-17-ops-move-archive-flags.md
+chunk-18	Delete and spam commands with confirmations	rewrite	chunk-17	chunk-18-ops-delete-spam.md
+chunk-19	Folder-wide overflow actions	rewrite	chunk-18	chunk-19-ops-folder-actions.md
+chunk-20	Swipe gesture, visuals and selection swipes	rewrite	chunk-12,chunk-16	chunk-20-swipe-mechanics.md
+chunk-21	Swipe actions wired to commands	rewrite	chunk-18,chunk-20	chunk-21-swipe-actions.md
+chunk-22	Server search	rewrite	chunk-11,chunk-12	chunk-22-search-server.md
+chunk-23	In-app notifications and list item identity	rewrite	chunk-12,chunk-15,chunk-16	chunk-23-notifications.md
+chunk-24	FAB, list pane, recent changes, settings changes and menu layout	rewrite	chunk-19,chunk-22,chunk-23	chunk-24-chrome.md
+chunk-25	Hotkeys	rewrite	chunk-18,chunk-24	chunk-25-hotkeys.md
+chunk-26	Host scenarios	scenarios	chunk-01,chunk-07,chunk-21,chunk-25	chunk-26-host-scenarios.md

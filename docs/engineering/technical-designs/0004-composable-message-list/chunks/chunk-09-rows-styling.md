@@ -1,6 +1,6 @@
-# chunk-07: Row styling, layout and display settings
+# chunk-09: Row styling, layout and display settings
 
-**Kind:** rewrite · **Depends on:** chunk-06 · **Rows:** 9
+**Kind:** rewrite · **Depends on:** chunk-08 · **Rows:** 9
 
 ## Goal
 
@@ -12,13 +12,13 @@ Make rows look like legacy rows: weight, colours, sizes, density, layout, star d
 - **Layout:** density spacing (027, port), first/second line layout with chip, status icon, count and attachment (032, port). Port rows start from the new-state `MessageItem` and its adaptive header row. 032 is close to a rewrite of the row layout, as its note says.
 - **Star display:** filled/outlined star, content descriptions, hidden in a single account's Outbox (017, port).
 - **Contact pictures off:** layout without a picture column or tap area (021, port).
-- Ripple and divider (ML-ROW-031) are chunk-12, since the divider starts after the contact-picture area. The settings relaunch (ML-ROW-028, 039) is chunk-22, since it covers settings that later chunks render.
+- Ripple and divider (ML-ROW-031) are chunk-14, since the divider starts after the contact-picture area. The settings relaunch (ML-ROW-028, 039) is chunk-24, since it covers settings that later chunks render.
 
 ## Stubs allowed
 
-- Star tap: `TODO(chunk-15)` (ML-ROW-018). Show the star, no action.
-- Selected and active row states come from later chunks (ML-ROW-020/SEL-004 chunk-12, ML-ROW-015 chunk-13). The JVM UI tests drive them through state.
-- Picture, check and tap column with pictures on: `TODO(chunk-12)` (ML-ROW-019/020).
+- Star tap: `TODO(chunk-17)` (ML-ROW-018). Show the star, no action.
+- Selected and active row states come from later chunks (ML-ROW-020/SEL-004 chunk-14, ML-ROW-015 chunk-15). The JVM UI tests drive them through state.
+- Picture, check and tap column with pictures on: `TODO(chunk-14)` (ML-ROW-019/020).
 
 ## Tests
 
