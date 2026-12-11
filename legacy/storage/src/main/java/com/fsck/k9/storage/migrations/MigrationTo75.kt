@@ -41,7 +41,11 @@ internal class MigrationTo75(private val db: SQLiteDatabase, private val migrati
         if (serverId == null) return null
 
         return db.query("folders", arrayOf("id"), "server_id = ?", arrayOf(serverId), null, null, null).use { cursor ->
-            if (cursor.moveToFirst() && !cursor.isNull(0)) LegacyFolderIdFactory.of(cursor.getLong(0)) else null
+            if (cursor.moveToFirst() && !cursor.isNull(0)) {
+                LegacyFolderIdFactory.of(migrationsHelper.account.id.value, cursor.getLong(0))
+            } else {
+                null
+            }
         }
     }
 }

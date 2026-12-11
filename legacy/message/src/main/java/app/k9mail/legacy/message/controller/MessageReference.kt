@@ -66,7 +66,7 @@ data class MessageReference(
                 return null
             }
             val uid = Base64.decode(tokens.nextToken())
-            return MessageReference(accountId, LegacyFolderIdFactory.of(legacyFolderId), uid)
+            return MessageReference(accountId, LegacyFolderIdFactory.of(accountId.value, legacyFolderId), uid)
         }
     }
 }

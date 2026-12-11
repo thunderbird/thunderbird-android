@@ -15,11 +15,14 @@ import com.fsck.k9.mail.FolderType
 import com.fsck.k9.mailstore.FolderNotFoundException
 import com.fsck.k9.mailstore.toDatabaseFolderType
 import com.fsck.k9.storage.RobolectricTest
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
+
+private val ACCOUNT_ID = AccountIdFactory.create()
 
 class RetrieveFolderOperationsTest : RobolectricTest() {
     private lateinit var sqliteDatabase: SQLiteDatabase
@@ -29,7 +32,7 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
     fun setUp() {
         sqliteDatabase = createDatabase()
         val lockableDatabase = createLockableDatabaseMock(sqliteDatabase)
-        retrieveFolderOperations = RetrieveFolderOperations(lockableDatabase)
+        retrieveFolderOperations = RetrieveFolderOperations(lockableDatabase, ACCOUNT_ID)
     }
 
     @After
@@ -52,7 +55,7 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
         )
 
         val result = retrieveFolderOperations.getFolder(folderId) { folder ->
-            assertThat(folder.id).isEqualTo(LegacyFolderIdFactory.of(folderId))
+            assertThat(folder.id).isEqualTo(LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId))
             assertThat(folder.name).isEqualTo("Folder Name")
             assertThat(folder.type).isEqualTo(FolderType.INBOX)
             assertThat(folder.serverId).isEqualTo("uid")
@@ -84,7 +87,7 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
         )
 
         val result = retrieveFolderOperations.getFolder(folderId) { folder ->
-            assertThat(folder.id).isEqualTo(LegacyFolderIdFactory.of(folderId))
+            assertThat(folder.id).isEqualTo(LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId))
             assertThat(folder.name).isEqualTo(name)
             assertThat(folder.type).isEqualTo(FolderType.OUTBOX)
             assertThat(folder.serverId).isNull()
@@ -122,7 +125,7 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
         )
 
         val result = retrieveFolderOperations.getFolder("folder1") { folder ->
-            assertThat(folder.id).isEqualTo(LegacyFolderIdFactory.of(folderId))
+            assertThat(folder.id).isEqualTo(LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId))
             assertThat(folder.name).isEqualTo("Folder Name")
             assertThat(folder.type).isEqualTo(FolderType.INBOX)
             assertThat(folder.serverId).isEqualTo("folder1")
@@ -160,7 +163,7 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
         )
 
         val result = retrieveFolderOperations.getFolders { folder ->
-            assertThat(folder.id).isEqualTo(LegacyFolderIdFactory.of(folderId))
+            assertThat(folder.id).isEqualTo(LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId))
             assertThat(folder.name).isEqualTo("Folder Name")
             assertThat(folder.type).isEqualTo(FolderType.INBOX)
             assertThat(folder.serverId).isEqualTo("uid")
@@ -190,8 +193,8 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
 
         assertThat(result).isEqualTo(
             listOf(
-                LegacyFolderIdFactory.of(folderId1) to "Folder 1",
-                LegacyFolderIdFactory.of(folderId3) to "Folder 3",
+                LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId1) to "Folder 1",
+                LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId3) to "Folder 3",
             ),
         )
     }
@@ -218,7 +221,7 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
             folder.id to folder.name
         }
 
-        assertThat(result).isEqualTo(listOf(LegacyFolderIdFactory.of(folderId1) to "Folder 1"))
+        assertThat(result).isEqualTo(listOf(LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId1) to "Folder 1"))
     }
 
     @Test
@@ -238,9 +241,9 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
 
         assertThat(result).isEqualTo(
             listOf(
-                LegacyFolderIdFactory.of(folderId1) to "Folder 1",
-                LegacyFolderIdFactory.of(folderId2) to "Folder 2",
-                LegacyFolderIdFactory.of(folderId3) to "Folder 3",
+                LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId1) to "Folder 1",
+                LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId2) to "Folder 2",
+                LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId3) to "Folder 3",
             ),
         )
     }
@@ -273,10 +276,10 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
         assertThat(result).hasSize(4)
         assertThat(result.toSet()).isEqualTo(
             setOf(
-                Triple(LegacyFolderIdFactory.of(folderId1), "Folder 1", 0),
-                Triple(LegacyFolderIdFactory.of(folderId2), "Folder 2", 1),
-                Triple(LegacyFolderIdFactory.of(folderId3), "Folder 3", 2),
-                Triple(LegacyFolderIdFactory.of(folderId4), "Folder 4", 0),
+                Triple(LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId1), "Folder 1", 0),
+                Triple(LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId2), "Folder 2", 1),
+                Triple(LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId3), "Folder 3", 2),
+                Triple(LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId4), "Folder 4", 0),
             ),
         )
     }
@@ -496,7 +499,7 @@ class RetrieveFolderOperationsTest : RobolectricTest() {
     }
 
     private fun folderConditions(folderId: Long) = LocalMessageSearch().apply {
-        addAllowedFolder(LegacyFolderIdFactory.of(folderId))
+        addAllowedFolder(LegacyFolderIdFactory.of(ACCOUNT_ID.value, folderId))
     }.conditions
 
     private companion object {

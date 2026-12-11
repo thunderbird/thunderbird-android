@@ -50,35 +50,35 @@ class LegacyAccountStorageHandler(
         )
         val displayCount = if (displayCountRaw < 0) AccountDefaultsProvider.DEFAULT_VISIBLE_LIMIT else displayCountRaw
 
-        val draftsFolderId = getFolderIdPref(storage, keyGen.create("draftsFolderId"))
+        val draftsFolderId = getFolderIdPref(storage, accountId, keyGen.create("draftsFolderId"))
         val draftsFolderSelection = getEnumStringPref<SpecialFolderSelection>(
             storage,
             keyGen.create("draftsFolderSelection"),
             SpecialFolderSelection.AUTOMATIC,
         )
 
-        val sentFolderId = getFolderIdPref(storage, keyGen.create("sentFolderId"))
+        val sentFolderId = getFolderIdPref(storage, accountId, keyGen.create("sentFolderId"))
         val sentFolderSelection = getEnumStringPref<SpecialFolderSelection>(
             storage,
             keyGen.create("sentFolderSelection"),
             SpecialFolderSelection.AUTOMATIC,
         )
 
-        val trashFolderId = getFolderIdPref(storage, keyGen.create("trashFolderId"))
+        val trashFolderId = getFolderIdPref(storage, accountId, keyGen.create("trashFolderId"))
         val trashFolderSelection = getEnumStringPref<SpecialFolderSelection>(
             storage,
             keyGen.create("trashFolderSelection"),
             SpecialFolderSelection.AUTOMATIC,
         )
 
-        val archiveFolderId = getFolderIdPref(storage, keyGen.create("archiveFolderId"))
+        val archiveFolderId = getFolderIdPref(storage, accountId, keyGen.create("archiveFolderId"))
         val archiveFolderSelection = getEnumStringPref<SpecialFolderSelection>(
             storage,
             keyGen.create("archiveFolderSelection"),
             SpecialFolderSelection.AUTOMATIC,
         )
 
-        val spamFolderId = getFolderIdPref(storage, keyGen.create("spamFolderId"))
+        val spamFolderId = getFolderIdPref(storage, accountId, keyGen.create("spamFolderId"))
         val spamFolderSelection = getEnumStringPref<SpecialFolderSelection>(
             storage,
             keyGen.create("spamFolderSelection"),
@@ -146,7 +146,7 @@ class LegacyAccountStorageHandler(
             importedTrashFolder = storage.getStringOrNull(keyGen.create("trashFolderName")),
             importedArchiveFolder = storage.getStringOrNull(keyGen.create("archiveFolderName")),
             importedSpamFolder = storage.getStringOrNull(keyGen.create("spamFolderName")),
-            inboxFolderId = getFolderIdPref(storage, keyGen.create("inboxFolderId")),
+            inboxFolderId = getFolderIdPref(storage, accountId, keyGen.create("inboxFolderId")),
             draftsFolderId = draftsFolderId,
             draftsFolderSelection = draftsFolderSelection,
             sentFolderId = sentFolderId,
@@ -157,7 +157,7 @@ class LegacyAccountStorageHandler(
             archiveFolderSelection = archiveFolderSelection,
             spamFolderId = spamFolderId,
             spamFolderSelection = spamFolderSelection,
-            autoExpandFolderId = getFolderIdPref(storage, keyGen.create("autoExpandFolderId")),
+            autoExpandFolderId = getFolderIdPref(storage, accountId, keyGen.create("autoExpandFolderId")),
             expungePolicy = getEnumStringPref(storage, keyGen.create("expungePolicy"), Expunge.EXPUNGE_IMMEDIATELY),
             isSyncRemoteDeletions = storage.getBoolean(keyGen.create("syncRemoteDeletions"), true),
             maxPushFolders = storage.getInt(keyGen.create("maxPushFolders"), 10),
@@ -525,15 +525,15 @@ class LegacyAccountStorageHandler(
     /**
      * Reads a folder stored by [toFolderIdPref].
      *
-     * A non-negative number names a folder backed by legacy storage. Any other value is read as the text form of a
-     * [FolderId]. A negative number or an unreadable value means no folder.
+     * A non-negative number names a folder backed by legacy storage of the account with the given [accountId]. Any
+     * other value is read as the text form of a [FolderId]. A negative number or an unreadable value means no folder.
      */
-    private fun getFolderIdPref(storage: Storage, key: String): FolderId? {
+    private fun getFolderIdPref(storage: Storage, accountId: AccountId, key: String): FolderId? {
         val value = storage.getStringOrNull(key) ?: return null
 
         val legacyFolderId = value.toLongOrNull()
         return if (legacyFolderId != null) {
-            legacyFolderId.takeIf { it >= 0 }?.let(LegacyFolderIdFactory::of)
+            legacyFolderId.takeIf { it >= 0 }?.let { LegacyFolderIdFactory.of(accountId.value, it) }
         } else {
             runCatching { FolderIdFactory.of(value) }.getOrNull()
         }

@@ -6,14 +6,17 @@ import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import kotlin.test.Test
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+
+private val ACCOUNT_ID = AccountIdFactory.create()
 
 class UnreadWidgetRepositoryTest {
     @Test
     fun `folder backed by legacy storage should be stored as its legacy number`() {
         // Arrange
-        val folderId = LegacyFolderIdFactory.of(42L)
+        val folderId = LegacyFolderIdFactory.of(ACCOUNT_ID.value, 42L)
 
         // Act
         val result = toStoredFolderId(folderId)
@@ -37,10 +40,10 @@ class UnreadWidgetRepositoryTest {
     @Test
     fun `stored legacy number should be read as legacy folder`() {
         // Act
-        val result = fromStoredFolderId("42")
+        val result = fromStoredFolderId("42", ACCOUNT_ID)
 
         // Assert
-        assertThat(result).isEqualTo(LegacyFolderIdFactory.of(42L))
+        assertThat(result).isEqualTo(LegacyFolderIdFactory.of(ACCOUNT_ID.value, 42L))
     }
 
     @Test
@@ -49,7 +52,7 @@ class UnreadWidgetRepositoryTest {
         val folderId = FolderIdFactory.create()
 
         // Act
-        val result = fromStoredFolderId(folderId.toString())
+        val result = fromStoredFolderId(folderId.toString(), ACCOUNT_ID)
 
         // Assert
         assertThat(result).isEqualTo(folderId)
@@ -58,7 +61,7 @@ class UnreadWidgetRepositoryTest {
     @Test
     fun `stored negative number should be read as no folder`() {
         // Act
-        val result = fromStoredFolderId("-1")
+        val result = fromStoredFolderId("-1", ACCOUNT_ID)
 
         // Assert
         assertThat(result).isNull()
@@ -67,7 +70,7 @@ class UnreadWidgetRepositoryTest {
     @Test
     fun `unreadable stored value should be read as no folder`() {
         // Act
-        val result = fromStoredFolderId("not a folder id")
+        val result = fromStoredFolderId("not a folder id", ACCOUNT_ID)
 
         // Assert
         assertThat(result).isNull()

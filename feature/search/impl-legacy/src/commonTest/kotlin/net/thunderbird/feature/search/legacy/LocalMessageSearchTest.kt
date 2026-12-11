@@ -11,6 +11,7 @@ import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
@@ -149,6 +150,36 @@ class LocalMessageSearchTest {
         assertThat(testSubject.conditions.condition).isEqualTo(
             SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, folderId.toString()),
         )
+    }
+
+    @Test
+    fun `folderIds should read a legacy folder number as a folder of the account when the search has one account`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        val accountId = AccountIdFactory.create()
+        testSubject.addAccountId(accountId)
+        testSubject.and(SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, "42"))
+
+        // Act
+        val result = testSubject.folderIds
+
+        // Assert
+        assertThat(result).containsExactly(LegacyFolderIdFactory.of(accountId.value, 42L))
+    }
+
+    @Test
+    fun `folderIds should not read a legacy folder number when the search has several accounts`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        testSubject.addAccountId(AccountIdFactory.create())
+        testSubject.addAccountId(AccountIdFactory.create())
+        testSubject.and(SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, "42"))
+
+        // Act
+        val result = testSubject.folderIds
+
+        // Assert
+        assertThat(result).isEmpty()
     }
 
     @Test

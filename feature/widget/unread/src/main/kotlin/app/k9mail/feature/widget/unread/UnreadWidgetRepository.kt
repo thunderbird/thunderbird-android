@@ -38,7 +38,7 @@ internal class UnreadWidgetRepository(
         val accountIdRaw = prefs.getString(PREF_PREFIX_KEY + appWidgetId, null) ?: return null
         val accountId = runCatching { AccountIdFactory.of(accountIdRaw) }.getOrNull() ?: return null
         val folderId = prefs.getString(PREF_PREFIX_KEY + appWidgetId + PREF_FOLDER_ID_SUFFIX_KEY, null)
-            ?.let(::fromStoredFolderId)
+            ?.let { value -> fromStoredFolderId(value, accountId) }
 
         val configuration = UnreadWidgetConfiguration(appWidgetId, accountId, folderId)
 
@@ -82,13 +82,13 @@ internal class UnreadWidgetRepository(
         }
 
         /**
-         * Reads a stored folder ID: a non-negative number is a legacy folder, any other text a [FolderId]. Returns
-         * `null` for a negative number or unreadable text.
+         * Reads a stored folder ID: a non-negative number is a legacy folder of the account with the given
+         * [accountId], any other text a [FolderId]. Returns `null` for a negative number or unreadable text.
          */
-        internal fun fromStoredFolderId(value: String): FolderId? {
+        internal fun fromStoredFolderId(value: String, accountId: AccountId): FolderId? {
             val legacyFolderId = value.toLongOrNull()
             return if (legacyFolderId != null) {
-                legacyFolderId.takeIf { it >= 0 }?.let(LegacyFolderIdFactory::of)
+                legacyFolderId.takeIf { it >= 0 }?.let { LegacyFolderIdFactory.of(accountId.value, it) }
             } else {
                 runCatching { FolderIdFactory.of(value) }.getOrNull()
             }

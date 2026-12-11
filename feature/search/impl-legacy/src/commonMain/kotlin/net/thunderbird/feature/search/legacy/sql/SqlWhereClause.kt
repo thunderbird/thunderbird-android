@@ -160,10 +160,11 @@ class SqlWhereClause private constructor(
         /**
          * The legacy database stores a folder by its legacy number, so a folder is converted to it here.
          *
-         * A value that names no folder is kept, so the condition matches no messages as before.
+         * A legacy number saved by an older version is kept as it is. A value that names no folder is kept too, so the
+         * condition matches no messages as before.
          */
         private fun toLegacyFolderValue(value: String): String {
-            val folderId = parseFolderConditionValue(value) ?: return value
+            val folderId = parseFolderConditionValue(value, accountId = null) ?: return value
             require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
             return LegacyFolderIdFactory.toLegacyId(folderId).toString()
         }

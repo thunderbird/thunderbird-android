@@ -191,7 +191,7 @@ public class LocalStore {
         Logger logger
     ) throws MessagingException {
         this.logger = logger;
-        pendingCommandSerializer = PendingCommandSerializer.getInstance();
+        pendingCommandSerializer = new PendingCommandSerializer(accountId);
         attachmentInfoExtractor = DI.get(AttachmentInfoExtractor.class);
         StorageFilesProviderFactory storageFilesProviderFactory = DI.get(StorageFilesProviderFactory.class);
         storageFilesProvider = storageFilesProviderFactory.createStorageFilesProvider(accountId);
@@ -717,7 +717,7 @@ public class LocalStore {
             throw new MessagingException("Folder could not be created");
         }
 
-        return LegacyFolderIdFactory.INSTANCE.of(databaseId);
+        return LegacyFolderIdFactory.INSTANCE.of(accountId.getValue(), databaseId);
     }
 
     static String serializeFlags(Iterable<Flag> flags) {
@@ -1007,7 +1007,7 @@ public class LocalStore {
                 try {
                     while (cursor.moveToNext()) {
                         String uid = cursor.getString(0);
-                        FolderId folderId = LegacyFolderIdFactory.INSTANCE.of(cursor.getLong(1));
+                        FolderId folderId = LegacyFolderIdFactory.INSTANCE.of(accountId.getValue(), cursor.getLong(1));
 
                         List<String> uidList = folderMap.get(folderId);
                         if (uidList == null) {

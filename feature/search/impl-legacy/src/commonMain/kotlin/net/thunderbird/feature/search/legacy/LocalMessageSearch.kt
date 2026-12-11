@@ -147,14 +147,20 @@ class LocalMessageSearch : MessageSearchSpecification {
      * TODO make this more advanced!
      * This is a temporary solution that does NOT WORK for
      * real searches because of possible extra conditions to a folder requirement.
+     *
+     * A folder saved by its legacy number is only read if the search covers exactly one account, see
+     * [parseFolderConditionValue].
      */
     val folderIds: List<FolderId>
-        get() = leafSet
-            .mapNotNull { node ->
-                node.condition?.takeIf {
-                    it.field == MessageSearchField.FOLDER && it.attribute == SearchAttribute.EQUALS
-                }?.value?.let(::parseFolderConditionValue)
-            }
+        get() {
+            val accountId = accountIdSet.singleOrNull()
+            return leafSet
+                .mapNotNull { node ->
+                    node.condition?.takeIf {
+                        it.field == MessageSearchField.FOLDER && it.attribute == SearchAttribute.EQUALS
+                    }?.value?.let { value -> parseFolderConditionValue(value, accountId) }
+                }
+        }
 
     /**
      * Safely gets a folder ID at the specified index, returning null if the index is out of bounds.

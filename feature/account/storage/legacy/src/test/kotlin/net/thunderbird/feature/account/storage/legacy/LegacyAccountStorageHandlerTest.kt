@@ -281,7 +281,9 @@ class LegacyAccountStorageHandlerTest {
     @Test
     fun `save should store a folder backed by legacy storage as its legacy number`() {
         // Arrange
-        val account = createTestAccount(ACCOUNT_ID).copy(draftsFolderId = LegacyFolderIdFactory.of(23))
+        val account = createTestAccount(ACCOUNT_ID).copy(
+            draftsFolderId = LegacyFolderIdFactory.of(ACCOUNT_ID.value, 23),
+        )
         val editor = FakeStorageEditor()
 
         // Act
@@ -329,7 +331,7 @@ class LegacyAccountStorageHandlerTest {
         val result = testSubject.load(ACCOUNT_ID, storage)
 
         // Assert
-        assertThat(result.draftsFolderId).isEqualTo(LegacyFolderIdFactory.of(23))
+        assertThat(result.draftsFolderId).isEqualTo(LegacyFolderIdFactory.of(ACCOUNT_ID.value, 23))
     }
 
     @Test
@@ -467,19 +469,19 @@ class LegacyAccountStorageHandlerTest {
             importedTrashFolder = "Trash",
             importedArchiveFolder = "Archive",
             importedSpamFolder = "Spam",
-            inboxFolderId = LegacyFolderIdFactory.of(1),
-            draftsFolderId = LegacyFolderIdFactory.of(2),
-            sentFolderId = LegacyFolderIdFactory.of(3),
-            trashFolderId = LegacyFolderIdFactory.of(4),
-            archiveFolderId = LegacyFolderIdFactory.of(5),
-            spamFolderId = LegacyFolderIdFactory.of(6),
+            inboxFolderId = LegacyFolderIdFactory.of(accountId.value, 1),
+            draftsFolderId = LegacyFolderIdFactory.of(accountId.value, 2),
+            sentFolderId = LegacyFolderIdFactory.of(accountId.value, 3),
+            trashFolderId = LegacyFolderIdFactory.of(accountId.value, 4),
+            archiveFolderId = LegacyFolderIdFactory.of(accountId.value, 5),
+            spamFolderId = LegacyFolderIdFactory.of(accountId.value, 6),
             draftsFolderSelection = SpecialFolderSelection.MANUAL,
             sentFolderSelection = SpecialFolderSelection.MANUAL,
             trashFolderSelection = SpecialFolderSelection.MANUAL,
             archiveFolderSelection = SpecialFolderSelection.MANUAL,
             spamFolderSelection = SpecialFolderSelection.MANUAL,
             importedAutoExpandFolder = "Expand",
-            autoExpandFolderId = LegacyFolderIdFactory.of(7),
+            autoExpandFolderId = LegacyFolderIdFactory.of(accountId.value, 7),
             folderDisplayMode = FolderMode.ALL,
             folderSyncMode = FolderMode.ALL,
             folderPushMode = FolderMode.FIRST_CLASS,

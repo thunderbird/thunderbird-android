@@ -19,7 +19,7 @@ class MessageReferenceTest {
 
     @Test
     fun checkIdentityStringFromMessageReference() {
-        val messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(2), "10101010")
+        val messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(accountId.value, 2), "10101010")
 
         val serialized = messageReference.toIdentityString()
 
@@ -32,7 +32,7 @@ class MessageReferenceTest {
 
         assertThat(result).isNotNull().given { messageReference ->
             assertThat(messageReference.accountId).isEqualTo(accountId)
-            assertThat(messageReference.folderId).isEqualTo(LegacyFolderIdFactory.of(2))
+            assertThat(messageReference.folderId).isEqualTo(LegacyFolderIdFactory.of(accountId.value, 2))
             assertThat(messageReference.uid).isEqualTo("10101010")
         }
     }
@@ -78,20 +78,20 @@ class MessageReferenceTest {
 
     @Test
     fun checkMessageReferenceWithChangedUid() {
-        val messageReferenceOne = MessageReference(accountId, LegacyFolderIdFactory.of(1), "uid")
+        val messageReferenceOne = MessageReference(accountId, LegacyFolderIdFactory.of(accountId.value, 1), "uid")
 
         val messageReference = messageReferenceOne.withModifiedUid("---")
 
         assertThat(messageReference.accountId).isEqualTo(accountId)
-        assertThat(messageReference.folderId).isEqualTo(LegacyFolderIdFactory.of(1))
+        assertThat(messageReference.folderId).isEqualTo(LegacyFolderIdFactory.of(accountId.value, 1))
         assertThat(messageReference.uid).isEqualTo("---")
     }
 
     @Test
     fun alternativeEquals() {
-        val messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(1), "uid")
+        val messageReference = MessageReference(accountId, LegacyFolderIdFactory.of(accountId.value, 1), "uid")
 
-        val equalsResult = messageReference.equals(accountId, LegacyFolderIdFactory.of(1), "uid")
+        val equalsResult = messageReference.equals(accountId, LegacyFolderIdFactory.of(accountId.value, 1), "uid")
 
         assertThat(equalsResult).isTrue()
     }

@@ -261,7 +261,9 @@ class LocalMessageSearchSerializerTest {
     @Test
     fun `should deserialize a folder search that names the folder by its legacy number`() {
         // Arrange
+        val accountId = AccountIdFactory.create()
         val search = LocalMessageSearch().apply {
+            addAccountId(accountId)
             and(MessageSearchField.FOLDER, "123", SearchAttribute.EQUALS)
         }
         val bytes = LocalMessageSearchSerializer.serialize(search)
@@ -270,7 +272,7 @@ class LocalMessageSearchSerializerTest {
         val result = LocalMessageSearchSerializer.deserialize(bytes)
 
         // Assert
-        assertThat(result.folderIds).containsExactly(LegacyFolderIdFactory.of(123L))
+        assertThat(result.folderIds).containsExactly(LegacyFolderIdFactory.of(accountId.value, 123L))
     }
 
     @Test

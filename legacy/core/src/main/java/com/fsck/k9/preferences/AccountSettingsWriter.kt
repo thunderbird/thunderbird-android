@@ -22,6 +22,7 @@ import net.thunderbird.core.android.account.MessageFormat
 import net.thunderbird.core.android.account.QuoteStyle
 import net.thunderbird.core.android.account.ShowPictures
 import net.thunderbird.core.android.account.SortType
+import net.thunderbird.core.architecture.model.LegacyEntityIdFactory
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.preference.storage.StorageEditor
 import net.thunderbird.core.preference.storage.StorageProvider
@@ -221,13 +222,22 @@ internal class AccountSettingsWriter(
         check(editor.commit()) { "Failed to save pending folder settings" }
     }
 
+    /**
+     * Returns [accountId], or a new account ID if an account with that ID exists or its legacy account key is not
+     * usable because it is reserved or collides with the key of an existing account.
+     *
+     * The key check can be removed once the legacy database is replaced, see
+     * [LegacyEntityIdFactory.isUsableAccountId].
+     */
     private fun getUniqueAccountId(accountId: AccountId): AccountId {
-        val existingAccount = accountManager.findById(accountId)
-        return if (existingAccount != null) {
-            AccountIdFactory.create()
-        } else {
-            accountId
+        val existingAccountUuids = accountManager.findAll().map { it.id.value }
+        var uniqueAccountId = accountId
+        while (accountManager.findById(uniqueAccountId) != null ||
+            !LegacyEntityIdFactory.isUsableAccountId(uniqueAccountId.value, existingAccountUuids)
+        ) {
+            uniqueAccountId = AccountIdFactory.create()
         }
+        return uniqueAccountId
     }
 
     private fun getUniqueAccountName(accountName: String): String {

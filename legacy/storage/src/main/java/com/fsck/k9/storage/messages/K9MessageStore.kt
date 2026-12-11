@@ -28,7 +28,7 @@ class K9MessageStore(
     storageFilesProvider: StorageFilesProvider,
     basicPartInfoExtractor: BasicPartInfoExtractor,
     generalSettingsManager: GeneralSettingsManager,
-    accountId: AccountId,
+    private val accountId: AccountId,
     localMessageUidPrefixProvider: LocalMessageUidPrefixProvider,
     logger: Logger,
 ) : MessageStore {
@@ -59,10 +59,10 @@ class K9MessageStore(
     private val flagMessageOperations = FlagMessageOperations(database)
     private val updateMessageOperations = UpdateMessageOperations(database)
     private val retrieveMessageOperations = RetrieveMessageOperations(database, localMessageUidPrefixProvider)
-    private val retrieveMessageListOperations = RetrieveMessageListOperations(database)
+    private val retrieveMessageListOperations = RetrieveMessageListOperations(database, accountId)
     private val deleteMessageOperations = DeleteMessageOperations(database, attachmentFileManager)
     private val createFolderOperations = CreateFolderOperations(database, accountId)
-    private val retrieveFolderOperations = RetrieveFolderOperations(database)
+    private val retrieveFolderOperations = RetrieveFolderOperations(database, accountId)
     private val checkFolderOperations = CheckFolderOperations(database)
     private val updateFolderOperations = UpdateFolderOperations(database)
     private val deleteFolderOperations = DeleteFolderOperations(database, attachmentFileManager)
@@ -169,7 +169,9 @@ class K9MessageStore(
 
     @Throws(MessagingException::class)
     override fun createFolders(folders: List<CreateFolderInfo>): Set<FolderId> =
-        createFolderOperations.createFolders(folders).mapTo(mutableSetOf(), LegacyFolderIdFactory::of)
+        createFolderOperations.createFolders(folders).mapTo(mutableSetOf()) { legacyFolderId ->
+            LegacyFolderIdFactory.of(accountId.value, legacyFolderId)
+        }
 
     override fun <T> getFolder(folderId: FolderId, mapper: FolderMapper<T>): T? {
         return retrieveFolderOperations.getFolder(folderId.toLegacyId(), mapper)
@@ -192,7 +194,9 @@ class K9MessageStore(
     }
 
     override fun getFolderId(folderServerId: String): FolderId? {
-        return retrieveFolderOperations.getFolderId(folderServerId)?.let(LegacyFolderIdFactory::of)
+        return retrieveFolderOperations.getFolderId(folderServerId)?.let { legacyFolderId ->
+            LegacyFolderIdFactory.of(accountId.value, legacyFolderId)
+        }
     }
 
     override fun getFolderServerId(folderId: FolderId): String? {

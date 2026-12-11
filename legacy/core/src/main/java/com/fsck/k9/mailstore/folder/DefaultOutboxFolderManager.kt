@@ -62,7 +62,7 @@ class DefaultOutboxFolderManager(
                             }
 
                             if (id != -1L) {
-                                val folderId = LegacyFolderIdFactory.of(id)
+                                val folderId = LegacyFolderIdFactory.of(accountId.value, id)
                                 outboxFolderIdCache.set(key = accountId, value = folderId)
                                 continuation.resume(folderId)
                             } else {

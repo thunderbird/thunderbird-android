@@ -20,18 +20,22 @@ import com.fsck.k9.controller.MessagingControllerCommands.PendingReplace;
 import com.fsck.k9.controller.MessagingControllerCommands.PendingSetFlag;
 import com.squareup.moshi.JsonAdapter;
 import com.squareup.moshi.Moshi;
+import net.thunderbird.feature.account.AccountId;
 
 
+/**
+ * Serializes the pending commands of one account.
+ */
 public class PendingCommandSerializer {
-    private static final PendingCommandSerializer INSTANCE = new PendingCommandSerializer();
-
-
     private final Map<String, JsonAdapter<? extends PendingCommand>> adapters;
 
 
-    private PendingCommandSerializer() {
+    /**
+     * @param accountId The ID of the account the pending commands belong to.
+     */
+    public PendingCommandSerializer(AccountId accountId) {
         Moshi moshi = new Moshi.Builder()
-                .add(new LegacyFolderIdJsonAdapter())
+                .add(new LegacyFolderIdJsonAdapter(accountId))
                 .build();
         HashMap<String, JsonAdapter<? extends PendingCommand>> adapters = new HashMap<>();
 
@@ -48,11 +52,6 @@ public class PendingCommandSerializer {
         adapters.put(MessagingControllerCommands.COMMAND_DELETE, moshi.adapter(PendingDelete.class));
 
         this.adapters = Collections.unmodifiableMap(adapters);
-    }
-
-
-    public static PendingCommandSerializer getInstance() {
-        return INSTANCE;
     }
 
 

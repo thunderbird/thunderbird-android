@@ -93,7 +93,7 @@ class DefaultOutboxFolderManagerTest {
         val result = subject.getOutboxFolderId(accountId)
 
         // Assert
-        assertThat(result).isEqualTo(LegacyFolderIdFactory.of(expectedId))
+        assertThat(result).isEqualTo(LegacyFolderIdFactory.of(accountId.value, expectedId))
     }
 
     @Test
@@ -120,8 +120,8 @@ class DefaultOutboxFolderManagerTest {
         val result = subject.getOutboxFolderId(accountId)
 
         // Assert: result is read from DB and cache is repopulated
-        assertThat(result).isEqualTo(LegacyFolderIdFactory.of(expectedFolderId))
-        assertThat(cache.getValue(accountId)).isEqualTo(LegacyFolderIdFactory.of(expectedFolderId))
+        assertThat(result).isEqualTo(LegacyFolderIdFactory.of(accountId.value, expectedFolderId))
+        assertThat(cache.getValue(accountId)).isEqualTo(LegacyFolderIdFactory.of(accountId.value, expectedFolderId))
     }
 
     @Test

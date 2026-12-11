@@ -53,9 +53,9 @@ internal class MigrationTo76(
 
         migrationsHelper.updateAccount { latestAccount ->
             latestAccount.copy(
-                draftsFolderId = LegacyFolderIdFactory.of(draftsFolderId),
-                sentFolderId = LegacyFolderIdFactory.of(sentFolderId),
-                trashFolderId = LegacyFolderIdFactory.of(trashFolderId),
+                draftsFolderId = LegacyFolderIdFactory.of(account.id.value, draftsFolderId),
+                sentFolderId = LegacyFolderIdFactory.of(account.id.value, sentFolderId),
+                trashFolderId = LegacyFolderIdFactory.of(account.id.value, trashFolderId),
             )
         }
     }

@@ -144,7 +144,7 @@ public class LocalFolder {
     }
 
     public FolderId getFolderId() {
-        return LegacyFolderIdFactory.INSTANCE.of(databaseId);
+        return LegacyFolderIdFactory.INSTANCE.of(localStore.getAccountId().getValue(), databaseId);
     }
 
     public AccountId getAccountId() {

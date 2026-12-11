@@ -28,7 +28,7 @@ class LegacyFolderIdFactoryTest {
     @Test
     fun `given FolderId created by of when toLegacyId is called then returns the original legacy id`() {
         // Arrange
-        val legacyIds = listOf(0L, 1L, 42L, 65_536L, 4_294_967_296L, 281_474_976_710_656L, Long.MAX_VALUE)
+        val legacyIds = listOf(0L, 1L, 42L, 65_536L, 4_294_967_296L, 281_474_976_710_655L)
 
         legacyIds.forEach { legacyId ->
             // Act
