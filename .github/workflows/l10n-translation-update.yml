@@ -30,10 +30,12 @@ jobs:
       L10N_REMOTE: "https://github.com/thunderbird/thunderbird-android-l10n.git"
       L10N_BRANCH: main
       L10N_BASE_REVISION: 5a4e7b122fb17040a0ca84ed8840cee158ba5283
-      L10N_ROOT: ${{ runner.temp }}/thunderbird-android-l10n
       L10N_REVISION_TRAILER: L10n-Revision
 
     steps:
+      - name: Set l10n checkout path
+        run: echo "L10N_ROOT=$RUNNER_TEMP/thunderbird-android-l10n" >> "$GITHUB_ENV"
+
       - name: Checkout the repo
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
