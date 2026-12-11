@@ -20,7 +20,7 @@ chunk-12: selection state and ActionMode start/end. chunk-03's commands interfac
 
 ## Stubs allowed
 
-- Choosing delete, archive, spam, move, copy, move to Drafts: `TODO(chunk-16)` or `TODO(chunk-15)` (ML-SEL-007).
+- Choosing archive, move, copy, move to Drafts: `TODO(chunk-15)` (ML-SEL-007); delete and spam: `TODO(chunk-16)` (ML-SEL-023).
 - Mark read/unread and star/unstar actions: `TODO(chunk-15)`; only which item shows is built here.
 - Other overflow items (mark all as read, empty, expunge, send): `TODO(chunk-17)`; menu layout `TODO(chunk-22)`.
 

@@ -1,6 +1,6 @@
 # chunk-12: Opening messages and selection
 
-**Kind:** rewrite · **Depends on:** chunk-07, chunk-09 · **Rows:** 20
+**Kind:** rewrite · **Depends on:** chunk-07, chunk-09 · **Rows:** 22
 
 ## Goal
 
@@ -10,8 +10,8 @@ Make rows interactive: tapping opens a message or thread, long-press, the contac
 
 - **Opening:** ML-CLICK-001 (open, thread view, Drafts to composer, 200 ms and active-pane guards), ML-CLICK-004 (account indicator flag), ML-CLICK-003 (collapse the search field on open), ML-SEARCH-004 (host coordination of the search field: Back, Search key and every collapse trigger), ML-ROW-030 (row click and long-press mechanics), ML-ROW-036 (unified rows keyed by account plus ID).
 - **Starting and ending selection:** ML-SEL-001 (long-press), ML-SEL-002 (picture tap, guard bypass, absent when pictures are off), ML-SEL-003 (tap while selecting), ML-SEL-004 (first select starts the ActionMode, last deselect ends it, count in threaded lists).
-- **Contact picture:** ML-ROW-019 and ML-ROW-020 are `port`: start from `MessageItemAvatarCircle` and the `MessageItem` selection toggle. The new-state version needs the 40dp picture in a full-height 72dp target, the select/deselect content descriptions, and a check icon in place of the picture when selected.
-- **Selection state:** ML-SEL-019 (kept per message across reloads), ML-SEL-011 (rows that leave the list drop out), ML-SEL-010 (saved across configuration change and process death, restored after the first load, not saved in the error state), ML-SEL-012 and ML-SEL-013 (cleared when the list stops being active or the drawer opens).
+- **Contact picture:** ML-ROW-019 and ML-ROW-020 are `port`: start from `MessageItemAvatarCircle` and the `MessageItem` selection toggle. The new-state version needs the 40dp picture in a full-height 72dp target, the select/deselect content descriptions, a check icon in place of the picture when selected, and the first To recipient's picture in Sent, Drafts and Outbox. ML-ROW-031 (ripple, and the divider starting after the 72dp picture area) lands here too.
+- **Selection state:** ML-SEL-019 (kept per message across reloads), ML-SEL-011 (rows that leave the list drop out), ML-SEL-010 (saved across configuration change and process death, restored after the first load, not saved in the error state), ML-SEL-012 and ML-SEL-013 (cleared when the list stops being active or the drawer opens), ML-SEL-022 (the ActionMode restarts when the list becomes active with a non-empty selection; settle the UNKNOWN in its notes on device first).
 - **Bug-port:** ML-SEL-021 (a selected thread silently drops out when its newest message changes). Mark `BUG(port)`; the row key is the ID of the thread's newest message.
 - **Accepted differences:** ML-ROW-040 (null-address row gets a placeholder avatar instead of a bare check icon; test the fixed look), ML-SEL-014 (threaded count follows the current data).
 
@@ -33,7 +33,7 @@ e2e for all rows. Split-view parts of ML-CLICK-001 and ML-SEL-012 need a tablet 
 
 ## Done when
 
-All 20 rows pass on both lists, and the legacy and new list agree on guards (200 ms, inactive pane).
+All 22 rows pass on both lists, and the legacy and new list agree on guards (200 ms, inactive pane).
 
 ## Open questions
 
