@@ -43,3 +43,4 @@ All 11 rows pass with the flag on, and nothing is added to the list with the fla
 
 - Position-based logic from earlier chunks (scroll to top, active-message scroll, ML-SEL-005) in the presence of the first item. Recommendation: model the banner as a list item in the ViewModel's item list so indexes stay consistent, and add a test per consumer.
 - UNKNOWN in ML-NOTIF-004: whether the FAB moves with the snackbar. Recommendation: check on device in chunk-22.
+

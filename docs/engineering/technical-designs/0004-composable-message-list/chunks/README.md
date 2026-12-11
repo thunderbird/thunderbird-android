@@ -4,12 +4,12 @@ The Compose message list rewrite cut into chunks (issue [#12063](https://github.
 
 ## Files
 
-|       File        |                                                     What                                                      |
-|-------------------|---------------------------------------------------------------------------------------------------------------|
-| `manifest.tsv`    | One row per chunk, in implementation order: `id`, `title`, `kind`, `depends_on`, `brief`                      |
-| `chunk-NN-*.md`   | Brief per chunk: goal, what it builds on, scope, allowed stubs, tests, done-when and open questions           |
-| `check.py`        | Checks the manifest against the inventory and prints rows per chunk                                           |
-| `../inventory/inventory.tsv` | The `chunk` column assigns each live row to exactly one chunk (`-` for retired rows)               |
+|             File             |                                                What                                                 |
+|------------------------------|-----------------------------------------------------------------------------------------------------|
+| `manifest.tsv`               | One row per chunk, in implementation order: `id`, `title`, `kind`, `depends_on`, `brief`            |
+| `chunk-NN-*.md`              | Brief per chunk: goal, what it builds on, scope, allowed stubs, tests, done-when and open questions |
+| `check.py`                   | Checks the manifest against the inventory and prints rows per chunk                                 |
+| `../inventory/inventory.tsv` | The `chunk` column assigns each live row to exactly one chunk (`-` for retired rows)                |
 
 Run `python3 check.py` after changing the manifest or the `chunk` column. It fails if a live row has no chunk or a chunk that isn't in the manifest, if a retired row has a chunk, if a brief is missing, or if a chunk depends on a later one.
 
@@ -35,3 +35,4 @@ Run `python3 check.py` after changing the manifest or the `chunk` column. It fai
 - **Scenario IDs:** a row's e2e scenario ID is its inventory ID. The chunk's scenarios are its rows with an `e2e` test layer.
 - **Feature flag:** all new code is behind the rewrite's feature flag (chunk-03) until rollout.
 - **Base:** new code lives outside `legacy:*`, in the new KMP module (`../inventory/DECISIONS.md`, Architecture).
+

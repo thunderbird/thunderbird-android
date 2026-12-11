@@ -52,3 +52,4 @@ All 13 rows pass, and every shape the host builds is either classified or reject
 
 - The query type design, above.
 - Whether typed storage queries can live outside `legacy:*` before the global database arrives.
+

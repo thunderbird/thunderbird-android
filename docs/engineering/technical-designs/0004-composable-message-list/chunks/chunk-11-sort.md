@@ -38,3 +38,4 @@ chunk-06's correspondent name resolution for the Sender sort (007).
 ## Open questions
 
 - The toast is a platform effect in a KMP module. Recommendation: an effect handled by the shell fragment.
+

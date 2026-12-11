@@ -38,3 +38,4 @@ All 20 rows pass on both lists, and the legacy and new list agree on guards (200
 ## Open questions
 
 - ML-ROW-019 UNKNOWN (stale Glide load overwriting the check): a Glide-specific defect. Recommendation: don't reproduce it; Compose image loading has no recycled views.
+

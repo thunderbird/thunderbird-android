@@ -34,3 +34,4 @@ All 7 rows pass on both lists. Dialog text and counts match the strings used tod
 ## Open questions
 
 - ML-OP-020 UNKNOWN (real in code, unconfirmed on device). Recommendation: assert the fixed behaviour only; no device check needed.
+

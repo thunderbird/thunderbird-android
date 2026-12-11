@@ -34,3 +34,4 @@ All 12 rows pass. The swipe state of a row never survives its message leaving th
 
 - ML-SWIPE-002 UNKNOWN (account added while a unified list is open could crash legacy): not reachable through the UI, and the new list reads the current accounts. Recommendation: no extra work.
 - ML-SWIPE-008 UNKNOWN (ActionMode flicker on deselect and reselect). Recommendation: keep the selection transition in the ViewModel and check the flicker on an emulator once.
+

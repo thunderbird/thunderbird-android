@@ -39,3 +39,4 @@ All 7 rows pass.
 ## Open questions
 
 - Whether the search field state survives in the ViewModel or in saved state alone. Recommendation: both, as the row needs process death; the ViewModel holds it for configuration changes.
+

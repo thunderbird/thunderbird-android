@@ -36,3 +36,4 @@ Every bridge member may be a no-op, or forward to an unimplemented ViewModel eve
 ## Open questions
 
 - Module name and path. Recommendation: `feature:mail:message:list` stays as it is; the new module sits next to it with a distinct name chosen at implementation.
+
