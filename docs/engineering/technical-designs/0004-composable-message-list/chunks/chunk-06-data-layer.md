@@ -4,11 +4,11 @@
 
 ## Goal
 
-Load the right messages for every single-account list shape and keep them up to date, through `MessageListDataSource`. Follow section 3 of design 0006 (`../../0006-message-list-data-layer.md`), and section 4 for the single-account keyset queries.
+Load the right messages for every single-account list shape and keep them up to date, through `MessageListDataSource`. Follow section 3 of the data-layer design (`../data-layer.md`), and section 4 for the single-account keyset queries.
 
 ## Scope
 
-- **`MessageListDataSource`** in the new module's `commonMain` `:api`, with its Android implementation in `app-common` over new typed paging methods on `MessageStore` in `legacy/storage`.
+- **`MessageListDataSource`** in the new module's `commonMain` `:api`, implemented in its `:internal` against a `MessageListStore` port. The port's adapter in `app-common` calls new typed paging methods on `MessageStore` in `legacy/storage`.
 - **Single-account paging:** folder, thread, new messages and account-scoped search, one keyset query per page, ordered by date, newest first.
 - **`MessageListFolderState`:** has more on server, has remote folders, has unsynced folders, from folder metadata.
 - **Active message parameter:** the `(uid, folder_id)` OR clause, so chunk-15 only passes the message in.

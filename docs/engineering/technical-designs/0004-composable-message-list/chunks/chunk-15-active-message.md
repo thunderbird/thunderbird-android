@@ -35,5 +35,5 @@ chunk-09 for the active row colours (ML-ROW-013/014), chunk-13 for the sort engi
 
 ## Open questions (maintainer decides)
 
-- The remembered positions have to be applied in chunk-07's paging source, through the sort hook, so a page boundary never splits the override order: the `CASE` override in design 0006, section 4 (`../../0006-message-list-data-layer.md`).
+- The remembered positions have to be applied in chunk-07's paging source, through the sort hook, so a page boundary never splits the override order: the `CASE` override in the data-layer design, section 4 (`../data-layer.md`).
 
