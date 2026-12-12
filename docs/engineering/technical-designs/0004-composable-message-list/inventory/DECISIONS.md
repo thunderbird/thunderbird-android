@@ -1,0 +1,87 @@
+# Decisions for the message list rewrite
+
+Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFragment` ([RFC 0010](https://github.com/thunderbird/thunderbird-android/pull/12032), technical design 0004). Treat them as settled unless a maintainer reopens them. Open questions live in the design docs. Decisions about single rows are in those rows' `notes`, and this file's history is in git.
+
+## Architecture
+
+- **Module:** a new KMP module, not a conversion of `feature:mail:message:list`. All new code lives outside `legacy:*`, including the Fragment shell.
+- **Toolbar:** keep `MessageHomeActivity`'s View toolbar. Toolbar state is hoisted into the screen's ViewModel, and a Fragment shell renders it (menu, ActionMode, SearchView).
+- **UI architecture:** a plain state/event/effect ViewModel (`BaseViewModel` in `core:ui:contract`), with slices, not a state machine.
+- **Reuse of the new-state list (Decision A):** design doc 0004's option 2. The state machine is replaced, and the new-state UI and standalone use cases are ported. Per-row rules are in `TRIAGE.md`.
+- **Data cut:** keep `MessageListRepository`, and replace the loader, mapper and LiveData with a typed common interface bridged in `app-common`.
+- **Query type:**
+  - The new list codes against its own `MessageListQuery` interface (scope + text query).
+  - The bridge wraps the host's `LocalMessageSearch` in an adapter that classifies the shapes the host builds and throws for unsupported ones: one account + folder, unified folder, thread, and text search over a scope. The throw happens at the bridge, and the error message never contains query text.
+  - The host still reads the original `LocalMessageSearch` back through the bridge.
+  - The legacy SQL builder (`SearchConditionTreeNode` → `SqlWhereClause`) is not reused: the list uses typed queries per shape.
+  - The detailed design is follow-up work.
+- **Pagination (Decision B, open):** whatever it picks must reproduce the in-memory sort orders (ML-SORT-007, ML-SORT-014..017, ML-VIEW-014). Any DB schema change it needs must be minimal and escalated to a maintainer.
+- **Commands:** one fire-and-forget interface for mutations and capability checks.
+- **Progress:**
+  - The ViewModel tracks completion of a pull-to-refresh it triggered. It passes per-request listeners to the sync calls (`checkMail`, `synchronizeFolder`) and wraps them in a `callbackFlow`, as the drawer's `SyncAccount`/`SyncAllAccounts` do, but it also reports failures.
+  - Other sync and remote-search progress is relayed by the shell.
+- **Dialogs:** every dialog the list shows moves to Compose:
+  - the five confirmations, using `AlertDialog` from `components/ui/bolt`;
+  - archive setup, ported from the new-state list;
+  - the error notifications dialog.
+
+  The folder picker (`ChooseFolderActivity`) is an Activity and stays.
+
+- **Common types:** new types for message references and sort, mapped at the bridge.
+
+- **Reader paging** (`MessageViewContainerFragment` swiping through the list's data): assume it stays, behind a small interface. Whether it's worth the cost is a product question (RFC open question).
+
+- **Preparatory changes first:** move `DefaultFolderProvider`, the drawer Koin include, and the changelog `:internal` import.
+
+- **Strings:** assume a supported path exists for porting translated strings to Compose resources.
+
+- **Rollout:** behind a new feature flag.
+
+- **Benchmarks:** a separate plan.
+
+## Parity and bugs
+
+- **Parity:** plan for full parity. Animation feel is an accepted difference, and tests assert only start and end states. Work deferred past parity is in `POST-PARITY.md`.
+- **Legacy defects in list code:** replicate them (`bug-port`), mark them `BUG(port)`, and fix them after parity, tracking the count. The exceptions are crashes, leaks, data loss and staleness that the ViewModel fixes by design; these are fixed in the rewrite (`TRIAGE.md`, T1/T2).
+- **Defects in kept code** (host, reader, backend; `EXTERNAL-BUGS.md`):
+  - Crashes (T0a) are fixed in legacy first, as the first chunk. Their scenarios assert the fixed behaviour on both lists and double as regression tests.
+  - Other defects (T0b) are plumbed through as-is, with a JVM bridge-level check only.
+- **Reload behaviour:** fix only the debounce, plus the pull-to-refresh completion above.
+- **Hotkeys and reader paging:** every hotkey and list interaction stays. Hotkeys are grouped in the `hotkeys` area.
+
+## Inventory scope and process
+
+- **Scope:** only what shipping builds run.
+  - Out of scope: code behind `use_compose_for_message_list_items` and `enable_message_list_new_state`, which are off everywhere. The new-state list is described per row in `new_state_status` but isn't part of the spec.
+  - In scope: the list's hosting of in-app notifications (`display_in_app_notifications`), which is on in daily and beta.
+- **Process:** adapted from the gap inventory and judge steps of Anthropic's [code migration kit](https://github.com/anthropics/code-migration-kit-with-claude-code): script sweep, then rows with evidence, then two skeptic reviewers, then rule-based triage (`prompts/`).
+- **Triage scales by rule, not by row:** rules in `TRIAGE.md` assign triage. A maintainer sees only rows no rule decides, disputed rows and rule changes.
+
+## Implementation chunks
+
+Areas are extraction shards, not implementation chunks. Chunks are cut from the order and dependencies below and the rewrite plan's phases, then reviewed by a maintainer before issues are created.
+
+Starting order: legacy crash fixes → bridge contract → views + rows rendering → refresh → sort domain → operations (as commands) → click + selection → swipe → menu + search → chrome + notifications → hotkeys → host scenarios. The bridge contract (ML-HOST-001..016 as an interface plus the shell) comes first with no behaviour assertions, and the host rows' scenarios run with the last chunk.
+
+### Area dependencies
+
+Functional edges (an area needs another area's rows to work or to be tested). ↔ marks a cycle.
+
+|     Area      |                                Depends on                                 |                                                                                                             Rows causing the edge                                                                                                             |
+|---------------|---------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| rows          | views; selection ↔; click; host ↔; refresh ↔; notifications ↔; operations | ROW-005/006/009 on VIEW-010 and the loader; ROW-020/030 → SEL-004; ROW-030 → CLICK-001; ROW-015/037/028 → HOST-005/004 and the config relaunch; ROW-034 → REFRESH-008; ROW-033 → NOTIF-002/003/005; ROW-018 → the flag command (OP/SWIPE-015) |
+| click         | rows; selection ↔; host ↔; search                                         | CLICK-001 → ROW-030, SEL-003, HOST-007/008; CLICK-003 → HOST-010 (search collapse); CLICK-004 → HOST-006                                                                                                                                      |
+| selection     | rows; click ↔; operations ↔; host ↔; search                               | SEL-002 → ROW-019; SEL-003 → CLICK-001; SEL-007/018 → OP-001/005/007/010/012; SEL-004/012/013 → HOST-014/004/011; SEL-004 collapses the search view; SEL-020 → hotkeys                                                                        |
+| swipe         | operations ↔; selection; refresh; rows                                    | SWIPE-010..013 → OP-001/003/005/006/007/010/011; SWIPE-008/017/020 → SEL-004; SWIPE-009 → REFRESH-002                                                                                                                                         |
+| operations    | selection ↔; swipe ↔; host; views                                         | OP-002/009 → SEL-004 selection count/set; OP-003/006 → swipe reset; OP-018 → host composer; OP-013..016 → VIEW-001 single-folder mode; OP-019 → hotkeys                                                                                       |
+| search        | menu ↔; refresh ↔; views; host ↔                                          | SEARCH-001/005 → MENU-003/004/005; SEARCH-005..007 → REFRESH-003/005/011/012; SEARCH-002/007 → VIEW-004/019; SEARCH-002/004/009 → HOST-013/010                                                                                                |
+| sort          | menu ↔; host; views                                                       | SORT-003 → MENU-002/013; SORT-014..016 → HOST-005; SORT-012/013 → hotkeys; reload via VIEW-023                                                                                                                                                |
+| refresh       | views ↔; rows ↔; search ↔; host; swipe                                    | REFRESH-002 → VIEW-018; REFRESH-008 → VIEW-017, ROW-034; REFRESH-003/011/012 → SEARCH-005..007; REFRESH-005/006 → HOST-009; REFRESH-002 → SWIPE-009                                                                                           |
+| menu          | host ↔; operations; sort ↔; search ↔; selection; views; notifications     | MENU-001 → HOST-004; MENU-008/011 → OP-013..018/022; MENU-007 → SORT-004..006; MENU-004/005/012 → SEARCH-005/009; MENU-009 → SEL-004/005; MENU-014 → VIEW-002; MENU-010 → NOTIF-002                                                           |
+| views         | host ↔; refresh ↔; sort                                                   | VIEW-006/008/024 → HOST-009/015/002; VIEW-017 → REFRESH-008; VIEW-013..015 → SORT-007/008/014                                                                                                                                                 |
+| chrome        | host ↔; operations; views; rows; notifications; menu; refresh             | CHROME-002/011/012 → HOST-004/005; CHROME-001 → OP-018; CHROME-007/008 → VIEW-002/010/019; CHROME-008/011/012 → ROW-025/015/037; CHROME-003/007 → NOTIF-001/004; CHROME-015 → MENU-005, REFRESH-005                                           |
+| hotkeys       | host ↔; operations; selection; sort; rows; views                          | all KEY rows → HOST-012 dispatch; KEY-001/006 → OP-001/007/008/010/019; KEY-001 → SEL-004; KEY-005 → SORT-012/013; KEY-009 → ROW-015/037, VIEW-011, SORT-014                                                                                  |
+| host          | every area it wires (contract)                                            | HOST-003 → views data; HOST-004 → click/menu/chrome; HOST-005 → rows/sort/views; HOST-009 → views/refresh; HOST-010/013 → search; HOST-012 → hotkeys/operations/selection/sort; HOST-014 → selection                                          |
+| notifications | rows ↔; chrome; views; selection                                          | NOTIF-002 → ROW-033 adapter item; NOTIF-001/004 → CHROME-007/003; VIEW-030 runs after each load; NOTIF-002 affects the SEL-005/MENU-010 guard                                                                                                 |
+
+Cycles: host ↔ (rows, click, selection, menu, views, chrome, hotkeys); click ↔ selection ↔ operations ↔ swipe; search ↔ refresh ↔ menu ↔ sort; rows ↔ refresh; rows ↔ notifications; views ↔ refresh.
