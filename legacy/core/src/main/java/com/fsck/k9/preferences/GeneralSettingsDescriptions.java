@@ -348,6 +348,9 @@ class GeneralSettingsDescriptions {
         s.put("messageListDateTimeFormat", Settings.versions(
             new V(110, new EnumSetting<>(MessageListDateTimeFormat.class, MessageListDateTimeFormat.Contextual))
         ));
+        s.put("messageViewToggleUnreadActionVisible", Settings.versions(
+            new V(114, new BooleanSetting(true))
+        ));
 
         // TODO: Add a way to properly support feature-specific settings.
         if (telemetryManager.isTelemetryFeatureIncluded()) {
