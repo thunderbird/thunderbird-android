@@ -86,6 +86,7 @@ import net.thunderbird.core.common.provider.AppNameProvider
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.preference.GeneralSettingsManager
+import net.thunderbird.core.preference.display.visualSettings.DisplayVisualSettings
 import net.thunderbird.core.preference.interaction.InteractionSettings
 import net.thunderbird.core.ui.contract.mvi.observe
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
@@ -379,7 +380,6 @@ class MessageViewFragment :
         }
     }
 
-    @Suppress("LongMethod")
     private fun prepareMenu(menu: Menu) {
         val visualSettings = generalSettingsManager.getConfig().display.visualSettings
 
@@ -409,43 +409,10 @@ class MessageViewFragment :
             menu.findItem(R.id.toggle_unread).icon = drawable
         }
 
-        if (isMoveCapable) {
-            val canMessageBeArchived = canMessageBeArchived()
-            val canMessageBeMovedToSpam = canMessageBeMovedToSpam()
-
-            menu.findItem(R.id.move).isVisible = visualSettings.isMessageViewMoveActionVisible
-            menu.findItem(R.id.archive).isVisible =
-                canMessageBeArchived && visualSettings.isMessageViewArchiveActionVisible
-            menu.findItem(R.id.spam).isVisible =
-                canMessageBeMovedToSpam && visualSettings.isMessageViewSpamActionVisible
-
-            menu.findItem(R.id.refile_move).isVisible = !visualSettings.isMessageViewMoveActionVisible
-            menu.findItem(R.id.refile_archive).isVisible =
-                canMessageBeArchived && !visualSettings.isMessageViewArchiveActionVisible
-            menu.findItem(R.id.refile_spam).isVisible =
-                canMessageBeMovedToSpam && !visualSettings.isMessageViewSpamActionVisible
-        } else {
-            menu.findItem(R.id.move).isVisible = false
-            menu.findItem(R.id.archive).isVisible = false
-            menu.findItem(R.id.spam).isVisible = false
-        }
+        setRefileActionsVisibility(menu, visualSettings)
 
         menu.findItem(R.id.set_format_plain).isVisible = !isRenderPlainFormat()
         menu.findItem(R.id.set_format_html).isVisible = isRenderPlainFormat()
-
-        if (isCopyCapable) {
-            menu.findItem(R.id.copy).isVisible = visualSettings.isMessageViewCopyActionVisible
-            menu.findItem(R.id.refile_copy).isVisible = !visualSettings.isMessageViewCopyActionVisible
-        } else {
-            menu.findItem(R.id.copy).isVisible = false
-            menu.findItem(R.id.refile_copy).isVisible = false
-        }
-
-        menu.findItem(R.id.refile).isVisible =
-            menu.findItem(R.id.refile_move).isVisible ||
-                menu.findItem(R.id.refile_archive).isVisible ||
-                menu.findItem(R.id.refile_spam).isVisible ||
-                menu.findItem(R.id.refile_copy).isVisible
 
         menu.findItem(R.id.move_to_drafts).isVisible = isOutbox
         menu.findItem(R.id.unsubscribe).isVisible = canMessageBeUnsubscribed()
@@ -467,6 +434,31 @@ class MessageViewFragment :
             }
             toggleTheme.isVisible = true
         }
+    }
+
+    private fun setRefileActionsVisibility(menu: Menu, visualSettings: DisplayVisualSettings) {
+        menu.findItem(R.id.copy).isVisible = isCopyCapable && visualSettings.isMessageViewCopyActionVisible
+        menu.findItem(R.id.refile_copy).isVisible = isCopyCapable && !visualSettings.isMessageViewCopyActionVisible
+
+        menu.findItem(R.id.move).isVisible = isMoveCapable && visualSettings.isMessageViewMoveActionVisible
+        menu.findItem(R.id.refile_move).isVisible = isMoveCapable && !visualSettings.isMessageViewMoveActionVisible
+
+        val canBeArchived = isMoveCapable && canMessageBeArchived()
+        val canBeMovedToSpam = isMoveCapable && canMessageBeMovedToSpam()
+        menu.findItem(R.id.archive).isVisible =
+            canBeArchived && visualSettings.isMessageViewArchiveActionVisible
+        menu.findItem(R.id.refile_archive).isVisible =
+            canBeArchived && !visualSettings.isMessageViewArchiveActionVisible
+        menu.findItem(R.id.spam).isVisible =
+            canBeMovedToSpam && visualSettings.isMessageViewSpamActionVisible
+        menu.findItem(R.id.refile_spam).isVisible =
+            canBeMovedToSpam && !visualSettings.isMessageViewSpamActionVisible
+
+        menu.findItem(R.id.refile).isVisible =
+            menu.findItem(R.id.refile_move).isVisible ||
+                menu.findItem(R.id.refile_archive).isVisible ||
+                menu.findItem(R.id.refile_spam).isVisible ||
+                menu.findItem(R.id.refile_copy).isVisible
     }
 
     @Suppress("CyclomaticComplexMethod", "ReturnCount")
