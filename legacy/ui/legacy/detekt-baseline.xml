@@ -48,7 +48,6 @@
     <ID>SwallowedException:ContactPictureLoader.kt:ContactPictureLoader$e: Exception</ID>
     <ID>SwallowedException:MessageContainerView.kt:MessageContainerView$e: ActivityNotFoundException</ID>
     <ID>SwallowedException:MessageDetailsViewModel.kt:MessageDetailsViewModel$e: Exception</ID>
-    <ID>SwallowedException:PushInfoFragment.kt:PushInfoFragment$e: ActivityNotFoundException</ID>
     <ID>SwallowedException:SettingsListFragment.kt:SettingsListFragment$e: ActivityNotFoundException</ID>
     <ID>TooGenericExceptionCaught:AccountRemover.kt:AccountRemover$e: Exception</ID>
     <ID>TooGenericExceptionCaught:AutocryptSetupTransferLiveEvent.kt:AutocryptSetupTransferLiveEvent$e: Exception</ID>
