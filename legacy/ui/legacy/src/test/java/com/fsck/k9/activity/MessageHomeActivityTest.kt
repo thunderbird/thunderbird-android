@@ -1,12 +1,20 @@
 package com.fsck.k9.activity
 
+import android.content.Intent
 import assertk.assertThat
 import assertk.assertions.isEqualTo
+import assertk.assertions.isNotNull
+import assertk.assertions.isTrue
+import assertk.assertions.prop
 import com.fsck.k9.activity.MessageHomeActivity.DisplayMode
+import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.search.legacy.LocalMessageSearch
+import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 @RunWith(RobolectricTestRunner::class)
 class MessageHomeActivityTest {
@@ -121,5 +129,32 @@ class MessageHomeActivityTest {
 
         // Assert
         assertThat(testSubject).isEqualTo(DisplayMode.MESSAGE_VIEW)
+    }
+
+    @Test
+    fun `recreating the message list keeps the current search in a clean task`() {
+        // Arrange
+        val context = RuntimeEnvironment.getApplication()
+        val accountId = AccountIdFactory.create()
+        val search = LocalMessageSearch().apply {
+            addAccountId(accountId)
+            addAllowedFolder(42L)
+        }
+
+        // Act
+        MessageHomeActivity.recreateMessageList(context, search, noThreading = true)
+        val testSubject = shadowOf(context).nextStartedActivity
+
+        // Assert
+        val cleanTaskFlags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        assertThat(testSubject.flags and cleanTaskFlags).isEqualTo(cleanTaskFlags)
+        assertThat(testSubject.getBooleanExtra("no_threading", false)).isTrue()
+        assertThat(testSubject.getByteArrayExtra("search_bytes"))
+            .isNotNull()
+            .transform { LocalMessageSearchSerializer.deserialize(it) }
+            .given { restored ->
+                assertThat(restored).prop(LocalMessageSearch::folderIds).isEqualTo(listOf(42L))
+                assertThat(restored).prop(LocalMessageSearch::accountIds).isEqualTo(setOf(accountId))
+            }
     }
 }
