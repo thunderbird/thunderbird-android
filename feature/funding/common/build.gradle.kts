@@ -14,6 +14,8 @@ dependencies {
     implementation(projects.core.android.common)
     implementation(projects.core.ui.compose.common)
     implementation(projects.core.ui.theme.api)
+
+    testImplementation(projects.core.ui.compose.testing)
 }
 
 codeCoverage {

@@ -1,31 +1,56 @@
 package app.k9mail.feature
 
+import net.thunderbird.feature.funding.api.FundingConfig
+import net.thunderbird.feature.funding.api.FundingConfigStore
 import net.thunderbird.feature.funding.api.FundingSettings
 
-@Suppress("TooManyFunctions", "EmptyFunctionBlock")
-internal class K9FundingSettings : FundingSettings {
+@Suppress("TooManyFunctions")
+internal class K9FundingSettings(
+    private val fundingConfigStore: FundingConfigStore,
+) : FundingSettings {
 
-    override fun isReady(): Boolean = true
+    override fun isReady(): Boolean = fundingConfigStore.configStateFlow.value != FundingConfig.DEFAULT
 
-    override fun getReminderReferenceTimestamp(): Long = 0L
+    override fun getReminderReferenceTimestamp(): Long {
+        return fundingConfigStore.configStateFlow.value.reminderReferenceTimestamp ?: 0
+    }
 
-    override fun setReminderReferenceTimestamp(timestamp: Long) {}
+    override suspend fun setReminderReferenceTimestamp(timestamp: Long) {
+        fundingConfigStore.update {
+            val oldConfig = it ?: FundingConfig.DEFAULT
+            oldConfig.copy(
+                reminderReferenceTimestamp = timestamp,
+            )
+        }
+    }
 
-    override fun getReminderShownTimestamp() = 0L
+    override fun getReminderShownTimestamp(): Long {
+        return fundingConfigStore.configStateFlow.value.lastFundingReminderShownTimestamp ?: 0L
+    }
 
-    override fun setReminderShownTimestamp(timestamp: Long) {}
+    override suspend fun setReminderShownTimestamp(timestamp: Long) {
+        fundingConfigStore.update {
+            val oldConfig = it ?: FundingConfig.DEFAULT
+            oldConfig.copy(
+                lastFundingReminderShownTimestamp = timestamp,
+            )
+        }
+    }
 
-    override fun getLastReminderShownActivityAmount(): Long = 0L
+    override fun getReminderShownCount(): Int {
+        return fundingConfigStore.configStateFlow.value.fundingReminderCount ?: 0
+    }
 
-    override suspend fun setLastReminderShownActivityAmount(activityInMillis: Long) {}
+    override suspend fun setReminderShownCount(count: Int) {
+        fundingConfigStore.update {
+            val oldConfig = it ?: FundingConfig.DEFAULT
+            oldConfig.copy(
+                fundingReminderCount = count,
+            )
+        }
+    }
 
-    override fun getReminderShownCount(): Int = 100
-
-    override suspend fun setReminderShownCount(count: Int) {}
-
-    override suspend fun incrementReminderShownCount() {}
-
-    override fun getActivityCounterInMillis(): Long = 0L
-
-    override fun setActivityCounterInMillis(activeTime: Long) {}
+    override suspend fun incrementReminderShownCount() {
+        setReminderShownCount(getReminderShownCount() + 1)
+    }
 }

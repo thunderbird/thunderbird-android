@@ -274,7 +274,7 @@ open class MessageHomeActivity :
                 fundingManager.addFundingReminder {
                     try {
                         val viewIntent =
-                            Intent(Intent.ACTION_VIEW, resources.getString(R.string.funding_url).toUri())
+                            Intent(Intent.ACTION_VIEW, getFundingUrl(this).toUri())
                         startActivity(viewIntent)
                     } catch (e: ActivityNotFoundException) {
                         Toast.makeText(
@@ -1526,6 +1526,10 @@ open class MessageHomeActivity :
     )
 
     companion object : KoinComponent {
+        @VisibleForTesting
+        internal fun getFundingUrl(context: Context): String =
+            context.getString(R.string.funding_url, context.packageName)
+
         /**
          * Resolve the non-split display mode.
          *

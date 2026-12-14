@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="funding_reminder_dialog_image" type="drawable">@drawable/funding_k9_contribution_reminder_icon</item>
+    <item name="funding_reminder_dialog_image_description" type="string">@string/funding_k9_dialog_icon_content_description</item>
+    <bool name="funding_reminder_dialog_is_banner">false</bool>
+</resources>

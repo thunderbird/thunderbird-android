@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="funding_reminder_dialog_image" type="drawable">@drawable/funding_roc_banner</item>
+    <item name="funding_reminder_dialog_image_description" type="string">@string/funding_reminder_roc_banner_content_description</item>
+    <bool name="funding_reminder_dialog_is_banner">true</bool>
+</resources>
