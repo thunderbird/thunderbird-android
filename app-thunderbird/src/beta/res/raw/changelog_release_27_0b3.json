@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "version": "27.0b3",
+  "versioncode": 69,
+  "date": "2026-12-14",
+  "notes": [
+    {
+      "type": "fixed",
+      "text": "Account settings crashed when a notification channel had been removed",
+      "source": "thunderbird-notes",
+      "issues": [
+        11907
+      ]
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+Thunderbird version 27.0b3
+
+Fixed:
+- Account settings crashed when a notification channel had been removed
