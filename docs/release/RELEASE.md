@@ -99,43 +99,48 @@ Uplifts can include:
 
 ### Preparing an Uplift
 
-Cherry-pick the original PR's merge commit rather than its individual commits. Keep any additional adjustments in
-separate commits on top so reviewers can compare the uplift with the original PR without reconstructing it commit by commit.
+Cherry-pick the source PR's merge commit rather than its individual commits. Keep any additional adjustments in
+separate commits on top so reviewers can compare the uplift with the source PR without reconstructing it commit by commit.
 
-The commands assume `origin` points to `thunderbird/thunderbird-android`; use `upstream` instead of `origin` throughout
-if you work from a fork.
+The commands assume `upstream` points to `thunderbird/thunderbird-android`, as in the
+[Contribution Workflow](../contributing/contribution-workflow.md).
 
 1. Fetch the latest branches and create a branch from the target branch. For example, for an uplift to `beta`:
 
    ```shell
-   git fetch origin
-   git switch -c uplift/beta/fix/12345/short-description origin/beta
+   git fetch upstream
+   git switch -c uplift/beta/fix/12345/short-description upstream/beta
    ```
 
    This example follows existing uplift branch names. Replace `fix`, `12345`, and `short-description` with the change
-   type, original PR number, and description. For an uplift to `release`, use `origin/release` as the starting point
+   type, original PR number, and description. For an uplift to `release`, use `upstream/release` as the starting point
    and replace `beta` with `release` in the branch name.
 
-2. For Beta and Release uplifts, use the original PR's merge commit on `main`. Both uplifts can be prepared in parallel;
-   the [Uplift Criteria](#uplift-criteria) still determine when a Release uplift is accepted.
+2. Choose the source PR:
 
-   If the Beta uplift needed adjustments, check whether Release needs them too and apply them as separate commits
-   on top, referencing the Beta uplift PR.
+   - For a Beta uplift, use the original PR's merge commit on `main`.
+   - For a Release uplift, normally wait until the Beta uplift has landed, been tested, and stabilized on the Beta
+     channel. Then use the Beta uplift PR's merge commit on `beta`, including any Beta-specific adjustments.
+   - If the change applies cleanly to both targets without Beta-specific adjustments, a Release uplift can instead be
+     prepared from the original PR's merge commit on `main`, in parallel with the Beta uplift. The
+     [Uplift Criteria](#uplift-criteria) still require Beta testing and stabilization before Release acceptance.
 
-   Replace `<merge-sha>` with the full SHA. Inspect its parents and check that it is on `main`'s first-parent history:
+   Replace `<merge-sha>` with the full SHA of the chosen merge commit. Inspect its parents and check that it is on the
+   source branch's first-parent history. This example uses `main`; for a merge commit from `beta`, use `upstream/beta`
+   instead of `upstream/main`:
 
    ```shell
    git show --no-patch --format='%H %P' <merge-sha>
-   if git log --first-parent --format=%H origin/main | grep -Fxq '<merge-sha>'; then
-       echo "OK: commit is on main's first-parent history"
+   if git log --first-parent --format=%H upstream/main | grep -Fxq '<merge-sha>'; then
+       echo "OK: commit is on the source branch's first-parent history"
    else
-       echo "STOP: commit not found on main's first-parent history"
+       echo "STOP: commit not found on the source branch's first-parent history"
    fi
    ```
 
-   PRs on `main` are merged with merge commits. The `git show` output must list exactly two parent SHAs after the commit
-   SHA; otherwise, stop and ask the release team. If the history check prints `STOP`, do not proceed. Once both checks
-   pass, cherry-pick the change relative to its first parent:
+   The `git show` output must list exactly two parent SHAs after the commit SHA; otherwise, stop and ask the release
+   team. If the history check prints `STOP`, do not proceed. Once both checks pass, cherry-pick the change relative to
+   its first parent:
 
    ```shell
    git cherry-pick -x -m 1 <merge-sha>
@@ -152,21 +157,24 @@ if you work from a fork.
    commit. If another PR is required as a dependency, identify it in the uplift request and cherry-pick its merge commit
    separately, in dependency order.
 
-5. Review the complete uplift with `git diff origin/beta...HEAD` (or `origin/release...HEAD`). For a single cherry-picked
-   PR without conflicts or additional patches, compare its source diff with the uplift using Bash:
+5. Review the complete uplift with `git diff upstream/beta...HEAD` (or `upstream/release...HEAD`). For a single cherry-picked
+   PR without conflicts or additional patches, compare its source diff with the uplift using Bash. Use the same
+   `<merge-sha>` chosen in step 2, whether it came from `main` or `beta`:
 
    ```bash
    diff <(git diff '<merge-sha>^1' '<merge-sha>') \
-        <(git diff origin/beta...HEAD)
+        <(git diff upstream/beta...HEAD)
    ```
 
-   For Release uplifts, use `origin/release` instead of `origin/beta`. Inspect any differences: index lines and context
+   For Release uplifts, use `upstream/release` instead of `upstream/beta`. Inspect any differences: index lines and context
    can differ when the target branch's files differ.
 
    For multiple PRs, compare each source diff with `git diff <picked-sha>^ <picked-sha>` and review additional patches
    separately. Explain differences caused by the target branch, conflict resolutions, or additional patches.
 
-   If the Beta uplift needed adjustments, explain in the Release uplift PR which of them were applied and why.
+   Link the Beta uplift PR in the Release uplift PR. If picking from `beta`, review whether its adjustments are also
+   appropriate for Release and make any further changes as separate patches. If picking directly from `main`, explain
+   how the Release uplift compares with the tested Beta version.
 
 6. Run the relevant tests and checks on the target-branch version. Include the results, original PR links, source commit
    SHAs, additional patches, and any remaining risks in the uplift PR before requesting release-team approval.
