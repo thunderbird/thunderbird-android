@@ -44,7 +44,7 @@ class UnreadWidgetMigrationsTest {
         override suspend fun findIdByServerId(
             accountId: AccountId,
             folderServerId: FolderServerId,
-        ): Outcome<FolderId?, FolderError> = Outcome.success(LegacyFolderIdFactory.of(42L))
+        ): Outcome<FolderId?, FolderError> = Outcome.success(LegacyFolderIdFactory.of(accountId.value, 42L))
 
         override suspend fun isPresent(accountId: AccountId, folderId: FolderId): Boolean = false
     }

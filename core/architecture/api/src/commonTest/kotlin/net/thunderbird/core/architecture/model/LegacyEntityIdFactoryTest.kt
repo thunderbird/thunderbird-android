@@ -94,6 +94,18 @@ class LegacyEntityIdFactoryTest {
     }
 
     @Test
+    fun `isValidLegacyId should only accept non-negative ids that fit into 48 bits`() {
+        // Arrange
+        val testSubject = TestLegacyEntityIdFactory()
+
+        // Act & Assert
+        assertThat(testSubject.isValidLegacyId(0L)).isTrue()
+        assertThat(testSubject.isValidLegacyId(281_474_976_710_655L)).isTrue()
+        assertThat(testSubject.isValidLegacyId(281_474_976_710_656L)).isFalse()
+        assertThat(testSubject.isValidLegacyId(-1L)).isFalse()
+    }
+
+    @Test
     fun `of should spread the account key over the documented bits when given an account id`() {
         // Arrange
         val testSubject = TestLegacyEntityIdFactory(ByteRepresentation.MESSAGE)

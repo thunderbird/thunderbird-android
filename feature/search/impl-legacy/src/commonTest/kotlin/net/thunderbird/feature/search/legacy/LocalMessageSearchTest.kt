@@ -183,6 +183,20 @@ class LocalMessageSearchTest {
     }
 
     @Test
+    fun `folderIds should not read a number that does not fit into a legacy folder ID`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        testSubject.addAccountId(AccountIdFactory.create())
+        testSubject.and(SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, "281474976710656"))
+
+        // Act
+        val result = testSubject.folderIds
+
+        // Assert
+        assertThat(result).isEmpty()
+    }
+
+    @Test
     fun `should return empty list when no folder conditions exist`() {
         // Arrange
         val testSubject = LocalMessageSearch()

@@ -236,6 +236,9 @@ public class LocalStore {
         if (!LegacyFolderIdFactory.INSTANCE.isLegacy(folderId)) {
             throw new IllegalArgumentException("Folder ID is not backed by legacy storage");
         }
+        if (!LegacyFolderIdFactory.INSTANCE.belongsToAccount(folderId, accountId.getValue())) {
+            throw new IllegalArgumentException("Folder ID does not belong to this account");
+        }
         return getFolder(LegacyFolderIdFactory.INSTANCE.toLegacyId(folderId));
     }
 

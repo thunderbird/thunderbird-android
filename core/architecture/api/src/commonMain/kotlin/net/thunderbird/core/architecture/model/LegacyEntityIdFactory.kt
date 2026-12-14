@@ -68,6 +68,14 @@ abstract class LegacyEntityIdFactory<TEntityId : BaseUuidIdentifier>(
     }
 
     /**
+     * Checks whether a legacy numeric ID can be encoded: it must be non-negative and fit into 48 bits.
+     *
+     * @param legacyId The legacy numeric identifier to check.
+     * @return `true` if [of] accepts [legacyId].
+     */
+    fun isValidLegacyId(legacyId: Long): Boolean = legacyId in 0..MAX_LEGACY_ID
+
+    /**
      * Decodes the legacy numeric ID previously encoded by [of].
      *
      * @param id The entity identifier to decode.

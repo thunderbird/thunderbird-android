@@ -5,9 +5,13 @@ import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.mailstore.LockableDatabase
 import com.fsck.k9.notification.NotificationStore
 import com.fsck.k9.notification.NotificationStoreOperation
+import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 
-class K9NotificationStore(private val lockableDatabase: LockableDatabase) : NotificationStore {
+class K9NotificationStore(
+    private val lockableDatabase: LockableDatabase,
+    private val accountId: AccountId,
+) : NotificationStore {
     override fun persistNotificationChanges(operations: List<NotificationStoreOperation>) {
         lockableDatabase.execute(true) { db ->
             for (operation in operations) {
@@ -70,10 +74,13 @@ class K9NotificationStore(private val lockableDatabase: LockableDatabase) : Noti
             arrayOf<Any>(messageReference.legacyFolderId, messageReference.uid),
         )
     }
-}
 
-private val MessageReference.legacyFolderId: Long
-    get() {
-        require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
-        return LegacyFolderIdFactory.toLegacyId(folderId)
-    }
+    private val MessageReference.legacyFolderId: Long
+        get() {
+            require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
+            require(LegacyFolderIdFactory.belongsToAccount(folderId, this@K9NotificationStore.accountId.value)) {
+                "Folder ID does not belong to this account"
+            }
+            return LegacyFolderIdFactory.toLegacyId(folderId)
+        }
+}

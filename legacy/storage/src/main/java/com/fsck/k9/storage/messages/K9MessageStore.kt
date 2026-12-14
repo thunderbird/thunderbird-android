@@ -64,7 +64,7 @@ class K9MessageStore(
     private val createFolderOperations = CreateFolderOperations(database, accountId)
     private val retrieveFolderOperations = RetrieveFolderOperations(database, accountId)
     private val checkFolderOperations = CheckFolderOperations(database)
-    private val updateFolderOperations = UpdateFolderOperations(database)
+    private val updateFolderOperations = UpdateFolderOperations(database, accountId)
     private val deleteFolderOperations = DeleteFolderOperations(database, attachmentFileManager)
     private val keyValueStoreOperations = KeyValueStoreOperations(database)
     private val databaseOperations = DatabaseOperations(database, storageFilesProvider, logger)
@@ -314,9 +314,12 @@ class K9MessageStore(
     override fun compact() {
         return databaseOperations.compact()
     }
-}
 
-private fun FolderId.toLegacyId(): Long {
-    require(LegacyFolderIdFactory.isLegacy(this)) { "Folder ID is not backed by legacy storage" }
-    return LegacyFolderIdFactory.toLegacyId(this)
+    private fun FolderId.toLegacyId(): Long {
+        require(LegacyFolderIdFactory.isLegacy(this)) { "Folder ID is not backed by legacy storage" }
+        require(LegacyFolderIdFactory.belongsToAccount(this, accountId.value)) {
+            "Folder ID does not belong to this account"
+        }
+        return LegacyFolderIdFactory.toLegacyId(this)
+    }
 }

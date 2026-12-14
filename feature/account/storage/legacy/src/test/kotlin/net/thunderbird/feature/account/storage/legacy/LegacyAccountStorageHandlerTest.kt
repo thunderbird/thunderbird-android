@@ -1,9 +1,12 @@
 package net.thunderbird.feature.account.storage.legacy
 
+import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.contains
+import assertk.assertions.hasMessage
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import com.fsck.k9.mail.AuthType
@@ -23,6 +26,7 @@ import net.thunderbird.core.android.account.QuoteStyle
 import net.thunderbird.core.android.account.ShowPictures
 import net.thunderbird.core.android.account.SortType
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.legacy.fake.FakeStorage
 import net.thunderbird.feature.account.storage.legacy.fake.FakeStorageEditor
 import net.thunderbird.feature.account.storage.legacy.serializer.ServerSettingsDtoSerializer
@@ -294,6 +298,19 @@ class LegacyAccountStorageHandlerTest {
     }
 
     @Test
+    fun `save should reject a folder backed by legacy storage of another account`() {
+        // Arrange
+        val account = createTestAccount(ACCOUNT_ID).copy(
+            draftsFolderId = LegacyFolderIdFactory.of(AccountIdFactory.create().value, 23),
+        )
+
+        // Act & Assert
+        assertFailure { testSubject.save(account, FakeStorage(), FakeStorageEditor()) }
+            .isInstanceOf<IllegalArgumentException>()
+            .hasMessage("Folder ID does not belong to this account")
+    }
+
+    @Test
     fun `save should store any other folder as the text of its folder id`() {
         // Arrange
         val folderId = FolderIdFactory.create()
@@ -351,6 +368,21 @@ class LegacyAccountStorageHandlerTest {
         // Assert
         assertThat(result.draftsFolderId).isNull()
         assertThat(result.sentFolderId).isNull()
+    }
+
+    @Test
+    fun `load should read a number that does not fit into a legacy folder ID as no folder`() {
+        // Arrange
+        val storage = createStorageWithAccount(
+            accountId = ACCOUNT_ID,
+            additionalValues = mapOf("$ACCOUNT_ID.draftsFolderId" to "281474976710656"),
+        )
+
+        // Act
+        val result = testSubject.load(ACCOUNT_ID, storage)
+
+        // Assert
+        assertThat(result.draftsFolderId).isNull()
     }
 
     @Test

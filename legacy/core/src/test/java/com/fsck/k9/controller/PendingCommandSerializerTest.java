@@ -16,6 +16,7 @@ import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 
@@ -102,6 +103,19 @@ public class PendingCommandSerializerTest extends K9RobolectricTest {
         PendingCommand pendingCommand = PendingAppend.create(FolderIdFactory.INSTANCE.create(), UID);
 
         pendingCommandSerializer.serialize(pendingCommand);
+    }
+
+    @Test
+    public void testSerialize__withFolderOfAnotherAccount__shouldFail() {
+        AccountId otherAccountId = AccountIdFactory.INSTANCE.create();
+        FolderId folderId = LegacyFolderIdFactory.INSTANCE.of(otherAccountId.getValue(), 42);
+        PendingCommand pendingCommand = PendingAppend.create(folderId, UID);
+
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                () -> pendingCommandSerializer.serialize(pendingCommand));
+
+        assertTrue(exception.getCause() instanceof IllegalArgumentException);
+        assertEquals("Folder ID does not belong to this account", exception.getCause().getMessage());
     }
 
     @Test(expected = IllegalArgumentException.class)

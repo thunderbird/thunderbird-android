@@ -362,19 +362,19 @@ class LegacyAccountStorageHandler(
             editor.putString(keyGen.create("trashFolderName"), importedTrashFolder)
             editor.putString(keyGen.create("archiveFolderName"), importedArchiveFolder)
             editor.putString(keyGen.create("spamFolderName"), importedSpamFolder)
-            editor.putString(keyGen.create("inboxFolderId"), toFolderIdPref(inboxFolderId))
-            editor.putString(keyGen.create("draftsFolderId"), toFolderIdPref(draftsFolderId))
-            editor.putString(keyGen.create("sentFolderId"), toFolderIdPref(sentFolderId))
-            editor.putString(keyGen.create("trashFolderId"), toFolderIdPref(trashFolderId))
-            editor.putString(keyGen.create("archiveFolderId"), toFolderIdPref(archiveFolderId))
-            editor.putString(keyGen.create("spamFolderId"), toFolderIdPref(spamFolderId))
+            editor.putString(keyGen.create("inboxFolderId"), toFolderIdPref(inboxFolderId, id))
+            editor.putString(keyGen.create("draftsFolderId"), toFolderIdPref(draftsFolderId, id))
+            editor.putString(keyGen.create("sentFolderId"), toFolderIdPref(sentFolderId, id))
+            editor.putString(keyGen.create("trashFolderId"), toFolderIdPref(trashFolderId, id))
+            editor.putString(keyGen.create("archiveFolderId"), toFolderIdPref(archiveFolderId, id))
+            editor.putString(keyGen.create("spamFolderId"), toFolderIdPref(spamFolderId, id))
             editor.putString(keyGen.create("archiveFolderSelection"), archiveFolderSelection.name)
             editor.putString(keyGen.create("draftsFolderSelection"), draftsFolderSelection.name)
             editor.putString(keyGen.create("sentFolderSelection"), sentFolderSelection.name)
             editor.putString(keyGen.create("spamFolderSelection"), spamFolderSelection.name)
             editor.putString(keyGen.create("trashFolderSelection"), trashFolderSelection.name)
             editor.putString(keyGen.create("autoExpandFolderName"), importedAutoExpandFolder)
-            editor.putString(keyGen.create("autoExpandFolderId"), toFolderIdPref(autoExpandFolderId))
+            editor.putString(keyGen.create("autoExpandFolderId"), toFolderIdPref(autoExpandFolderId, id))
             editor.putInt(keyGen.create("accountNumber"), accountNumber)
             editor.putString(keyGen.create("sortTypeEnum"), sortType.name)
             editor.putBoolean(keyGen.create("sortAscending"), sortAscending[sortType] ?: sortType.isDefaultAscending)
@@ -525,15 +525,17 @@ class LegacyAccountStorageHandler(
     /**
      * Reads a folder stored by [toFolderIdPref].
      *
-     * A non-negative number names a folder backed by legacy storage of the account with the given [accountId]. Any
-     * other value is read as the text form of a [FolderId]. A negative number or an unreadable value means no folder.
+     * A number names a folder backed by legacy storage of the account with the given [accountId]. Any other value is
+     * read as the text form of a [FolderId]. A number that is no legacy ID, such as a negative number, or an unreadable
+     * value means no folder.
      */
     private fun getFolderIdPref(storage: Storage, accountId: AccountId, key: String): FolderId? {
         val value = storage.getStringOrNull(key) ?: return null
 
         val legacyFolderId = value.toLongOrNull()
         return if (legacyFolderId != null) {
-            legacyFolderId.takeIf { it >= 0 }?.let { LegacyFolderIdFactory.of(accountId.value, it) }
+            legacyFolderId.takeIf(LegacyFolderIdFactory::isValidLegacyId)
+                ?.let { LegacyFolderIdFactory.of(accountId.value, it) }
         } else {
             runCatching { FolderIdFactory.of(value) }.getOrNull()
         }
@@ -542,11 +544,17 @@ class LegacyAccountStorageHandler(
     /**
      * Stores a folder backed by legacy storage by its legacy number, as older versions did, and any other folder by
      * the text form of its [FolderId].
+     *
+     * The legacy number is read back as a folder of the account with the given [accountId], so a folder backed by
+     * legacy storage of another account is rejected.
      */
-    private fun toFolderIdPref(folderId: FolderId?): String? {
+    private fun toFolderIdPref(folderId: FolderId?, accountId: AccountId): String? {
         if (folderId == null) return null
 
         return if (LegacyFolderIdFactory.isLegacy(folderId)) {
+            require(LegacyFolderIdFactory.belongsToAccount(folderId, accountId.value)) {
+                "Folder ID does not belong to this account"
+            }
             LegacyFolderIdFactory.toLegacyId(folderId).toString()
         } else {
             folderId.toString()

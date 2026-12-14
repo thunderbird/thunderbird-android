@@ -2,6 +2,7 @@ package app.k9mail.legacy.message.controller
 
 import assertk.assertFailure
 import assertk.assertThat
+import assertk.assertions.hasMessage
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotNull
@@ -61,12 +62,49 @@ class MessageReferenceTest {
     }
 
     @Test
+    fun parseIdentityStringContainingFolderIdThatDoesNotFitIntoLegacyFolderId() {
+        val messageReference = MessageReference.parse(
+            "#:MDFhMGU4ZDctODdkYy03NGE0LWE1MmMtM2Y1MDdjNmRjMDJj:MjgxNDc0OTc2NzEwNjU2:MTAxMDEwMTA=",
+        )
+
+        assertThat(messageReference).isNull()
+    }
+
+    @Test
+    fun parseIdentityStringContainingNonNumericFolderId() {
+        val messageReference = MessageReference.parse(
+            "#:MDFhMGU4ZDctODdkYy03NGE0LWE1MmMtM2Y1MDdjNmRjMDJj:YWJj:MTAxMDEwMTA=",
+        )
+
+        assertThat(messageReference).isNull()
+    }
+
+    @Test
+    fun parseIdentityStringContainingAccountIdWithoutAccountKey() {
+        val messageReference = MessageReference.parse(
+            "#:MDAwMDAwMDAtMDAwMC0wMDAwLTAwMDAtMDAwMDAwMDAwMDAw:Mg==:MTAxMDEwMTA=",
+        )
+
+        assertThat(messageReference).isNull()
+    }
+
+    @Test
     fun checkIdentityStringFromMessageReferenceWithFolderIdNotBackedByLegacyStorage() {
         val messageReference = MessageReference(accountId, FolderIdFactory.create(), "10101010")
 
         assertFailure {
             messageReference.toIdentityString()
         }.isInstanceOf<IllegalArgumentException>()
+    }
+
+    @Test
+    fun checkIdentityStringFromMessageReferenceWithFolderIdOfAnotherAccount() {
+        val otherFolderId = LegacyFolderIdFactory.of(AccountIdFactory.create().value, 2)
+        val messageReference = MessageReference(accountId, otherFolderId, "10101010")
+
+        assertFailure {
+            messageReference.toIdentityString()
+        }.isInstanceOf<IllegalArgumentException>().hasMessage("Folder ID does not belong to this account")
     }
 
     @Test

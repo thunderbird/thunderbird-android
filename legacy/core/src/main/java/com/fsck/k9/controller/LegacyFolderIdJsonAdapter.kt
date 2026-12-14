@@ -11,12 +11,15 @@ import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
  * stored in.
  *
  * Pending commands belong to one account, so the ID of that account turns a stored legacy database ID back into a
- * [FolderId].
+ * [FolderId]. Folders of another account are rejected.
  */
 internal class LegacyFolderIdJsonAdapter(private val accountId: AccountId) {
     @ToJson
     fun toJson(folderId: FolderId): Long {
         require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
+        require(LegacyFolderIdFactory.belongsToAccount(folderId, accountId.value)) {
+            "Folder ID does not belong to this account"
+        }
         return LegacyFolderIdFactory.toLegacyId(folderId)
     }
 

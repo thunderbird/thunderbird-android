@@ -52,7 +52,7 @@ internal class UnreadWidgetMigrations(
                                 }
                             },
                         )
-                    putString("unread_widget.$widgetId.folder_id", folderId?.let(::toStoredFolderId))
+                    putString("unread_widget.$widgetId.folder_id", folderId?.let { toStoredFolderId(it, account.id) })
                 }
 
                 remove("unread_widget.$widgetId.folder_name")

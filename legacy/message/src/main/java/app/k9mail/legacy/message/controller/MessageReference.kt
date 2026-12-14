@@ -2,6 +2,7 @@ package app.k9mail.legacy.message.controller
 
 import com.fsck.k9.mail.filter.Base64
 import java.util.StringTokenizer
+import net.thunderbird.core.architecture.model.LegacyEntityIdFactory
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
@@ -18,10 +19,13 @@ data class MessageReference(
      * The folder is written as its legacy database ID, so the format stays readable for references that were written
      * before folders had a [FolderId].
      *
-     * @throws IllegalArgumentException If [folderId] is not backed by legacy storage.
+     * @throws IllegalArgumentException If [folderId] is not backed by legacy storage of the account with [accountId].
      */
     fun toIdentityString(): String {
         require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
+        require(LegacyFolderIdFactory.belongsToAccount(folderId, accountId.value)) {
+            "Folder ID does not belong to this account"
+        }
         val legacyFolderId = LegacyFolderIdFactory.toLegacyId(folderId)
 
         return buildString {
@@ -61,8 +65,11 @@ data class MessageReference(
 
             val accountId = runCatching { AccountIdFactory.of(Base64.decode(tokens.nextToken())) }
                 .getOrNull() ?: return null
-            val legacyFolderId = Base64.decode(tokens.nextToken()).toLong()
-            if (legacyFolderId < 0) {
+            if (LegacyEntityIdFactory.accountKeyOf(accountId.value) == LegacyEntityIdFactory.NO_ACCOUNT_KEY) {
+                return null
+            }
+            val legacyFolderId = Base64.decode(tokens.nextToken()).toLongOrNull() ?: return null
+            if (!LegacyFolderIdFactory.isValidLegacyId(legacyFolderId)) {
                 return null
             }
             val uid = Base64.decode(tokens.nextToken())
