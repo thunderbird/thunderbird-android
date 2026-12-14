@@ -66,20 +66,24 @@ an integer internal search-document key mapped to a `MessageId`. A UUID-backed `
 ### Legacy-derived identifiers before cutover
 
 Until cutover, repository boundaries already use `FolderId` and `MessageId`, derived from legacy numeric IDs. A
-legacy-derived identifier encodes a key derived from the `AccountId` and the legacy number, so it is unique across all
-accounts, and a reference can consist of the identifier alone. Account creation and settings import reject an
-`AccountId` whose key is reserved or collides with the key of an existing account. The encoded key only routes a lookup
-to the account's legacy database. It has no meaning after cutover, and legacy-derived identifiers are never stored in
-the global database. `AttachmentId` has no legacy-derived form, because attachments are identified by message part until
+legacy-derived identifier encodes a key derived from the `AccountId` and the legacy number, so identifiers of different
+accounts differ. Account creation and settings import reject an `AccountId` whose key is reserved or collides with the
+key of an existing account. The key has no meaning after cutover, and legacy-derived identifiers are never stored in the
+global database. `AttachmentId` has no legacy-derived form, because attachments are identified by message part until
 cutover. Legacy thread IDs follow the same scheme once they are typed.
+
+Every legacy query runs against the legacy database of one account. Until cutover, a reference therefore keeps the
+`AccountId` next to the identifier, and the lookup uses that account's database. Nothing routes an identifier to an
+account by its key. The key lets a legacy store reject an identifier of another account, which catches a reference
+whose `AccountId` and identifier don't match.
 
 Accounts that existed before the key was introduced keep their `AccountId` and are not checked. If the key bits of such
 an `AccountId` are reserved, the key is taken from other bits of the same `AccountId`, so the account stays usable. Two
-such accounts can still share a key. A lookup by identifier therefore refuses a key that matches more than one account
-instead of choosing one of them.
+such accounts can still share a key, so their identifiers can be equal. This doesn't affect lookups, because references
+carry the `AccountId`. Lists that show records of several accounts identify an item by its `AccountId` and identifier.
 
-Cutover assigns every imported record a new identifier. The legacy-derived identifier is the source key of the
-identifier mapping, so references written before cutover resolve through that mapping.
+Cutover assigns every imported record a new identifier. The `AccountId` and the legacy-derived identifier together are
+the source key of the identifier mapping, so references written before cutover resolve through that mapping.
 
 ### Identifier mapping and internal keys
 
