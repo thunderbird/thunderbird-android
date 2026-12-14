@@ -136,15 +136,6 @@ class OutboxStateRepositoryTest : K9RobolectricTest() {
     }
 
     @Test
-    fun `getOutboxState rejects a message id created without an account`() {
-        // Act & Assert
-        assertFailure {
-            testSubject.getOutboxState(LegacyMessageIdFactory.of(42))
-        }.isInstanceOf<IllegalArgumentException>()
-            .hasMessage("Message ID does not belong to this account")
-    }
-
-    @Test
     fun `getOutboxState rejects a message id of another account`() {
         // Act & Assert
         assertFailure {

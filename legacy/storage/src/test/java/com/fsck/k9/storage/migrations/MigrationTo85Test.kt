@@ -9,6 +9,7 @@ import com.fsck.k9.storage.messages.readFolders
 import kotlin.test.Test
 import net.thunderbird.core.android.account.FolderMode
 import net.thunderbird.core.android.account.LegacyAccount
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.junit.After
 import org.junit.runner.RunWith
@@ -17,6 +18,8 @@ import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.stub
 import org.robolectric.RobolectricTestRunner
+
+private val ACCOUNT_ID = AccountIdFactory.create()
 
 @RunWith(RobolectricTestRunner::class)
 class MigrationTo85Test {
@@ -142,11 +145,11 @@ class MigrationTo85Test {
         val mySentFolderId = database.createFolderVersion84(name = "Sent", notifyClass = "INHERITED")
         database.createFolderVersion84(name = "Other", notifyClass = "NO_CLASS")
         account.stub {
-            on { inboxFolderId } doReturn LegacyFolderIdFactory.of(myInboxFolderId)
-            on { trashFolderId } doReturn LegacyFolderIdFactory.of(myTrashFolderId)
-            on { draftsFolderId } doReturn LegacyFolderIdFactory.of(myDraftsFolderId)
-            on { spamFolderId } doReturn LegacyFolderIdFactory.of(mySpamFolderId)
-            on { sentFolderId } doReturn LegacyFolderIdFactory.of(mySentFolderId)
+            on { inboxFolderId } doReturn LegacyFolderIdFactory.of(ACCOUNT_ID.value, myInboxFolderId)
+            on { trashFolderId } doReturn LegacyFolderIdFactory.of(ACCOUNT_ID.value, myTrashFolderId)
+            on { draftsFolderId } doReturn LegacyFolderIdFactory.of(ACCOUNT_ID.value, myDraftsFolderId)
+            on { spamFolderId } doReturn LegacyFolderIdFactory.of(ACCOUNT_ID.value, mySpamFolderId)
+            on { sentFolderId } doReturn LegacyFolderIdFactory.of(ACCOUNT_ID.value, mySentFolderId)
         }
 
         migration.addFoldersNotificationsEnabledColumn()
@@ -169,11 +172,11 @@ class MigrationTo85Test {
         val mySpamFolderId = database.createFolderVersion84(name = "Spam", notifyClass = "FIRST_CLASS")
         database.createFolderVersion84(name = "Other", notifyClass = "NO_CLASS")
         account.stub {
-            on { inboxFolderId } doReturn LegacyFolderIdFactory.of(myInboxFolderId)
-            on { trashFolderId } doReturn LegacyFolderIdFactory.of(myTrashFolderId)
-            on { draftsFolderId } doReturn LegacyFolderIdFactory.of(myInboxFolderId)
-            on { spamFolderId } doReturn LegacyFolderIdFactory.of(mySpamFolderId)
-            on { sentFolderId } doReturn LegacyFolderIdFactory.of(myInboxFolderId)
+            on { inboxFolderId } doReturn LegacyFolderIdFactory.of(ACCOUNT_ID.value, myInboxFolderId)
+            on { trashFolderId } doReturn LegacyFolderIdFactory.of(ACCOUNT_ID.value, myTrashFolderId)
+            on { draftsFolderId } doReturn LegacyFolderIdFactory.of(ACCOUNT_ID.value, myInboxFolderId)
+            on { spamFolderId } doReturn LegacyFolderIdFactory.of(ACCOUNT_ID.value, mySpamFolderId)
+            on { sentFolderId } doReturn LegacyFolderIdFactory.of(ACCOUNT_ID.value, myInboxFolderId)
         }
 
         migration.addFoldersNotificationsEnabledColumn()

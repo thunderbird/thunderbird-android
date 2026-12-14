@@ -163,14 +163,6 @@ public class PendingCommandSerializerTest extends K9RobolectricTest {
         pendingCommandSerializer.serialize(pendingCommand);
     }
 
-    @Test(expected = RuntimeException.class)
-    public void testSerialize__withMessageCreatedWithoutAccount__shouldFail() {
-        PendingCommand pendingCommand = PendingReplace.create(
-                SOURCE_FOLDER_ID, LegacyMessageIdFactory.INSTANCE.of(7), DELETE_MESSAGE_ID);
-
-        pendingCommandSerializer.serialize(pendingCommand);
-    }
-
     @Test
     public void testSerialize__withFolderOfAnotherAccount__shouldFail() {
         AccountId otherAccountId = AccountIdFactory.INSTANCE.create();

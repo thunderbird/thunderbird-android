@@ -9,6 +9,9 @@ import assertk.assertions.isTrue
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
+// The lower 38 bits of the second half are 1, so the account key only sets the lowest bit of bytes 8-9.
+private val ACCOUNT_UUID = Uuid.parse("00000000-0000-7000-8000-000000000001")
+
 class LegacyFolderIdFactoryTest {
 
     @Test
@@ -17,10 +20,10 @@ class LegacyFolderIdFactoryTest {
         val legacyId = 12345L
 
         // Act
-        val folderId = LegacyFolderIdFactory.of(legacyId)
+        val folderId = LegacyFolderIdFactory.of(ACCOUNT_UUID, legacyId)
 
         // Assert
-        assertThat(folderId.toString()).isEqualTo("d3adc0d3-0000-8300-8000-000000003039")
+        assertThat(folderId.toString()).isEqualTo("d3adc0d3-0000-8300-8001-000000003039")
     }
 
     @Test
@@ -30,7 +33,7 @@ class LegacyFolderIdFactoryTest {
 
         legacyIds.forEach { legacyId ->
             // Act
-            val result = LegacyFolderIdFactory.toLegacyId(LegacyFolderIdFactory.of(legacyId))
+            val result = LegacyFolderIdFactory.toLegacyId(LegacyFolderIdFactory.of(ACCOUNT_UUID, legacyId))
 
             // Assert
             assertThat(result).isEqualTo(legacyId)
@@ -40,7 +43,7 @@ class LegacyFolderIdFactoryTest {
     @Test
     fun `given FolderId created by of when isLegacy is called then returns true`() {
         // Arrange
-        val folderId = LegacyFolderIdFactory.of(legacyId = 1L)
+        val folderId = LegacyFolderIdFactory.of(accountUuid = ACCOUNT_UUID, legacyId = 1L)
 
         // Act
         val result = LegacyFolderIdFactory.isLegacy(folderId)
@@ -67,6 +70,6 @@ class LegacyFolderIdFactoryTest {
         val legacyId = -1L
 
         // Act & Assert
-        assertFailure { LegacyFolderIdFactory.of(legacyId) }.isInstanceOf<IllegalArgumentException>()
+        assertFailure { LegacyFolderIdFactory.of(ACCOUNT_UUID, legacyId) }.isInstanceOf<IllegalArgumentException>()
     }
 }

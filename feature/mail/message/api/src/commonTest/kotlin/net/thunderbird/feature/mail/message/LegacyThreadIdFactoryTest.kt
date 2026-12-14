@@ -9,6 +9,9 @@ import assertk.assertions.isTrue
 import kotlin.test.Test
 import kotlin.uuid.Uuid
 
+// The lower 38 bits of the second half are 1, so the account key only sets the lowest bit of bytes 8-9.
+private val ACCOUNT_UUID = Uuid.parse("00000000-0000-7000-8000-000000000001")
+
 class LegacyThreadIdFactoryTest {
 
     @Test
@@ -17,10 +20,10 @@ class LegacyThreadIdFactoryTest {
         val legacyId = 12345L
 
         // Act
-        val threadId = LegacyThreadIdFactory.of(legacyId)
+        val threadId = LegacyThreadIdFactory.of(ACCOUNT_UUID, legacyId)
 
         // Assert
-        assertThat(threadId.toString()).isEqualTo("d3adc0d3-0000-8200-8000-000000003039")
+        assertThat(threadId.toString()).isEqualTo("d3adc0d3-0000-8200-8001-000000003039")
     }
 
     @Test
@@ -30,7 +33,7 @@ class LegacyThreadIdFactoryTest {
 
         legacyIds.forEach { legacyId ->
             // Act
-            val result = LegacyThreadIdFactory.toLegacyId(LegacyThreadIdFactory.of(legacyId))
+            val result = LegacyThreadIdFactory.toLegacyId(LegacyThreadIdFactory.of(ACCOUNT_UUID, legacyId))
 
             // Assert
             assertThat(result).isEqualTo(legacyId)
@@ -40,7 +43,7 @@ class LegacyThreadIdFactoryTest {
     @Test
     fun `given ThreadId created by of when isLegacy is called then returns true`() {
         // Arrange
-        val threadId = LegacyThreadIdFactory.of(legacyId = 1L)
+        val threadId = LegacyThreadIdFactory.of(accountUuid = ACCOUNT_UUID, legacyId = 1L)
 
         // Act
         val result = LegacyThreadIdFactory.isLegacy(threadId)
@@ -67,6 +70,6 @@ class LegacyThreadIdFactoryTest {
         val legacyId = -1L
 
         // Act & Assert
-        assertFailure { LegacyThreadIdFactory.of(legacyId) }.isInstanceOf<IllegalArgumentException>()
+        assertFailure { LegacyThreadIdFactory.of(ACCOUNT_UUID, legacyId) }.isInstanceOf<IllegalArgumentException>()
     }
 }

@@ -40,7 +40,7 @@ import net.thunderbird.components.core.outcome.Outcome;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
 import net.thunderbird.feature.mail.folder.FolderId;
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
+import net.thunderbird.feature.mail.folder.FolderIdFactory;
 import net.thunderbird.feature.mail.message.MessageId;
 import net.thunderbird.feature.mail.message.MessageIdFactory;
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider;
@@ -81,9 +81,10 @@ import static org.mockito.Mockito.when;
 @SuppressWarnings("unchecked")
 public class MessagingControllerTest extends K9RobolectricTest {
     private static final long FOLDER_ID_RAW = 23;
-    private static final FolderId FOLDER_ID = LegacyFolderIdFactory.INSTANCE.of(FOLDER_ID_RAW);
+    private static final FolderId FOLDER_ID = FolderIdFactory.INSTANCE.create();
     private static final String FOLDER_NAME = "Folder";
-    private static final long SENT_FOLDER_ID = 10;
+    private static final long SENT_FOLDER_ID_RAW = 10;
+    private static final FolderId SENT_FOLDER_ID = FolderIdFactory.INSTANCE.create();
     private static final MessageId MESSAGE_TO_SEND_ID = MessageIdFactory.INSTANCE.create();
     private static final int MAXIMUM_SMALL_MESSAGE_SIZE = 1000;
 
@@ -414,11 +415,11 @@ public class MessagingControllerTest extends K9RobolectricTest {
     }
 
     private void setupAccountWithMessageToSend() throws MessagingException {
-        account = FakeLegacyAccount.create(accountId, LegacyFolderIdFactory.INSTANCE.of(SENT_FOLDER_ID), 0);
+        account = FakeLegacyAccount.create(accountId, SENT_FOLDER_ID, 0);
         when(accountManager.findById(accountId)).thenReturn(account);
-        when(localStore.getFolder(LegacyFolderIdFactory.INSTANCE.of(SENT_FOLDER_ID))).thenReturn(sentFolder);
-        when(sentFolder.getDatabaseId()).thenReturn(SENT_FOLDER_ID);
-        when(sentFolder.getFolderId()).thenReturn(LegacyFolderIdFactory.INSTANCE.of(SENT_FOLDER_ID));
+        when(localStore.getFolder(SENT_FOLDER_ID)).thenReturn(sentFolder);
+        when(sentFolder.getDatabaseId()).thenReturn(SENT_FOLDER_ID_RAW);
+        when(sentFolder.getFolderId()).thenReturn(SENT_FOLDER_ID);
         when(localFolder.exists()).thenReturn(true);
         when(localFolder.getMessages()).thenReturn(Collections.singletonList(localMessageToSend1));
         when(localMessageToSend1.getUid()).thenReturn("localMessageToSend1");

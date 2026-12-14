@@ -4,9 +4,12 @@ import assertk.assertThat
 import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+
+private val ACCOUNT_ID = AccountIdFactory.create()
 
 class FolderListItemTest {
 
@@ -26,7 +29,7 @@ class FolderListItemTest {
     @Test
     fun `identifier should differ between folders backed by legacy storage`() {
         // Arrange
-        val folderIds = (0L until FOLDER_COUNT).map { LegacyFolderIdFactory.of(it) }
+        val folderIds = (0L until FOLDER_COUNT).map { LegacyFolderIdFactory.of(ACCOUNT_ID.value, it) }
 
         // Act
         val identifiers = folderIds.map { createItem(it).identifier }.toSet()
@@ -50,7 +53,7 @@ class FolderListItemTest {
     @Test
     fun `identifier should differ between folders of both kinds`() {
         // Arrange
-        val legacyFolderIds = (0L until FOLDER_COUNT).map { LegacyFolderIdFactory.of(it) }
+        val legacyFolderIds = (0L until FOLDER_COUNT).map { LegacyFolderIdFactory.of(ACCOUNT_ID.value, it) }
         val otherFolderIds = List(FOLDER_COUNT.toInt()) { FolderIdFactory.create() }
         val folderIds = legacyFolderIds + otherFolderIds
 

@@ -79,7 +79,7 @@ internal class LegacyToDomainMessageMapper(
             serverId = dto.uid?.let(::MessageServerId),
             accountId = accountId,
             folderId = localMessage?.folder?.folderId,
-            threadRoot = localMessage?.threadId?.let(LegacyThreadIdFactory::of),
+            threadRoot = localMessage?.threadId?.let { LegacyThreadIdFactory.of(accountId.value, it) },
             receivedAt = (dto.internalDate ?: Date()).toDomainLocalDateTime(),
             envelope = dto.toMessageEnvelop(),
             headers = dto.toMessageHeaders(),

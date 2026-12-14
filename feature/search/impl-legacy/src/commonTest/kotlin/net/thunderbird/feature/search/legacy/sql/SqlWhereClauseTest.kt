@@ -6,6 +6,7 @@ import assertk.assertions.containsExactly
 import assertk.assertions.hasSize
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
+import kotlin.uuid.Uuid
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
@@ -303,7 +304,7 @@ class SqlWhereClauseTest {
     @Test
     fun `should query a folder by its legacy number`() {
         // Arrange
-        val folderId = LegacyFolderIdFactory.of(123L)
+        val folderId = LegacyFolderIdFactory.of(accountUuid = Uuid.random(), legacyId = 123L)
         val node = folderNode(folderId.toString())
 
         // Act
