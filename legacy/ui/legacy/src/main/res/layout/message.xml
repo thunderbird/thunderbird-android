@@ -102,11 +102,13 @@ the 'message view theme' setting).
 
                 </RelativeLayout>
 
+                <!-- Disabling overlapping rendering avoids a message-sized GPU layer during the fade-in (#10956) -->
                 <FrameLayout
                     android:orientation="vertical"
                     android:id="@+id/message_container"
                     android:layout_width="fill_parent"
                     android:layout_height="wrap_content"
+                    android:forceHasOverlappingRendering="false"
                     />
 
             </com.fsck.k9.view.ToolableViewAnimator>
