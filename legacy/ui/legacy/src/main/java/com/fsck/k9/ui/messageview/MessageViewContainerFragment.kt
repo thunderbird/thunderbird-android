@@ -43,18 +43,18 @@ class MessageViewContainerFragment : Fragment() {
     private lateinit var viewPager: ViewPager2
     private lateinit var adapter: MessageViewContainerAdapter
 
-    private val messageViewFragment: MessageViewFragment
-        get() {
-            check(isResumed)
-            return findMessageViewFragment()
-        }
+    // Hotkeys can arrive before this is resumed, before the MessageViewFragment exists, or before its message loads
+    private inline fun withMessageView(action: MessageViewFragment.() -> Unit) {
+        val fragment = if (isResumed) findMessageViewFragment() else null
+        if (fragment?.isMessageLoaded == true) fragment.action()
+    }
 
-    private fun findMessageViewFragment(): MessageViewFragment {
-        val itemId = adapter.getItemId(messageReference)
+    private fun findMessageViewFragment(): MessageViewFragment? {
+        val itemId = adapter.findItemId(messageReference) ?: return null
 
         // ViewPager2/FragmentStateAdapter don't provide an easy way to get hold of the Fragment for the active
         // page. So we're using an implementation detail (the fragment tag) to find the fragment.
-        return childFragmentManager.findFragmentByTag("f$itemId") as MessageViewFragment
+        return childFragmentManager.findFragmentByTag("f$itemId") as? MessageViewFragment
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -192,41 +192,15 @@ class MessageViewContainerFragment : Fragment() {
         }
     }
 
-    fun onToggleFlagged() {
-        messageViewFragment.onToggleFlagged()
-    }
-
-    fun onMove() {
-        messageViewFragment.onMove()
-    }
-
-    fun onArchive() {
-        messageViewFragment.onArchive()
-    }
-
-    fun onCopy() {
-        messageViewFragment.onCopy()
-    }
-
-    fun onToggleRead() {
-        messageViewFragment.onToggleRead()
-    }
-
-    fun onForward() {
-        messageViewFragment.onForward()
-    }
-
-    fun onReplyAll() {
-        messageViewFragment.onReplyAll()
-    }
-
-    fun onReply() {
-        messageViewFragment.onReply()
-    }
-
-    fun onDelete() {
-        messageViewFragment.onDelete()
-    }
+    fun onToggleFlagged() = withMessageView { onToggleFlagged() }
+    fun onMove() = withMessageView { onMove() }
+    fun onArchive() = withMessageView { onArchive() }
+    fun onCopy() = withMessageView { onCopy() }
+    fun onToggleRead() = withMessageView { onToggleRead() }
+    fun onForward() = withMessageView { onForward() }
+    fun onReplyAll() = withMessageView { onReplyAll() }
+    fun onReply() = withMessageView { onReply() }
+    fun onDelete() = withMessageView { onDelete() }
 
     private class MessageViewContainerAdapter(
         fragment: Fragment,
@@ -271,8 +245,8 @@ class MessageViewContainerFragment : Fragment() {
             return messageList.indexOfFirst { it.messageReference == messageReference }
         }
 
-        fun getItemId(messageReference: MessageReference): Long {
-            return messageList.first { it.messageReference == messageReference }.uniqueId
+        fun findItemId(messageReference: MessageReference): Long? {
+            return messageList.firstOrNull { it.messageReference == messageReference }?.uniqueId
         }
     }
 

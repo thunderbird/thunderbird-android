@@ -1067,6 +1067,9 @@ class MessageViewFragment :
     private val isMessageRead: Boolean
         get() = message?.isSet(Flag.SEEN) == true
 
+    val isMessageLoaded: Boolean
+        get() = message != null
+
     private val isCopyCapable: Boolean
         get() = !isOutbox && messagingController.isCopyCapable(account.id)
 
