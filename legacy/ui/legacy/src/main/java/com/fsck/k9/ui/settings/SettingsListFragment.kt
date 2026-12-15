@@ -2,7 +2,6 @@ package com.fsck.k9.ui.settings
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -10,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import androidx.navigation.fragment.findNavController
 import app.k9mail.feature.launcher.FeatureLauncherActivity
@@ -101,7 +101,7 @@ class SettingsListFragment : Fragment() {
 
     private fun openUrl(url: String) {
         try {
-            val viewIntent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            val viewIntent = Intent(Intent.ACTION_VIEW, url.toUri())
             startActivity(viewIntent)
         } catch (e: ActivityNotFoundException) {
             Toast.makeText(requireContext(), R.string.error_activity_not_found, Toast.LENGTH_SHORT).show()

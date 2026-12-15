@@ -24,6 +24,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -53,7 +54,6 @@ import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons as LegacyIcons
 import app.k9mail.feature.settings.importing.R as SettingsImportR
 
 private const val DRAGGED_ROW_SCALE = 1.02f
-private const val DRAGGED_ROW_ELEVATION_DP = 12
 private val LEADING_ICON_CONTAINER_SIZE = 40.dp
 private val DRAG_HANDLE_WIDTH = 56.dp
 
@@ -72,7 +72,7 @@ internal fun SettingsScreen(
         )
     }
 
-    LaunchedEffect(state.accounts) {
+    LaunchedEffect(state.accounts, reorderController.draggedAccountId) {
         reorderController.setAccounts(state.accounts)
     }
 
@@ -334,8 +334,9 @@ private fun SettingsAccountRow(
         label = "accountRowDragScale",
     )
     val density = LocalDensity.current
+    val draggedElevation = BoltTheme.elevations.level5
     val dragElevationPx = with(density) {
-        if (dragState.isDragged) DRAGGED_ROW_ELEVATION_DP.dp.toPx() else 0f
+        if (dragState.isDragged) draggedElevation.toPx() else 0f
     }
 
     val accountLabel = account.name ?: account.email
@@ -441,18 +442,22 @@ private fun SettingsAccountDragHandle(
     onDragEnd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val currentOnDragStart by rememberUpdatedState(onDragStart)
+    val currentOnDrag by rememberUpdatedState(onDrag)
+    val currentOnDragEnd by rememberUpdatedState(onDragEnd)
+
     Box(
         modifier = modifier
             .width(DRAG_HANDLE_WIDTH)
             .heightIn(min = BoltTheme.sizes.minTouchTarget)
             .pointerInput(accountId) {
                 detectDragGestures(
-                    onDragStart = { onDragStart() },
-                    onDragEnd = { onDragEnd() },
-                    onDragCancel = { onDragEnd() },
+                    onDragStart = { currentOnDragStart() },
+                    onDragEnd = { currentOnDragEnd() },
+                    onDragCancel = { currentOnDragEnd() },
                     onDrag = { _, dragAmount ->
                         if (dragAmount.y != 0f) {
-                            onDrag(dragAmount.y)
+                            currentOnDrag(dragAmount.y)
                         }
                     },
                 )

@@ -135,6 +135,33 @@ class SettingsAccountReorderControllerTest {
         assertThat(testSubject.items).containsExactly(account2, account1)
     }
 
+    @Test
+    fun `setAccounts preserves reordered items when stale list is replayed after drop`() {
+        val initialAccounts = listOf(account1, account2, account3)
+        val moves = mutableListOf<Pair<AccountId, Int>>()
+        val testSubject = SettingsAccountReorderController(
+            initialAccounts = initialAccounts,
+            onAccountMoved = { id, pos -> moves.add(id to pos) },
+        )
+
+        testSubject.startDrag(account1.id)
+        testSubject.dragBy(
+            deltaY = 70f,
+            visibleItems = visibleItemsFor(testSubject.items),
+        )
+        testSubject.endDrag()
+
+        // Replaying the unchanged pre-drag list right after drag ends should not snap back.
+        testSubject.setAccounts(initialAccounts)
+        assertThat(testSubject.items).containsExactly(account2, account1, account3)
+        assertThat(moves).containsExactly(account1.id to 1)
+
+        // Once an updated list arrives from state, it should sync cleanly.
+        val updatedAccounts = listOf(account2, account1)
+        testSubject.setAccounts(updatedAccounts)
+        assertThat(testSubject.items).containsExactly(account2, account1)
+    }
+
     private fun visibleItemsFor(items: List<AccountItem>): List<AccountReorderVisibleItem> {
         val itemHeight = 100
         return items.mapIndexed { index, item ->

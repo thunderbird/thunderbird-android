@@ -29,6 +29,7 @@ internal class SettingsAccountReorderController(
         private set
 
     private var dragStartIndex = -1
+    private var lastSyncedAccounts: List<AccountItem>? = null
 
     val items: List<AccountItem>
         get() = renderedAccounts
@@ -38,7 +39,8 @@ internal class SettingsAccountReorderController(
     }
 
     fun setAccounts(accounts: List<AccountItem>) {
-        if (draggedAccountId != null) return
+        if (draggedAccountId != null || accounts == lastSyncedAccounts) return
+        lastSyncedAccounts = accounts.toList()
         renderedAccounts.clear()
         renderedAccounts.addAll(accounts)
     }
