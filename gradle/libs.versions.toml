@@ -23,7 +23,7 @@ androidxAnnotation = "1.11.0"
 androidxAppCompat = "1.8.0"
 androidxAutofill = "1.3.0"
 androidxBenchmark = "1.5.0"
-androidxBiometric = "1.1.0"
+androidxBiometric = "1.4.0"
 androidxCamera = "1.7.0"
 # https://developer.android.com/jetpack/compose/bom/bom-mapping
 androidxComposeBom = "2026.09.00"
