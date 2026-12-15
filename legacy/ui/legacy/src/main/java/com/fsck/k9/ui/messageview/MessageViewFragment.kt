@@ -750,8 +750,7 @@ class MessageViewFragment :
     }
 
     fun onMove() {
-        check(messagingController.isMoveCapable(account.id))
-        checkNotNull(message)
+        if (!messagingController.isMoveCapable(account.id)) return
 
         if (!messagingController.isMoveCapable(messageReference)) {
             Toast.makeText(activity, R.string.move_copy_cannot_copy_unsynced_message, Toast.LENGTH_LONG).show()
@@ -769,8 +768,7 @@ class MessageViewFragment :
     }
 
     fun onCopy() {
-        check(messagingController.isCopyCapable(account.id))
-        checkNotNull(message)
+        if (!messagingController.isCopyCapable(account.id)) return
 
         if (!messagingController.isCopyCapable(messageReference)) {
             Toast.makeText(activity, R.string.move_copy_cannot_copy_unsynced_message, Toast.LENGTH_LONG).show()
