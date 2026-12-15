@@ -1,6 +1,6 @@
 {
   "$schema": "thunderbird_mobile_featureflag.schema.json",
-  "version": "2026-10-01.1",
+  "version": "2026-12-15.1",
   "flags": [
     {
       "key": "archive_marks_as_read",
@@ -47,11 +47,6 @@
       "default": true,
       "description": "Uses new message-reader CSS styles.",
       "time_to_promote": "2026-12-31"
-    },
-    {
-      "key": "enable_message_list_new_state",
-      "default": false,
-      "description": "Enables the new message-list state."
     },
     {
       "key": "use_compose_for_message_reader",
