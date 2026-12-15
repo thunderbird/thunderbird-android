@@ -3,11 +3,7 @@ package com.fsck.k9.activity
 import assertk.assertThat
 import assertk.assertions.isSameInstanceAs
 import com.fsck.k9.FakeLegacyAccount
-import kotlinx.coroutines.flow.Flow
-import net.thunderbird.core.android.account.LegacyAccount
-import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
-import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -20,27 +16,33 @@ class MessageHomeAccountSelectorTest {
 
     @Test
     fun `single-account search should replace current account`() {
-        val search = LocalMessageSearch().apply {
+        // Arrange
+        val testSubject = LocalMessageSearch().apply {
             addAccountId(secondAccount.id)
         }
 
-        val account = search.resolveAccount(
+        // Act
+        val result = testSubject.resolveAccount(
             currentAccount = firstAccount,
             accountManager = accountManager,
         )
 
-        assertThat(account).isSameInstanceAs(secondAccount)
+        // Assert
+        assertThat(result).isSameInstanceAs(secondAccount)
     }
 
     @Test
     fun `unified search should keep current account`() {
-        val search = LocalMessageSearch.createUnifiedSearch(FolderRole.SENT)
+        // Arrange
+        val testSubject = LocalMessageSearch.createUnifiedSearch(FolderRole.SENT)
 
-        val account = search.resolveAccount(
+        // Act
+        val result = testSubject.resolveAccount(
             currentAccount = firstAccount,
             accountManager = accountManager,
         )
 
-        assertThat(account).isSameInstanceAs(firstAccount)
+        // Assert
+        assertThat(result).isSameInstanceAs(firstAccount)
     }
 }
