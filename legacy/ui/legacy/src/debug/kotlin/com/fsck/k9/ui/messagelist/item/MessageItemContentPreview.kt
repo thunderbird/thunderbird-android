@@ -25,6 +25,7 @@ import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.message.MessageIdFactory
+import net.thunderbird.feature.mail.message.ThreadIdFactory
 
 @Composable
 @PreviewLightDark
@@ -96,7 +97,7 @@ private val fakeMessageListItem = MessageListItem(
     folderId = FolderIdFactory.create(),
     messageUid = "654321",
     messageId = MessageIdFactory.create(),
-    threadRoot = 1L,
+    threadRoot = ThreadIdFactory.create(),
     contactColor = Color.Magenta.toArgb(),
 )
 

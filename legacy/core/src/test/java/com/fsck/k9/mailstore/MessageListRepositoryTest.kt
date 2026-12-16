@@ -38,8 +38,8 @@ private val MESSAGE_ID_2 = MessageIdFactory.create()
 private val MESSAGE_ID_3 = MessageIdFactory.create()
 private val FOLDER_ID = FolderIdFactory.create()
 private val FOLDER_ID_2 = FolderIdFactory.create()
-private const val THREAD_ROOT = 30L
-private const val THREAD_ROOT_2 = 31L
+private val THREAD_ROOT = ThreadIdFactory.create()
+private val THREAD_ROOT_2 = ThreadIdFactory.create()
 
 private const val SELECTION = "irrelevant"
 private val SELECTION_ARGS = arrayOf("irrelevant")
@@ -444,7 +444,7 @@ class MessageListRepositoryTest {
 private data class MessageData(
     val messageId: MessageId,
     val folderId: FolderId,
-    val threadRoot: Long,
+    val threadRoot: ThreadId,
     val isRead: Boolean = false,
     val isStarred: Boolean = false,
     val isAnswered: Boolean = false,

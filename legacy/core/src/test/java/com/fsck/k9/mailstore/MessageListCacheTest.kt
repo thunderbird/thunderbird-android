@@ -13,6 +13,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.message.MessageIdFactory
+import net.thunderbird.feature.mail.message.ThreadIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -24,6 +25,7 @@ import org.mockito.kotlin.mock
 
 private val MESSAGE_ID = MessageIdFactory.create()
 private val FOLDER_ID = FolderIdFactory.create()
+private val THREAD_ID = ThreadIdFactory.create()
 
 class MessageListCacheTest {
 
@@ -103,26 +105,26 @@ class MessageListCacheTest {
 
     @Test
     fun `getFlagForThread() returns value set for thread`() {
-        cache.setValueForThreads(listOf(1L), Flag.SEEN, false)
+        cache.setValueForThreads(listOf(THREAD_ID), Flag.SEEN, false)
 
-        val result = cache.getFlagForThread(1L, Flag.SEEN)
+        val result = cache.getFlagForThread(THREAD_ID, Flag.SEEN)
 
         assertThat(result).isNotNull().isFalse()
     }
 
     @Test
     fun `getFlagForThread() with unknown message ID returns null`() {
-        val result = cache.getFlagForThread(1L, Flag.ANSWERED)
+        val result = cache.getFlagForThread(THREAD_ID, Flag.ANSWERED)
 
         assertThat(result).isNull()
     }
 
     @Test
     fun `getFlagForThread() returns null when removed`() {
-        cache.setValueForThreads(listOf(1L), Flag.SEEN, true)
-        cache.removeFlagForThreads(listOf(1L), Flag.SEEN)
+        cache.setValueForThreads(listOf(THREAD_ID), Flag.SEEN, true)
+        cache.removeFlagForThreads(listOf(THREAD_ID), Flag.SEEN)
 
-        val result = cache.getFlagForThread(1L, Flag.SEEN)
+        val result = cache.getFlagForThread(THREAD_ID, Flag.SEEN)
 
         assertThat(result).isNull()
     }

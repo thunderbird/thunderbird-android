@@ -16,6 +16,7 @@ import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.LegacyThreadIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -100,7 +101,7 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
             assertThat(message.isAnswered).isTrue()
             assertThat(message.isForwarded).isTrue()
             assertThat(message.hasAttachments).isTrue()
-            assertThat(message.threadRoot).isEqualTo(threadId)
+            assertThat(message.threadRoot).isEqualTo(LegacyThreadIdFactory.of(ACCOUNT_ID.value, threadId))
             assertThat(message.threadCount).isEqualTo(0)
             "OK"
         }
@@ -220,7 +221,7 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
             assertThat(message.isAnswered).isTrue()
             assertThat(message.isForwarded).isTrue()
             assertThat(message.hasAttachments).isTrue()
-            assertThat(message.threadRoot).isEqualTo(threadId)
+            assertThat(message.threadRoot).isEqualTo(LegacyThreadIdFactory.of(ACCOUNT_ID.value, threadId))
             assertThat(message.threadCount).isEqualTo(1)
             "OK"
         }
@@ -239,7 +240,7 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
         val result = getThreadedMessagesFromFolder(folderId) { message ->
             assertThat(message.id).isEqualTo(LegacyMessageIdFactory.of(ACCOUNT_ID.value, messageId2))
             assertThat(message.messageServerId).isEqualTo("uid2")
-            assertThat(message.threadRoot).isEqualTo(threadId1)
+            assertThat(message.threadRoot).isEqualTo(LegacyThreadIdFactory.of(ACCOUNT_ID.value, threadId1))
             "OK"
         }
 

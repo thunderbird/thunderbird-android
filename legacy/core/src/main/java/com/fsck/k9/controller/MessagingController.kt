@@ -85,6 +85,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.ThreadId
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.notification.api.NotificationManager
@@ -324,19 +325,19 @@ class MessagingController internal constructor(
     }
 
     private fun setFlagForThreadsInCache(
-        accountId: AccountId, threadRootIds: List<Long>,
+        accountId: AccountId, threadIds: List<ThreadId>,
         flag: Flag, newState: Boolean,
     ) {
         val cache = MessageListCache.getCache(accountId)
-        cache.setValueForThreads(threadRootIds, flag, newState)
+        cache.setValueForThreads(threadIds, flag, newState)
     }
 
     private fun removeFlagForThreadsFromCache(
-        accountId: AccountId, threadRootIds: List<Long>,
+        accountId: AccountId, threadIds: List<ThreadId>,
         flag: Flag,
     ) {
         val cache = MessageListCache.getCache(accountId)
-        cache.removeFlagForThreads(threadRootIds, flag)
+        cache.removeFlagForThreads(threadIds, flag)
     }
 
     fun refreshFolderList(accountId: AccountId) {
@@ -1104,13 +1105,13 @@ class MessagingController internal constructor(
     }
 
     fun setFlagForThreads(
-        accountId: AccountId, threadRootIds: List<Long>,
+        accountId: AccountId, threadIds: List<ThreadId>,
         flag: Flag, newState: Boolean,
     ) {
-        setFlagForThreadsInCache(accountId, threadRootIds, flag, newState)
+        setFlagForThreadsInCache(accountId, threadIds, flag, newState)
 
         putBackground("setFlagForThreads", null) {
-            setFlagForThreadsSynchronous(accountId, threadRootIds, flag, newState)
+            setFlagForThreadsSynchronous(accountId, threadIds, flag, newState)
         }
     }
 
@@ -1131,7 +1132,7 @@ class MessagingController internal constructor(
     }
 
     private fun setFlagForThreadsSynchronous(
-        accountId: AccountId, threadRootIds: List<Long>,
+        accountId: AccountId, threadIds: List<ThreadId>,
         flag: Flag, newState: Boolean,
     ) {
         updateFlagSynchronous(
@@ -1139,10 +1140,10 @@ class MessagingController internal constructor(
             flag,
             newState,
             setFlagInLocalStore = { localStore ->
-                localStore.setFlagForThreads(threadRootIds, flag, newState)
-                removeFlagForThreadsFromCache(accountId, threadRootIds, flag)
+                localStore.setFlagForThreads(threadIds, flag, newState)
+                removeFlagForThreadsFromCache(accountId, threadIds, flag)
             },
-            getFolderIdsAndUids = { localStore -> localStore.getFolderIdsAndUidsForThreads(threadRootIds) },
+            getFolderIdsAndUids = { localStore -> localStore.getFolderIdsAndUidsForThreads(threadIds) },
         )
     }
 

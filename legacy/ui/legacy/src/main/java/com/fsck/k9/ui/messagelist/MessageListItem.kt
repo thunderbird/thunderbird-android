@@ -7,6 +7,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.ThreadId
 
 data class MessageListItem(
     val account: LegacyAccount,
@@ -28,7 +29,7 @@ data class MessageListItem(
     val folderId: FolderId,
     val messageUid: String,
     val messageId: MessageId,
-    val threadRoot: Long,
+    val threadRoot: ThreadId,
     @get:ColorInt
     val contactColor: Int,
 ) {
