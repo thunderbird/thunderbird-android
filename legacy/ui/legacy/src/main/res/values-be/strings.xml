@@ -659,8 +659,7 @@
     <string name="mark_all_as_read">Пазначыць усё як прачытанае</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Афарбоўваць малюнкі кантактаў</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Афарбоўваць кантакты без малюнкаў</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Дзеянні для лістоў</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Паказваць абраныя дзеянні ў меню ліста</string>
+    <string name="global_settings_messageview_visible_actions_title">Дзеянні для лістоў</string>
     <string name="loading_attachment">Загрузка ўкладзеных файлаў…</string>
     <string name="fetching_attachment_dialog_title_send">Адпраўленне ліста</string>
     <string name="fetching_attachment_dialog_title_save">Захаванне чарнавіка</string>

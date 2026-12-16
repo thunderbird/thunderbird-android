@@ -653,8 +653,7 @@
     <string name="mark_all_as_read">Tout marquer comme lu</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Colorer la photo des contacts</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Colorer les photos de contact manquantes</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Actions visibles dans les courriels</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Afficher les actions sélectionnées dans le menu d’affichage des courriels</string>
+    <string name="global_settings_messageview_visible_actions_title">Actions visibles dans les courriels</string>
     <string name="loading_attachment">Chargement du fichier joint…</string>
     <string name="fetching_attachment_dialog_title_send">Envoi du courriel</string>
     <string name="fetching_attachment_dialog_title_save">Enregistrement du brouillon</string>

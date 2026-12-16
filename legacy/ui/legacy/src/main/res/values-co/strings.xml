@@ -624,8 +624,7 @@
     <string name="global_settings_splitview_always">Sempre</string>
     <string name="global_settings_splitview_never">Mai</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Culurisce a fiura di i cuntatti</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Azzioni videvule in i messaghji</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Affissà l’azzioni selezziunate nant’à u listinu di vista di i messaghji</string>
+    <string name="global_settings_messageview_visible_actions_title">Azzioni videvule in i messaghji</string>
     <string name="preview_encrypted">*Cifratu*</string>
     <string name="recipient_cc">Cc</string>
     <string name="recipient_from">Da</string>

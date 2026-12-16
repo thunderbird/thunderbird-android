@@ -641,8 +641,7 @@
     <string name="mark_all_as_read">全部标记为已读</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">为联系人图片着色</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">为缺少的联系人图片着色</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">可见的邮件操作</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">在邮件视图菜单中显示所选操作</string>
+    <string name="global_settings_messageview_visible_actions_title">可见的邮件操作</string>
     <string name="loading_attachment">正在加载附件…</string>
     <string name="fetching_attachment_dialog_title_send">正在发送邮件</string>
     <string name="fetching_attachment_dialog_title_save">正在保存草稿</string>

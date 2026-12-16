@@ -647,8 +647,7 @@
     <string name="mark_all_as_read">Alle as lêzen markearje</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Kontaktôfbyldingen kleurje</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Ofwêzige kontaktôfbyldingen in kleur jaan</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Sichtbere berjochtaksjes</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Selektearre aksjes yn it berjochtemenu</string>
+    <string name="global_settings_messageview_visible_actions_title">Sichtbere berjochtaksjes</string>
     <string name="loading_attachment">Bylage oan it laden…</string>
     <string name="fetching_attachment_dialog_title_send">Berjocht wurdt ferstjoerd</string>
     <string name="fetching_attachment_dialog_title_save">Konsept wurdt bewarre</string>
