@@ -85,7 +85,8 @@ class MessageListLoader(
         val unifiedFolderRole = search.unifiedFolderRole
         val folderIds = when {
             unifiedFolderRole != null -> accounts.mapNotNull { account ->
-                account.unifiedFolderIdFor(unifiedFolderRole, outboxFolderManager)?.let { folderId -> account to folderId }
+                account.unifiedFolderIdFor(unifiedFolderRole, outboxFolderManager)
+                    ?.let { folderId -> account to folderId }
             }
 
             accounts.size == 1 && search.folderIds.size == 1 -> listOf(accounts[0] to search.folderIds[0])

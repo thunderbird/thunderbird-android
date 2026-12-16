@@ -11,12 +11,14 @@ import kotlin.coroutines.CoroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.awaitClose
-import kotlinx.coroutines.channels.trySendBlocking
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -93,23 +95,56 @@ internal class DefaultMessageCountsProvider(
     }
 
     override fun getMessageCountsFlow(search: LocalMessageSearch): Flow<MessageCounts> {
-        return callbackFlow {
-            send(getMessageCounts(search))
-
-            val folderStatusChangedListener = object : SimpleMessagingListener() {
-                override fun folderStatusChanged(accountId: AccountId, folderId: FolderId) {
-                    trySendBlocking(getMessageCounts(search))
-                }
-            }
-            messagingControllerRegistry.addListener(folderStatusChangedListener)
-
-            awaitClose {
-                messagingControllerRegistry.removeListener(folderStatusChangedListener)
-            }
-        }.buffer(capacity = Channel.CONFLATED)
+        return merge(folderStatusChanges(), accountChanges())
+            .conflate()
+            .map { getMessageCounts(search) }
             .distinctUntilChanged()
             .flowOn(coroutineContext)
     }
+
+    /**
+     * Emits once on collection and whenever a folder's status changes, e.g. after a sync.
+     */
+    private fun folderStatusChanges(): Flow<Unit> = callbackFlow {
+        send(Unit)
+
+        val folderStatusChangedListener = object : SimpleMessagingListener() {
+            override fun folderStatusChanged(accountId: AccountId, folderId: FolderId) {
+                trySend(Unit)
+            }
+        }
+        messagingControllerRegistry.addListener(folderStatusChangedListener)
+
+        awaitClose {
+            messagingControllerRegistry.removeListener(folderStatusChangedListener)
+        }
+    }.buffer(capacity = Channel.CONFLATED)
+
+    /**
+     * Emits whenever an account changes in a way that can change which folders a search counts: an account is added or
+     * removed, the user leaves folders out of the unified folders, or a special folder is assigned.
+     *
+     * Other account changes, e.g. the last sync time, are ignored.
+     */
+    private fun accountChanges(): Flow<Unit> = accountManager.observeAll()
+        .map { accounts ->
+            accounts.map { account ->
+                with(account) {
+                    listOf(
+                        id,
+                        folderSettings,
+                        inboxFolderId,
+                        draftsFolderId,
+                        sentFolderId,
+                        trashFolderId,
+                        archiveFolderId,
+                        spamFolderId,
+                    )
+                }
+            }
+        }
+        .distinctUntilChanged()
+        .map { }
 
     @Suppress("TooGenericExceptionCaught")
     private fun getMessageCounts(accountId: AccountId, conditions: SearchConditionTreeNode?): MessageCounts {

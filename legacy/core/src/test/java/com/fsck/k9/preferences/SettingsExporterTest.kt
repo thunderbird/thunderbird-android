@@ -27,6 +27,9 @@ import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.core.preference.storage.StorageProvider
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
+import net.thunderbird.feature.mail.folder.AccountFolderSettings
+import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.UnifiedFolderSettings
 import org.jdom2.Document
 import org.jdom2.input.SAXBuilder
 import org.junit.Before
@@ -163,6 +166,35 @@ class SettingsExporterTest : K9RobolectricTest() {
     }
 
 
+    @Test
+    fun exportPreferences_includesUnifiedFolderSettings() = runTest {
+        val accountUuid = saveAccount(
+            avatarType = AvatarTypeDto.MONOGRAM,
+            folderSettings = AccountFolderSettings(
+                unified = UnifiedFolderSettings(
+                    isAccountIncluded = false,
+                    excludedRoles = setOf(FolderRole.SENT),
+                ),
+            ),
+        )
+
+        val document = exportPreferences(false, setOf(accountUuid))
+
+        val settings = document.rootElement.getChild("accounts").getChild("account").getChild("settings")
+        val values = settings.getChildren("value").associate { it.getAttributeValue("key") to it.text }
+        assertThat(values.filterKeys { it.startsWith("unifiedFolders") }).isEqualTo(
+            mapOf(
+                "unifiedFoldersIncluded" to "false",
+                "unifiedFoldersInbox" to "true",
+                "unifiedFoldersDrafts" to "true",
+                "unifiedFoldersSent" to "false",
+                "unifiedFoldersArchive" to "true",
+                "unifiedFoldersSpam" to "true",
+                "unifiedFoldersTrash" to "true",
+            ),
+        )
+    }
+
     private fun exportPreferences(globalSettings: Boolean, accounts: Set<String>): Document = runBlocking {
         ByteArrayOutputStream().use { outputStream ->
             settingsExporter.exportPreferences(outputStream, globalSettings, accounts, includePasswords = false)
@@ -179,6 +211,7 @@ class SettingsExporterTest : K9RobolectricTest() {
         avatarMonogram: String? = null,
         avatarImageUri: String? = null,
         avatarIconName: String? = null,
+        folderSettings: AccountFolderSettings = AccountFolderSettings(),
     ): String {
         val accountId = AccountIdFactory.create()
         val account = LegacyAccount(
@@ -200,6 +233,7 @@ class SettingsExporterTest : K9RobolectricTest() {
             incomingServerSettings = SERVER_SETTINGS,
             outgoingServerSettings = SERVER_SETTINGS,
             identities = listOf(Identity(email = "user@example.com")),
+            folderSettings = folderSettings,
         )
         accountManager.createSync(account)
         return accountId.toString()
