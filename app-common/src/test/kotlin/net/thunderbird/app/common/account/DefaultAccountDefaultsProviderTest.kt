@@ -37,6 +37,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.AccountFolderSettings
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.notification.NotificationLight
 import net.thunderbird.feature.notification.NotificationSettings
@@ -137,6 +138,7 @@ class DefaultAccountDefaultsProviderTest {
 
         assertThat(defaultedAccount.identities).isEqualTo(identities)
         assertThat(defaultedAccount.notificationSettings).isEqualTo(notificationSettings)
+        assertThat(defaultedAccount.folderSettings).isEqualTo(AccountFolderSettings())
     }
 
     @Test

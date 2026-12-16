@@ -30,10 +30,15 @@ val featureAccountStorageLegacyDiModule = module {
         )
     }
 
+    factory<AccountFolderSettingsStorageHandler> {
+        LegacyAccountFolderSettingsStorageHandler()
+    }
+
     single<AccountStorageHandler> {
         LegacyAccountStorageHandler(
             serverSettingsDtoSerializer = get(),
             profileDtoStorageHandler = get(),
+            folderSettingsStorageHandler = get(),
             logger = get(),
         )
     }

@@ -27,6 +27,7 @@ import net.thunderbird.core.android.account.ShowPictures
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.preference.storage.Storage
+import net.thunderbird.feature.mail.folder.AccountFolderSettings
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.notification.NotificationLight
 import net.thunderbird.feature.notification.NotificationSettings
@@ -102,6 +103,7 @@ internal class DefaultAccountDefaultsProvider(
                 light = NotificationLight.Disabled,
                 vibration = NotificationVibration.DEFAULT,
             ),
+            folderSettings = AccountFolderSettings(),
         )
     }
 
