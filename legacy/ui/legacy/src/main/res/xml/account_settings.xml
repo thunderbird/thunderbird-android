@@ -81,6 +81,68 @@
             android:title="@string/trash_folder_label"
             />
 
+        <PreferenceCategory
+            android:key="unified_folders"
+            android:title="@string/account_settings_unified_folders"
+            >
+
+            <CheckBoxPreference
+                android:defaultValue="true"
+                android:key="unified_folders_included"
+                android:summary="@string/account_settings_unified_folders_included_summary"
+                android:title="@string/account_settings_unified_folders_included_label"
+                />
+
+            <CheckBoxPreference
+                android:defaultValue="true"
+                android:dependency="unified_folders_included"
+                android:key="unified_folders_inbox"
+                android:summary="@string/account_settings_unified_folders_inbox_summary"
+                android:title="@string/integrated_inbox_title"
+                />
+
+            <CheckBoxPreference
+                android:defaultValue="true"
+                android:dependency="unified_folders_included"
+                android:key="unified_folders_drafts"
+                android:summary="@string/account_settings_unified_folders_drafts_summary"
+                android:title="@string/unified_drafts_title"
+                />
+
+            <CheckBoxPreference
+                android:defaultValue="true"
+                android:dependency="unified_folders_included"
+                android:key="unified_folders_sent"
+                android:summary="@string/account_settings_unified_folders_sent_summary"
+                android:title="@string/unified_sent_title"
+                />
+
+            <CheckBoxPreference
+                android:defaultValue="true"
+                android:dependency="unified_folders_included"
+                android:key="unified_folders_archive"
+                android:summary="@string/account_settings_unified_folders_archive_summary"
+                android:title="@string/unified_archive_title"
+                />
+
+            <CheckBoxPreference
+                android:defaultValue="true"
+                android:dependency="unified_folders_included"
+                android:key="unified_folders_spam"
+                android:summary="@string/account_settings_unified_folders_spam_summary"
+                android:title="@string/unified_spam_title"
+                />
+
+            <CheckBoxPreference
+                android:defaultValue="true"
+                android:dependency="unified_folders_included"
+                android:key="unified_folders_trash"
+                android:summary="@string/account_settings_unified_folders_trash_summary"
+                android:title="@string/unified_trash_title"
+                />
+
+        </PreferenceCategory>
+
     </PreferenceScreen>
 
     <!-- TODO: Replace with Jetpack Compose settings in #11722 -->

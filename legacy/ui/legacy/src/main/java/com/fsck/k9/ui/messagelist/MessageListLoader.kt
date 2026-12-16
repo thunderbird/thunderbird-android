@@ -7,8 +7,8 @@ import com.fsck.k9.mailstore.LocalFolder
 import com.fsck.k9.mailstore.LocalStoreProvider
 import com.fsck.k9.mailstore.MessageColumns
 import com.fsck.k9.search.conditionsFor
-import com.fsck.k9.search.folderIdFor
 import com.fsck.k9.search.getLegacyAccounts
+import com.fsck.k9.search.unifiedFolderIdFor
 import com.fsck.k9.search.unifiedFolderRole
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
@@ -85,9 +85,7 @@ class MessageListLoader(
         val unifiedFolderRole = search.unifiedFolderRole
         val folderIds = when {
             unifiedFolderRole != null -> accounts.mapNotNull { account ->
-                account.folderIdFor(unifiedFolderRole, outboxFolderManager)?.let { folderId ->
-                    account to folderId
-                }
+                account.unifiedFolderIdFor(unifiedFolderRole, outboxFolderManager)?.let { folderId -> account to folderId }
             }
 
             accounts.size == 1 && search.folderIds.size == 1 -> listOf(accounts[0] to search.folderIds[0])
