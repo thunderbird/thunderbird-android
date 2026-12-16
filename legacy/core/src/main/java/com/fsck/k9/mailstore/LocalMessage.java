@@ -9,6 +9,7 @@ import java.util.Objects;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
+import androidx.annotation.Nullable;
 import androidx.annotation.VisibleForTesting;
 import app.k9mail.legacy.message.controller.MessageReference;
 import com.fsck.k9.core.BuildConfig;
@@ -25,7 +26,9 @@ import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
+import net.thunderbird.feature.mail.message.LegacyThreadIdFactory;
 import net.thunderbird.feature.mail.message.MessageId;
+import net.thunderbird.feature.mail.message.ThreadId;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
 
@@ -384,12 +387,21 @@ public class LocalMessage extends MimeMessage {
         getFolder().destroyMessage(this);
     }
 
-    public long getThreadId() {
-        return threadId;
-    }
-
-    public long getRootId() {
-        return rootId;
+    /**
+     * Returns the thread this message belongs to.
+     *
+     * The thread is identified by its root. A database created by an old version may have no root for a message; then
+     * the message's own thread entry is used.
+     *
+     * @return the thread, or {@code null} if the message has no thread entry.
+     */
+    @Nullable
+    public ThreadId getThreadId() {
+        long legacyThreadId = (rootId != -1) ? rootId : threadId;
+        if (legacyThreadId == -1) {
+            return null;
+        }
+        return LegacyThreadIdFactory.INSTANCE.of(localStore.getAccountId().getValue(), legacyThreadId);
     }
 
     @Override

@@ -2148,8 +2148,7 @@ class MessagingController internal constructor(
 
         val messagesInThreads = ArrayList<LocalMessage>()
         for (localMessage in messages) {
-            val rootId = localMessage.rootId
-            val threadId = if (rootId == -1L) localMessage.threadId else rootId
+            val threadId = localMessage.threadId ?: continue
 
             val messagesInThread = localStore.getMessagesInThread(threadId)
 

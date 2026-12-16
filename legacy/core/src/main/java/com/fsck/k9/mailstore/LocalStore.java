@@ -264,16 +264,20 @@ public class LocalStore {
         return legacyMessageIds;
     }
 
+    private long toLegacyThreadId(ThreadId threadId) {
+        if (!LegacyThreadIdFactory.INSTANCE.isLegacy(threadId)) {
+            throw new IllegalArgumentException("Thread ID is not backed by legacy storage");
+        }
+        if (!LegacyThreadIdFactory.INSTANCE.belongsToAccount(threadId, accountId.getValue())) {
+            throw new IllegalArgumentException("Thread ID does not belong to this account");
+        }
+        return LegacyThreadIdFactory.INSTANCE.toLegacyId(threadId);
+    }
+
     private List<Long> toLegacyThreadIds(List<ThreadId> threadIds) {
         List<Long> legacyThreadIds = new ArrayList<>(threadIds.size());
         for (ThreadId threadId : threadIds) {
-            if (!LegacyThreadIdFactory.INSTANCE.isLegacy(threadId)) {
-                throw new IllegalArgumentException("Thread ID is not backed by legacy storage");
-            }
-            if (!LegacyThreadIdFactory.INSTANCE.belongsToAccount(threadId, accountId.getValue())) {
-                throw new IllegalArgumentException("Thread ID does not belong to this account");
-            }
-            legacyThreadIds.add(LegacyThreadIdFactory.INSTANCE.toLegacyId(threadId));
+            legacyThreadIds.add(toLegacyThreadId(threadId));
         }
         return legacyThreadIds;
     }
@@ -476,8 +480,8 @@ public class LocalStore {
 
     }
 
-    public List<LocalMessage> getMessagesInThread(final long rootId) throws MessagingException {
-        String rootIdString = Long.toString(rootId);
+    public List<LocalMessage> getMessagesInThread(final ThreadId threadId) throws MessagingException {
+        String rootIdString = Long.toString(toLegacyThreadId(threadId));
 
         LocalMessageSearch search = new LocalMessageSearch();
         search.and(MessageSearchField.THREAD_ID, rootIdString, SearchAttribute.EQUALS);
