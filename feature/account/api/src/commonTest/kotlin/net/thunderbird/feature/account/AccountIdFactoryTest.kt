@@ -57,6 +57,6 @@ class AccountIdFactoryTest {
 
     @OptIn(ExperimentalUuidApi::class)
     private fun Assert<String>.isUuid() = given { actual ->
-        Uuid.parse(actual)
+        assertThat(Uuid.parse(actual).toString()).isEqualTo(actual)
     }
 }

@@ -115,16 +115,13 @@ class LoadSwipeActionsStateSideEffectHandlerTest : BaseSideEffectHandlerTest() {
             // Act
             testSubject.handle(event = MessageListEvent.LoadConfigurations, oldState = oldState, newState = newState)
 
-            swipeActions.entries.foldIndexed(mapOf<AccountId, SwipeActions>()) {
-                    index,
-                    acc,
-                    (accountId, swipeActions),
-                ->
+            var accumulatedSwipeActions = emptyMap<AccountId, SwipeActions>()
+            swipeActions.entries.forEachIndexed { index, (accountId, swipeActions) ->
                 if (index > 1) {
                     // emit new swipe actions
-                    fakeBuildSwipeActionsUseCase.swipeActions.emit(acc)
+                    fakeBuildSwipeActionsUseCase.swipeActions.emit(accumulatedSwipeActions)
                 }
-                acc + (accountId to swipeActions)
+                accumulatedSwipeActions = accumulatedSwipeActions + (accountId to swipeActions)
             }
 
             // Assert

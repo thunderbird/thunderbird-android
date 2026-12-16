@@ -1,6 +1,7 @@
 package net.thunderbird.feature.search.legacy.api
 
 import kotlinx.serialization.KSerializer
+import kotlinx.serialization.SerializationException
 import kotlinx.serialization.descriptors.SerialDescriptor
 import kotlinx.serialization.descriptors.buildClassSerialDescriptor
 import kotlinx.serialization.encoding.decodeStructure
@@ -26,8 +27,10 @@ class PolymorphicSearchFieldSerializer<T : SearchField>(
 
     override fun deserialize(decoder: kotlinx.serialization.encoding.Decoder): T =
         decoder.decodeStructure(descriptor) {
-            decodeElementIndex(descriptor)
-            decodeSerializableElement(descriptor, 0, searchFieldSerializer)
+            when (val index = decodeElementIndex(descriptor)) {
+                0 -> decodeSerializableElement(descriptor, index, searchFieldSerializer)
+                else -> throw SerializationException("Expected search field value at index 0, got $index")
+            }
         }
 
     override fun serialize(encoder: kotlinx.serialization.encoding.Encoder, value: T) =
