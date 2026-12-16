@@ -578,8 +578,7 @@
     <string name="mark_all_as_read">Comharraich gun deach iad uile a leughadh</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Cuir dathan air dealbhan an luchd-aithne</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Cuir dathan air dealbhan an luchd-aithne a tha a dhìth</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Gnìomhan theachdaireachdan ri fhaicinn</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Seall na gnìomhan a thagh thu ann an clàr-taice sealladh na teachdaireachd</string>
+    <string name="global_settings_messageview_visible_actions_title">Gnìomhan theachdaireachdan ri fhaicinn</string>
     <string name="loading_attachment">A’ luchdadh a’ cheanglachain…</string>
     <string name="fetching_attachment_dialog_title_send">A’ cur na teachdaireachd</string>
     <string name="fetching_attachment_dialog_title_save">A’ sàbhaladh an dreachd</string>

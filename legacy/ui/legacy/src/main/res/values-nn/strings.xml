@@ -392,7 +392,7 @@
     <string name="mark_all_as_read">Merk alle som lesne</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Fargelegg kontaktfoto</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Fargelegg manglande kontaktfoto</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Synlege meldingshandlingar</string>
+    <string name="global_settings_messageview_visible_actions_title">Synlege meldingshandlingar</string>
     <string name="loading_attachment">Lastar vedlegg …</string>
     <string name="fetching_attachment_dialog_title_send">Sender melding</string>
     <string name="fetching_attachment_dialog_title_save">Lagrar kladd</string>
@@ -734,7 +734,6 @@
     <string name="global_settings_background_as_unread_indicator_summary">Ein annan bakgrunn vil vise at meldinga er lesen</string>
     <string name="crypto_msg_title_encrypted_unknown">Kryptert</string>
     <string name="unknown_recipient">&lt;Ukjend mottakar&gt;</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Vis valde handlingar i meldingsvisingmenyen</string>
     <plurals name="remote_search_downloading_limited">
         <item quantity="one">Hentar %1$d av %2$d resultat</item>
         <item quantity="other">Hentar %1$d av %2$d resultat</item>

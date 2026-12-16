@@ -568,8 +568,7 @@
     <string name="mark_all_as_read">Merkañ an holl evel lennet</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Liv skeudenn an darempredoù</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Livañ skeudennoù an darempredoù a vank</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Gweredoù kemennadennoù gwelus</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Diskouez ar gweredoù diuzet el lañser gwel kemennadenn</string>
+    <string name="global_settings_messageview_visible_actions_title">Gweredoù kemennadennoù gwelus</string>
     <string name="loading_attachment">O kargañ ar genstagadenn…</string>
     <string name="fetching_attachment_dialog_title_send">O kas ar gemennadenn</string>
     <string name="fetching_attachment_dialog_title_save">Oc’h enrollañ ar brouilhed</string>

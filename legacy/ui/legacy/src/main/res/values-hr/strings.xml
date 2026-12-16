@@ -581,8 +581,7 @@
     <string name="mark_all_as_read">Označi sve pročitanim</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Oboji slike kontakta</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Oboji slike kontakta koji nedostaje</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Vidljive radnje poruke</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Prikaži odabrane radnje u izborniku pregleda poruke</string>
+    <string name="global_settings_messageview_visible_actions_title">Vidljive radnje poruke</string>
     <string name="loading_attachment">Učitavam privitak…</string>
     <string name="fetching_attachment_dialog_title_send">Slaje poruke</string>
     <string name="fetching_attachment_dialog_title_save">Spremanje skice</string>

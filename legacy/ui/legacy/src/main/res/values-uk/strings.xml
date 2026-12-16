@@ -659,8 +659,7 @@
     <string name="mark_all_as_read">Позначити все як прочитане</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Забарвити зображення контактів</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Забарвити зображення відсутніх контактів</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Дії відображеного повідомлення</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Показувати обрані дії в меню перегляду повідомлень</string>
+    <string name="global_settings_messageview_visible_actions_title">Дії відображеного повідомлення</string>
     <string name="loading_attachment">Завантаження вкладення…</string>
     <string name="fetching_attachment_dialog_title_send">Надсилання повідомлення</string>
     <string name="fetching_attachment_dialog_title_save">Збереження чернетки</string>

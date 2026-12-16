@@ -647,8 +647,7 @@
     <string name="mark_all_as_read">همگی خوانده شد</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">رنگ‌کردن عکس آشنایان</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">برای آشنایان بدون عکس از رنگ استفاده کن</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">کنش‌های پیام نمایان</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">کنش‌های انتخابی را در منوی نمایش پیام نشان می‌دهد</string>
+    <string name="global_settings_messageview_visible_actions_title">کنش‌های پیام نمایان</string>
     <string name="loading_attachment">بارگیری پیوست…</string>
     <string name="fetching_attachment_dialog_title_send">ارسال پیام</string>
     <string name="fetching_attachment_dialog_title_save">ذخیرهٔ پیش‌نویس</string>

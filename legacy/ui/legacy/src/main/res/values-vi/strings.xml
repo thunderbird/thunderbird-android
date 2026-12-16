@@ -702,7 +702,7 @@
     <string name="global_settings_threaded_view_label">Xem theo luồng</string>
     <string name="global_settings_background_as_unread_indicator_label">Đổi màu khi đã đọc</string>
     <string name="upgrade_database_format">Đang nâng cấp cơ sở dữ liệu của tài khoản \"<xliff:g id="account">%s</xliff:g>\"</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Hành động tin nhắn thấy được</string>
+    <string name="global_settings_messageview_visible_actions_title">Hành động tin nhắn thấy được</string>
     <string name="disable_inline_pgp">Không cho phép PGP/INLINE</string>
     <string name="openpgp_inline_plus_compat">Chỉ một số máy trạm hỗ trợ tiêu chuẩn này</string>
     <string name="openpgp_inline_minus_transit">Chữ ký có thể hỏng trong quá trình lưu chuyển</string>
@@ -746,7 +746,6 @@
     <string name="webview_contextmenu_phone_clipboard_label">Số điện thoại</string>
     <string name="account_settings_remote_search_num_results_entries_25">25</string>
     <string name="account_settings_remote_search_num_results_entries_50">50</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Hiển thị hành động được chọn trong menu đọc tin nhắn</string>
     <string name="upgrade_databases_unspecified">Đang nâng cấp cơ sở dữ liệu…</string>
     <string name="preview_encrypted">*Được mã hóa*</string>
     <string name="recipient_cc">Cc</string>

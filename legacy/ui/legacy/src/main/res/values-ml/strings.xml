@@ -610,8 +610,7 @@
     <string name="mark_all_as_read">എല്ലാം വായിച്ചതായി കാണിക്കൂ</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">കോൺ‌ടാക്റ്റ് ചിത്രങ്ങൾ‌ വർ‌ണ്ണമാക്കുക</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">കോൺ‌ടാക്റ്റ് ചിത്രങ്ങൾ‌ ഇല്ലാത്തവയെ വർ‌ണ്ണമാക്കുക</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">ദൃശ്യസന്ദേശ പ്രവർത്തനങ്ങൾ</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">തിരഞ്ഞെടുത്ത കാഴ്‌ച മെനുവിൽ തിരഞ്ഞെടുത്ത പ്രവർത്തനങ്ങൾ കാണിക്കുക</string>
+    <string name="global_settings_messageview_visible_actions_title">ദൃശ്യസന്ദേശ പ്രവർത്തനങ്ങൾ</string>
     <string name="loading_attachment">അറ്റാച്ചുമെന്റ് ലോഡുചെയ്യുന്നു…</string>
     <string name="fetching_attachment_dialog_title_send">സന്ദേശം അയക്കുന്നു</string>
     <string name="fetching_attachment_dialog_title_save">ഡ്രാഫ്റ്റ് സംരക്ഷിക്കുന്നു</string>

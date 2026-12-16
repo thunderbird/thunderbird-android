@@ -646,8 +646,7 @@
     <string name="mark_all_as_read">Alle als gelesen markieren</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Kontaktbilder einfärben</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Fehlende Kontaktbilder einfärben</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Sichtbare Nachrichtenaktionen</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Ausgewählte Aktionen im Menü der Nachrichtenanzeige anzeigen</string>
+    <string name="global_settings_messageview_visible_actions_title">Sichtbare Nachrichtenaktionen</string>
     <string name="loading_attachment">Anhang wird geladen…</string>
     <string name="fetching_attachment_dialog_title_send">Nachricht senden</string>
     <string name="fetching_attachment_dialog_title_save">Entwurf speichern</string>

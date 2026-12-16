@@ -765,8 +765,7 @@
     <string name="remote_search_error">தொலைநிலை தேடல் தோல்வியடைந்தது</string>
     <string name="global_settings_background_as_unread_indicator_summary">செய்தி படிக்கப்பட்டிருப்பதை வேறு பின்னணி காண்பிக்கும்</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">காணாமல் போன தொடர்பு படங்களை வண்ணமயமாக்குங்கள்</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">புலப்படும் செய்தி செயல்கள்</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">செய்தி காட்சி பட்டியலில் தேர்ந்தெடுக்கப்பட்ட செயல்களைக் காட்டு</string>
+    <string name="global_settings_messageview_visible_actions_title">புலப்படும் செய்தி செயல்கள்</string>
     <string name="preview_encrypted">*மறைகுறியாக்கப்பட்டது*</string>
     <string name="error_crypto_provider_incompatible">மறையீட்டு வழங்குநர் பொருந்தாத பதிப்பைப் பயன்படுத்துகிறார். உங்கள் அமைப்புகளை சரிபார்க்கவும்!</string>
     <string name="error_crypto_provider_connect">மறையீட்டு வழங்குநருடன் இணைக்க முடியாது, உங்கள் அமைப்புகளை சரிபார்க்கவும் அல்லது மீண்டும் முயற்சிக்க மறையீட்டு ஐகானைக் சொடுக்கு செய்யவும்!</string>

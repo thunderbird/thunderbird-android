@@ -653,8 +653,7 @@
     <string name="mark_all_as_read">Marca\'ls tots com a llegits</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Acoloreix les imatges del contacte</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Acoloreix les imatges de contactes absents</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Accions de missatge visibles</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Mostra les accions seleccionades al menú de vista de missatge</string>
+    <string name="global_settings_messageview_visible_actions_title">Accions de missatge visibles</string>
     <string name="loading_attachment">S\'està carregant l\'adjunt…</string>
     <string name="fetching_attachment_dialog_title_send">Enviament de missatges</string>
     <string name="fetching_attachment_dialog_title_save">S\'està desant l\'esborrany</string>

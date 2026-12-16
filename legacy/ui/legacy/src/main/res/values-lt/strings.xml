@@ -649,8 +649,7 @@
     <string name="mark_all_as_read">Pažymėti visus kaip skaitytus</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Nuspalvinti kontaktų paveikslėlius</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Spalvoti trūkstamų kontaktų paveikslėlius</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Matomi laiško veiksmai</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Laiško peržiūros meniu rodyti pasirinktus veiksmus</string>
+    <string name="global_settings_messageview_visible_actions_title">Matomi laiško veiksmai</string>
     <string name="loading_attachment">Įkeliamas priedas…</string>
     <string name="fetching_attachment_dialog_title_send">Siunčiamas laiškas</string>
     <string name="fetching_attachment_dialog_title_save">Išsaugomas juodraštis</string>

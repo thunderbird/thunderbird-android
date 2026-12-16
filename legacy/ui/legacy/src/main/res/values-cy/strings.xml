@@ -656,8 +656,7 @@
     <string name="mark_all_as_read">Marcio\'r cyfan fel wedi\'u darllen</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Lliwio lluniau cysylltiadau</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Lliwio cysylltiadau heb luniau</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Gweithredoedd neges amlwg</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Dewis gweithredoedd wedi\'u dewis yn y ddewislen golwg neges</string>
+    <string name="global_settings_messageview_visible_actions_title">Gweithredoedd neges amlwg</string>
     <string name="loading_attachment">Yn llwytho\'r atodiad…</string>
     <string name="fetching_attachment_dialog_title_send">Yn anfon neges</string>
     <string name="fetching_attachment_dialog_title_save">Yn cadw\'r drafft</string>
