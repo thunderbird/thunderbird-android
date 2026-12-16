@@ -17,15 +17,17 @@ For myself, and I suspect others who haven't fully given in to the vibes, when I
 
 ## Proposed Design
 
-Let's try building trust. Humans iterate on the process itself, not directly on the resulting code, until we are confident the output of the process always clears the quality bar, then we need only verify decisions and behaviours.
+Let's try building trust. Humans iterate on the process itself, not directly on the resulting code, until the output of the process consistently clears the quality bar. Then PR review would be spot checking diffs, verifying decisions and behaviours.
 
 I would propose to do this, using Claude Code, guided by two approaches recommended by Anthropic:
 
-1. **differential testing**: the old system/behaviour essentially is the spec, and the goal is to match the old system exactly. We then write a single set of tests at a boundary encompassing both screens (e.g. e2e+fakes) that pass on both the old and new implementation.
+1. **differential testing**: the old system/behaviour essentially is the spec, and the goal is to match the old system exactly. We then write a single set of tests at a boundary encompassing both screens (e.g. end-to-end with [fakes](../../contributing/testing-guide.md#-fakes-over-mocks)) that pass on both the old and new implementation.
 2. **structured workflows**: for large scale migration, we divide up the work, and each work item moves through phases until completion and human judgment.
    - **note:** The message list arguably isn't big enough to justify this, my ambition is to re-use the workflow across more legacy code if successful, so investing more up front makes sense.
 
 There are probably hundreds of alternatives (software factories, OpenAI's harness, etc.) but I believe Claude represents the current state of the art, and they have validated their approaches on much larger projects than ours.
+
+That said, frontier models change all the time, and we want to respect each developer's prerogative to choose their own tools. So we should avoid harness-specific lock-in (Claude hooks, permissions, subagent config, etc.) while still using validated approaches and the most capable models at the time of writing.
 
 These approaches are described in these articles and repo:
 
@@ -33,7 +35,7 @@ These approaches are described in these articles and repo:
 2. [How the Claude Code team thinks about verification](https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/)
 3. [Claude Code Migration Kit](https://github.com/anthropics/code-migration-kit-with-claude-code) (reference only; redesign variant)
 
-tl;dr: agent workflows are a structured set of phases, each with its own agent, bearing context, skills, and exit criteria. We aim to load the minimal amount of context needed for each phase, block agents from bypassing phases (thereby enforcing project standards), and track progress across a large body of work. We will tweak the workflow stages (skills, prompts, verifiers, etc) based on what worked well or not.
+In summary: agent workflows are a structured set of phases, each with its own agent, bearing context, skills, and exit criteria. We aim to load the minimal amount of context needed for each phase, block agents from bypassing phases (thereby enforcing project standards), and track progress across a large body of work. We will tweak the workflow stages (skills, prompts, verifiers, etc) based on what worked well or not.
 
 This is also not a one-size-fits-all framework, so it will be bespoke to Android, Thunderbird, and in some cases, the rewrite itself. The toolkit just provides a reference for an overall structure that worked well on similar projects.
 
@@ -41,17 +43,19 @@ The phases of a single chunk of work are sketched in [Appendix B](#appendix-b-wo
 
 `Human > Orchestrator > Implementer > Reviewer > Fixer > Judge`
 
+Note that the workflow and subagent parallelism will be tuned to make it runnable on a developer workstation, and not require cloud resources beyond AI access.
+
 The human is self-explanatory, but the rest require some setup and elaboration:
 
 ### Orchestrator
 
-Drives the workflow and spawns the subagents, saving the human from the toil of manually going through each stage of the pipeline. Shouldn't be doing any implementation directly, only running the e2e suite, and mainly acts through the agents below.
+Drives the workflow and spawns the subagents, saving the human from the toil of manually going through each stage of the pipeline. Shouldn't be doing any implementation directly, only running the end-to-end (e2e) suite, and mainly acts through the agents below.
 
 ### Implementer
 
-The implementer will have a prompt, including a rulebook for the conversion, and pointers into the message list design doc (0004) and our architecture docs, so it can load the portions relevant to each task. This setup isn't entirely specific to the rewrite workflow, but our current `AGENTS.md` is more geared toward external contributors making conservative changes with AI.
+The implementer will have a prompt, including a rulebook for the conversion, and pointers into the message list design doc (0004) and our [architecture docs](../../architecture/README.md), so it can load the portions relevant to each task. This setup isn't entirely specific to the rewrite workflow, but our current `AGENTS.md` is more geared toward external contributors making conservative changes with AI.
 
-The implementer verifies its own work with cheap checks only: compilation, static analysis, unit tests and JVM-based KMP UI tests. It may also lease an emulator from a pool to run a single e2e scenario or ad-hoc check for the behaviour it is working on. It can run Gradle directly for these checks, while the full e2e suite and on-physical-device benchmarks will be denied by configuration. This denial serves to allow parallel implementers, and so that they work to the design doc instead of to the judge (i.e. prevent gaming the system).
+The implementer verifies its own work with quick checks only: compilation, static analysis, unit tests and JVM-based KMP UI tests. It may also lease an emulator from a pool to run a single e2e scenario or ad-hoc check for the behaviour it is working on. It can run Gradle directly for these checks, while the full e2e suite and on-physical-device benchmarks will be denied by configuration. This denial serves two purposes: to allow many parallel, constrained implementers on a single developer workstation, and so that they work to the design doc instead of to the judge (i.e. prevent gaming the system).
 
 We should also identify relevant skills we could mix in, like the official [Android skills](https://github.com/android/skills) and associated CLI. This covers general Android best practices, and also provides guidance on device testing, profiling, etc.
 
@@ -64,8 +68,8 @@ The reliability checklist contains a large body of guidance used by the reviewer
 Some examples with file-matching globs to prime intuition:
 
 1. when the message list view model changes (`**/MessageListViewModel.kt`), checks if all message list mutations (e.g. delete) are applied optimistically and either kept on success or rolled back on sync failure.
-2. when compose files change (roughly `**/ui/**/*.kt`), checking that any non-VM state (e.g. row swipe to reveal actions) properly survives configuration changes.
-3. when tests change (`**/*Test.kt`), duplicated test AAA blocks and/or setup/teardown across similar tests should be consolidated.
+2. when compose files change (roughly `**/ui/**/*.kt`), checking that any non-view model state (e.g. row swipe to reveal actions) properly survives configuration changes.
+3. when tests change (`**/*Test.kt`), duplicated [test Arrange-Act-Assert blocks](../../contributing/testing-guide.md#-arrange-act-assert-pattern) and/or setup/teardown across similar tests should be consolidated.
 
 These checks would be built-up over time as we iterate on the workflow, and could be seeded with our team's best practices, preferences, and from our project history of common message list bugs + their fixes.
 
@@ -91,25 +95,25 @@ Here is where we adjust the workflow instead of the resulting code.
 
 Testing and verification of the workflow itself is an iterative process between the human and orchestrator.
 
-Of the code being written, we already have many such checks at our disposal, and will add more. In particular, for behaviour-based verification Anthropic recommends: cheap unit+static checks, property testing, e2e tests, and reliability checklists (covered earlier).
+Of the code being written, we already have many such checks at our disposal, and will add more. In particular, for behaviour-based verification Anthropic recommends: quick unit+static checks, property testing, e2e tests, and reliability checklists (covered earlier).
 
 ### Static analysis
 
-We'll only consider Kotlin analysis here, as Java should be read/delete only.
+We'll only consider Kotlin analysis here, as Java should be read/delete only as per [ADR-0001](../adr/0001-switch-from-java-to-kotlin.md).
 
-Static analysis will of course include the existing compile-time checks, including: Detekt, Konsist, Spotless+ktlint, etc. If possible, we should increase strictness in the new AI-written modules, or in places we may have relaxed settings previously (e.g. detekt w/ type resolution), as there is no legacy code to grandfather in.
+Static analysis will of course include the existing compile-time checks, including: [Detekt](../../contributing/code-quality-guide.md#detekt), [Konsist](../../contributing/code-quality-guide.md#architecture-rules), [Spotless](../../contributing/code-quality-guide.md#spotless)+ktlint, etc. If possible, we should increase strictness in the new AI-written modules, or in places we may have relaxed settings previously (e.g. [detekt with type resolution](../../contributing/code-quality-guide.md#type-resolution)), as there is no legacy code to grandfather in.
 
 We can consider introducing new static tests, driven by say, Konsist test cases as [introduced by this recent PR](https://github.com/thunderbird/thunderbird-android/pull/11952).
 
 ### JVM UI tests
 
-Compose Multiplatform UI tests can run locally, on the JVM. They are cheap enough for implementers to run freely, so we should prefer them wherever they can cover a behaviour in isolation.
+Compose Multiplatform UI tests [can run locally, on the JVM](../../contributing/testing-guide.md#-ui-tests). They are quick enough for implementers to run freely, so we should prefer them wherever they can cover a behaviour in isolation.
 
 ### e2e testing
 
-These are the best tests for agent self-verification, and also the type we have the fewest of. We could introduce a new e2e testing suite to be run locally for verification. Implementers and fixers may run a single scenario on a leased emulator (emulators are pooled to match the machine's resource limits), while the full suite is run only by the judge. To make these tests _differential_, the same test+harness needs to pass on the old and fail on the new, and then made to pass on both. They would likely need to be on-device, with a thin driver layer separating out actions + assertions per implementation (driving fragments+views vs compose)
+These are the best tests for agent self-verification, but are also the type we have the fewest of. We could introduce a new e2e testing suite to be run locally for verification. Implementers and fixers may run a single scenario on a leased emulator (emulators are pooled to match the machine's resource limits), while the full suite is run only by the judge. To make these tests _differential_, the same test+harness needs to pass on the old and fail on the new, and then made to pass on both. They would likely need to be on-device, with a thin driver layer separating out actions + assertions per implementation (driving fragments+views vs compose)
 
-These tests could be promoted to CI after project completion, maybe in the form of a nightly run on an emulator.
+These tests could be promoted to [continuous integration](../../contributing/code-quality-guide.md#-continuous-integration) (CI) after project completion, maybe in the form of a nightly run on an emulator.
 
 ### Property testing
 
@@ -117,7 +121,9 @@ Agents love these because they get us closer to a formal specification of what t
 
 ### Performance testing
 
-`dumpsys gfxinfo` is useful for detecting dropped frames, and is a better measure than CPU usage, as it relates to user-perceived smoothness. We can establish a performance baseline given the new-state message list and try to maintain it.
+Like e2e, there are [no existing performance tests to draw upon](../../contributing/testing-guide.md#-test-types-we-dont-currently-have), so we would need to decide on an approach and add some. 
+
+Google [provides guidance for micro- and macro-benchmarking](https://developer.android.com/topic/performance/inspecting-overview). In earlier experimentation, `dumpsys gfxinfo` was useful for detecting dropped frames, and is a better measure than CPU usage, as it relates to user-perceived smoothness. We can establish a performance baseline given the new-state message list and try to maintain it.
 
 Performance tests may have to be exclusively local, as they are only valid on physical devices, which CI does not have. Worst case, we can throw them away after the work is done.
 
@@ -139,7 +145,7 @@ Rollout of the message list is covered by the sister design doc.
 
 1. Extract a behavioural inventory from the existing message list. Each item would have a status for use in the workflow:
    - **keep**: keep the behaviour, but rewrite the old code
-   - **port**: port the new-state message list as-is to the new KMP module
+   - **port**: port the new-state message list as-is to the new Kotlin Multiplatform (KMP) module
    - **skip**: undesirable old behaviour
    - **done**: mark items as the agents make progress
 2. Create e2e tests from the inventory, such that the old message list passes the full suite, and fails it when a behaviour-altering change is introduced.
@@ -204,7 +210,7 @@ sequenceDiagram
     end
 
     loop Until all scenarios pass, or a failure class recurs
-        O->>E: Run judge: differential E2E for chunk-07's scenario IDs<br/>(legacy vs new, normalized, approved-differences list)
+        O->>E: Run judge: differential e2e for chunk-07's scenario IDs<br/>(legacy vs new, normalized, approved-differences list)
         E-->>O: Pass/diverge per scenario + traces
         O->>O: Run benchmarks against baseline (physical device)
         opt divergences or regressions

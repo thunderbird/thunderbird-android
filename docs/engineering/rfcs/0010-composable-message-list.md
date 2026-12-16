@@ -9,11 +9,11 @@
 
 ## Summary
 
-With an AI-driven workflow, replace the `LegacyMessageListFragment` with a Jetpack Compose equivalent.
+With an AI-driven workflow, replace the `LegacyMessageListFragment` with a Jetpack Compose equivalent, reusing code where aligned with our desired UI and architecture.
 
 ## Motivation
 
-The existing message list is based on an outdated architecture of Android `Loader`s, loads all emails, is incompatible with the compose-based design system and theme, etc. Also, being a UI component, it can serve as a lower-stakes area for employing AI on ambitious refactors and/or rewrites (vs. higher-stakes areas like DB, networking, etc.)
+The existing message list is [legacy code](../../architecture/legacy-module-integration.md), based on a deprecated [Loader](https://developer.android.com/guide/components/loaders), loads all emails into memory, and has XML-based views which are incompatible with our [design system](../../architecture/design-system.md) and [theme](../../architecture/theme-system.md), etc. Also, being a UI component, it can serve as a lower-stakes area for employing AI on ambitious refactors and/or rewrites (vs. higher-stakes areas like DB, networking, etc.)
 
 Therefore, we should imagine a modern, more approachable, and more maintainable replacement and see how much we can automate to get there.
 
@@ -22,7 +22,14 @@ Therefore, we should imagine a modern, more approachable, and more maintainable 
 * Maintain feature parity with the legacy MessageList.
 * Maintain at least the same level of user-perceptible performance, so scrolling, loading, selection, etc.
 * Reduction of legacy code burden.
-* Provide measurements that demonstrate the benefits or drawbacks of employing AI in this fashion (e.g. increased code quality, increase in total number of lines, cost, etc.)
+* Provide measurements that demonstrate the benefits or drawbacks of employing AI in this fashion. To list some possibilities:
+  * changes in code quality
+  * code churn during and after the rewrite
+  * proportion of bugs whose fixes landed in AI-generated code
+  * increase in total number of lines
+  * cost / token usage
+  * project duration
+  * agent wall time
 
 ## Non-Goals
 
@@ -42,7 +49,9 @@ See the [AI Rewrite Workflow technical design](../technical-designs/0005-ai-rewr
 
 ## Alternatives Considered
 
-Writing the code by hand or with light AI assistance is, of course, possible. However, the outstanding modernization initiatives would probably take years to fully land, and it takes time away from more interesting (IMO) product work that is more deserving of careful human attention.
+Writing the code by hand or with light AI assistance is, of course, possible. However, this rewrite is part of a backlog of legacy rewrites / modernization work that likely spans many developer-years.
+
+Accelerating this and other rewrites frees up developer time for arguably more impactful and engaging human-led product work.
 
 ## Risks & Drawbacks
 
@@ -55,7 +64,7 @@ Writing the code by hand or with light AI assistance is, of course, possible. Ho
 
 ### Risk Mitigation
 
-* Chunks will be small enough that PRs are still reviewable (ish), and within those PRs, commits will be organized to ease surfacing of critical changes vs. mechanical things like Java->Kotlin conversion.
+* Chunks will be reasonably scoped, and decomposed into a stack of individually reviewable PRs. [Java->Kotlin conversion](../../contributing/java-to-kotlin-conversion-guide.md) and other rote changes can get their own PR to expedite review and avoid noise. Within those PRs, commits will be organized to isolate critical changes.
 * Performance regression tests will be established with a low baseline for acceptable jankiness.
 * By using reviewed behavioural inventories of the legacy code, we can aim to catch non-features or undesirables.
 * By collecting code metrics, progress % and token usage ($$), we can hopefully measure what kind of payback we're getting with the process as we go.

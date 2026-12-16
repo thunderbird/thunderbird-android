@@ -7,18 +7,20 @@
 
 ## Summary
 
-Replace the `LegacyMessageListFragment` with a Jetpack Compose equivalent in a new KMP feature module, matching the
+Replace the `LegacyMessageListFragment` with a Jetpack Compose equivalent in a new Kotlin Multiplatform (KMP) [feature module](../../architecture/feature-modules.md), matching the
 legacy list's behaviour and performance.
 
 ## Current State
 
-An earlier rewrite (in code called the **new-state** message list) exists behind a feature flag. Its functional gaps versus the legacy
+An earlier rewrite (in code called the **new-state** message list) exists behind a [feature flag](../../architecture/feature-flags.md#when-should-you-add-a-feature-flag). Its functional gaps versus the legacy
 list are listed in [Appendix A](#appendix-a-functional-gaps-between-the-new-state-message-list-and-legacy).
 
 ## Proposed Design
 
-* Identify architectural patterns that are a good fit for a UI rewrite (e.g. UDF) and which might not be worth the toil (e.g. explicit state machine).
+* Identify architectural patterns that are a good fit for a UI rewrite (e.g. [Unidirectional Data Flow](../../architecture/ui-architecture.md#-unidirectional-data-flow) or UDF) and which might not be worth the toil (e.g. an explicit state machine).
 * Create a new KMP feature module.
+* Create new data access paths within repositories, aligned with [RFC 0007](../rfcs/0007-global-database.md).
+* Make other modernizations, subject to decisions A and B below.
 
 ### Rewrite Boundaries and Changes
 
@@ -30,12 +32,12 @@ In order to have a clean architecture, we should explicitly dispense with some l
 
 ### Decision A: How Much of the New-State Message List to Keep?
 
-1. Keep everything: state machine + VM + UI (least effort)
+1. Keep everything: [explicit state machine](https://github.com/thunderbird/thunderbird-android/blob/main/core/common/src/commonMain/kotlin/net/thunderbird/core/common/state/StateMachine.kt) + [view model (VM)](../../architecture/ui-architecture.md#-viewmodel) + UI (least effort)
    * Port the new-state UI code to KMP (easy-ish, few Android-specific dependencies).
    * Add missing functionality, outlined in appendix A.
    * Has the benefit of inertia: the existing code gives AI a reference to copy from, but locks us into a fairly rigid architecture.
-2. Remove state machine and replace with UDF VM + slices (mid effort; **recommended**)
-   * Replace the existing state machine with a view model decomposed into slices (e.g. `SelectionSlice`, `SearchSlice`, ...) similar to the funding screen.
+2. Remove state machine and replace with [UDF VM + slices](https://github.com/thunderbird/thunderbird-android/blob/main/core/ui/contract/src/commonMain/kotlin/net/thunderbird/core/ui/contract/udf/UnidirectionalSlice.kt) (mid effort; **recommended**)
+   * Replace the existing state machine with a view model decomposed into slices (e.g. `SelectionSlice`, `SearchSlice`, ...) with use cases, similar to the funding screen.
    * Port the surviving UI to KMP (easy-ish, few Android-specific dependencies).
    * Add missing functionality, outlined in appendix A.
    * Has some inertia still but VM rewrite requires more oversight.
@@ -49,7 +51,7 @@ In order to have a clean architecture, we should explicitly dispense with some l
 We have an opportunity now to use sensible pagination + DB-level sorting instead, with some tradeoffs:
 
 1. Introduce pagination (**recommended**)
-   * Until the global database arrives, this would require sophisticated merging of cursors and results across account databases, but is feasible
+   * Until the [global database](../rfcs/0007-global-database.md) arrives, this would require sophisticated merging of cursors and results across account databases, but is feasible
    * Inconsistency may arise where in-memory and DB sorting disagree (e.g. in-memory senders use resolved names, DB today cannot)
    * Resolves an entire class of old issues (e.g. [#3472](https://github.com/thunderbird/thunderbird-android/issues/3472)) related to excessive memory usage.
    * Just need to choose an approach to pagination:
@@ -64,8 +66,8 @@ We have an opportunity now to use sensible pagination + DB-level sorting instead
 
 ## Alternatives Considered
 
-* Rewriting the entire UI, so everything on that screen (i.e. within `MessageHomeActivity`). However, `LegacyMessageListFragment`, gives us a cleaner boundary and smaller scope for the rewrite, so I consider UI in the activity but outside the fragment as out of scope. Plus, the earlier rewrite created `MessageListFragmentBridgeContract.kt`, which defines an interface between the two, passing through toolbar action mode changes, searches, etc.
-* Doing the differential tests based on lightweight KMP UI JVM tests. While this might work for the newly rewritten code, we will still need heavyweight e2e tests that agents can use to compare legacy vs rewrite behaviour.
+* Rewriting the entire UI, so everything on that screen (i.e. within `MessageHomeActivity`). However, `LegacyMessageListFragment` gives us a cleaner boundary and smaller scope for the rewrite, so I consider UI in the activity but outside the fragment as out of scope. Plus, the earlier rewrite created `MessageListFragmentBridgeContract.kt`, which defines an interface between the two, passing through toolbar action mode changes, searches, etc.
+* Doing the differential tests based on lightweight KMP UI JVM tests. While this might work for the newly rewritten code, we will still need [heavyweight end-to-end (e2e) tests](../../contributing/testing-guide.md#-test-types-we-dont-currently-have), which we currently lack, that agents can use to compare legacy vs rewrite behaviour.
 
 ## Migration and Rollout
 
@@ -86,7 +88,7 @@ As above:
 
 - How much of the new-state message list to keep?
 - How much of the list to keep in memory?
-- Where does WIP land, branch vs main?
+- Where does work in progress land, branch vs main?
 
 # Appendix
 
@@ -94,24 +96,24 @@ As above:
 
 AI generated sweep of missing functionality. Doesn't include UI differences, but we would close that gap as well.
 
-|         Area          |                          New-state status                          |                                                                           Gap vs legacy                                                                            |
-|-----------------------|--------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Swipe actions         | Present (`MessageListSwipeableItem`, `MessageItemSwipeBackground`) | Unverified against the spring-back, drag clamp, no-fling and hold-off-screen behaviour. Background colours are hardcoded, with a TODO to move to the design system |
-| Multi-select          | Present (state machine, selecting state)                           | No ActionMode, since the shell is not built; the TODO for select-all and restore is unresolved                                                                     |
-| Sort                  | Present (sort criteria, per-account persistence)                   | Only the domain side is ported; the toast and hotkey paths are not                                                                                                 |
-| Search                | Partial (`MessageListSearchEvent`, search state)                   | Toolbar SearchView, hardware search key and back-to-collapse are host-side and not wired                                                                           |
-| Pull-to-refresh       | Minimal (2 hits)                                                   | Enable rules and remote-search trigger not evident                                                                                                                 |
-| Footer / load more    | Present (`MessageListFooter`, `PaginationUi`)                      | Footer status texts for remote search are not checked                                                                                                              |
-| Dialogs               | Archive setup only (4 dialogs)                                     | Missing: confirm delete, confirm spam, mark-all-read, empty spam, empty trash; move/copy folder picker not confirmed                                               |
-| Hotkeys               | Missing (one TODO at `MessageList.kt:74`)                          | Per-row keyboard actions and the Activity hotkey dispatch are not ported                                                                                           |
-| Icons and indicators  | Partial (attachment, star, avatar, badge)                          | Answered and forwarded icons not found                                                                                                                             |
-| Accessibility         | Partial (`MessageListScreenAccessibilityState`)                    | Custom swipe actions and TalkBack parity unchecked                                                                                                                 |
-| FAB                   | Missing (0 hits)                                                   | Compose button and hide-on-scroll absent                                                                                                                           |
-| Scrollbar             | Missing (0 hits)                                                   | Not implemented, as expected for Compose                                                                                                                           |
-| Snackbars and banners | Partial (4 hits)                                                   | Recent-changes snackbar not ported                                                                                                                                 |
-| Item animation        | Minimal (1 `animateItem`)                                          | Legacy add/remove/move animations only partly matched                                                                                                              |
-| Date text             | Gap                                                                | Mapper emits `"undefined"`; only the legacy adapter formats dates                                                                                                  |
-| Selection restore     | Gap                                                                | TODO in `MessageListFragment`                                                                                                                                      |
-| Top anchoring         | Gap                                                                | No explicit scroll-to-top when new mail arrives while at top                                                                                                       |
-| Reader paging         | Not checked                                                        | Depends on the snapshot interface, which the new-state message list doesn't expose                                                                                 |
+|         Area           |                          New-state status                          |                                                                           Gap vs legacy                                                                            |
+|------------------------|--------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Swipe actions          | Present (`MessageListSwipeableItem`, `MessageItemSwipeBackground`) | Unverified against the spring-back, drag clamp, no-fling and hold-off-screen behaviour. Background colours are hardcoded, with a TODO to move to the design system |
+| Multi-select           | Present (state machine, selecting state)                           | No ActionMode, since the shell is not built; the TODO for select-all and restore is unresolved                                                                     |
+| Sort                   | Present (sort criteria, per-account persistence)                   | Only the domain side is ported; the toast and hotkey paths are not                                                                                                 |
+| Search                 | Partial (`MessageListSearchEvent`, search state)                   | Toolbar SearchView, hardware search key and back-to-collapse are host-side and not wired                                                                           |
+| Pull-to-refresh        | Minimal (2 hits)                                                   | Enable rules and remote-search trigger not evident                                                                                                                 |
+| Footer / load more     | Present (`MessageListFooter`, `PaginationUi`)                      | Footer status texts for remote search are not checked                                                                                                              |
+| Dialogs                | Archive setup only (4 dialogs)                                     | Missing: confirm delete, confirm spam, mark-all-read, empty spam, empty trash; move/copy folder picker not confirmed                                               |
+| Hotkeys                | Missing (one TODO at `MessageList.kt:74`)                          | Per-row keyboard actions and the Activity hotkey dispatch are not ported                                                                                           |
+| Icons and indicators   | Partial (attachment, star, avatar, badge)                          | Answered and forwarded icons not found                                                                                                                             |
+| Accessibility          | Partial (`MessageListScreenAccessibilityState`)                    | Custom swipe actions and TalkBack parity unchecked                                                                                                                 |
+| Floating action button | Missing (0 hits)                                                   | Compose button and hide-on-scroll absent                                                                                                                           |
+| Scrollbar              | Missing (0 hits)                                                   | Not implemented, as expected for Compose                                                                                                                           |
+| Snackbars and banners  | Partial (4 hits)                                                   | Recent-changes snackbar not ported                                                                                                                                 |
+| Item animation         | Minimal (1 `animateItem`)                                          | Legacy add/remove/move animations only partly matched                                                                                                              |
+| Date text              | Gap                                                                | Mapper emits `"undefined"`; only the legacy adapter formats dates                                                                                                  |
+| Selection restore      | Gap                                                                | TODO in `MessageListFragment`                                                                                                                                      |
+| Top anchoring          | Gap                                                                | No explicit scroll-to-top when new mail arrives while at top                                                                                                       |
+| Reader paging          | Not checked                                                        | Depends on the snapshot interface, which the new-state message list doesn't expose                                                                                 |
 
