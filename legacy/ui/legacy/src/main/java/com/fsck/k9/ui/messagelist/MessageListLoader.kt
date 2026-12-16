@@ -18,8 +18,11 @@ import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
+import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
+import net.thunderbird.feature.mail.message.LegacyThreadIdFactory
+import net.thunderbird.feature.mail.message.ThreadId
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
@@ -111,7 +114,7 @@ class MessageListLoader(
     private fun loadMessageListForAccount(account: LegacyAccount, config: MessageListConfig): List<MessageListItem> {
         val accountId = account.id
         val conditions = config.search.conditionsFor(account, outboxFolderManager) ?: return emptyList()
-        val threadId = getThreadId(config.search)
+        val threadId = getThreadId(config.search, accountId)
         val sortOrder = buildSortOrder(config)
         val mapper = MessageListItemMapper(
             messageHelper,
@@ -185,10 +188,12 @@ class MessageListLoader(
         return selection to selectionArgs
     }
 
-    private fun getThreadId(search: LocalMessageSearch): Long? {
+    private fun getThreadId(search: LocalMessageSearch, accountId: AccountId): ThreadId? {
         return search.leafSet.firstOrNull {
             it.condition?.field == MessageSearchField.THREAD_ID
-        }?.condition?.value?.toLong()
+        }?.condition?.value?.toLong()?.let { legacyThreadId ->
+            LegacyThreadIdFactory.of(accountId.value, legacyThreadId)
+        }
     }
 
     private fun buildSortOrder(config: MessageListConfig): String {

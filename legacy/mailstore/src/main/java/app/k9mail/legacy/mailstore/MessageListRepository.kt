@@ -1,6 +1,7 @@
 package app.k9mail.legacy.mailstore
 
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.message.ThreadId
 
 interface MessageListRepository {
     fun addListener(listener: MessageListChangedListener)
@@ -26,7 +27,7 @@ interface MessageListRepository {
 
     fun <T> getThread(
         accountId: AccountId,
-        threadId: Long,
+        threadId: ThreadId,
         sortOrder: String,
         messageMapper: MessageMapper<T>,
     ): List<T>

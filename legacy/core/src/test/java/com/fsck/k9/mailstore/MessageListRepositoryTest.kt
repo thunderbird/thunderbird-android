@@ -18,6 +18,8 @@ import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.MessageIdFactory
+import net.thunderbird.feature.mail.message.ThreadId
+import net.thunderbird.feature.mail.message.ThreadIdFactory
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -46,6 +48,7 @@ private const val SORT_ORDER = "irrelevant"
 class MessageListRepositoryTest {
     private val accountId = AccountIdFactory.create()
     private val accountIdOther = AccountIdFactory.create()
+    private val threadId = ThreadIdFactory.create()
 
     private val messageStore = mock<ListenableMessageStore>()
     private val messageStoreManager = mock<MessageStoreManager> {
@@ -271,7 +274,7 @@ class MessageListRepositoryTest {
     @Test
     fun `getThread() should use flag values from the cache`() {
         addMessagesToThread(
-            THREAD_ROOT,
+            threadId,
             MessageData(
                 messageId = MESSAGE_ID,
                 folderId = FOLDER_ID,
@@ -298,7 +301,7 @@ class MessageListRepositoryTest {
 
         val result = messageListRepository.getThread(
             accountId,
-            THREAD_ROOT,
+            threadId,
             SORT_ORDER,
         ) { message ->
             MessageData(
@@ -337,14 +340,14 @@ class MessageListRepositoryTest {
     @Test
     fun `getThread() should skip messages marked as hidden in the cache`() {
         addMessagesToThread(
-            THREAD_ROOT,
+            threadId,
             MessageData(messageId = MESSAGE_ID, folderId = FOLDER_ID, threadRoot = THREAD_ROOT),
             MessageData(messageId = MESSAGE_ID_2, folderId = FOLDER_ID, threadRoot = THREAD_ROOT),
             MessageData(messageId = MESSAGE_ID_3, folderId = FOLDER_ID, threadRoot = THREAD_ROOT),
         )
         hideMessage(MESSAGE_ID, FOLDER_ID)
 
-        val result = messageListRepository.getThread(accountId, THREAD_ROOT, SORT_ORDER) { message -> message.id }
+        val result = messageListRepository.getThread(accountId, threadId, SORT_ORDER) { message -> message.id }
 
         assertThat(result).containsExactly(MESSAGE_ID_2, MESSAGE_ID_3)
     }
@@ -352,14 +355,14 @@ class MessageListRepositoryTest {
     @Test
     fun `getThread() should not skip message when marked as hidden in a different folder`() {
         addMessagesToThread(
-            THREAD_ROOT,
+            threadId,
             MessageData(messageId = MESSAGE_ID, folderId = FOLDER_ID, threadRoot = THREAD_ROOT),
             MessageData(messageId = MESSAGE_ID_2, folderId = FOLDER_ID, threadRoot = THREAD_ROOT),
             MessageData(messageId = MESSAGE_ID_3, folderId = FOLDER_ID, threadRoot = THREAD_ROOT),
         )
         hideMessage(MESSAGE_ID, FOLDER_ID_2)
 
-        val result = messageListRepository.getThread(accountId, THREAD_ROOT, SORT_ORDER) { message -> message.id }
+        val result = messageListRepository.getThread(accountId, threadId, SORT_ORDER) { message -> message.id }
 
         assertThat(result).containsExactly(MESSAGE_ID, MESSAGE_ID_2, MESSAGE_ID_3)
     }
@@ -385,9 +388,9 @@ class MessageListRepositoryTest {
     }
 
     @Suppress("SameParameterValue")
-    private fun addMessagesToThread(threadRoot: Long, vararg messages: MessageData) {
+    private fun addMessagesToThread(threadId: ThreadId, vararg messages: MessageData) {
         messageStore.stub {
-            on { getThread<Any>(eq(threadRoot), eq(SORT_ORDER), any()) } doAnswer {
+            on { getThread<Any>(eq(threadId), eq(SORT_ORDER), any()) } doAnswer {
                 val mapper: MessageMapper<Any?> = it.getArgument(2)
 
                 runMessageMapper(messages, mapper)
