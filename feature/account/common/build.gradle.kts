@@ -10,7 +10,7 @@ android {
 dependencies {
     implementation(projects.core.common)
 
-    implementation(projects.feature.account.api)
+    api(projects.feature.account.api)
 
     implementation(projects.mail.common)
 
