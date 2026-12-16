@@ -70,7 +70,12 @@ legacy-derived identifier encodes a key derived from the `AccountId` and the leg
 accounts differ. Account creation and settings import reject an `AccountId` whose key is reserved or collides with the
 key of an existing account. The key has no meaning after cutover, and legacy-derived identifiers are never stored in the
 global database. `AttachmentId` has no legacy-derived form, because attachments are identified by message part until
-cutover. Legacy thread IDs follow the same scheme once they are typed.
+cutover.
+
+A legacy-derived `ThreadId` uses the same scheme and is derived from the legacy thread root. It doesn't have the meaning
+described above. Legacy threading groups messages per folder, so a message in Sent and its reply in Inbox have
+different `ThreadId` values. When two legacy threads merge, the root changes, and so does the `ThreadId`. Cutover builds
+cross-folder conversations and assigns new `ThreadId` values.
 
 Every legacy query runs against the legacy database of one account. Until cutover, a reference therefore keeps the
 `AccountId` next to the identifier, and the lookup uses that account's database. Nothing routes an identifier to an
