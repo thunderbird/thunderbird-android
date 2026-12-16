@@ -63,6 +63,11 @@ Thunderbird for Android uses Feature Flags to disable features not yet ready for
 
 ## Uplifts
 
+> [!IMPORTANT]
+> The development team reviews and approves the code changes. The release team makes the final decision on whether
+> to accept the uplift's risk and include it in the target release. Code review approval does not authorize an uplift.
+> Only the release team may merge uplift PRs.
+
 Uplifts should be avoided if possible and fixes should ride the train. There are cases, however, where a bug is severe enough to warrant an uplift.
 If the urgency of a fix requires it to uplifted to the Beta or Release channel before the next merge, the uplift process must be followed.
 
@@ -87,9 +92,92 @@ Uplifts can include:
 
 ### Uplift Process
 
-1. The requestor creates a pull request against the target uplift branch.
+1. The requestor prepares the uplift using the [cherry-picking workflow](#preparing-an-uplift) below and creates a pull request against the target uplift branch.
 2. The requestor adds a comment to the pull request with the Approval Request template filled out.
-3. The release driver reviews the uplift request, merging if approved, or closing with a comment if rejected.
+3. The development team reviews and approves the code changes.
+4. The release driver, acting on behalf of the release team, assesses the uplift's risk and makes the final decision on whether to accept it, merging if approved, or closing with a comment if rejected.
+
+### Preparing an Uplift
+
+Cherry-pick the source PR's merge commit rather than its individual commits. Keep any additional adjustments in
+separate commits on top so reviewers can compare the uplift with the source PR without reconstructing it commit by commit.
+
+The commands assume `upstream` points to `thunderbird/thunderbird-android`, as in the
+[Contribution Workflow](../contributing/contribution-workflow.md).
+
+1. Fetch the latest branches and create a branch from the target branch. For example, for an uplift to `beta`:
+
+   ```shell
+   git fetch upstream
+   git switch -c uplift/beta/fix/12345/short-description upstream/beta
+   ```
+
+   This example follows existing uplift branch names. Replace `fix`, `12345`, and `short-description` with the change
+   type, original PR number, and description. For an uplift to `release`, use `upstream/release` as the starting point
+   and replace `beta` with `release` in the branch name.
+
+2. Choose the source PR:
+
+   - For a Beta uplift, use the original PR's merge commit on `main`.
+   - For a Release uplift, normally wait until the Beta uplift has landed, been tested, and stabilized on the Beta
+     channel. Then use the Beta uplift PR's merge commit on `beta`, including any Beta-specific adjustments.
+   - If the change applies cleanly to both targets without Beta-specific adjustments, a Release uplift can instead be
+     prepared from the original PR's merge commit on `main`, in parallel with the Beta uplift. The
+     [Uplift Criteria](#uplift-criteria) still require Beta testing and stabilization before Release acceptance.
+
+   Replace `<merge-sha>` with the full SHA of the chosen merge commit. Inspect its parents and check that it is on the
+   source branch's first-parent history. This example uses `main`; for a merge commit from `beta`, use `upstream/beta`
+   instead of `upstream/main`:
+
+   ```shell
+   git show --no-patch --format='%H %P' <merge-sha>
+   if git log --first-parent --format=%H upstream/main | grep -Fxq '<merge-sha>'; then
+       echo "OK: commit is on the source branch's first-parent history"
+   else
+       echo "STOP: commit not found on the source branch's first-parent history"
+   fi
+   ```
+
+   The `git show` output must list exactly two parent SHAs after the commit SHA; otherwise, stop and ask the release
+   team. If the history check prints `STOP`, do not proceed. Once both checks pass, cherry-pick the change relative to
+   its first parent:
+
+   ```shell
+   git cherry-pick -x -m 1 <merge-sha>
+   ```
+
+   `-m 1` applies the PR's changes relative to the merge commit's first parent; it does not create another merge commit.
+   `-x` records the source commit for traceability.
+
+3. If there are conflicts, resolve only what is needed to apply the original change, stage the resolved files, and run
+   `git cherry-pick --continue`. Document conflict resolutions in the PR. If the uplift cannot be applied safely, run
+   `git cherry-pick --abort` and ask the release team before proceeding.
+
+4. Commit any further adjustments as separate patches on top. Do not mix unrelated changes into the cherry-picked
+   commit. If another PR is required as a dependency, identify it in the uplift request and cherry-pick its merge commit
+   separately, in dependency order.
+
+5. Review the complete uplift with `git diff upstream/beta...HEAD` (or `upstream/release...HEAD`). For a single cherry-picked
+   PR without conflicts or additional patches, compare its source diff with the uplift using Bash. Use the same
+   `<merge-sha>` chosen in step 2, whether it came from `main` or `beta`:
+
+   ```bash
+   diff <(git diff '<merge-sha>^1' '<merge-sha>') \
+        <(git diff upstream/beta...HEAD)
+   ```
+
+   For Release uplifts, use `upstream/release` instead of `upstream/beta`. Inspect any differences: index lines and context
+   can differ when the target branch's files differ.
+
+   For multiple PRs, compare each source diff with `git diff <picked-sha>^ <picked-sha>` and review additional patches
+   separately. Explain differences caused by the target branch, conflict resolutions, or additional patches.
+
+   Link the Beta uplift PR in the Release uplift PR. If picking from `beta`, review whether its adjustments are also
+   appropriate for Release and make any further changes as separate patches. If picking directly from `main`, explain
+   how the Release uplift compares with the tested Beta version.
+
+6. Run the relevant tests and checks on the target-branch version. Include the results, original PR links, source commit
+   SHAs, additional patches, and any remaining risks in the uplift PR before requesting release-team approval.
 
 ## Versioning System
 
