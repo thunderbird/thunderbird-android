@@ -11,7 +11,6 @@ import org.jetbrains.kotlin.ir.declarations.IrParameterKind
 import org.jetbrains.kotlin.ir.declarations.IrProperty
 import org.jetbrains.kotlin.ir.declarations.IrSimpleFunction
 import org.jetbrains.kotlin.ir.expressions.IrCall
-import org.jetbrains.kotlin.ir.expressions.IrConstKind
 import org.jetbrains.kotlin.ir.expressions.IrExpression
 import org.jetbrains.kotlin.ir.expressions.IrGetValue
 import org.jetbrains.kotlin.ir.expressions.IrStatementOrigin
@@ -109,11 +108,10 @@ internal class ToStringOverridePiiSafeTransformer(override val pluginContext: Ir
         add(pluginContext.createStringIrConst(")"))
     }
 
-    private fun IrPluginContext.createStringIrConst(value: String): IrConstImpl = IrConstImpl(
+    private fun IrPluginContext.createStringIrConst(value: String): IrConstImpl = IrConstImpl.string(
         startOffset = UNDEFINED_OFFSET,
         endOffset = UNDEFINED_OFFSET,
         type = irBuiltIns.stringType,
-        kind = IrConstKind.String,
         value = value,
     )
 
