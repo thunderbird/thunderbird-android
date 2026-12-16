@@ -5,6 +5,7 @@ import androidx.fragment.app.FragmentActivity
 import app.k9mail.legacy.message.controller.MessageReference
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.message.ThreadId
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 
 /**
@@ -53,7 +54,7 @@ interface MessageListFragmentBridgeContract {
     interface MessageListFragmentListener {
         fun setMessageListProgressEnabled(enable: Boolean)
         fun setMessageListProgress(level: Int)
-        fun showThread(accountId: AccountId, threadRootId: Long)
+        fun showThread(accountId: AccountId, threadId: ThreadId)
         fun openMessage(messageReference: MessageReference)
         fun setMessageListTitle(title: String, subtitle: String? = null)
         fun onCompose(accountId: AccountId?)

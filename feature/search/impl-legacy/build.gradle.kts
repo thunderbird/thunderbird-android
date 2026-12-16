@@ -10,6 +10,7 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.feature.mail.account.api)
             implementation(projects.feature.mail.folder.api)
+            implementation(projects.feature.mail.message.api)
         }
     }
 }

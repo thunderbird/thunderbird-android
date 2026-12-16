@@ -1,12 +1,14 @@
 package net.thunderbird.feature.search.legacy.sql
 
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.message.LegacyThreadIdFactory
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
 import net.thunderbird.feature.search.legacy.api.SearchFieldType
 import net.thunderbird.feature.search.legacy.parseFolderConditionValue
+import net.thunderbird.feature.search.legacy.parseThreadConditionValue
 
 /**
  * Builds a SQL query string based on a search condition tree and creates the selection arguments.
@@ -118,10 +120,10 @@ class SqlWhereClause private constructor(
             query: StringBuilder,
             selectionArgs: MutableList<String>,
         ) {
-            val value = if (condition.field == MessageSearchField.FOLDER) {
-                toLegacyFolderValue(condition.value)
-            } else {
-                condition.value
+            val value = when (condition.field) {
+                MessageSearchField.FOLDER -> toLegacyFolderValue(condition.value)
+                MessageSearchField.THREAD_ID -> toLegacyThreadValue(condition.value)
+                else -> condition.value
             }
             val field = condition.field
 
@@ -167,6 +169,18 @@ class SqlWhereClause private constructor(
             val folderId = parseFolderConditionValue(value, accountId = null) ?: return value
             require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
             return LegacyFolderIdFactory.toLegacyId(folderId).toString()
+        }
+
+        /**
+         * The legacy database stores a thread by the legacy number of its root, so a thread is converted to it here.
+         *
+         * A legacy number is kept as it is. A value that names no thread is kept too, so the condition matches no
+         * messages as before.
+         */
+        private fun toLegacyThreadValue(value: String): String {
+            val threadId = parseThreadConditionValue(value, accountId = null) ?: return value
+            require(LegacyThreadIdFactory.isLegacy(threadId)) { "Thread ID is not backed by legacy storage" }
+            return LegacyThreadIdFactory.toLegacyId(threadId).toString()
         }
     }
 

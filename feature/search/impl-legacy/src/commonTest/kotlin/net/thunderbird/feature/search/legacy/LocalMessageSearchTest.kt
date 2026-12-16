@@ -12,6 +12,8 @@ import assertk.assertions.isTrue
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.message.LegacyThreadIdFactory
+import net.thunderbird.feature.mail.message.ThreadIdFactory
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
@@ -194,6 +196,76 @@ class LocalMessageSearchTest {
 
         // Assert
         assertThat(result).isEmpty()
+    }
+
+    @Test
+    fun `threadId should read the thread ID of a thread condition`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        val threadId = ThreadIdFactory.create()
+        testSubject.and(SearchCondition(MessageSearchField.THREAD_ID, SearchAttribute.EQUALS, threadId.toString()))
+
+        // Act
+        val result = testSubject.threadId
+
+        // Assert
+        assertThat(result).isEqualTo(threadId)
+    }
+
+    @Test
+    fun `threadId should read a legacy thread number as a thread of the account when the search has one account`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        val accountId = AccountIdFactory.create()
+        testSubject.addAccountId(accountId)
+        testSubject.and(SearchCondition(MessageSearchField.THREAD_ID, SearchAttribute.EQUALS, "42"))
+
+        // Act
+        val result = testSubject.threadId
+
+        // Assert
+        assertThat(result).isEqualTo(LegacyThreadIdFactory.of(accountId.value, 42L))
+    }
+
+    @Test
+    fun `threadId should not read a legacy thread number when the search has several accounts`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        testSubject.addAccountId(AccountIdFactory.create())
+        testSubject.addAccountId(AccountIdFactory.create())
+        testSubject.and(SearchCondition(MessageSearchField.THREAD_ID, SearchAttribute.EQUALS, "42"))
+
+        // Act
+        val result = testSubject.threadId
+
+        // Assert
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `threadId should not read a number that does not fit into a legacy thread ID`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+        testSubject.addAccountId(AccountIdFactory.create())
+        testSubject.and(SearchCondition(MessageSearchField.THREAD_ID, SearchAttribute.EQUALS, "281474976710656"))
+
+        // Act
+        val result = testSubject.threadId
+
+        // Assert
+        assertThat(result).isNull()
+    }
+
+    @Test
+    fun `threadId should be null when no thread condition exists`() {
+        // Arrange
+        val testSubject = LocalMessageSearch()
+
+        // Act
+        val result = testSubject.threadId
+
+        // Assert
+        assertThat(result).isNull()
     }
 
     @Test

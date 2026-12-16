@@ -9,6 +9,8 @@ import assertk.assertions.isInstanceOf
 import kotlin.uuid.Uuid
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.message.LegacyThreadIdFactory
+import net.thunderbird.feature.mail.message.ThreadIdFactory
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
@@ -358,8 +360,70 @@ class SqlWhereClauseTest {
         }.isInstanceOf<IllegalArgumentException>()
     }
 
+    @Test
+    fun `should query a thread by the legacy number of its root`() {
+        // Arrange
+        val threadId = LegacyThreadIdFactory.of(accountUuid = Uuid.random(), legacyId = 123L)
+        val node = threadNode(threadId.toString())
+
+        // Act
+        val result = SqlWhereClause.Builder()
+            .withConditions(node)
+            .build()
+
+        // Assert
+        assertThat(result.selection).isEqualTo("threads.root = ?")
+        assertThat(result.selectionArgs).containsExactly("123")
+    }
+
+    @Test
+    fun `should query a thread saved as legacy number by an older version`() {
+        // Arrange
+        val node = threadNode("123")
+
+        // Act
+        val result = SqlWhereClause.Builder()
+            .withConditions(node)
+            .build()
+
+        // Assert
+        assertThat(result.selectionArgs).containsExactly("123")
+    }
+
+    @Test
+    fun `should keep a thread value that names no thread`() {
+        // Arrange
+        val node = threadNode("-1")
+
+        // Act
+        val result = SqlWhereClause.Builder()
+            .withConditions(node)
+            .build()
+
+        // Assert
+        assertThat(result.selectionArgs).containsExactly("-1")
+    }
+
+    @Test
+    fun `should throw for a thread that is not backed by legacy storage`() {
+        // Arrange
+        val node = threadNode(ThreadIdFactory.create().toString())
+
+        // Act & Assert
+        assertFailure {
+            SqlWhereClause.Builder()
+                .withConditions(node)
+                .build()
+        }.isInstanceOf<IllegalArgumentException>()
+    }
+
     private fun folderNode(value: String): SearchConditionTreeNode {
         val condition = SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, value)
+        return SearchConditionTreeNode.Builder(condition).build()
+    }
+
+    private fun threadNode(value: String): SearchConditionTreeNode {
+        val condition = SearchCondition(MessageSearchField.THREAD_ID, SearchAttribute.EQUALS, value)
         return SearchConditionTreeNode.Builder(condition).build()
     }
 }
