@@ -10,11 +10,13 @@ import android.app.PendingIntent;
 import android.content.Intent;
 import android.os.AsyncTask;
 
+import androidx.annotation.Nullable;
 import com.fsck.k9.CoreResourceProvider;
 import com.fsck.k9.mail.internet.AddressHeaderBuilder;
 import com.fsck.k9.mail.internet.Headers;
 import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.QuoteStyle;
+import net.thunderbird.feature.mail.message.composer.html.HtmlMessageBodySanitizer;
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
 import com.fsck.k9.K9;
 import app.k9mail.legacy.message.controller.MessageReference;
@@ -60,6 +62,8 @@ public abstract class MessageBuilder {
     private Identity identity;
     private SimpleMessageFormat messageFormat;
     private String text;
+    @Nullable
+    private String htmlText;
     private List<Attachment> attachments;
     private Map<String, Attachment> inlineAttachments;
     private String signature;
@@ -79,6 +83,8 @@ public abstract class MessageBuilder {
     private final GeneralSettingsManager settingsManager;
     private final HtmlSignatureSanitizer htmlSignatureSanitizer;
     protected final Logger logger;
+    @Nullable
+    private final HtmlMessageBodySanitizer htmlMessageBodySanitizer;
 
     protected MessageBuilder(MessageIdGenerator messageIdGenerator,
             BoundaryGenerator boundaryGenerator,
@@ -87,12 +93,32 @@ public abstract class MessageBuilder {
             HtmlSignatureSanitizer htmlSignatureSanitizer,
             Logger logger
         ) {
+        this(
+                messageIdGenerator,
+                boundaryGenerator,
+                resourceProvider,
+                settingsManager,
+                htmlSignatureSanitizer,
+                logger,
+                null
+        );
+    }
+
+    protected MessageBuilder(MessageIdGenerator messageIdGenerator,
+            BoundaryGenerator boundaryGenerator,
+            CoreResourceProvider resourceProvider,
+            GeneralSettingsManager settingsManager,
+            HtmlSignatureSanitizer htmlSignatureSanitizer,
+            Logger logger,
+            @Nullable HtmlMessageBodySanitizer htmlMessageBodySanitizer
+        ) {
         this.messageIdGenerator = messageIdGenerator;
         this.boundaryGenerator = boundaryGenerator;
         this.resourceProvider = resourceProvider;
         this.settingsManager = settingsManager;
         this.htmlSignatureSanitizer = htmlSignatureSanitizer;
         this.logger = logger;
+        this.htmlMessageBodySanitizer = htmlMessageBodySanitizer;
     }
 
     /**
@@ -165,10 +191,12 @@ public abstract class MessageBuilder {
     }
 
     private void buildBody(MimeMessage message) throws MessagingException {
+        InsertableHtmlContent effectiveQuotedHtmlContent = resolveQuotedHtmlContent(isDraft, messageFormat);
+
         // Build the body.
         // TODO FIXME - body can be either an HTML or Text part, depending on whether we're in
         // HTML mode or not.  Should probably fix this so we don't mix up html and text parts.
-        TextBody body = buildText(isDraft);
+        TextBody body = buildText(isDraft, messageFormat, effectiveQuotedHtmlContent);
 
         // text/plain part when messageFormat == MessageFormat.HTML
         TextBody bodyPlain = null;
@@ -182,7 +210,7 @@ public abstract class MessageBuilder {
             MimeMultipart composedMimeMessage = createMimeMultipart();
             composedMimeMessage.setSubType("alternative");
             // Let the receiver select either the text or the HTML part.
-            bodyPlain = buildText(isDraft, SimpleMessageFormat.TEXT);
+            bodyPlain = buildText(isDraft, SimpleMessageFormat.TEXT, null);
             composedMimeMessage.addBodyPart(MimeBodyPart.create(bodyPlain, "text/plain"));
             MimeBodyPart htmlPart = MimeBodyPart.create(body, "text/html");
             if (inlineAttachments != null && inlineAttachments.size() > 0) {
@@ -224,18 +252,21 @@ public abstract class MessageBuilder {
         // If this is a draft, add metadata for thawing.
         if (isDraft) {
             // Add the identity to the message.
-            message.addHeader(K9.IDENTITY_HEADER, buildIdentityHeader(body, bodyPlain));
+            message.addHeader(K9.IDENTITY_HEADER, buildIdentityHeader(body, bodyPlain, effectiveQuotedHtmlContent));
         }
     }
 
-    private String buildIdentityHeader(TextBody body, TextBody bodyPlain) {
+    private String buildIdentityHeader(
+            TextBody body,
+            TextBody bodyPlain,
+            @Nullable InsertableHtmlContent effectiveQuotedHtmlContent) {
         return new IdentityHeaderBuilder(logger)
                 .setCursorPosition(cursorPosition)
                 .setIdentity(identity)
                 .setIdentityChanged(identityChanged)
                 .setMessageFormat(messageFormat)
                 .setMessageReference(messageReference)
-                .setQuotedHtmlContent(quotedHtmlContent)
+                .setQuotedHtmlContent(effectiveQuotedHtmlContent)
                 .setQuoteStyle(quoteStyle)
                 .setQuoteTextMode(quotedTextMode)
                 .setSignature(signature)
@@ -298,14 +329,19 @@ public abstract class MessageBuilder {
         bodyPart.addHeader(MimeHeader.HEADER_CONTENT_DISPOSITION, value);
     }
 
-    /**
-     * Build the Body that will contain the text of the message. We'll decide where to
-     * include it later. Draft messages are treated somewhat differently in that signatures are not
-     * appended and HTML separators between composed text and quoted text are not added.
-     * @param isDraft If we should build a message that will be saved as a draft (as opposed to sent).
-     */
-    private TextBody buildText(boolean isDraft) {
-        return buildText(isDraft, messageFormat);
+    @Nullable
+    private InsertableHtmlContent resolveQuotedHtmlContent(boolean isDraft, SimpleMessageFormat simpleMessageFormat) {
+        if (quotedHtmlContent != null) {
+            return quotedHtmlContent;
+        }
+        boolean includeQuotedText = (isDraft || quotedTextMode == QuotedTextMode.SHOW);
+        if (simpleMessageFormat == SimpleMessageFormat.HTML
+                && includeQuotedText
+                && quotedText != null
+                && !quotedText.isEmpty()) {
+            return TextBodyBuilder.createQuotedHtmlFromPlainText(quotedText);
+        }
+        return null;
     }
 
     /**
@@ -321,13 +357,23 @@ public abstract class MessageBuilder {
      *         sent).
      * @param simpleMessageFormat
      *         Specifies what type of message to build ({@code text/plain} vs. {@code text/html}).
+     * @param effectiveQuotedHtmlContent
+     *         Pre-resolved HTML quoted content for {@code SimpleMessageFormat.HTML}, or {@code null}.
      *
      * @return {@link TextBody} instance that contains the entered text and possibly the quoted
      *         original message.
      */
-    private TextBody buildText(boolean isDraft, SimpleMessageFormat simpleMessageFormat) {
-        final TextBodyBuilder textBodyBuilder = new TextBodyBuilder(text, settingsManager, htmlSignatureSanitizer,
-                logger);
+    private TextBody buildText(
+            boolean isDraft,
+            SimpleMessageFormat simpleMessageFormat,
+            @Nullable InsertableHtmlContent effectiveQuotedHtmlContent) {
+        final TextBodyBuilder textBodyBuilder = new TextBodyBuilder(
+                text,
+                settingsManager,
+                htmlSignatureSanitizer,
+                logger,
+                htmlMessageBodySanitizer);
+        textBodyBuilder.setHtmlMessageContent(htmlText);
 
         /*
          * Find out if we need to include the original message as quoted text.
@@ -342,13 +388,13 @@ public abstract class MessageBuilder {
 
         textBodyBuilder.setIncludeQuotedText(false);
         if (includeQuotedText) {
-            if (simpleMessageFormat == SimpleMessageFormat.HTML && quotedHtmlContent != null) {
+            if (simpleMessageFormat == SimpleMessageFormat.HTML && effectiveQuotedHtmlContent != null) {
                 textBodyBuilder.setIncludeQuotedText(true);
-                textBodyBuilder.setQuotedTextHtml(quotedHtmlContent);
+                textBodyBuilder.setQuotedTextHtml(effectiveQuotedHtmlContent);
                 textBodyBuilder.setReplyAfterQuote(isReplyAfterQuote);
             }
 
-            if (simpleMessageFormat == SimpleMessageFormat.TEXT && quotedText.length() > 0) {
+            if (simpleMessageFormat == SimpleMessageFormat.TEXT && quotedText != null && !quotedText.isEmpty()) {
                 textBodyBuilder.setIncludeQuotedText(true);
                 textBodyBuilder.setQuotedText(quotedText);
                 textBodyBuilder.setReplyAfterQuote(isReplyAfterQuote);
@@ -442,6 +488,11 @@ public abstract class MessageBuilder {
 
     public MessageBuilder setText(String text) {
         this.text = text;
+        return this;
+    }
+
+    public MessageBuilder setHtmlText(@Nullable String htmlText) {
+        this.htmlText = htmlText;
         return this;
     }
 

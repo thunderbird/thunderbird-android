@@ -68,6 +68,11 @@
       "key": "push_enabled_on_inbox_by_default",
       "default": true,
       "description": "Enables push syncing on a new account's inbox when creating the account. Not for imports."
+    },
+    {
+      "key": "enable_html_message_composer",
+      "default": false,
+      "description": "Enables the HTML and rich-text editor in the message composer."
     }
   ],
   "overrides": {
@@ -75,11 +80,13 @@
       "debug": {
         "display_in_app_notifications": true,
         "use_notification_sender_for_system_notifications": true,
-        "message_view_action_export_eml": true
+        "message_view_action_export_eml": true,
+        "enable_html_message_composer": true
       },
       "daily": {
         "display_in_app_notifications": true,
-        "message_view_action_export_eml": true
+        "message_view_action_export_eml": true,
+        "enable_html_message_composer": true
       },
       "beta": {
         "display_in_app_notifications": true
@@ -90,7 +97,8 @@
       "debug": {
         "display_in_app_notifications": true,
         "use_notification_sender_for_system_notifications": true,
-        "message_view_action_export_eml": true
+        "message_view_action_export_eml": true,
+        "enable_html_message_composer": true
       },
       "release": {}
     }

@@ -72,6 +72,15 @@ the 'composer theme' setting).
             tools:ignore="InefficientWeight"
             />
 
+        <FrameLayout
+            android:id="@+id/message_content_html_container"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:visibility="gone"
+            tools:ignore="InefficientWeight"
+            />
+
         <EditText
             android:id="@+id/upper_signature"
             android:layout_width="fill_parent"
