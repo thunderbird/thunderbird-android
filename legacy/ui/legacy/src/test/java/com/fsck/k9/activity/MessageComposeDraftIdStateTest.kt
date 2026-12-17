@@ -16,15 +16,18 @@ private const val STATE_KEY_DRAFT_ID = "com.fsck.k9.activity.MessageCompose.draf
 class MessageComposeDraftIdStateTest : RobolectricTest() {
 
     @Test
-    fun `draft backed by legacy storage should be stored as its legacy number`() {
+    fun `draft backed by legacy storage should be stored as text and restored`() {
         // Arrange
+        val draftId = LegacyMessageIdFactory.of(ACCOUNT_ID.value, 42L)
         val outState = Bundle()
 
         // Act
-        MessageCompose.putDraftId(outState, LegacyMessageIdFactory.of(ACCOUNT_ID.value, 42L))
+        MessageCompose.putDraftId(outState, draftId)
+        val result = MessageCompose.getDraftId(outState, ACCOUNT_ID)
 
         // Assert
-        assertThat(outState.getLong(STATE_KEY_DRAFT_ID)).isEqualTo(42L)
+        assertThat(outState.getString(STATE_KEY_DRAFT_ID)).isEqualTo(draftId.toString())
+        assertThat(result).isEqualTo(draftId)
     }
 
     @Test

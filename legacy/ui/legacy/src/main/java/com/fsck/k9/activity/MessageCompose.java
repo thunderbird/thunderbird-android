@@ -800,19 +800,14 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     }
 
     /**
-     * Stores the draft ID. A draft backed by legacy storage is stored as its legacy number, the format used before
-     * {@link MessageId}, so that saved state stays readable across app updates in both directions.
+     * Stores the draft ID as text.
      */
     static void putDraftId(@NonNull Bundle outState, @NonNull MessageId draftId) {
-        if (LegacyMessageIdFactory.INSTANCE.isLegacy(draftId)) {
-            outState.putLong(STATE_KEY_DRAFT_ID, LegacyMessageIdFactory.INSTANCE.toLegacyId(draftId));
-        } else {
-            outState.putString(STATE_KEY_DRAFT_ID, draftId.toString());
-        }
+        outState.putString(STATE_KEY_DRAFT_ID, draftId.toString());
     }
 
     /**
-     * Reads a draft ID stored by {@link #putDraftId(Bundle, MessageId)}, either as legacy number or as text.
+     * Reads a draft ID stored as text, accepting legacy numbers for backward compatibility.
      *
      * @param accountId The ID of the account the draft belongs to, used for a legacy number.
      * @return The draft ID, or {@code null} if none is stored or the stored value can't be read.
