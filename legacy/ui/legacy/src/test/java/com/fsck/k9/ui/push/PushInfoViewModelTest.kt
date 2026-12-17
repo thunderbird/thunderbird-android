@@ -15,12 +15,12 @@ class PushInfoViewModelTest {
 
     @Test
     fun `initial state exposes app name and notification channel visibility on Android O+`() {
-        val viewModel = createViewModel(
+        val testSubject = createTestSubject(
             appName = "Thunderbird",
             supportsNotificationChannels = true,
         )
 
-        val state = viewModel.state.value
+        val state = testSubject.state.value
         assertThat(state.appName).isEqualTo("Thunderbird")
         assertThat(state.isConfigureNotificationVisible).isTrue()
         assertThat(state.isDisablePushEnabled).isTrue()
@@ -28,12 +28,12 @@ class PushInfoViewModelTest {
 
     @Test
     fun `initial state hides configure notification action below Android O`() {
-        val viewModel = createViewModel(
+        val testSubject = createTestSubject(
             appName = "K-9 Mail",
             supportsNotificationChannels = false,
         )
 
-        val state = viewModel.state.value
+        val state = testSubject.state.value
         assertThat(state.appName).isEqualTo("K-9 Mail")
         assertThat(state.isConfigureNotificationVisible).isFalse()
         assertThat(state.isDisablePushEnabled).isTrue()
@@ -41,10 +41,10 @@ class PushInfoViewModelTest {
 
     @Test
     fun `onCloseClick emits Close effect`() = runTest {
-        val viewModel = createViewModel()
+        val testSubject = createTestSubject()
 
-        viewModel.effect.test {
-            viewModel.event(Event.OnCloseClick)
+        testSubject.effect.test {
+            testSubject.event(Event.OnCloseClick)
 
             assertThat(awaitItem()).isEqualTo(Effect.Close)
             cancelAndIgnoreRemainingEvents()
@@ -53,10 +53,10 @@ class PushInfoViewModelTest {
 
     @Test
     fun `onLearnMoreClick emits OpenLearnMore effect with support url`() = runTest {
-        val viewModel = createViewModel()
+        val testSubject = createTestSubject()
 
-        viewModel.effect.test {
-            viewModel.event(Event.OnLearnMoreClick)
+        testSubject.effect.test {
+            testSubject.event(Event.OnLearnMoreClick)
 
             assertThat(awaitItem()).isEqualTo(Effect.OpenLearnMore(LEARN_MORE_URL))
             cancelAndIgnoreRemainingEvents()
@@ -65,10 +65,10 @@ class PushInfoViewModelTest {
 
     @Test
     fun `onConfigureNotificationClick emits OpenNotificationSettings effect with push channel id`() = runTest {
-        val viewModel = createViewModel(pushChannelId = "push_channel_123")
+        val testSubject = createTestSubject(pushChannelId = "push_channel_123")
 
-        viewModel.effect.test {
-            viewModel.event(Event.OnConfigureNotificationClick)
+        testSubject.effect.test {
+            testSubject.event(Event.OnConfigureNotificationClick)
 
             assertThat(awaitItem()).isEqualTo(Effect.OpenNotificationSettings("push_channel_123"))
             cancelAndIgnoreRemainingEvents()
@@ -78,22 +78,22 @@ class PushInfoViewModelTest {
     @Test
     fun `onDisablePushClick disables button and invokes disablePush once`() {
         var disablePushCalls = 0
-        val viewModel = createViewModel(
+        val testSubject = createTestSubject(
             disablePush = { disablePushCalls++ },
         )
 
-        viewModel.event(Event.OnDisablePushClick)
+        testSubject.event(Event.OnDisablePushClick)
 
-        assertThat(viewModel.state.value.isDisablePushEnabled).isFalse()
+        assertThat(testSubject.state.value.isDisablePushEnabled).isFalse()
         assertThat(disablePushCalls).isEqualTo(1)
 
-        viewModel.event(Event.OnDisablePushClick)
+        testSubject.event(Event.OnDisablePushClick)
 
-        assertThat(viewModel.state.value.isDisablePushEnabled).isFalse()
+        assertThat(testSubject.state.value.isDisablePushEnabled).isFalse()
         assertThat(disablePushCalls).isEqualTo(1)
     }
 
-    private fun createViewModel(
+    private fun createTestSubject(
         appName: String = "Thunderbird",
         pushChannelId: String = "push",
         disablePush: () -> Unit = {},
