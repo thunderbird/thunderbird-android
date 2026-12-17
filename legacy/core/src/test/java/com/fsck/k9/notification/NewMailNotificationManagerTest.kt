@@ -17,7 +17,6 @@ import com.fsck.k9.mail.Address
 import com.fsck.k9.mailstore.LocalMessage
 import com.fsck.k9.mailstore.NotificationMessage
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
@@ -54,7 +53,6 @@ private const val ACCOUNT_COLOR = 0xFF112233L.toInt()
 private val FOLDER_ID = FolderIdFactory.create()
 private const val TIMESTAMP = 23L
 
-@OptIn(ExperimentalTime::class)
 class NewMailNotificationManagerTest {
     private val accountId = AccountIdFactory.create()
     private val notificationMessageProvider = FakeNotificationMessageProvider()

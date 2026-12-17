@@ -18,7 +18,6 @@ import com.fsck.k9.mailstore.LockableDatabase
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.Dispatchers
@@ -48,7 +47,6 @@ import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 
-@OptIn(ExperimentalTime::class)
 class DefaultOutboxFolderManagerTest {
     private val logger = TestLogger()
 
@@ -332,7 +330,6 @@ class DefaultOutboxFolderManagerTest {
     }
 }
 
-@OptIn(ExperimentalTime::class)
 private class FakeClock(var nowInstant: Instant) : Clock {
     override fun now(): Instant = nowInstant
     fun advanceBy(duration: Duration) {

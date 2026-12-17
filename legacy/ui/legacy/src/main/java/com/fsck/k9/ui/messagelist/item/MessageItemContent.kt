@@ -7,7 +7,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import com.fsck.k9.ui.messagelist.MessageListAppearance
 import com.fsck.k9.ui.messagelist.MessageListItem
-import kotlin.time.ExperimentalTime
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
 import net.thunderbird.core.android.common.contact.ContactRepository
@@ -23,7 +22,6 @@ import net.thunderbird.feature.mail.message.list.ui.state.ComposedAddressUi
 import net.thunderbird.feature.mail.message.list.ui.state.MessageItemUi
 
 @Suppress("LongParameterList", "LongMethod")
-@OptIn(ExperimentalTime::class)
 @Composable
 @Deprecated("Don't use. Will be removed soon.")
 internal fun MessageItemContent(

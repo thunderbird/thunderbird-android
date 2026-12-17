@@ -3,16 +3,13 @@ package com.fsck.k9.notification
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.mailstore.LocalMessage
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 
 /**
  * Manages notifications for new messages
  */
-internal class NewMailNotificationManager
-@OptIn(ExperimentalTime::class)
-constructor(
+internal class NewMailNotificationManager(
     private val contentCreator: NotificationContentCreator,
     private val notificationRepository: NotificationRepository,
     private val baseNotificationDataCreator: BaseNotificationDataCreator,
@@ -147,6 +144,5 @@ constructor(
         }
     }
 
-    @OptIn(ExperimentalTime::class)
     private fun now(): Long = clock.now().toEpochMilliseconds()
 }

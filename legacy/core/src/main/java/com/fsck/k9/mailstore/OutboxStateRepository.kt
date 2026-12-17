@@ -2,7 +2,6 @@ package com.fsck.k9.mailstore
 
 import android.content.ContentValues
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import net.thunderbird.core.android.common.database.getIntOrThrow
 import net.thunderbird.core.android.common.database.getLongOrThrow
 import net.thunderbird.core.android.common.database.getStringOrNull
@@ -11,9 +10,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import net.thunderbird.feature.mail.message.MessageId
 
-class OutboxStateRepository
-@OptIn(ExperimentalTime::class)
-constructor(
+class OutboxStateRepository(
     private val database: LockableDatabase,
     private val clock: Clock,
     private val accountId: AccountId,
@@ -92,7 +89,6 @@ constructor(
 
     fun setSendAttemptError(messageId: MessageId, errorMessage: String) {
         val legacyMessageId = messageId.toLegacyId()
-        @OptIn(ExperimentalTime::class)
         val sendErrorTimestamp = clock.now().toEpochMilliseconds()
 
         database.execute(false) { db ->
@@ -108,7 +104,6 @@ constructor(
 
     fun setSendAttemptsExceeded(messageId: MessageId) {
         val legacyMessageId = messageId.toLegacyId()
-        @OptIn(ExperimentalTime::class)
         val sendErrorTimestamp = clock.now().toEpochMilliseconds()
 
         database.execute(false) { db ->

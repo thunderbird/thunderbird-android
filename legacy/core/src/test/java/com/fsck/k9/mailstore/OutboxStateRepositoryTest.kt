@@ -7,7 +7,6 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isTrue
 import com.fsck.k9.K9RobolectricTest
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import net.thunderbird.core.testing.TestClock
 import net.thunderbird.feature.account.AccountIdFactory
@@ -19,7 +18,6 @@ import org.koin.core.component.inject
 
 private val ACCOUNT_ID = AccountIdFactory.create()
 
-@OptIn(ExperimentalTime::class)
 class OutboxStateRepositoryTest : K9RobolectricTest() {
     private val localStoreProvider: LocalStoreProvider by inject()
     private val messageId = LegacyMessageIdFactory.of(ACCOUNT_ID.value, 42)

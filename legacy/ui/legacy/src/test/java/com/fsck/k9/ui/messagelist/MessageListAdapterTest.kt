@@ -29,7 +29,6 @@ import com.fsck.k9.mail.ConnectionSecurity
 import com.fsck.k9.mail.ServerSettings
 import com.fsck.k9.ui.R
 import com.google.android.material.textview.MaterialTextView
-import kotlin.time.ExperimentalTime
 import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.testing.RobolectricTest
@@ -486,7 +485,6 @@ class MessageListAdapterTest : RobolectricTest() {
             dateTimeFormat = dateTimeFormat,
         )
 
-        @OptIn(ExperimentalTime::class)
         return MessageListAdapter(
             theme = context.theme,
             res = context.resources,

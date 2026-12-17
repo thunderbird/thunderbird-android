@@ -7,7 +7,6 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.test.core.app.ApplicationProvider
 import com.fsck.k9.FakeLegacyAccount
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.testing.MockHelper.mockBuilder
@@ -90,7 +89,6 @@ class AuthenticationErrorNotificationControllerTest : RobolectricTest() {
     private val controller = TestAuthenticationErrorNotificationController()
     private val contentIntent = mock<PendingIntent>()
 
-    @OptIn(ExperimentalTime::class)
     @Before
     fun setUp() {
         startKoin {

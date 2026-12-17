@@ -12,7 +12,6 @@ import com.fsck.k9.FakeLegacyAccount
 import com.fsck.k9.mail.Address
 import java.util.Calendar
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
@@ -40,7 +39,6 @@ import org.mockito.kotlin.mock
 
 private const val TIMESTAMP = 0L
 
-@OptIn(ExperimentalTime::class)
 class SummaryNotificationDataCreatorTest {
 
     private val accountId = AccountIdFactory.create()

@@ -3,7 +3,6 @@ package net.thunderbird.feature.account.avatar.data.datasource
 import com.eygraber.uri.Uri
 import java.io.IOException
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.file.DirectoryProvider
 import net.thunderbird.core.file.FileManager
@@ -24,7 +23,6 @@ import net.thunderbird.feature.account.avatar.data.AvatarDataContract.DataSource
  * @param clock The [Clock] used for cache invalidation.
  */
 
-@OptIn(ExperimentalTime::class)
 internal class LocalAvatarImageDataSource(
     private val fileManager: FileManager,
     private val directoryProvider: DirectoryProvider,

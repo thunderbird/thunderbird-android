@@ -79,7 +79,6 @@ import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textview.MaterialTextView
 import java.util.concurrent.Future
-import kotlin.time.ExperimentalTime
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -423,7 +422,6 @@ class LegacyMessageListFragment :
     }
 
     private fun createMessageListAdapter(): MessageListAdapter {
-        @OptIn(ExperimentalTime::class)
         return MessageListAdapter(
             theme = requireActivity().theme,
             res = resources,
