@@ -153,11 +153,8 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
         }
 
         assertThat(result).containsExactly(
-
             LegacyMessageIdFactory.of(ACCOUNT_ID.value, messageId3),
-
             LegacyMessageIdFactory.of(ACCOUNT_ID.value, messageId1),
-
         )
     }
 
@@ -486,11 +483,8 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
         val result = retrieveMessageListOperations.getThread(threadId = threadId1, sortOrder = "date DESC") { it.id }
 
         assertThat(result).containsExactly(
-
             LegacyMessageIdFactory.of(ACCOUNT_ID.value, messageId2),
-
             LegacyMessageIdFactory.of(ACCOUNT_ID.value, messageId3),
-
         )
     }
 
@@ -507,11 +501,8 @@ class RetrieveMessageListOperationsTest : RobolectricTest() {
         val result = retrieveMessageListOperations.getThread(threadId = threadId2, sortOrder = "date DESC") { it.id }
 
         assertThat(result).containsExactly(
-
             LegacyMessageIdFactory.of(ACCOUNT_ID.value, messageId2),
-
             LegacyMessageIdFactory.of(ACCOUNT_ID.value, messageId3),
-
         )
     }
 

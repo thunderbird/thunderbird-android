@@ -28,7 +28,7 @@ class OutboxStateRepositoryTest : K9RobolectricTest() {
 
     @Before
     fun setUp() {
-        database = localStoreProvider.getInstance(AccountIdFactory.create()).database
+        database = localStoreProvider.getInstance(ACCOUNT_ID).database
         database.execute(false) { db ->
             db.execSQL("INSERT INTO messages (id) VALUES (42)")
         }
