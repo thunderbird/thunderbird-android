@@ -1691,7 +1691,12 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
     private void processDraftMessage(MessageViewInfo messageViewInfo) {
         Message message = messageViewInfo.message;
-        draftMessageId = messagingController.getId(message);
+        if (message instanceof LocalMessage) {
+            draftMessageId = ((LocalMessage) message).getId();
+        } else {
+            logger.warn(TAG, null, () -> "processDraftMessage() called without a LocalMessage");
+            draftMessageId = null;
+        }
         subjectView.setText(messageViewInfo.subject);
 
         replyToPresenter.initFromDraftMessage(message);

@@ -2714,15 +2714,6 @@ class MessagingController internal constructor(
         return draftOperations.saveDraft(accountId, message, existingDraftId, plaintextSubject)
     }
 
-    fun getId(message: Message?): MessageId? {
-        if (message is LocalMessage) {
-            return message.id
-        } else {
-            logger.warn(TAG) { "MessagingController.getId() called without a LocalMessage" }
-            return null
-        }
-    }
-
     init {
         this.outboxFolderManager = outboxFolderManager
         this.accountManager = accountManager
