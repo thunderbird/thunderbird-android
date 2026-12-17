@@ -41,7 +41,9 @@
             android:layout_marginStart="4dp"
             android:layout_toStartOf="@+id/mail_date"
             android:src="@drawable/ic_attachment"
+            android:tint="@color/message_list_widget_text_read"
             android:visibility="gone"
+            tools:ignore="UseAppTint"
             tools:visibility="visible"
             />
 
