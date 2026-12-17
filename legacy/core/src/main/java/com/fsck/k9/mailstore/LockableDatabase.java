@@ -10,7 +10,6 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteException;
 
-import com.fsck.k9.K9;
 import com.fsck.k9.helper.FileHelper;
 import net.thunderbird.core.common.exception.MessagingException;
 import net.thunderbird.components.core.logging.Logger;

@@ -24,7 +24,6 @@ import android.text.TextUtils;
 import app.k9mail.legacy.di.DI;
 import net.thunderbird.components.core.logging.Logger;
 
-import com.fsck.k9.K9;
 import com.fsck.k9.mailstore.util.FileFactory;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import org.apache.james.mime4j.codec.Base64InputStream;

@@ -1,6 +1,5 @@
 package com.fsck.k9.mail;
 
-import java.io.UnsupportedEncodingException;
 import java.security.MessageDigest;
 
 import com.fsck.k9.mail.filter.Base64;
