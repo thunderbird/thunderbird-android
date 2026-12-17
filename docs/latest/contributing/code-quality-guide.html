@@ -37,7 +37,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../searchindex-ecce4ac3.js";
+            window.path_to_searchindex_js = "../searchindex-4a38b33f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-57d6db35.js"></script>
@@ -383,10 +383,17 @@ The rules are defined in the <code>.editorconfig</code> file and as editorconfig
 <li>Detekt issues</li>
 <li>Spotless formatting</li>
 </ul>
-<p>The CI configuration is defined in the <code>.github/workflows</code> directory. The main workflow file is <code>android.yml</code>, which
-defines the CI pipeline for Android builds.</p>
+<p>The CI configuration is defined in the <code>.github/workflows</code> directory. Android builds run in <code>build-android.yml</code>, and
+tests, lint, detekt and Spotless run in <code>quality-checks.yml</code>.</p>
+<p>Changes to workflows are checked by <code>validate-workflows.yml</code>:</p>
+<ul>
+<li>Docker images, actions or downloaded executables must be pinned via hash and not mutable labels (e.g. SHA for commits, SHA256 for docker, etc.), with the version as a trailing comment. For example, <code>uses: actions/checkout@&lt;sha&gt; # v7.0.1</code>. Action usage can be checked with <code>scripts/ci/validate-github-actions-pinned.sh</code>.</li>
+<li><a href="https://github.com/rhysd/actionlint">actionlint</a> validates workflow syntax and expressions, and runs
+<a href="https://www.shellcheck.net/">shellcheck</a> on <code>run:</code> scripts. Run it locally from the repository root with <code>actionlint</code>
+(shellcheck must be on your <code>PATH</code>).</li>
+</ul>
 <p>👉 See <a href="code-review-guide.html">Code Review Guide</a> for PR expectations and etiquette.</p>
-<footer id="last-change">Last change: <time datetime="2026-12-16">2026-12-16</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/ecdbd3d">ecdbd3d</a></footer>
+<footer id="last-change">Last change: <time datetime="2026-12-16">2026-12-16</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/e22ff4c">e22ff4c</a></footer>
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
