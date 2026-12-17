@@ -118,6 +118,7 @@ jobs:
 
           {
             printf '%s\n\n' "$PR_BODY"
+            # shellcheck disable=SC2016 # literal Markdown backticks
             printf 'L10n revision: [`%s`](%s/commit/%s)\n' \
               "$l10n_revision" \
               "${L10N_REMOTE%.git}" \
