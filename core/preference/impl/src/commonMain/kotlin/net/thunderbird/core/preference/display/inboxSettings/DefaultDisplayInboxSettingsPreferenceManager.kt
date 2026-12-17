@@ -62,6 +62,10 @@ class DefaultDisplayInboxSettingsPreferenceManager(
             DisplayInboxSettingKey.ShowStarCount.value,
             DISPLAY_SETTINGS_DEFAULT_IS_SHOW_STAR_COUNT,
         ),
+        isCountOnlyInbox = storage.getBoolean(
+            DisplayInboxSettingKey.CountOnlyInbox.value,
+            DISPLAY_SETTINGS_DEFAULT_IS_COUNT_ONLY_INBOX,
+        ),
         isShowMessageListStars = storage.getBoolean(
             DisplayInboxSettingKey.ShowMessageListStars.value,
             DISPLAY_SETTINGS_DEFAULT_IS_SHOW_MESSAGE_LIST_STAR,
@@ -95,6 +99,7 @@ class DefaultDisplayInboxSettingsPreferenceManager(
                 )
                 storageEditor.putBoolean(DisplayInboxSettingKey.ShowUnifiedInbox.value, config.isShowUnifiedInbox)
                 storageEditor.putBoolean(DisplayInboxSettingKey.ShowStarCount.value, config.isShowStarredCount)
+                storageEditor.putBoolean(DisplayInboxSettingKey.CountOnlyInbox.value, config.isCountOnlyInbox)
                 storageEditor.commit().also { commited ->
                     logger.verbose(TAG) { "writeConfig: storageEditor.commit() resulted in: $commited" }
                 }

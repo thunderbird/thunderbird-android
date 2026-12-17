@@ -230,6 +230,12 @@
                 android:title="@string/show_starred_count_title"
                 />
 
+            <CheckBoxPreference
+                android:key="count_only_inbox"
+                android:title="@string/count_only_inbox_title"
+                android:summary="@string/count_only_inbox_summary"
+                />
+
         </PreferenceCategory>
 
         <PreferenceCategory

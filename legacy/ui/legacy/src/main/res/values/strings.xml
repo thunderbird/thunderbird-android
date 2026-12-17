@@ -732,6 +732,8 @@
 
     <string name="show_unified_inbox_title">Show Unified Inbox</string>
     <string name="show_starred_count_title">Show starred count</string>
+    <string name="count_only_inbox_title">Count only Inbox</string>
+    <string name="count_only_inbox_summary">Count unread messages in the Inbox only</string>
     <string name="expand_folders">Expand Folders</string>
 
     <string name="integrated_inbox_title">Unified Inbox</string>

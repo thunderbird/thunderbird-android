@@ -4,6 +4,7 @@ import net.thunderbird.core.preference.PreferenceManager
 
 enum class DisplayInboxSettingKey(val value: String) {
 
+    CountOnlyInbox("countOnlyInbox"),
     MessageListSenderAboveSubject("messageListSenderAboveSubject"),
     ShowComposeButtonOnMessageList("showComposeButtonOnMessageList"),
     ShowMessageListStars("messageListStars"),

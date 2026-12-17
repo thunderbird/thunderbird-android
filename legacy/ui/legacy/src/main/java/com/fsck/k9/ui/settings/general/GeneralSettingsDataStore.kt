@@ -45,6 +45,7 @@ class GeneralSettingsDataStore(
             "fixed_message_view_theme" -> coreSettings.fixedMessageViewTheme
             "show_unified_inbox" -> inboxSettings.isShowUnifiedInbox
             "show_starred_count" -> inboxSettings.isShowStarredCount
+            "count_only_inbox" -> inboxSettings.isCountOnlyInbox
             "messagelist_stars" -> inboxSettings.isShowMessageListStars
             "messagelist_show_correspondent_names" -> messageListSettings.isShowCorrespondentNames
             "messagelist_sender_above_subject" -> inboxSettings.isMessageListSenderAboveSubject
@@ -80,6 +81,7 @@ class GeneralSettingsDataStore(
             "drawerExpandAllFolder" -> setDrawerExpandAllFolder(drawerExpandAllFolder = value)
             "show_unified_inbox" -> setIsShowUnifiedInbox(value)
             "show_starred_count" -> setIsShowStarredCount(isShowStarredCount = value)
+            "count_only_inbox" -> setIsCountOnlyInbox(isCountOnlyInbox = value)
             "messagelist_stars" -> setIsShowMessageListStars(isShowMessageListStars = value)
             "messagelist_show_correspondent_names" -> setIsShowCorrespondentNames(isShowCorrespondentNames = value)
             "messagelist_sender_above_subject" -> setIsMessageListSenderAboveSubject(
@@ -401,6 +403,19 @@ class GeneralSettingsDataStore(
                 display = settings.display.copy(
                     inboxSettings = settings.display.inboxSettings.copy(
                         isShowStarredCount = isShowStarredCount,
+                    ),
+                ),
+            )
+        }
+    }
+
+    private fun setIsCountOnlyInbox(isCountOnlyInbox: Boolean) {
+        skipSaveSettings = true
+        generalSettingsManager.update { settings ->
+            settings.copy(
+                display = settings.display.copy(
+                    inboxSettings = settings.display.inboxSettings.copy(
+                        isCountOnlyInbox = isCountOnlyInbox,
                     ),
                 ),
             )
