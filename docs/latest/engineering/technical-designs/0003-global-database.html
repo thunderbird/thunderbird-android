@@ -37,7 +37,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../searchindex-4a38b33f.js";
+            window.path_to_searchindex_js = "../../searchindex-01d31eff.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-57d6db35.js"></script>
@@ -221,10 +221,10 @@ IMAP UID, a folder server ID, and an RFC 5322 <code>Message-ID</code> header mus
 </thead>
 <tbody>
 <tr><td><code>AccountId</code></td><td><code>feature:account:api</code></td><td>The existing UUID-backed account identifier. Global-mail records retain its existing persisted value to establish account scope. Cutover neither replaces nor regenerates it. Account settings and profile runtime state remain outside the global mail database.</td></tr>
-<tr><td><code>FolderId</code></td><td><code>feature:mail:folder:api</code></td><td>Identifies one local folder record across all accounts. It replaces the legacy account-local folder number at repository boundaries.</td></tr>
-<tr><td><code>MessageId</code></td><td><code>feature:mail:message:api</code></td><td>Identifies one local message record across all accounts. A message copied to another folder is a separate local record and therefore has a separate <code>MessageId</code>.</td></tr>
-<tr><td><code>ThreadId</code></td><td><code>feature:mail:message:api</code></td><td>Identifies one account-scoped conversation, which can contain local message records from Inbox, Sent, Archive, and other folders. It is a durable conversation aggregate, not a legacy numeric thread-root key. Thread operations use <code>ThreadId</code>. Operations on an individual local record use <code>MessageId</code>.</td></tr>
-<tr><td><code>AttachmentId</code></td><td><code>feature:mail:message:api</code></td><td>Identifies one persisted attachment record across all accounts. It is distinct from attachment access URIs and internal message-part primary keys.</td></tr>
+<tr><td><code>FolderId</code></td><td><code>feature:mail:folder:api</code></td><td>Identifies one local folder record across all accounts. It replaces the legacy account-local folder number at repository boundaries. A folder keeps its <code>FolderId</code> when it is moved, including to another account.</td></tr>
+<tr><td><code>MessageId</code></td><td><code>feature:mail:message:api</code></td><td>Identifies one local message record across all accounts. A move, within an account or to another account, keeps the <code>MessageId</code>. Only the folder, the account, and the server location, such as the IMAP UID, change. A message copied to another folder is a separate local record and therefore has a separate <code>MessageId</code>.</td></tr>
+<tr><td><code>ThreadId</code></td><td><code>feature:mail:message:api</code></td><td>Identifies one conversation, which can contain local message records from Inbox, Sent, Archive, and other folders. A conversation belongs to one account at a time. Moving it to another account keeps its <code>ThreadId</code>. It is a durable conversation aggregate, not a legacy numeric thread-root key. Thread operations use <code>ThreadId</code>. Operations on an individual local record use <code>MessageId</code>.</td></tr>
+<tr><td><code>AttachmentId</code></td><td><code>feature:mail:message:api</code></td><td>Identifies one persisted attachment record across all accounts. It is distinct from attachment access URIs and internal message-part primary keys. An attachment keeps its <code>AttachmentId</code> when its message is moved, including to another account. A copied message has separate attachment records with separate <code>AttachmentId</code> values.</td></tr>
 </tbody>
 </table>
 </div>
@@ -239,6 +239,23 @@ protocol identifier and is not used for server operations.</p>
 and support SQLite features such as FTS, and never appear in a repository contract. In particular, FTS4 <code>docid</code> remains
 an integer internal search-document key mapped to a <code>MessageId</code>. A UUID-backed <code>MessageId</code> is never stored directly as
 <code>docid</code>.</p>
+<h3 id="legacy-derived-identifiers-before-cutover"><a class="header" href="#legacy-derived-identifiers-before-cutover">Legacy-derived identifiers before cutover</a></h3>
+<p>Until cutover, repository boundaries already use <code>FolderId</code> and <code>MessageId</code>, derived from legacy numeric IDs. A
+legacy-derived identifier encodes a key derived from the <code>AccountId</code> and the legacy number, so identifiers of different
+accounts differ. Account creation and settings import reject an <code>AccountId</code> whose key is reserved or collides with the
+key of an existing account. The key has no meaning after cutover, and legacy-derived identifiers are never stored in the
+global database. <code>AttachmentId</code> has no legacy-derived form, because attachments are identified by message part until
+cutover. Legacy thread IDs follow the same scheme once they are typed.</p>
+<p>Every legacy query runs against the legacy database of one account. Until cutover, a reference therefore keeps the
+<code>AccountId</code> next to the identifier, and the lookup uses that account’s database. Nothing routes an identifier to an
+account by its key. The key lets a legacy store reject an identifier of another account, which catches a reference
+whose <code>AccountId</code> and identifier don’t match.</p>
+<p>Accounts that existed before the key was introduced keep their <code>AccountId</code> and are not checked. If the key bits of such
+an <code>AccountId</code> are reserved, the key is taken from other bits of the same <code>AccountId</code>, so the account stays usable. Two
+such accounts can still share a key, so their identifiers can be equal. This doesn’t affect lookups, because references
+carry the <code>AccountId</code>. Lists that show records of several accounts identify an item by its <code>AccountId</code> and identifier.</p>
+<p>Cutover assigns every imported record a new identifier. The <code>AccountId</code> and the legacy-derived identifier together are
+the source key of the identifier mapping, so references written before cutover resolve through that mapping.</p>
 <h3 id="identifier-mapping-and-internal-keys"><a class="header" href="#identifier-mapping-and-internal-keys">Identifier mapping and internal keys</a></h3>
 <p>For imported data, the migrator records an account-qualified source key before linking dependent rows:</p>
 <div class="table-wrapper">
@@ -247,12 +264,12 @@ an integer internal search-document key mapped to a <code>MessageId</code>. A UU
 <tr><th>Logical record</th><th>Source key</th><th>Target domain identifier</th><th>Required dependent rewrite</th></tr>
 </thead>
 <tbody>
-<tr><td>Folder</td><td><code>(AccountId, legacy folder id)</code></td><td><code>FolderId</code></td><td>folder extra values, message folder references, queued-command folder references</td></tr>
-<tr><td>Message</td><td><code>(AccountId, legacy message id)</code></td><td><code>MessageId</code></td><td>outbox state, notifications, full-text mapping, message part root, thread message reference</td></tr>
+<tr><td>Folder</td><td>legacy-derived <code>FolderId</code> (<code>AccountId</code> key, legacy folder id)</td><td><code>FolderId</code></td><td>folder extra values, message folder references, queued-command folder references</td></tr>
+<tr><td>Message</td><td>legacy-derived <code>MessageId</code> (<code>AccountId</code> key, legacy message id)</td><td><code>MessageId</code></td><td>outbox state, notifications, full-text mapping, message part root, thread message reference</td></tr>
 <tr><td>Thread</td><td><code>(AccountId, legacy folder id, legacy thread root)</code></td><td><code>ThreadId</code></td><td>rebuild cross-folder memberships from message threading headers and rewrite threaded-list and thread-cache values</td></tr>
 <tr><td>Message part</td><td><code>(AccountId, legacy message-part id)</code></td><td>internal only</td><td>part root and parent references, message root-part reference</td></tr>
 <tr><td>Attachment</td><td><code>(AccountId, legacy message-part id)</code></td><td><code>AttachmentId</code></td><td>attachment-file lookup and access URI resolution</td></tr>
-<tr><td>Pending command</td><td><code>(AccountId, legacy command id)</code></td><td>internal only</td><td>command row identity and serialized folder references</td></tr>
+<tr><td>Pending command</td><td><code>(AccountId, legacy command id)</code></td><td>internal only</td><td>command row identity and serialized folder and message references</td></tr>
 </tbody>
 </table>
 </div>
@@ -287,8 +304,11 @@ account are available, it builds cross-folder <code>ThreadId</code> memberships 
 legacy folder-local thread-root mappings before rewriting threaded-list and cache values. It then validates all
 rewritten relationships before the global database is published. It translates serialized pending-command folder
 references to <code>FolderId</code> or to the chosen internal mapping before the command is eligible to execute. It also accepts
-supported pre-cutover message references, such as notification or activity references containing <code>(AccountId, legacyFolderId, UID)</code>, through the compatibility mapping until that support is intentionally retired. Newly created
-references use the global identifier model.</p>
+supported pre-cutover references containing a legacy-derived <code>MessageId</code>, such as notification or activity references,
+through the compatibility mapping until that support is intentionally retired. A draft refers to the message it replies
+to or forwards by the RFC 5322 <code>Message-ID</code> in its <code>In-Reply-To</code> and <code>References</code> headers, not by a local identifier, so
+the reference stays valid across installations and needs no compatibility mapping. Newly created references use the
+global identifier model.</p>
 <p>Before step 6, global data is not visible to normal mail code. Any failure before that step keeps legacy storage
 authoritative. A later retry starts with a new unpublished import.</p>
 <h3 id="pre-flight-storage-check"><a class="header" href="#pre-flight-storage-check">Pre-flight storage check</a></h3>
@@ -397,7 +417,7 @@ conversations</li>
 <li>Which Room driver and locations apply on Android and JVM desktop?</li>
 <li>How long must compatibility mappings support pre-cutover external message references after migration?</li>
 </ul>
-<footer id="last-change">Last change: <time datetime="2026-12-16">2026-12-16</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/e22ff4c">e22ff4c</a></footer>
+<footer id="last-change">Last change: <time datetime="2026-12-18">2026-12-18</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/758ff29">758ff29</a></footer>
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">

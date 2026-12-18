@@ -37,7 +37,7 @@
             const path_to_root = "../../../";
             const default_light_theme = "light";
             const default_dark_theme = "navy";
-            window.path_to_searchindex_js = "../../../searchindex-4a38b33f.js";
+            window.path_to_searchindex_js = "../../../searchindex-01d31eff.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../../toc-57d6db35.js"></script>
@@ -195,13 +195,13 @@ compatibility decision.</p>
 </thead>
 <tbody>
 <tr><td><code>account_extra_values</code></td><td>Copy</td><td>Preserve text/integer values and absence semantics, scoped to <code>AccountId</code>.</td></tr>
-<tr><td><code>folders</code></td><td>Copy</td><td>Preserve every field. Map <code>(AccountId, legacy_local_id)</code> to one global <code>FolderId</code> and rewrite all folder references through that mapping.</td></tr>
+<tr><td><code>folders</code></td><td>Copy</td><td>Preserve every field. Map each legacy-derived <code>FolderId</code> (<code>AccountId</code> key, legacy folder id) to one global <code>FolderId</code> and rewrite all folder references through that mapping.</td></tr>
 <tr><td><code>folder_extra_values</code></td><td>Copy</td><td>Preserve unknown keys and values through the account-qualified folder mapping.</td></tr>
-<tr><td><code>messages</code></td><td>Copy</td><td>Preserve metadata, flags, previews, encryption, and new-message state. Map <code>(AccountId, legacy_local_id)</code> to one global <code>MessageId</code> and rewrite dependent message references.</td></tr>
+<tr><td><code>messages</code></td><td>Copy</td><td>Preserve metadata, flags, previews, encryption, and new-message state. Map each legacy-derived <code>MessageId</code> (<code>AccountId</code> key, legacy message id) to one global <code>MessageId</code> and rewrite dependent message references.</td></tr>
 <tr><td><code>message_parts</code></td><td>Copy</td><td>Preserve MIME-tree relationships, metadata, <code>data_location</code>, and every <code>data</code> BLOB. Allocate an internal globally unique part key and rewrite <code>root</code>, <code>parent</code>, message root-part references, attachment-file lookup, and attachment URI resolution. Legacy stores a body part in <code>data</code> at or below the 16 KiB threshold and on disk above it, regardless of whether the part is an attachment, so in-database attachment bytes stay BLOBs.</td></tr>
-<tr><td><code>threads</code></td><td>Rebuild</td><td>Use imported message threading headers to build account-scoped conversations across folders. Several legacy folder-local thread roots may become one global <code>ThreadId</code>, for example when Inbox and Sent contain one conversation. Preserve a compatibility mapping for each <code>(AccountId, legacy_folder_id, legacy_thread_root)</code> and rewrite threaded-list and thread-cache values.</td></tr>
+<tr><td><code>threads</code></td><td>Rebuild</td><td>Use imported message threading headers to build conversations across the folders of one account. Several legacy folder-local thread roots may become one global <code>ThreadId</code>, for example when Inbox and Sent contain one conversation. Preserve a compatibility mapping for each <code>(AccountId, legacy_folder_id, legacy_thread_root)</code> and rewrite threaded-list and thread-cache values.</td></tr>
 <tr><td><code>outbox_state</code></td><td>Copy</td><td>Preserve send state, attempts, error timestamps, and error-state semantics.</td></tr>
-<tr><td><code>pending_commands</code></td><td>Copy</td><td>Preserve command and serialized payload with the source account. Allocate an internal globally unique command key and translate serialized folder references before the command is executable. Do not expose its key outside persistence.</td></tr>
+<tr><td><code>pending_commands</code></td><td>Copy</td><td>Preserve command and serialized payload with the source account. Allocate an internal globally unique command key and translate serialized folder and message references before the command is executable. Do not expose its key outside persistence.</td></tr>
 <tr><td><code>messages_fulltext</code></td><td>Rebuild</td><td>Rebuild from imported durable content. Keep its integer FTS <code>docid</code> as an internal search-document key mapped to <code>MessageId</code>. Do not store a UUID-backed <code>MessageId</code> directly as <code>docid</code>. Coverage equals messages whose body parts are locally present, because the legacy index was populated from text supplied at save time. Validate representative account and unified search parity against that set.</td></tr>
 <tr><td><code>notifications</code></td><td>Copy</td><td>Rewrite the message relationship through the account-qualified message mapping. Preserve the timestamp and preserve <code>notification_id</code> only when it remains unique in the application notification namespace. Otherwise, allocate a replacement.</td></tr>
 <tr><td><code>&lt;accountId&gt;.db_att/&lt;legacyMessagePartId&gt;</code></td><td>Copy</td><td>Covers parts with <code>data_location = 2</code> (<code>ON_DISK</code>) only. Keep that content in the global file-backed directory using the imported internal part mapping. Do not move it into database BLOB storage, and do not promote in-database BLOBs to files.</td></tr>
@@ -209,9 +209,10 @@ compatibility decision.</p>
 </table>
 </div>
 <p>For all account-local numeric IDs, target mappings preserve <code>(AccountId, legacy_local_id)</code>. <code>FolderId</code>, <code>MessageId</code>,
-and <code>ThreadId</code> are global domain identifiers when repository contracts require them. <code>ThreadId</code> represents an
-account-scoped conversation and may contain messages from multiple folders. Message-part and pending-command keys are
-internal persistence identifiers, but are globally unique and all dependent references are rewritten.</p>
+and <code>ThreadId</code> are global domain identifiers when repository contracts require them. <code>ThreadId</code> represents a
+conversation that belongs to one account at a time and may contain messages from multiple folders. Message-part and
+pending-command keys are internal persistence identifiers, but are globally unique and all dependent references are
+rewritten.</p>
 <p>The fts4 shadow tables <code>messages_fulltext_content</code>, <code>_segdir</code>, <code>_segments</code>, <code>_docsize</code>, and <code>_stat</code> are excluded. They
 are rebuilt with their virtual table and are not durable inputs.</p>
 <h2 id="schema-behavior"><a class="header" href="#schema-behavior">Schema behavior</a></h2>
@@ -238,7 +239,7 @@ trigger and tested for parity. Indexes are reproduced for query-plan parity but 
 source-schema fixtures, and representative fixtures for every source listed here. Source reading must be read-only and
 must not invoke legacy repair or upgrade behavior. Queue fixtures must deserialize and execute each supported command
 after restart using its account-qualified mappings.</p>
-<footer id="last-change">Last change: <time datetime="2026-12-16">2026-12-16</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/e22ff4c">e22ff4c</a></footer>
+<footer id="last-change">Last change: <time datetime="2026-12-18">2026-12-18</time>, commit: <a href="https://github.com/thunderbird/thunderbird-android//commit/758ff29">758ff29</a></footer>
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
