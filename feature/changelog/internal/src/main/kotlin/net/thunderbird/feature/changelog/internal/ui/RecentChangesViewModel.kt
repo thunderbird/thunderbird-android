@@ -10,18 +10,15 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import net.thunderbird.core.preference.GeneralSettingsManager
-import net.thunderbird.core.ui.contract.mvi.BaseViewModel
 import net.thunderbird.feature.changelog.internal.ChangeLogManager
-import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract.Effect
-import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract.Event
-import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract.State
+import net.thunderbird.feature.navigation.changelog.api.RecentChangesContract
+import net.thunderbird.feature.navigation.changelog.api.RecentChangesContract.Event
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecentChangesViewModel(
     private val generalSettingsManager: GeneralSettingsManager,
     private val changeLogManager: ChangeLogManager,
-) : BaseViewModel<State, Event, Effect>(initialState = State()),
-    RecentChangesContract.ViewModel {
+) : RecentChangesContract.ViewModel() {
 
     init {
         changeLogManager.changelogFlow

@@ -1,10 +1,10 @@
-package net.thunderbird.feature.changelog.internal.ui
+package net.thunderbird.feature.navigation.changelog.api
 
-import net.thunderbird.core.ui.contract.mvi.UnidirectionalViewModel
+import net.thunderbird.core.ui.contract.mvi.BaseViewModel
 
 interface RecentChangesContract {
 
-    interface ViewModel : UnidirectionalViewModel<State, Event, Effect>
+    abstract class ViewModel : BaseViewModel<State, Event, Effect>(initialState = State())
 
     data class State(
         val showRecentChangesHint: Boolean = false,

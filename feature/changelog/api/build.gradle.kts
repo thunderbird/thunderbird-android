@@ -9,6 +9,7 @@ kotlin {
     }
     sourceSets {
         commonMain.dependencies {
+            api(projects.core.ui.contract)
             implementation(projects.core.ui.navigation)
         }
     }

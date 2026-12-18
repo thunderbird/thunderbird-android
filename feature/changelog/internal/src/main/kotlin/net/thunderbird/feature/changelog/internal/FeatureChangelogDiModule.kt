@@ -4,6 +4,7 @@ import net.thunderbird.feature.changelog.internal.ui.ChangelogViewModel
 import net.thunderbird.feature.changelog.internal.ui.RecentChangesViewModel
 import net.thunderbird.feature.navigation.changelog.api.ChangeLogMode
 import net.thunderbird.feature.navigation.changelog.api.ChangelogNavigation
+import net.thunderbird.feature.navigation.changelog.api.RecentChangesContract
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -22,6 +23,8 @@ val featureChangelogDiModule = module {
     viewModel { (mode: ChangeLogMode) ->
         ChangelogViewModel(generalSettingsManager = get(), changeLogManager = get(), mode = mode)
     }
-    viewModel { RecentChangesViewModel(generalSettingsManager = get(), changeLogManager = get()) }
+    viewModel<RecentChangesContract.ViewModel> {
+        RecentChangesViewModel(generalSettingsManager = get(), changeLogManager = get())
+    }
     single<ChangelogNavigation> { DefaultChangelogNavigation() }
 }
