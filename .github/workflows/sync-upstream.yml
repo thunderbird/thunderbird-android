@@ -1,0 +1,74 @@
+name: Sync upstream
+
+on:
+  schedule:
+    # 每天 03:17 UTC，即北京时间 11:17
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout fork
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+
+      - name: Sync official main into fork main, then into translate-cn
+        env:
+          UPSTREAM_URL: https://github.com/thunderbird/thunderbird-android.git
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git remote add upstream "$UPSTREAM_URL"
+          git fetch upstream main
+          git fetch origin main translate-cn
+
+          abort_merge() {
+            if [ -f .git/MERGE_HEAD ]; then
+              git merge --abort
+            fi
+          }
+
+          git checkout -B main origin/main
+          if ! git merge --no-edit -m "chore: merge upstream main into fork main" upstream/main; then
+            abort_merge
+            echo "Conflict while merging upstream main into fork main. Nothing was pushed."
+            exit 1
+          fi
+
+          if [ "$(git rev-parse main)" != "$(git rev-parse origin/main)" ]; then
+            git push origin main
+          else
+            echo "fork main already contains upstream main"
+          fi
+
+          git checkout -B translate-cn origin/translate-cn
+          before=$(git rev-parse translate-cn)
+          if ! git merge --no-edit -m "chore: merge main into translate-cn" main; then
+            abort_merge
+            if [ "$(git rev-parse translate-cn)" != "$before" ]; then
+              echo "translate-cn moved unexpectedly after abort"
+              exit 1
+            fi
+            echo "Conflict while merging main into translate-cn. translate-cn was left unchanged."
+            exit 1
+          fi
+
+          if [ "$(git rev-parse translate-cn)" != "$before" ]; then
+            git push origin translate-cn
+          else
+            echo "translate-cn already contains main"
+          fi
