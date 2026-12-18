@@ -32,6 +32,24 @@ Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFra
 
 - **Preparatory changes first:** move `DefaultFolderProvider`, the drawer Koin include, and the changelog `:internal` import (chunk-02); then the typed query and write-through (chunk-03, chunk-04).
 
+  - `DefaultFolderProvider` becomes an interface in `feature:mail:folder:api`, with its implementation (it needs `LegacyAccountManager`) bound in `app-common` (maintainer, 2026-12-18).
+- **New module name** (maintainer, 2026-12-18): the new list is a new module with its own name, not `feature:mail:message:list` or a module nested in it, to avoid conflicts with the new-state code that is still the source for `port` rows. The name is chosen in chunk-05.
+- **Where the work lands** (maintainer, 2026-12-18; rough, per chunk group):
+
+  | Chunks  |                                                                                                                  Modules                                                                                                                  |
+  |---------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+  | 02      | `feature:mail:folder:api`, `feature:changelog:api`/`:internal`, `app-common`; call sites in `legacy:ui:legacy` and `feature:widget:unread`                                                                                                |
+  | 03      | new `feature:search:api`; producers and consumers in `legacy:ui:legacy`, `legacy:common`, `feature:widget:*` and the composer; typed queries in `legacy:storage`; the condition tree deleted from `feature:search:impl-legacy` and legacy |
+  | 04      | `feature:mail:message:api`, new `feature:mail:message:internal`, adapter in `app-common`; `MessagingController` and the cache deletion in `legacy:core`                                                                                   |
+  | 05      | the new list module (`:api`, `:internal`, Fragment shell in `androidMain`), the feature flag, the flag switch in `MessageHomeActivity`                                                                                                    |
+  | 06, 07  | the new module's `:api` and `:internal`, adapter in `app-common`, typed paging queries and migration 93 in `legacy:storage`; Paging3 is a new dependency                                                                                  |
+  | 08–25   | the new module's `:internal` `commonMain`, ported from `feature:mail:message:list`; platform interfaces bound in `app-common`; dialogs from `components/ui/bolt`                                                                          |
+  | 26, e2e | not decided (#12061)                                                                                                                                                                                                                      |
+
+  Chunks 03, 06 and 07 add SQL to `legacy:storage`, as the data-layer design allows; their allow lists say so explicitly.
+
+- **Workflow** (maintainer, 2026-12-18): harness-agnostic (`../workflow/`). Safeguards are instructions, an isolated sandbox and a post-chunk gate, not hooks or a particular tool's permission settings.
+
 - **Strings:** assume a supported path exists for porting translated strings to Compose resources.
 
 - **Rollout:** behind a new feature flag.
