@@ -10,6 +10,7 @@ import java.io.OutputStream
 import net.thunderbird.core.android.account.DeletePolicy
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
@@ -75,7 +76,7 @@ internal class XmlSettingWriter(
                     val folders = listOf(
                         FolderDetails(
                             folder = Folder(
-                                id = 0, // Unused in import file
+                                id = FolderIdFactory.create(), // Unused in import file
                                 name = "INBOX",
                                 type = FolderType.INBOX, // Unused in import file
                                 isLocalOnly = false, // Unused in import file

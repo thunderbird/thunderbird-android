@@ -7,6 +7,8 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.message.list.internal.fakes.FakeLegacyAccount
 import net.thunderbird.feature.mail.message.list.internal.fakes.FakeLegacyAccountManager
 
@@ -61,7 +63,7 @@ class LocalDeleteOperationDeciderTest {
         assertThat(result).isTrue()
     }
 
-    private fun createAccount(trashFolderId: Long?, spamFolderId: Long?): LegacyAccount {
+    private fun createAccount(trashFolderId: FolderId?, spamFolderId: FolderId?): LegacyAccount {
         return FakeLegacyAccount(id = accountId).copy(
             trashFolderId = trashFolderId,
             spamFolderId = spamFolderId,
@@ -69,8 +71,8 @@ class LocalDeleteOperationDeciderTest {
     }
 
     companion object {
-        private const val REGULAR_FOLDER_ID = 1L
-        private const val SPAM_FOLDER_ID = 2L
-        private const val TRASH_FOLDER_ID = 3L
+        private val REGULAR_FOLDER_ID = FolderIdFactory.create()
+        private val SPAM_FOLDER_ID = FolderIdFactory.create()
+        private val TRASH_FOLDER_ID = FolderIdFactory.create()
     }
 }

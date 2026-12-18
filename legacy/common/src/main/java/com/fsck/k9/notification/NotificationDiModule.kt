@@ -7,7 +7,6 @@ internal val notificationDiModule = module {
     single<NotificationActionCreator> {
         K9NotificationActionCreator(
             context = get(),
-            defaultFolderProvider = get(),
             accountManager = get(),
             generalSettingsManager = get(),
         )

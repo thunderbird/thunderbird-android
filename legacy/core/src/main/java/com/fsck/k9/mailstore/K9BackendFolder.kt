@@ -1,5 +1,6 @@
 package com.fsck.k9.mailstore
 
+import net.thunderbird.feature.mail.folder.FolderId
 import app.k9mail.legacy.mailstore.MessageStore
 import com.fsck.k9.backend.api.BackendFolder
 import com.fsck.k9.backend.api.BackendFolder.MoreMessages
@@ -14,13 +15,12 @@ class K9BackendFolder(
     private val saveMessageDataCreator: SaveMessageDataCreator,
     folderServerId: String,
 ) : BackendFolder {
-    private val databaseId: String
-    private val folderId: Long
+    private val folderId: FolderId
     override val name: String
     override val visibleLimit: Int
 
     init {
-        data class Init(val folderId: Long, val name: String, val visibleLimit: Int)
+        data class Init(val folderId: FolderId, val name: String, val visibleLimit: Int)
 
         val init = messageStore.getFolder(folderServerId) { folder ->
             Init(
@@ -30,7 +30,6 @@ class K9BackendFolder(
             )
         } ?: error("Couldn't find folder $folderServerId")
 
-        databaseId = init.folderId.toString()
         folderId = init.folderId
         name = init.name
         visibleLimit = init.visibleLimit

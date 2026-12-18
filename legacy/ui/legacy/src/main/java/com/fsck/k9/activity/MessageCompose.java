@@ -140,6 +140,7 @@ import net.thunderbird.components.core.outcome.OutcomeKt;
 import net.thunderbird.core.android.account.Identity;
 import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.android.account.LegacyAccountManager;
+import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.core.android.common.camera.CameraCaptureHandler;
 import net.thunderbird.core.android.common.startup.DatabaseUpgradeInterceptor;
 import net.thunderbird.core.android.contact.ContactIntentHelper;
@@ -1387,7 +1388,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     }
 
     private void openDefaultFolder() {
-        long folderId = defaultFolderProvider.getDefaultFolder(account.getId());
+        FolderId folderId = defaultFolderProvider.getDefaultFolder(account.getId());
         LocalMessageSearch search = new LocalMessageSearch();
         search.addAccountId(account.getId());
         search.addAllowedFolder(folderId);
@@ -1806,13 +1807,14 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         private void addFlagToReferencedMessage() {
             if (messageReference != null && flag != null) {
                 AccountId accountId = messageReference.getAccountId();
-                long folderId = messageReference.getFolderId();
+                FolderId folderId = messageReference.getFolderId();
                 String sourceMessageUid = messageReference.getUid();
 
                 logger.debug(TAG, null, () ->
                         "Setting referenced message (" + folderId + ", " + sourceMessageUid + ") flag to " + flag);
 
-                messagingController.setFlag(accountId, folderId, sourceMessageUid, flag, true);
+                messagingController.setFlag(
+                    accountId, folderId, sourceMessageUid, flag, true);
             }
         }
     }
@@ -2077,17 +2079,17 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     public MessagingListener messagingListener = new SimpleMessagingListener() {
 
         @Override
-        public void messageUidChanged(AccountId accountId, long folderId, String oldUid, String newUid) {
+        public void messageUidChanged(AccountId accountId, FolderId folderId, String oldUid, String newUid) {
             if (relatedMessageReference == null) {
                 return;
             }
 
             AccountId sourceAccountId = relatedMessageReference.getAccountId();
-            long sourceFolderId = relatedMessageReference.getFolderId();
+            FolderId sourceFolderId = relatedMessageReference.getFolderId();
             String sourceMessageUid = relatedMessageReference.getUid();
 
             boolean changedMessageIsCurrent = accountId.equals(sourceAccountId) &&
-                    folderId == sourceFolderId &&
+                    folderId.equals(sourceFolderId) &&
                     oldUid.equals(sourceMessageUid);
 
             if (changedMessageIsCurrent) {

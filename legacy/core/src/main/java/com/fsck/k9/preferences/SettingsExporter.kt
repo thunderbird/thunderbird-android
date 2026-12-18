@@ -20,6 +20,7 @@ import net.thunderbird.feature.account.storage.legacy.LegacyAccountStorageHandle
 import net.thunderbird.feature.account.storage.legacy.LegacyAccountStorageHandler.Companion.IDENTITY_DESCRIPTION_KEY
 import net.thunderbird.feature.account.storage.legacy.LegacyAccountStorageHandler.Companion.IDENTITY_EMAIL_KEY
 import net.thunderbird.feature.account.storage.legacy.LegacyAccountStorageHandler.Companion.IDENTITY_NAME_KEY
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.data.repository.FolderQueryRepository
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.components.core.logging.Logger
@@ -345,7 +346,7 @@ class SettingsExporter(
     ) {
         suspend fun writeFolderNameSetting(
             key: String,
-            folderId: Long?,
+            folderId: FolderId?,
             importedFolderServerId: String?,
             writeEmptyValue: Boolean = false,
         ) {

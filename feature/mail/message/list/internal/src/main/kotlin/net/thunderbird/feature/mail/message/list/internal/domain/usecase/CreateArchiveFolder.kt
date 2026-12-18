@@ -17,6 +17,7 @@ import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.mail.folder.api.SpecialFolderUpdater
@@ -98,7 +99,7 @@ internal class CreateArchiveFolder(
     }
 
     private suspend fun handleRemoteFolderCreationSuccess(
-        localFolderId: Long,
+        localFolderId: FolderId,
         accountId: AccountId,
         emit: suspend (Outcome<CreateArchiveFolderOutcome.Success, CreateArchiveFolderOutcome.Error>) -> Unit,
     ) {

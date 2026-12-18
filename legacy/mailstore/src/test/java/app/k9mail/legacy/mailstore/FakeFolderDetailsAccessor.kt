@@ -1,9 +1,10 @@
 package app.k9mail.legacy.mailstore
 
 import com.fsck.k9.mail.FolderType
+import net.thunderbird.feature.mail.folder.FolderId
 
 internal class FakeFolderDetailsAccessor(
-    override val id: Long,
+    override val id: FolderId,
     override val name: String = "Folder",
     override val serverId: String? = "serverId",
     override val type: FolderType = FolderType.REGULAR,

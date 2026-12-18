@@ -19,8 +19,9 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.mail.folder.api.Folder
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import com.fsck.k9.mail.FolderType as LegacyFolderType
 
@@ -45,7 +46,7 @@ class DefaultDisplayFolderRepository(
 
     private fun getDisplayFolders(
         accountId: AccountId,
-        outboxFolderId: Long,
+        outboxFolderId: FolderId,
         includeHiddenFolders: Boolean,
     ): List<DisplayFolder> {
         val account = accountManager.findById(accountId)?: error("Account not found $accountId")
@@ -54,12 +55,13 @@ class DefaultDisplayFolderRepository(
             includeHiddenFolders = includeHiddenFolders,
             outboxFolderId = outboxFolderId,
         ) { folder ->
+            val folderId = folder.id
             DisplayFolder(
                 folder = Folder(
-                    id = folder.id,
+                    id = folderId,
                     name = folder.name,
-                    type = folder.takeIf { it.id == outboxFolderId }?.type?.toFolderType()
-                        ?: FolderTypeMapper.folderTypeOf(account, folder.id),
+                    type = folder.takeIf { folderId == outboxFolderId }?.type?.toFolderType()
+                        ?: FolderTypeMapper.folderTypeOf(account, folderId),
                     isLocalOnly = folder.isLocalOnly,
                 ),
                 isInTopGroup = folder.isInTopGroup,
@@ -81,7 +83,7 @@ class DefaultDisplayFolderRepository(
             send(getDisplayFolders(accountId, outboxFolderId, includeHiddenFolders))
 
             val folderStatusChangedListener = object : SimpleMessagingListener() {
-                override fun folderStatusChanged(changedAccountId: AccountId, folderId: Long) {
+                override fun folderStatusChanged(changedAccountId: AccountId, folderId: FolderId) {
                     if (changedAccountId == accountId) {
                         trySendBlocking(getDisplayFolders(accountId, outboxFolderId, includeHiddenFolders))
                     }

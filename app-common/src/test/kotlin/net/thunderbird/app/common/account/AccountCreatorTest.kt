@@ -7,6 +7,7 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
 import assertk.assertions.isGreaterThan
+import assertk.assertions.isNotEqualTo
 import assertk.assertions.isNull
 import com.fsck.k9.CoreResourceProvider
 import com.fsck.k9.account.DeletePolicyProvider
@@ -29,8 +30,10 @@ import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.UN
 import net.thunderbird.core.android.account.DeletePolicy
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.core.featureflag.FeatureFlagResult
+import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.mockito.kotlin.doAnswer
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
@@ -174,8 +177,10 @@ class AccountCreatorTest {
         )
         accountManager.createSync(initialAccount)
         whenever(backendManager.getBackend(accountId)).thenReturn(backend)
+        val inboxFolderId = FolderIdFactory.create()
+        val sentFolderId = FolderIdFactory.create()
         whenever(backend.refreshFolderList()).doAnswer {
-            accountManager.updateSync(accountId) { it.copy(inboxFolderId = 42L, sentFolderId = 43L) }
+            accountManager.updateSync(accountId) { it.copy(inboxFolderId = inboxFolderId, sentFolderId = sentFolderId) }
             "/"
         }
 
@@ -184,10 +189,55 @@ class AccountCreatorTest {
 
         // Assert
         val savedAccount = requireNotNull(accountManager.findById(accountId))
-        assertThat(savedAccount.inboxFolderId).isEqualTo(42L)
-        assertThat(savedAccount.sentFolderId).isEqualTo(43L)
+        assertThat(savedAccount.inboxFolderId).isEqualTo(inboxFolderId)
+        assertThat(savedAccount.sentFolderId).isEqualTo(sentFolderId)
         assertThat(savedAccount.lastFolderListRefreshTime).isGreaterThan(0L)
     }
+
+    @Test
+    fun `createLegacyAccount should use a new account id when the legacy account key collides`() = runTest {
+        // Arrange
+        // Both account IDs share the lower 38 bits of their second half, the legacy account key
+        val existingAccountId = AccountIdFactory.of("11111111-1111-7111-8111-00123456789a")
+        val collidingAccountId = AccountIdFactory.of("22222222-2222-7222-8222-00123456789a")
+        accountManager.createSync(testSubject.createLegacyAccount(createAccount(existingAccountId)))
+
+        // Act
+        val result = testSubject.createLegacyAccount(createAccount(collidingAccountId))
+
+        // Assert
+        assertThat(result.id).isNotEqualTo(collidingAccountId)
+        assertThat(result.id).isNotEqualTo(existingAccountId)
+    }
+
+    @Test
+    fun `createLegacyAccount should keep the account id when the legacy account key is usable`() = runTest {
+        // Arrange
+        val accountId = AccountIdFactory.create()
+
+        // Act
+        val result = testSubject.createLegacyAccount(createAccount(accountId))
+
+        // Assert
+        assertThat(result.id).isEqualTo(accountId)
+    }
+
+    private fun createAccount(accountId: AccountId) = Account(
+        id = accountId,
+        emailAddress = "user@example.com",
+        incomingServerSettings = createServerSettings("imap"),
+        outgoingServerSettings = createServerSettings("smtp"),
+        authorizationState = null,
+        specialFolderSettings = null,
+        options = AccountOptions(
+            accountName = "Personal",
+            displayName = "User",
+            emailSignature = null,
+            checkFrequencyInMinutes = 30,
+            messageDisplayCount = 50,
+            showNotification = true,
+        ),
+    )
 
     private fun createServerSettings(type: String) = ServerSettings(
         type = type,

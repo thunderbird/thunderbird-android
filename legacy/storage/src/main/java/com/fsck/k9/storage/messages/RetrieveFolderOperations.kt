@@ -10,10 +10,16 @@ import com.fsck.k9.mailstore.FolderNotFoundException
 import com.fsck.k9.mailstore.LockableDatabase
 import com.fsck.k9.mailstore.toFolderType
 import net.thunderbird.core.android.common.database.map
+import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.sql.SqlWhereClause
 
-internal class RetrieveFolderOperations(private val lockableDatabase: LockableDatabase) {
+internal class RetrieveFolderOperations(
+    private val lockableDatabase: LockableDatabase,
+    private val accountId: AccountId,
+) {
     fun <T> getFolder(folderId: Long, mapper: FolderMapper<T>): T? {
         return getFolder(
             selection = "id = ?",
@@ -42,7 +48,7 @@ internal class RetrieveFolderOperations(private val lockableDatabase: LockableDa
                 null,
             ).use { cursor ->
                 if (cursor.moveToFirst()) {
-                    val cursorFolderAccessor = CursorFolderAccessor(cursor)
+                    val cursorFolderAccessor = CursorFolderAccessor(cursor, accountId)
                     mapper.map(cursorFolderAccessor)
                 } else {
                     null
@@ -55,7 +61,7 @@ internal class RetrieveFolderOperations(private val lockableDatabase: LockableDa
         val selection = if (excludeLocalOnly) "local_only = 0" else null
         return lockableDatabase.execute(false) { db ->
             db.query("folders", FOLDER_COLUMNS, selection, null, null, null, "id").use { cursor ->
-                val cursorFolderAccessor = CursorFolderAccessor(cursor)
+                val cursorFolderAccessor = CursorFolderAccessor(cursor, accountId)
                 cursor.map {
                     mapper.map(cursorFolderAccessor)
                 }
@@ -88,7 +94,7 @@ $displayModeSelection
                 """
 
             db.rawQuery(query, arrayOf(outboxFolderIdOrZero.toString())).use { cursor ->
-                val cursorFolderAccessor = CursorFolderAccessor(cursor)
+                val cursorFolderAccessor = CursorFolderAccessor(cursor, accountId)
                 cursor.map {
                     mapper.map(cursorFolderAccessor)
                 }
@@ -196,9 +202,9 @@ WHERE (messages.empty = 0 AND messages.deleted = 0 AND $condition) $where
     }
 }
 
-private class CursorFolderAccessor(val cursor: Cursor) : FolderDetailsAccessor {
-    override val id: Long
-        get() = cursor.getLong(0)
+private class CursorFolderAccessor(val cursor: Cursor, val accountId: AccountId) : FolderDetailsAccessor {
+    override val id: FolderId
+        get() = LegacyFolderIdFactory.of(accountId.value, cursor.getLong(0))
 
     override val name: String
         get() = cursor.getString(1)

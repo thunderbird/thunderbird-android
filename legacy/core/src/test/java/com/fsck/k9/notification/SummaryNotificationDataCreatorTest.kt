@@ -25,6 +25,7 @@ import net.thunderbird.core.preference.notification.NotificationPreference
 import net.thunderbird.core.preference.privacy.PrivacySettings
 import net.thunderbird.core.testing.TestClock
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.notification.api.NotificationId
 import org.junit.After
 import org.junit.Before
@@ -277,7 +278,7 @@ class SummaryNotificationDataCreatorTest {
 
     @Test
     fun `archive action with archive folder`() {
-        val accountWithArchive = account.copy(archiveFolderId = 1L)
+        val accountWithArchive = account.copy(archiveFolderId = FolderIdFactory.create())
         val notificationData = createNotificationDataWithMultipleMessages(account = accountWithArchive)
 
         val result = notificationDataCreator.createSummaryNotificationData(
@@ -336,7 +337,7 @@ class SummaryNotificationDataCreatorTest {
     }
 
     private fun createNotificationContent() = NotificationContent(
-        messageReference = MessageReference(accountId, 1, "irrelevant"),
+        messageReference = MessageReference(accountId, FolderIdFactory.create(), "irrelevant"),
         sender = Address("irrelevant", "irrelevant"),
         subject = "irrelevant",
         preview = "irrelevant",

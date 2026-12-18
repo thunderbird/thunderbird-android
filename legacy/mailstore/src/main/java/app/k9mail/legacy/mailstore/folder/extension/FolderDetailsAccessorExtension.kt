@@ -4,10 +4,13 @@ import app.k9mail.legacy.mailstore.FolderDetailsAccessor
 import app.k9mail.legacy.mailstore.FolderTypeMapper
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.FolderId
 
-internal fun FolderDetailsAccessor.getFolderType(account: LegacyAccount, outboxFolderId: Long): FolderType =
-    if (id == outboxFolderId) {
+internal fun FolderDetailsAccessor.getFolderType(account: LegacyAccount, outboxFolderId: FolderId): FolderType {
+    val folderId = id
+    return if (folderId == outboxFolderId) {
         FolderType.OUTBOX
     } else {
-        FolderTypeMapper.folderTypeOf(account, id)
+        FolderTypeMapper.folderTypeOf(account, folderId)
     }
+}

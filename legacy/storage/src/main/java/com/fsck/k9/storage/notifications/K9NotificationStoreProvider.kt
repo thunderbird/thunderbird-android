@@ -8,6 +8,6 @@ import net.thunderbird.feature.account.AccountId
 class K9NotificationStoreProvider(private val localStoreProvider: LocalStoreProvider) : NotificationStoreProvider {
     override fun getNotificationStore(accountId: AccountId): NotificationStore {
         val localStore = localStoreProvider.getInstance(accountId)
-        return K9NotificationStore(lockableDatabase = localStore.database)
+        return K9NotificationStore(lockableDatabase = localStore.database, accountId = accountId)
     }
 }

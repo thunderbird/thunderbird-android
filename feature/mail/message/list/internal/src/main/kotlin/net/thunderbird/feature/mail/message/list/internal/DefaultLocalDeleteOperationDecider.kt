@@ -2,6 +2,7 @@ package net.thunderbird.feature.mail.message.list.internal
 
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.list.LocalDeleteOperationDecider
 
 internal class DefaultLocalDeleteOperationDecider(
@@ -9,7 +10,7 @@ internal class DefaultLocalDeleteOperationDecider(
 ) : LocalDeleteOperationDecider {
     override fun isDeleteImmediately(
         accountId: AccountId,
-        folderId: Long,
+        folderId: FolderId,
     ): Boolean {
         val account = accountManager.findById(accountId) ?: error("Account not found $accountId")
 

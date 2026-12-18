@@ -20,7 +20,9 @@ object Migrations {
         if (oldVersion < 70) MigrationTo70(db).removePushState()
         if (oldVersion < 71) MigrationTo71(db).cleanUpFolderClass()
         if (oldVersion < 72) MigrationTo72(db).createMessagePartsRootIndex()
-        if (oldVersion < 73) MigrationTo73(db, logger).rewritePendingCommandsToUseFolderIds()
+        if (oldVersion < 73) {
+            MigrationTo73(db, logger, migrationsHelper.account.id).rewritePendingCommandsToUseFolderIds()
+        }
         if (oldVersion < 74) MigrationTo74(db, migrationsHelper.account).removeDeletedMessages()
         if (oldVersion < 75) MigrationTo75(db, migrationsHelper).updateAccountWithSpecialFolderIds()
         if (oldVersion < 76) MigrationTo76(db, migrationsHelper, logger).cleanUpSpecialLocalFolders()

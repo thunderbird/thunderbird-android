@@ -8,6 +8,7 @@ import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.notification.testing.fake.FakeNotificationManager
 import net.thunderbird.legacy.core.StubLocalDeleteOperationDecider
 import net.thunderbird.legacy.core.mailstore.folder.FakeLocalMessageUidPrefixProvider
@@ -58,6 +59,6 @@ class MessagingControllerRemovedAccountTest : K9RobolectricTest() {
     }
 
     private companion object {
-        const val OUTBOX_FOLDER_ID = 1L
+        val OUTBOX_FOLDER_ID = FolderIdFactory.create()
     }
 }

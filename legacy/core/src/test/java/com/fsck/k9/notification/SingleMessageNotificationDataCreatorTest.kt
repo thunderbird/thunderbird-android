@@ -23,6 +23,7 @@ import net.thunderbird.core.preference.interaction.InteractionSettingsPreference
 import net.thunderbird.core.preference.notification.NotificationPreference
 import net.thunderbird.core.preference.notification.NotificationPreferenceManager
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
@@ -175,7 +176,7 @@ class SingleMessageNotificationDataCreatorTest {
 
     @Test
     fun `archive action with archive folder`() {
-        val accountWithArchive = account.copy(archiveFolderId = 1L)
+        val accountWithArchive = account.copy(archiveFolderId = FolderIdFactory.create())
         stubbing(accountManager) {
             on { findById(accountId) } doReturn accountWithArchive
         }
@@ -213,7 +214,7 @@ class SingleMessageNotificationDataCreatorTest {
 
     @Test
     fun `spam action with spam folder and without spam confirmation`() {
-        val accountWithSpam = account.copy(spamFolderId = 1L)
+        val accountWithSpam = account.copy(spamFolderId = FolderIdFactory.create())
         stubbing(accountManager) {
             on { findById(accountId) } doReturn accountWithSpam
         }
@@ -233,7 +234,7 @@ class SingleMessageNotificationDataCreatorTest {
 
     @Test
     fun `spam action with spam folder and with spam confirmation`() {
-        val accountWithSpam = account.copy(spamFolderId = 1L)
+        val accountWithSpam = account.copy(spamFolderId = FolderIdFactory.create())
         stubbing(accountManager) {
             on { findById(accountId) } doReturn accountWithSpam
         }
@@ -286,7 +287,7 @@ class SingleMessageNotificationDataCreatorTest {
     }
 
     private fun createNotificationContent() = NotificationContent(
-        messageReference = MessageReference(accountId, 1, "irrelevant"),
+        messageReference = MessageReference(accountId, FolderIdFactory.create(), "irrelevant"),
         sender = Address("irrelevant", "irrelevant"),
         subject = "irrelevant",
         preview = "irrelevant",

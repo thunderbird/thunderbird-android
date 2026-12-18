@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID
 import net.thunderbird.feature.account.UnifiedAccountId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayFolder
@@ -125,6 +126,9 @@ internal class GetDisplayFoldersForAccountTest {
     }
 
     private companion object {
+        val FOLDER_2_ID = FolderIdFactory.create()
+        val FOLDER_3_ID = FolderIdFactory.create()
+
         val LEGACY_DISPLAY_FOLDERS = listOf(
             LegacyDisplayFolder(
                 folder = FakeData.FOLDER,
@@ -135,7 +139,7 @@ internal class GetDisplayFoldersForAccountTest {
             ),
             LegacyDisplayFolder(
                 folder = FakeData.FOLDER.copy(
-                    id = 2,
+                    id = FOLDER_2_ID,
                     name = "Folder 2",
                 ),
                 isInTopGroup = false,
@@ -147,7 +151,7 @@ internal class GetDisplayFoldersForAccountTest {
 
         val LEGACY_DISPLAY_FOLDERS_2 = LEGACY_DISPLAY_FOLDERS + LegacyDisplayFolder(
             folder = FakeData.FOLDER.copy(
-                id = 3,
+                id = FOLDER_3_ID,
                 name = "Folder 3",
             ),
             isInTopGroup = false,
@@ -168,7 +172,7 @@ internal class GetDisplayFoldersForAccountTest {
             MailDisplayFolder(
                 accountId = ACCOUNT_ID,
                 folder = FakeData.FOLDER.copy(
-                    id = 2,
+                    id = FOLDER_2_ID,
                     name = "Folder 2",
                 ),
                 isInTopGroup = false,
@@ -181,7 +185,7 @@ internal class GetDisplayFoldersForAccountTest {
         val DISPLAY_ACCOUNT_FOLDERS_2 = DISPLAY_ACCOUNT_FOLDERS + MailDisplayFolder(
             accountId = ACCOUNT_ID,
             folder = FakeData.FOLDER.copy(
-                id = 3,
+                id = FOLDER_3_ID,
                 name = "Folder 3",
             ),
             isInTopGroup = false,

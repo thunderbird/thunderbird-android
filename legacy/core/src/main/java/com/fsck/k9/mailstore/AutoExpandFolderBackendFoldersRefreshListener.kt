@@ -40,7 +40,7 @@ class AutoExpandFolderBackendFoldersRefreshListener(
             } else {
                 val folderId = folderQueryRepository.findIdByServerId(accountId, FolderServerId(folderName))
                     .fold(
-                        onSuccess = { it },
+                        onSuccess = { folderId -> folderId },
                         onFailure = { error ->
                             when (val throwable = error.throwable) {
                                 null -> null

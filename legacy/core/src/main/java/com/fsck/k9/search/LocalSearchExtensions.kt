@@ -5,6 +5,7 @@ package com.fsck.k9.search
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -45,10 +46,10 @@ fun LocalMessageSearch.conditionsFor(
 /**
  * Returns the ID of this account's folder with the given [role], or `null` if the account doesn't have one.
  */
-fun LegacyAccount.folderIdFor(role: FolderRole, outboxFolderManager: OutboxFolderManager): Long? {
+fun LegacyAccount.folderIdFor(role: FolderRole, outboxFolderManager: OutboxFolderManager): FolderId? {
     return when (role) {
         FolderRole.INBOX -> inboxFolderId
-        FolderRole.OUTBOX -> outboxFolderManager.getOutboxFolderIdSync(id).takeIf { it != -1L }
+        FolderRole.OUTBOX -> outboxFolderManager.getOutboxFolderIdSync(id)
         FolderRole.SENT -> sentFolderId
         FolderRole.TRASH -> trashFolderId
         FolderRole.DRAFTS -> draftsFolderId
@@ -63,7 +64,7 @@ fun LegacyAccount.folderIdFor(role: FolderRole, outboxFolderManager: OutboxFolde
 fun LegacyAccountManager.folderIdsFor(
     role: FolderRole,
     outboxFolderManager: OutboxFolderManager,
-): Map<AccountId, Long> {
+): Map<AccountId, FolderId> {
     return findAll()
         .mapNotNull { account -> account.folderIdFor(role, outboxFolderManager)?.let { account.id to it } }
         .toMap()

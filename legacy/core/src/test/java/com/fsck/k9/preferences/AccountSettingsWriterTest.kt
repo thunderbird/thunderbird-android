@@ -8,6 +8,7 @@ import assertk.assertions.first
 import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
+import assertk.assertions.isNotEqualTo
 import assertk.assertions.isNotNull
 import assertk.assertions.isNull
 import assertk.assertions.prop
@@ -73,6 +74,23 @@ class AccountSettingsWriterTest : K9RobolectricTest() {
         assertThat(accountManager.observeAll().first().single().id).isEqualTo(accountId)
         assertThat(get<StorageProvider>().storage.getStringOrNull("accountUuids").orEmpty())
             .contains(accountId.toString())
+    }
+
+    @Test
+    fun `write assigns a new account id when the legacy account key collides with an existing account`() = runTest {
+        // Arrange
+        // Both account IDs share the lower 38 bits of their second half, the legacy account key
+        val existingAccountId = AccountIdFactory.of("11111111-1111-7111-8111-00123456789a")
+        val importedAccountId = AccountIdFactory.of("22222222-2222-7222-8222-00123456789a")
+        val testSubject = get<AccountSettingsWriter>()
+        testSubject.write(createValidatedAccount(existingAccountId))
+
+        // Act
+        val result = testSubject.write(createValidatedAccount(importedAccountId))
+
+        // Assert
+        assertThat(result.second.uuid).isNotEqualTo(importedAccountId.toString())
+        assertThat(result.second.uuid).isNotEqualTo(existingAccountId.toString())
     }
 
     @Test

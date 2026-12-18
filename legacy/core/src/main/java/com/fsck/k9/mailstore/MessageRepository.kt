@@ -23,7 +23,11 @@ class MessageRepository(
 
     fun getMessageDetails(messageReference: MessageReference): MessageDetails {
         val messageStore = messageStoreManager.getMessageStore(messageReference.accountId)
-        val headers = messageStore.getHeaders(messageReference.folderId, messageReference.uid, MESSAGE_DETAILS_HEADERS)
+        val headers = messageStore.getHeaders(
+            messageReference.folderId,
+            messageReference.uid,
+            MESSAGE_DETAILS_HEADERS,
+        )
 
         val messageDate = headers.parseDate("date")
         val fromAddresses = headers.parseAddresses("from")

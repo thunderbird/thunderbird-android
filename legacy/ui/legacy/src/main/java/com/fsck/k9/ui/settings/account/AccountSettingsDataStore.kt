@@ -15,6 +15,8 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.android.account.MessageFormat
 import net.thunderbird.core.android.account.QuoteStyle
 import net.thunderbird.core.android.account.ShowPictures
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.notification.NotificationLight
 import net.thunderbird.feature.notification.NotificationVibration
@@ -312,14 +314,18 @@ class AccountSettingsDataStore(
         }
     }
 
-    private fun extractFolderId(preferenceValue: String): Long? {
+    private fun extractFolderId(preferenceValue: String): FolderId? {
         val folderValue = preferenceValue.substringAfter(FolderListPreference.FOLDER_VALUE_DELIMITER)
-        return if (folderValue == FolderListPreference.NO_FOLDER_VALUE) null else folderValue.toLongOrNull()
+        return if (folderValue == FolderListPreference.NO_FOLDER_VALUE) {
+            null
+        } else {
+            runCatching { FolderIdFactory.of(folderValue) }.getOrNull()
+        }
     }
 
     private fun saveSpecialFolderSelection(
         preferenceValue: String,
-        specialFolderSetter: (Long?, SpecialFolderSelection) -> Unit,
+        specialFolderSetter: (FolderId?, SpecialFolderSelection) -> Unit,
     ) {
         val specialFolder = extractFolderId(preferenceValue)
 
@@ -332,13 +338,14 @@ class AccountSettingsDataStore(
         specialFolderSetter(specialFolder, specialFolderSelection)
     }
 
-    private fun loadSpecialFolder(specialFolderId: Long?, specialFolderSelection: SpecialFolderSelection): String {
+    private fun loadSpecialFolder(specialFolderId: FolderId?, specialFolderSelection: SpecialFolderSelection): String {
         val prefix = when (specialFolderSelection) {
             SpecialFolderSelection.AUTOMATIC -> FolderListPreference.AUTOMATIC_PREFIX
             SpecialFolderSelection.MANUAL -> FolderListPreference.MANUAL_PREFIX
         }
 
-        return prefix + (specialFolderId?.toString() ?: FolderListPreference.NO_FOLDER_VALUE)
+        val folderValue = specialFolderId?.toString()
+        return prefix + (folderValue ?: FolderListPreference.NO_FOLDER_VALUE)
     }
 
     private fun getCombinedVibrationValue(): String {

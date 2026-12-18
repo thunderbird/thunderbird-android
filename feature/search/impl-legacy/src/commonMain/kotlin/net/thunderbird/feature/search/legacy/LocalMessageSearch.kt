@@ -3,6 +3,7 @@ package net.thunderbird.feature.search.legacy
 import kotlinx.serialization.Serializable
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.UnifiedAccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.MessageSearchSpecification
@@ -133,27 +134,33 @@ class LocalMessageSearch : MessageSearchSpecification {
      * will be added AND to the root if no 'folder subtree' was found.
      * Otherwise the folder will be added OR to that tree.
      */
-    fun addAllowedFolder(folderId: Long) {
+    fun addAllowedFolder(folderId: FolderId) {
         /*
          *  TODO find folder sub-tree
          *          - do and on root of it & rest of search
          *          - do or between folder nodes
          */
-        conditionsRoot = and(SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, folderId.toString()))
+        conditionsRoot = and(folderCondition(folderId))
     }
 
     /**
      * TODO make this more advanced!
      * This is a temporary solution that does NOT WORK for
      * real searches because of possible extra conditions to a folder requirement.
+     *
+     * A folder saved by its legacy number is only read if the search covers exactly one account, see
+     * [parseFolderConditionValue].
      */
-    val folderIds: List<Long>
-        get() = leafSet
-            .mapNotNull { node ->
-                node.condition?.takeIf {
-                    it.field == MessageSearchField.FOLDER && it.attribute == SearchAttribute.EQUALS
-                }?.value?.toLong()
-            }
+    val folderIds: List<FolderId>
+        get() {
+            val accountId = accountIdSet.singleOrNull()
+            return leafSet
+                .mapNotNull { node ->
+                    node.condition?.takeIf {
+                        it.field == MessageSearchField.FOLDER && it.attribute == SearchAttribute.EQUALS
+                    }?.value?.let { value -> parseFolderConditionValue(value, accountId) }
+                }
+        }
 
     /**
      * Safely gets a folder ID at the specified index, returning null if the index is out of bounds.
@@ -162,7 +169,7 @@ class LocalMessageSearch : MessageSearchSpecification {
      * @param index The index of the folder ID to get
      * @return The folder ID at the specified index, or null if the index is out of bounds
      */
-    fun getFolderIdAtIndexOrNull(index: Int): Long? {
+    fun getFolderIdAtIndexOrNull(index: Int): FolderId? {
         return folderIds.getOrNull(index)
     }
 
@@ -207,17 +214,24 @@ class LocalMessageSearch : MessageSearchSpecification {
      * that folder. Conditions on the legacy integrate flag are ignored. Other searches return [conditions].
      */
     @Suppress("ReturnCount")
-    fun conditionsForAccount(folderIdOf: (FolderRole) -> Long?): SearchConditionTreeNode? {
+    fun conditionsForAccount(folderIdOf: (FolderRole) -> FolderId?): SearchConditionTreeNode? {
         val unifiedType = type as? LocalMessageSearchType.Unified ?: return conditions
         val role = when (val folder = unifiedType.folder) {
             is UnifiedFolderSelection.Special -> folder.role
         }
         val folderId = folderIdOf(role) ?: return null
 
-        val folderCondition = SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, folderId.toString())
+        val folderCondition = folderCondition(folderId)
         val otherConditions = conditionsRoot?.withoutField(MessageSearchField.INTEGRATE)
         return otherConditions?.let { SearchConditionTreeNode.Builder(it).and(folderCondition).build() }
             ?: SearchConditionTreeNode.Builder(folderCondition).build()
+    }
+
+    /**
+     * Names the folder by the text form of its ID, so the search doesn't depend on the database it runs against.
+     */
+    private fun folderCondition(folderId: FolderId): SearchCondition {
+        return SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, folderId.toString())
     }
 
     /**

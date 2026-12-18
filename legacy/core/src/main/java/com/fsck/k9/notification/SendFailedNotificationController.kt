@@ -26,13 +26,11 @@ internal class SendFailedNotificationController(
 
         val notificationId = getNotificationId(accountId)
 
-        val pendingIntent = outboxFolderManager.getOutboxFolderIdSync(accountId).let { outboxFolderId ->
-            if (outboxFolderId != -1L) {
-                actionBuilder.createViewFolderPendingIntent(accountId, outboxFolderId)
-            } else {
-                actionBuilder.createViewFolderListPendingIntent(accountId)
-            }
-        }
+        val outboxFolderId = outboxFolderManager.getOutboxFolderIdSync(accountId)
+        val pendingIntent = actionBuilder.createViewFolderPendingIntent(
+            accountId,
+            outboxFolderId,
+        )
 
         val notificationBuilder = notificationHelper
             .createNotificationBuilder(

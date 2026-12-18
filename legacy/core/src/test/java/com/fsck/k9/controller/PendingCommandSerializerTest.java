@@ -8,17 +8,25 @@ import com.fsck.k9.controller.MessagingControllerCommands.PendingAppend;
 import com.fsck.k9.controller.MessagingControllerCommands.PendingCommand;
 import com.fsck.k9.controller.MessagingControllerCommands.PendingEmptyTrash;
 import com.fsck.k9.controller.MessagingControllerCommands.PendingMoveOrCopy;
+import net.thunderbird.feature.account.AccountId;
+import net.thunderbird.feature.account.AccountIdFactory;
+import net.thunderbird.feature.mail.folder.FolderId;
+import net.thunderbird.feature.mail.folder.FolderIdFactory;
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
+import static org.junit.Assert.assertTrue;
 
 
 
 public class PendingCommandSerializerTest extends K9RobolectricTest {
     static final int DATABASE_ID = 123;
     static final String UID = "uid";
-    static final long SOURCE_FOLDER_ID = 42;
-    static final long DEST_FOLDER_ID = 23;
+    static final AccountId ACCOUNT_ID = AccountIdFactory.INSTANCE.create();
+    static final FolderId SOURCE_FOLDER_ID = LegacyFolderIdFactory.INSTANCE.of(ACCOUNT_ID.getValue(), 42);
+    static final FolderId DEST_FOLDER_ID = LegacyFolderIdFactory.INSTANCE.of(ACCOUNT_ID.getValue(), 23);
     static final HashMap<String, String> UID_MAP = new HashMap<>();
     public static final boolean IS_COPY = true;
 
@@ -28,7 +36,7 @@ public class PendingCommandSerializerTest extends K9RobolectricTest {
     }
 
 
-    PendingCommandSerializer pendingCommandSerializer = PendingCommandSerializer.getInstance();
+    PendingCommandSerializer pendingCommandSerializer = new PendingCommandSerializer(ACCOUNT_ID);
 
 
     @Test
@@ -68,6 +76,46 @@ public class PendingCommandSerializerTest extends K9RobolectricTest {
         assertEquals(SOURCE_FOLDER_ID, unserializedCommand.srcFolderId);
         assertEquals(DEST_FOLDER_ID, unserializedCommand.destFolderId);
         assertEquals(UID_MAP, unserializedCommand.newUidMap);
+    }
+
+    @Test
+    public void testSerialize__shouldStoreFolderAsLegacyNumber() {
+        PendingCommand pendingCommand = PendingAppend.create(SOURCE_FOLDER_ID, UID);
+
+        String serializedCommand = pendingCommandSerializer.serialize(pendingCommand);
+
+        assertTrue(serializedCommand, serializedCommand.contains("\"folderId\":42"));
+    }
+
+    @Test
+    public void testDeserialize__withFolderStoredAsLegacyNumber() {
+        String storedCommand = "{\"folderId\":42,\"uid\":\"uid\"}";
+
+        PendingAppend unserializedCommand = (PendingAppend) pendingCommandSerializer.unserialize(
+                DATABASE_ID, MessagingControllerCommands.COMMAND_APPEND, storedCommand);
+
+        assertEquals(SOURCE_FOLDER_ID, unserializedCommand.folderId);
+        assertEquals(UID, unserializedCommand.uid);
+    }
+
+    @Test(expected = RuntimeException.class)
+    public void testSerialize__withFolderNotBackedByLegacyStorage__shouldFail() {
+        PendingCommand pendingCommand = PendingAppend.create(FolderIdFactory.INSTANCE.create(), UID);
+
+        pendingCommandSerializer.serialize(pendingCommand);
+    }
+
+    @Test
+    public void testSerialize__withFolderOfAnotherAccount__shouldFail() {
+        AccountId otherAccountId = AccountIdFactory.INSTANCE.create();
+        FolderId folderId = LegacyFolderIdFactory.INSTANCE.of(otherAccountId.getValue(), 42);
+        PendingCommand pendingCommand = PendingAppend.create(folderId, UID);
+
+        RuntimeException exception = assertThrows(RuntimeException.class,
+                () -> pendingCommandSerializer.serialize(pendingCommand));
+
+        assertTrue(exception.getCause() instanceof IllegalArgumentException);
+        assertEquals("Folder ID does not belong to this account", exception.getCause().getMessage());
     }
 
     @Test(expected = IllegalArgumentException.class)

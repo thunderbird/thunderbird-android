@@ -12,6 +12,8 @@ import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.api.data.FolderError
@@ -87,37 +89,37 @@ class AutoExpandFolderBackendFoldersRefreshListenerTest {
     }
 
     private class FakeFolderQueryRepository(
-        private val folderIdsByServerId: Map<String, Long>,
-        private val presentFolderIds: Set<Long>,
+        private val folderIdsByServerId: Map<String, FolderId>,
+        private val presentFolderIds: Set<FolderId>,
     ) : FolderQueryRepository {
         var onQuery: () -> Unit = {}
 
-        override suspend fun findById(accountId: AccountId, folderId: Long): Outcome<Folder?, FolderError> =
+        override suspend fun findById(accountId: AccountId, folderId: FolderId): Outcome<Folder?, FolderError> =
             error("Not used in this test")
 
         override suspend fun findFolderServerIdById(
             accountId: AccountId,
-            folderId: Long,
+            folderId: FolderId,
         ): Outcome<FolderServerId?, FolderError> = error("Not used in this test")
 
         override suspend fun findIdByServerId(
             accountId: AccountId,
             folderServerId: FolderServerId,
-        ): Outcome<Long?, FolderError> {
+        ): Outcome<FolderId?, FolderError> {
             onQuery()
             return Outcome.success(folderIdsByServerId[folderServerId.serverId])
         }
 
-        override suspend fun isPresent(accountId: AccountId, folderId: Long): Boolean {
+        override suspend fun isPresent(accountId: AccountId, folderId: FolderId): Boolean {
             onQuery()
             return folderId in presentFolderIds
         }
     }
 
     private companion object {
-        const val INBOX_FOLDER_ID = 1L
-        const val IMPORTED_FOLDER_ID = 2L
-        const val USER_FOLDER_ID = 3L
+        val INBOX_FOLDER_ID = FolderIdFactory.create()
+        val IMPORTED_FOLDER_ID = FolderIdFactory.create()
+        val USER_FOLDER_ID = FolderIdFactory.create()
         const val IMPORTED_FOLDER_SERVER_ID = "Imported"
     }
 }

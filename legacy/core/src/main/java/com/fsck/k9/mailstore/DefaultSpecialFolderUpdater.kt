@@ -12,6 +12,7 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderType
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.mail.folder.api.SpecialFolderUpdater
@@ -106,7 +107,8 @@ class DefaultSpecialFolderUpdater(
     ): LegacyAccount {
         val importedServerId = getImportedSpecialFolderServerId(account, type)
         if (importedServerId != null) {
-            val folderId = folders.firstOrNull { it.serverId == importedServerId }?.id
+            val folderId = folders.firstOrNull { it.serverId == importedServerId }
+                ?.id
             if (folderId != null) {
                 return setSpecialFolderSynchronous(account, type, folderId, getSpecialFolderSelection(account, type))
             }
@@ -115,13 +117,23 @@ class DefaultSpecialFolderUpdater(
         return when (getSpecialFolderSelection(account, type)) {
             SpecialFolderSelection.AUTOMATIC -> {
                 val specialFolder = specialFolderSelectionStrategy.selectSpecialFolder(folders, type)
-                setSpecialFolderSynchronous(account, type, specialFolder?.id, SpecialFolderSelection.AUTOMATIC)
+                setSpecialFolderSynchronous(
+                    account,
+                    type,
+                    specialFolder?.id,
+                    SpecialFolderSelection.AUTOMATIC,
+                )
             }
 
             SpecialFolderSelection.MANUAL -> {
                 if (folders.none { it.id == getSpecialFolderId(account, type) }) {
                     val specialFolder = specialFolderSelectionStrategy.selectSpecialFolder(folders, type)
-                    setSpecialFolderSynchronous(account, type, specialFolder?.id, SpecialFolderSelection.AUTOMATIC)
+                    setSpecialFolderSynchronous(
+                        account,
+                        type,
+                        specialFolder?.id,
+                        SpecialFolderSelection.AUTOMATIC,
+                    )
                 } else {
                     account
                 }
@@ -138,7 +150,7 @@ class DefaultSpecialFolderUpdater(
         else -> throw AssertionError("Unsupported: $type")
     }
 
-    private fun getSpecialFolderId(account: LegacyAccount, type: FolderType): Long? = when (type) {
+    private fun getSpecialFolderId(account: LegacyAccount, type: FolderType): FolderId? = when (type) {
         FolderType.ARCHIVE -> account.archiveFolderId
         FolderType.DRAFTS -> account.draftsFolderId
         FolderType.SENT -> account.sentFolderId
@@ -156,7 +168,7 @@ class DefaultSpecialFolderUpdater(
         else -> throw AssertionError("Unsupported: $type")
     }
 
-    override fun setSpecialFolder(type: FolderType, folderId: Long?, selection: SpecialFolderSelection) {
+    override fun setSpecialFolder(type: FolderType, folderId: FolderId?, selection: SpecialFolderSelection) {
         coroutineScope.launch(ioDispatcher) {
             val account = getAccountById(accountId)
             val updatedAccount = setSpecialFolderSynchronous(account, type, folderId, selection)
@@ -169,7 +181,7 @@ class DefaultSpecialFolderUpdater(
     private suspend fun setSpecialFolderSynchronous(
         account: LegacyAccount,
         type: FolderType,
-        folderId: Long?,
+        folderId: FolderId?,
         selection: SpecialFolderSelection,
     ): LegacyAccount {
         if (getSpecialFolderId(account, type) == folderId) return account
@@ -214,7 +226,10 @@ class DefaultSpecialFolderUpdater(
         }
 
         if (folderId != null) {
-            val partialUpdate = PartialUpdatableFolderDetails(folderId = folderId, visible = true)
+            val partialUpdate = PartialUpdatableFolderDetails(
+                folderId = folderId,
+                visible = true,
+            )
             folderDetailsRepository.update(accountId, partialUpdate)
         }
 

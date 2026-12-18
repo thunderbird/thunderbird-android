@@ -8,6 +8,7 @@ import app.k9mail.legacy.message.controller.MessageReference
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.widget.message.list.MessageListItem
 
 @OptIn(ExperimentalGlancePreviewApi::class)
@@ -77,7 +78,11 @@ private fun generateMessageListItem(
         threadCount = 0,
         accountColor = color,
         uniqueId = 0,
-        messageReference = MessageReference(AccountIdFactory.create(), 123, "messageServerId"),
+        messageReference = MessageReference(
+            AccountIdFactory.create(),
+            FolderIdFactory.create(),
+            "messageServerId",
+        ),
         sortSubject = subject,
         sortMessageDate = 0,
         sortInternalDate = 0,

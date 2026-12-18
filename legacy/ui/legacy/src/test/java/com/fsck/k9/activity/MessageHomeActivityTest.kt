@@ -8,6 +8,7 @@ import assertk.assertions.isTrue
 import assertk.assertions.prop
 import com.fsck.k9.activity.MessageHomeActivity.DisplayMode
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.feature.search.legacy.serialization.LocalMessageSearchSerializer
 import org.junit.Test
@@ -136,9 +137,10 @@ class MessageHomeActivityTest {
         // Arrange
         val context = RuntimeEnvironment.getApplication()
         val accountId = AccountIdFactory.create()
+        val folderId = FolderIdFactory.create()
         val search = LocalMessageSearch().apply {
             addAccountId(accountId)
-            addAllowedFolder(42L)
+            addAllowedFolder(folderId)
         }
 
         // Act
@@ -153,7 +155,7 @@ class MessageHomeActivityTest {
             .isNotNull()
             .transform { LocalMessageSearchSerializer.deserialize(it) }
             .given { restored ->
-                assertThat(restored).prop(LocalMessageSearch::folderIds).isEqualTo(listOf(42L))
+                assertThat(restored).prop(LocalMessageSearch::folderIds).isEqualTo(listOf(folderId))
                 assertThat(restored).prop(LocalMessageSearch::accountIds).isEqualTo(setOf(accountId))
             }
     }

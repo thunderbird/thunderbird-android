@@ -1,5 +1,7 @@
 package app.k9mail.legacy.mailstore
 
+import net.thunderbird.feature.mail.folder.FolderId
+
 import java.util.concurrent.CopyOnWriteArraySet
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -16,7 +18,7 @@ class ListenableMessageStore(
     private val scope = CoroutineScope(SupervisorJob() + mainImmediateDispatcher)
     private val folderSettingsListener = CopyOnWriteArraySet<FolderSettingsChangedListener>()
 
-    override fun createFolders(folders: List<CreateFolderInfo>): Set<Long> {
+    override fun createFolders(folders: List<CreateFolderInfo>): Set<FolderId> {
         return messageStore.createFolders(folders).also {
             notifyFolderSettingsChanged()
         }
@@ -32,22 +34,22 @@ class ListenableMessageStore(
         notifyFolderSettingsChanged()
     }
 
-    override fun setVisible(folderId: Long, visible: Boolean) {
+    override fun setVisible(folderId: FolderId, visible: Boolean) {
         messageStore.setVisible(folderId, visible)
         notifyFolderSettingsChanged()
     }
 
-    override fun setSyncEnabled(folderId: Long, enable: Boolean) {
+    override fun setSyncEnabled(folderId: FolderId, enable: Boolean) {
         messageStore.setSyncEnabled(folderId, enable)
         notifyFolderSettingsChanged()
     }
 
-    override fun setPushEnabled(folderId: Long, enable: Boolean) {
+    override fun setPushEnabled(folderId: FolderId, enable: Boolean) {
         messageStore.setPushEnabled(folderId, enable)
         notifyFolderSettingsChanged()
     }
 
-    override fun setNotificationsEnabled(folderId: Long, enable: Boolean) {
+    override fun setNotificationsEnabled(folderId: FolderId, enable: Boolean) {
         messageStore.setNotificationsEnabled(folderId, enable)
         notifyFolderSettingsChanged()
     }

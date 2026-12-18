@@ -7,9 +7,15 @@ import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mailstore.DatabasePreviewType
 import com.fsck.k9.mailstore.LockableDatabase
+import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.search.legacy.sql.SqlWhereClause
 
-internal class RetrieveMessageListOperations(private val lockableDatabase: LockableDatabase) {
+internal class RetrieveMessageListOperations(
+    private val lockableDatabase: LockableDatabase,
+    private val accountId: AccountId,
+) {
 
     fun <T> getMessages(
         selection: String,
@@ -48,7 +54,7 @@ ORDER BY $sortOrder
                 """,
                 selectionArgs,
             ).use { cursor ->
-                val cursorMessageAccessor = CursorMessageAccessor(cursor, includesThreadCount = false)
+                val cursorMessageAccessor = CursorMessageAccessor(cursor, includesThreadCount = false, accountId)
                 buildList {
                     while (cursor.moveToNext()) {
                         val value = mapper.map(cursorMessageAccessor)
@@ -132,7 +138,7 @@ ORDER BY $orderBy
                 """,
                 selectionArgs,
             ).use { cursor ->
-                val cursorMessageAccessor = CursorMessageAccessor(cursor, includesThreadCount = true)
+                val cursorMessageAccessor = CursorMessageAccessor(cursor, includesThreadCount = true, accountId)
                 buildList {
                     while (cursor.moveToNext()) {
                         val value = mapper.map(cursorMessageAccessor)
@@ -177,7 +183,7 @@ ORDER BY $sortOrder
                 """,
                 arrayOf(threadId.toString()),
             ).use { cursor ->
-                val cursorMessageAccessor = CursorMessageAccessor(cursor, includesThreadCount = false)
+                val cursorMessageAccessor = CursorMessageAccessor(cursor, includesThreadCount = false, accountId)
                 buildList {
                     while (cursor.moveToNext()) {
                         val value = mapper.map(cursorMessageAccessor)
@@ -191,13 +197,17 @@ ORDER BY $sortOrder
     }
 }
 
-private class CursorMessageAccessor(val cursor: Cursor, val includesThreadCount: Boolean) : MessageDetailsAccessor {
+private class CursorMessageAccessor(
+    val cursor: Cursor,
+    val includesThreadCount: Boolean,
+    val accountId: AccountId,
+) : MessageDetailsAccessor {
     override val id: Long
         get() = cursor.getLong(0)
     override val messageServerId: String
         get() = cursor.getString(1)
-    override val folderId: Long
-        get() = cursor.getLong(2)
+    override val folderId: FolderId
+        get() = LegacyFolderIdFactory.of(accountId.value, cursor.getLong(2))
     override val fromAddresses: List<Address>
         get() = Address.unpack(cursor.getString(3)).toList()
     override val toAddresses: List<Address>

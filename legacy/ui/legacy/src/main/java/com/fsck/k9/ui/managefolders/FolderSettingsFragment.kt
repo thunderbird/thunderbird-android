@@ -17,6 +17,7 @@ import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.livedata.observeNotNull
 import com.takisoft.preferencex.PreferenceFragmentCompat
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import com.fsck.k9.ui.base.R as BaseR
@@ -60,7 +61,12 @@ class FolderSettingsFragment : PreferenceFragmentCompat(), ConfirmationDialogFra
         val arguments = arguments ?: error("Arguments missing")
         val accountIdRaw = arguments.getString(EXTRA_ACCOUNT) ?: error("Missing argument '$EXTRA_ACCOUNT'")
         val accountId = AccountIdFactory.of(accountIdRaw)
-        val folderId = arguments.getLong(EXTRA_FOLDER_ID)
+        val folderId = arguments.getString(EXTRA_FOLDER_ID)
+            ?.let { runCatching { FolderIdFactory.of(it) }.getOrNull() }
+        if (folderId == null) {
+            navigateBack()
+            return
+        }
 
         viewModel.getFolderSettingsLiveData(accountId, folderId)
             .observeNotNull(viewLifecycleOwner) { folderSettingsResult ->

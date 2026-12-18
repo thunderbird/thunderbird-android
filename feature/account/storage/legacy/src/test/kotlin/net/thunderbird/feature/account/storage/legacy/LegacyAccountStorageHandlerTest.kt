@@ -1,9 +1,12 @@
 package net.thunderbird.feature.account.storage.legacy
 
+import assertk.assertFailure
 import assertk.assertThat
 import assertk.assertions.contains
+import assertk.assertions.hasMessage
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
+import assertk.assertions.isInstanceOf
 import assertk.assertions.isNull
 import assertk.assertions.isTrue
 import com.fsck.k9.mail.AuthType
@@ -23,12 +26,15 @@ import net.thunderbird.core.android.account.QuoteStyle
 import net.thunderbird.core.android.account.ShowPictures
 import net.thunderbird.core.android.account.SortType
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.legacy.fake.FakeStorage
 import net.thunderbird.feature.account.storage.legacy.fake.FakeStorageEditor
 import net.thunderbird.feature.account.storage.legacy.serializer.ServerSettingsDtoSerializer
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.notification.NotificationLight
 import net.thunderbird.feature.notification.NotificationSettings
@@ -277,6 +283,109 @@ class LegacyAccountStorageHandlerTest {
     }
 
     @Test
+    fun `save should store a folder backed by legacy storage as its legacy number`() {
+        // Arrange
+        val account = createTestAccount(ACCOUNT_ID).copy(
+            draftsFolderId = LegacyFolderIdFactory.of(ACCOUNT_ID.value, 23),
+        )
+        val editor = FakeStorageEditor()
+
+        // Act
+        testSubject.save(account, FakeStorage(), editor)
+
+        // Assert
+        assertThat(editor.values["$ACCOUNT_ID.draftsFolderId"]).isEqualTo("23")
+    }
+
+    @Test
+    fun `save should reject a folder backed by legacy storage of another account`() {
+        // Arrange
+        val account = createTestAccount(ACCOUNT_ID).copy(
+            draftsFolderId = LegacyFolderIdFactory.of(AccountIdFactory.create().value, 23),
+        )
+
+        // Act & Assert
+        assertFailure { testSubject.save(account, FakeStorage(), FakeStorageEditor()) }
+            .isInstanceOf<IllegalArgumentException>()
+            .hasMessage("Folder ID does not belong to this account")
+    }
+
+    @Test
+    fun `save should store any other folder as the text of its folder id`() {
+        // Arrange
+        val folderId = FolderIdFactory.create()
+        val account = createTestAccount(ACCOUNT_ID).copy(draftsFolderId = folderId)
+        val editor = FakeStorageEditor()
+
+        // Act
+        testSubject.save(account, FakeStorage(), editor)
+
+        // Assert
+        assertThat(editor.values["$ACCOUNT_ID.draftsFolderId"]).isEqualTo(folderId.toString())
+    }
+
+    @Test
+    fun `load should return a saved folder not backed by legacy storage`() {
+        // Arrange
+        val account = createAccountWithNonDefaultValues(ACCOUNT_ID).copy(draftsFolderId = FolderIdFactory.create())
+
+        // Act
+        val result = saveAndLoad(account)
+
+        // Assert
+        assertThat(result).isEqualTo(account)
+    }
+
+    @Test
+    fun `load should read a folder stored as a legacy number`() {
+        // Arrange
+        val storage = createStorageWithAccount(
+            accountId = ACCOUNT_ID,
+            additionalValues = mapOf("$ACCOUNT_ID.draftsFolderId" to "23"),
+        )
+
+        // Act
+        val result = testSubject.load(ACCOUNT_ID, storage)
+
+        // Assert
+        assertThat(result.draftsFolderId).isEqualTo(LegacyFolderIdFactory.of(ACCOUNT_ID.value, 23))
+    }
+
+    @Test
+    fun `load should read a negative or unreadable folder value as no folder`() {
+        // Arrange
+        val storage = createStorageWithAccount(
+            accountId = ACCOUNT_ID,
+            additionalValues = mapOf(
+                "$ACCOUNT_ID.draftsFolderId" to "-1",
+                "$ACCOUNT_ID.sentFolderId" to "not a folder",
+            ),
+        )
+
+        // Act
+        val result = testSubject.load(ACCOUNT_ID, storage)
+
+        // Assert
+        assertThat(result.draftsFolderId).isNull()
+        assertThat(result.sentFolderId).isNull()
+    }
+
+    @Test
+    fun `load should read a number that does not fit into a legacy folder ID as no folder`() {
+        // Arrange
+        val storage = createStorageWithAccount(
+            accountId = ACCOUNT_ID,
+            additionalValues = mapOf("$ACCOUNT_ID.draftsFolderId" to "281474976710656"),
+        )
+
+        // Act
+        val result = testSubject.load(ACCOUNT_ID, storage)
+
+        // Assert
+        assertThat(result.draftsFolderId).isNull()
+    }
+
+    @Test
     fun `load should return defaults for saved null quote prefix and ringtone`() {
         // Arrange
         val account = createAccountWithNonDefaultValues(ACCOUNT_ID).copy(
@@ -392,19 +501,19 @@ class LegacyAccountStorageHandlerTest {
             importedTrashFolder = "Trash",
             importedArchiveFolder = "Archive",
             importedSpamFolder = "Spam",
-            inboxFolderId = 1,
-            draftsFolderId = 2,
-            sentFolderId = 3,
-            trashFolderId = 4,
-            archiveFolderId = 5,
-            spamFolderId = 6,
+            inboxFolderId = LegacyFolderIdFactory.of(accountId.value, 1),
+            draftsFolderId = LegacyFolderIdFactory.of(accountId.value, 2),
+            sentFolderId = LegacyFolderIdFactory.of(accountId.value, 3),
+            trashFolderId = LegacyFolderIdFactory.of(accountId.value, 4),
+            archiveFolderId = LegacyFolderIdFactory.of(accountId.value, 5),
+            spamFolderId = LegacyFolderIdFactory.of(accountId.value, 6),
             draftsFolderSelection = SpecialFolderSelection.MANUAL,
             sentFolderSelection = SpecialFolderSelection.MANUAL,
             trashFolderSelection = SpecialFolderSelection.MANUAL,
             archiveFolderSelection = SpecialFolderSelection.MANUAL,
             spamFolderSelection = SpecialFolderSelection.MANUAL,
             importedAutoExpandFolder = "Expand",
-            autoExpandFolderId = 7,
+            autoExpandFolderId = LegacyFolderIdFactory.of(accountId.value, 7),
             folderDisplayMode = FolderMode.ALL,
             folderSyncMode = FolderMode.ALL,
             folderPushMode = FolderMode.FIRST_CLASS,

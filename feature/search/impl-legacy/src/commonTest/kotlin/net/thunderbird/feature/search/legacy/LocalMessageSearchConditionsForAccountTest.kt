@@ -5,6 +5,8 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import assertk.assertions.isSameInstanceAs
 import kotlin.test.Test
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
@@ -77,11 +79,11 @@ class LocalMessageSearchConditionsForAccountTest {
         assertThat(result).isSameInstanceAs(search.conditions)
     }
 
-    private fun folderCondition(folderId: Long) =
+    private fun folderCondition(folderId: FolderId) =
         SearchCondition(MessageSearchField.FOLDER, SearchAttribute.EQUALS, folderId.toString())
 
     private companion object {
-        const val INBOX_FOLDER_ID = 1L
-        const val SENT_FOLDER_ID = 2L
+        val INBOX_FOLDER_ID = FolderIdFactory.create()
+        val SENT_FOLDER_ID = FolderIdFactory.create()
     }
 }

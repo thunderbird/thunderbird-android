@@ -29,10 +29,12 @@ import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.AccountDefaultsProvider
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.account.LegacyAccountManager
+import net.thunderbird.core.architecture.model.LegacyEntityIdFactory
 import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.avatar.AvatarMonogramCreator
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
@@ -73,7 +75,7 @@ internal class AccountCreator(
     }
 
     internal suspend fun createLegacyAccount(account: Account): LegacyAccount {
-        val accountId = account.id
+        val accountId = usableAccountId(account.id)
         val profile = ProfileDto(
             id = accountId,
             name = account.options.accountName,
@@ -116,6 +118,21 @@ internal class AccountCreator(
             automaticCheckIntervalMinutes = account.options.checkFrequencyInMinutes,
             displayCount = account.options.messageDisplayCount,
         ).setIncomingServerSettings(account.incomingServerSettings)
+    }
+
+    /**
+     * Returns [accountId], or a new account ID if its legacy account key is not usable because it is reserved or
+     * collides with the key of an existing account.
+     *
+     * Can be removed once the legacy database is replaced, see [LegacyEntityIdFactory.isUsableAccountId].
+     */
+    private fun usableAccountId(accountId: AccountId): AccountId {
+        val existingAccountUuids = accountManager.findAll().map { it.id.value }
+        var usableAccountId = accountId
+        while (!LegacyEntityIdFactory.isUsableAccountId(usableAccountId.value, existingAccountUuids)) {
+            usableAccountId = AccountIdFactory.create()
+        }
+        return usableAccountId
     }
 
     private suspend fun create(account: Account): AccountId {

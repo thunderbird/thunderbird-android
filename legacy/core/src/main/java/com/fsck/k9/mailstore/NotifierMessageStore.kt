@@ -1,5 +1,6 @@
 package com.fsck.k9.mailstore
 
+import net.thunderbird.feature.mail.folder.FolderId
 import app.k9mail.legacy.mailstore.MessageStore
 import app.k9mail.legacy.mailstore.MoreMessages
 import app.k9mail.legacy.mailstore.SaveMessageData
@@ -13,24 +14,24 @@ class NotifierMessageStore(
     private val localStore: LocalStore,
 ) : MessageStore by messageStore {
 
-    override fun saveRemoteMessage(folderId: Long, messageServerId: String, messageData: SaveMessageData) {
+    override fun saveRemoteMessage(folderId: FolderId, messageServerId: String, messageData: SaveMessageData) {
         messageStore.saveRemoteMessage(folderId, messageServerId, messageData)
         notifyChange()
     }
 
-    override fun saveLocalMessage(folderId: Long, messageData: SaveMessageData, existingMessageId: Long?): Long {
+    override fun saveLocalMessage(folderId: FolderId, messageData: SaveMessageData, existingMessageId: Long?): Long {
         return messageStore.saveLocalMessage(folderId, messageData, existingMessageId).also {
             notifyChange()
         }
     }
 
-    override fun copyMessage(messageId: Long, destinationFolderId: Long): Long {
+    override fun copyMessage(messageId: Long, destinationFolderId: FolderId): Long {
         return messageStore.copyMessage(messageId, destinationFolderId).also {
             notifyChange()
         }
     }
 
-    override fun moveMessage(messageId: Long, destinationFolderId: Long): Long {
+    override fun moveMessage(messageId: Long, destinationFolderId: FolderId): Long {
         return messageStore.moveMessage(messageId, destinationFolderId).also {
             notifyChange()
         }
@@ -41,12 +42,12 @@ class NotifierMessageStore(
         notifyChange()
     }
 
-    override fun setMessageFlag(folderId: Long, messageServerId: String, flag: Flag, set: Boolean) {
+    override fun setMessageFlag(folderId: FolderId, messageServerId: String, flag: Flag, set: Boolean) {
         messageStore.setMessageFlag(folderId, messageServerId, flag, set)
         notifyChange()
     }
 
-    override fun setNewMessageState(folderId: Long, messageServerId: String, newMessage: Boolean) {
+    override fun setNewMessageState(folderId: FolderId, messageServerId: String, newMessage: Boolean) {
         messageStore.setNewMessageState(folderId, messageServerId, newMessage)
         notifyChange()
     }
@@ -56,12 +57,12 @@ class NotifierMessageStore(
         notifyChange()
     }
 
-    override fun destroyMessages(folderId: Long, messageServerIds: Collection<String>) {
+    override fun destroyMessages(folderId: FolderId, messageServerIds: Collection<String>) {
         messageStore.destroyMessages(folderId, messageServerIds)
         notifyChange()
     }
 
-    override fun setMoreMessages(folderId: Long, moreMessages: MoreMessages) {
+    override fun setMoreMessages(folderId: FolderId, moreMessages: MoreMessages) {
         messageStore.setMoreMessages(folderId, moreMessages)
         notifyChange()
     }

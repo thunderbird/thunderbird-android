@@ -21,12 +21,13 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import org.junit.Test
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.stubbing
 
-private const val FOLDER_ID = 23L
+private val FOLDER_ID = FolderIdFactory.create()
 private const val UID = "42"
 private const val PREVIEW = "Message preview text"
 private const val SUBJECT = "Message subject"

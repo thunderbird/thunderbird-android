@@ -3,17 +3,19 @@ package net.thunderbird.feature.mail.message.list.internal.fakes
 import com.fsck.k9.backend.api.BackendFolderUpdater
 import com.fsck.k9.backend.api.FolderInfo
 import com.fsck.k9.mail.FolderType
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 
 internal open class FakeBackendFolderUpdater(
     private val exception: Exception? = null,
     private val returnEmptySetWhenCreatingFolders: Boolean = false,
 ) : BackendFolderUpdater {
-    private val ids = mutableSetOf<Long>()
+    private val ids = mutableSetOf<FolderId>()
     val createFoldersCalls = mutableListOf<List<FolderInfo>>()
     val changeFolderCalls = mutableListOf<ChangeFolderCall>()
     var closeCalls = 0
 
-    override fun createFolders(folders: List<FolderInfo>): Set<Long> {
+    override fun createFolders(folders: List<FolderInfo>): Set<FolderId> {
         createFoldersCalls += folders
         return when {
             exception != null -> throw exception
@@ -21,8 +23,7 @@ internal open class FakeBackendFolderUpdater(
             returnEmptySetWhenCreatingFolders -> emptySet()
 
             else -> ids.apply {
-                var last = ids.lastOrNull() ?: 0
-                addAll(folders.map { ++last })
+                addAll(folders.map { FolderIdFactory.create() })
             }
         }
     }

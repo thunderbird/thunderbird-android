@@ -7,6 +7,8 @@ import com.fsck.k9.FakeLegacyAccount
 import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
 import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
 import org.junit.Test
@@ -30,8 +32,10 @@ class LocalSearchExtensionsTest {
     @Test
     fun `folderIdsFor should return each account's folder with the role and leave out accounts without one`() {
         // Arrange
-        val firstAccount = createAccount(sentFolderId = 10)
-        val secondAccount = createAccount(sentFolderId = 20)
+        val firstSentFolderId = FolderIdFactory.create()
+        val secondSentFolderId = FolderIdFactory.create()
+        val firstAccount = createAccount(sentFolderId = firstSentFolderId)
+        val secondAccount = createAccount(sentFolderId = secondSentFolderId)
         val accountWithoutSentFolder = createAccount(sentFolderId = null)
         val accountManager = FakeLegacyAccountManager(listOf(firstAccount, secondAccount, accountWithoutSentFolder))
 
@@ -39,7 +43,12 @@ class LocalSearchExtensionsTest {
         val result = accountManager.folderIdsFor(FolderRole.SENT, FakeOutboxFolderManager())
 
         // Assert
-        assertThat(result).isEqualTo(mapOf(firstAccount.id to 10L, secondAccount.id to 20L))
+        assertThat(result).isEqualTo(
+            mapOf(
+                firstAccount.id to firstSentFolderId,
+                secondAccount.id to secondSentFolderId,
+            ),
+        )
     }
 
     @Test
@@ -47,18 +56,28 @@ class LocalSearchExtensionsTest {
         // Arrange
         val firstAccount = createAccount(sentFolderId = null)
         val secondAccount = createAccount(sentFolderId = null)
+        val firstOutboxFolderId = FolderIdFactory.create()
+        val secondOutboxFolderId = FolderIdFactory.create()
         val accountManager = FakeLegacyAccountManager(listOf(firstAccount, secondAccount))
         val outboxFolderManager = FakeOutboxFolderManager(
-            outboxIdMapping = mutableMapOf(firstAccount.id to 5L, secondAccount.id to 6L),
+            outboxIdMapping = mutableMapOf(
+                firstAccount.id to firstOutboxFolderId,
+                secondAccount.id to secondOutboxFolderId,
+            ),
         )
 
         // Act
         val result = accountManager.folderIdsFor(FolderRole.OUTBOX, outboxFolderManager)
 
         // Assert
-        assertThat(result).isEqualTo(mapOf(firstAccount.id to 5L, secondAccount.id to 6L))
+        assertThat(result).isEqualTo(
+            mapOf(
+                firstAccount.id to firstOutboxFolderId,
+                secondAccount.id to secondOutboxFolderId,
+            ),
+        )
     }
 
-    private fun createAccount(sentFolderId: Long?) =
+    private fun createAccount(sentFolderId: FolderId?) =
         FakeLegacyAccount.create(id = AccountIdFactory.create()).copy(sentFolderId = sentFolderId)
 }

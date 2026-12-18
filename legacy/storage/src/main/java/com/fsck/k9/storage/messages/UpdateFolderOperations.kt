@@ -5,9 +5,14 @@ import app.k9mail.legacy.mailstore.MoreMessages
 import com.fsck.k9.mail.FolderType
 import com.fsck.k9.mailstore.LockableDatabase
 import com.fsck.k9.mailstore.toDatabaseFolderType
+import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 
-internal class UpdateFolderOperations(private val lockableDatabase: LockableDatabase) {
+internal class UpdateFolderOperations(
+    private val lockableDatabase: LockableDatabase,
+    private val accountId: AccountId,
+) {
     fun changeFolder(folderServerId: String, name: String, type: FolderType) {
         lockableDatabase.execute(false) { db ->
             val values = ContentValues().apply {
@@ -29,7 +34,13 @@ internal class UpdateFolderOperations(private val lockableDatabase: LockableData
                 put("push_enabled", folderDetails.isPushEnabled)
             }
 
-            db.update("folders", contentValues, "id = ?", arrayOf(folderDetails.folder.id.toString()))
+            val folderId = folderDetails.folder.id
+            require(LegacyFolderIdFactory.isLegacy(folderId)) { "Folder ID is not backed by legacy storage" }
+            require(LegacyFolderIdFactory.belongsToAccount(folderId, accountId.value)) {
+                "Folder ID does not belong to this account"
+            }
+            val legacyFolderId = LegacyFolderIdFactory.toLegacyId(folderId)
+            db.update("folders", contentValues, "id = ?", arrayOf(legacyFolderId.toString()))
         }
     }
 

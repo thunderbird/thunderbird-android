@@ -5,6 +5,7 @@ import java.lang.ref.WeakReference;
 
 import android.app.Activity;
 import android.os.Handler;
+import net.thunderbird.feature.mail.folder.FolderId;
 
 /**
  * This class is used to run operations that modify UI elements in the UI thread.
@@ -26,7 +27,7 @@ public class MessageListHandler extends Handler {
     public MessageListHandler(MessageListFragmentBridgeContract fragment) {
         mFragment = new WeakReference<>(fragment);
     }
-    public void folderLoading(long folderId, boolean loading) {
+    public void folderLoading(FolderId folderId, boolean loading) {
         android.os.Message msg = android.os.Message.obtain(this, ACTION_FOLDER_LOADING,
                 (loading) ? 1 : 0, 0, folderId);
         sendMessage(msg);
@@ -83,7 +84,7 @@ public class MessageListHandler extends Handler {
 
         switch (msg.what) {
             case ACTION_FOLDER_LOADING: {
-                long folderId = (Long) msg.obj;
+                FolderId folderId = (FolderId) msg.obj;
                 boolean loading = (msg.arg1 == 1);
                 fragment.folderLoading(folderId, loading);
                 break;

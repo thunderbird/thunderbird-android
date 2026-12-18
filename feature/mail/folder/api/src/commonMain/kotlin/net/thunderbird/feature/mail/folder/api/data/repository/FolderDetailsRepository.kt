@@ -2,6 +2,7 @@ package net.thunderbird.feature.mail.folder.api.data.repository
 
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.feature.account.AccountId
+import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.api.data.FolderError
 
@@ -12,7 +13,7 @@ public interface FolderDetailsRepository {
      * @param accountId The account identifier.
      * @param folderId The folder identifier.
      */
-    public suspend fun findById(accountId: AccountId, folderId: Long): Outcome<FolderDetails?, FolderError>
+    public suspend fun findById(accountId: AccountId, folderId: FolderId): Outcome<FolderDetails?, FolderError>
 
     /**
      * Updates the folder details for the given [accountId].
@@ -35,7 +36,7 @@ public interface FolderDetailsRepository {
 }
 
 public data class PartialUpdatableFolderDetails(
-    val folderId: Long,
+    val folderId: FolderId,
     val syncEnabled: Boolean? = null,
     val visible: Boolean? = null,
     val notificationsEnabled: Boolean? = null,

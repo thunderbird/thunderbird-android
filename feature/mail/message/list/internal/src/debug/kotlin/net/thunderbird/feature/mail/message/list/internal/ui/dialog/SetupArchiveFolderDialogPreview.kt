@@ -8,6 +8,7 @@ import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.datasource.CollectionPreviewParameterProvider
 import net.thunderbird.components.ui.bolt.atom.Surface
 import net.thunderbird.components.ui.bolt.theme.thunderbird.ThunderbirdBoltTheme
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.RemoteFolder
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogContract.State
@@ -22,7 +23,7 @@ private class SetupArchiveFolderDialogParamCol : CollectionPreviewParameterProvi
             isLoadingFolders = false,
             folders = List(size = 5) {
                 RemoteFolder(
-                    id = it.toLong(),
+                    id = FolderIdFactory.create(),
                     serverId = "$it",
                     name = "Folder 1",
                     type = FolderType.REGULAR,

@@ -4,14 +4,13 @@ import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.FOLDER_DEFAULT_PATH_DELIMITER
-import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderPathDelimiter
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.DomainContract.UseCase
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayTreeFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayFolder
+import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.PlaceholderDisplayFolder
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.UnifiedDisplayFolder
 
 private const val TAG = "GetDisplayTreeFolder"
@@ -19,8 +18,6 @@ private const val TAG = "GetDisplayTreeFolder"
 internal class GetDisplayTreeFolder(
     private val logger: Logger,
 ) : UseCase.GetDisplayTreeFolder {
-    private var placeholderCounter = 0L
-
     override fun invoke(folders: List<DisplayFolder>, maxDepth: Int): DisplayTreeFolder {
         val unifiedFolderTreeList = folders.filterIsInstance<UnifiedDisplayFolder>().map {
             DisplayTreeFolder(
@@ -110,21 +107,11 @@ internal class GetDisplayTreeFolder(
         name: String,
         pathDelimiter: FolderPathDelimiter,
         accountId: AccountId,
-    ): MailDisplayFolder {
-        placeholderCounter += 1
-        return MailDisplayFolder(
+    ): PlaceholderDisplayFolder {
+        return PlaceholderDisplayFolder(
             accountId = accountId,
-            folder = Folder(
-                id = -placeholderCounter,
-                name = name,
-                type = FolderType.REGULAR,
-                isLocalOnly = false,
-            ),
-            isInTopGroup = true,
-            unreadMessageCount = 0,
-            starredMessageCount = 0,
+            path = name,
             pathDelimiter = pathDelimiter,
-            isPlaceholder = true,
         )
     }
 }

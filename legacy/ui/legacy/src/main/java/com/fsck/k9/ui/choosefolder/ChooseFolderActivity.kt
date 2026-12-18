@@ -21,6 +21,8 @@ import com.mikepenz.fastadapter.adapters.ItemAdapter
 import java.util.Locale
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderType
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
@@ -37,8 +39,8 @@ class ChooseFolderActivity : BaseActivity() {
     private lateinit var itemAdapter: ItemAdapter<FolderListItem>
     private lateinit var accountId: AccountId
     private lateinit var action: Action
-    private var currentFolderId: Long? = null
-    private var scrollToFolderId: Long? = null
+    private var currentFolderId: FolderId? = null
+    private var scrollToFolderId: FolderId? = null
     private var messageReference: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -76,12 +78,12 @@ class ChooseFolderActivity : BaseActivity() {
         accountId = AccountIdFactory.of(accountUuid)
 
         messageReference = intent.getStringExtra(EXTRA_MESSAGE_REFERENCE)
-        currentFolderId = intent.getLongExtraOrNull(EXTRA_CURRENT_FOLDER_ID)
+        currentFolderId = parseFolderId(intent.getStringExtra(EXTRA_CURRENT_FOLDER_ID))
 
         scrollToFolderId = if (savedInstanceState != null) {
-            savedInstanceState.getLongOrNull(STATE_SCROLL_TO_FOLDER_ID)
+            parseFolderId(savedInstanceState.getString(STATE_SCROLL_TO_FOLDER_ID))
         } else {
-            intent.getLongExtraOrNull(EXTRA_SCROLL_TO_FOLDER_ID)
+            parseFolderId(intent.getStringExtra(EXTRA_SCROLL_TO_FOLDER_ID))
         }
 
         return true
@@ -100,7 +102,7 @@ class ChooseFolderActivity : BaseActivity() {
         val folderListAdapter = FastAdapter.with(itemAdapter).apply {
             setHasStableIds(true)
             onClickListener = { _, _, item: FolderListItem, _ ->
-                returnResult(item.databaseId, item.displayName)
+                returnResult(item.folderId, item.displayName)
                 true
             }
         }
@@ -114,11 +116,10 @@ class ChooseFolderActivity : BaseActivity() {
             .filterNot { it.folder.type == FolderType.OUTBOX }
             .filterNot { it.folder.id == currentFolderId }
             .map { displayFolder ->
-                val databaseId = displayFolder.folder.id
                 val folderIconResource = folderIconProvider.getFolderIcon(displayFolder.folder.type)
                 val displayName = folderNameFormatter.displayName(displayFolder.folder)
 
-                FolderListItem(databaseId, folderIconResource, displayName)
+                FolderListItem(displayFolder.folder.id, folderIconResource, displayName)
             }
             .toList()
 
@@ -130,7 +131,7 @@ class ChooseFolderActivity : BaseActivity() {
     private fun scrollToFolder(folders: List<FolderListItem>) {
         if (scrollToFolderId == null) return
 
-        val index = folders.indexOfFirst { it.databaseId == scrollToFolderId }
+        val index = folders.indexOfFirst { it.folderId == scrollToFolderId }
         if (index != -1) {
             recyclerView.scrollToPosition(index)
         }
@@ -140,7 +141,7 @@ class ChooseFolderActivity : BaseActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        scrollToFolderId?.let { folderId -> outState.putLong(STATE_SCROLL_TO_FOLDER_ID, folderId) }
+        scrollToFolderId?.let { folderId -> outState.putString(STATE_SCROLL_TO_FOLDER_ID, folderId.toString()) }
         outState.putBoolean(STATE_SHOW_HIDDEN_FOLDERS, viewModel.isShowHiddenFolders)
     }
 
@@ -194,9 +195,9 @@ class ChooseFolderActivity : BaseActivity() {
         viewModel.setDisplayMode(accountId, enabled)
     }
 
-    private fun returnResult(folderId: Long, displayName: String) {
+    private fun returnResult(folderId: FolderId, displayName: String) {
         val result = Intent().apply {
-            putExtra(RESULT_SELECTED_FOLDER_ID, folderId)
+            putExtra(RESULT_SELECTED_FOLDER_ID, folderId.toString())
             putExtra(RESULT_FOLDER_DISPLAY_NAME, displayName)
             putExtra(RESULT_MESSAGE_REFERENCE, messageReference)
         }
@@ -214,17 +215,6 @@ class ChooseFolderActivity : BaseActivity() {
             .filter { it.isNotEmpty() }
             .map { it.lowercase(locale) }
             .any { it in displayName }
-    }
-
-    private fun Intent.getLongExtraOrNull(name: String): Long? {
-        if (!hasExtra(name)) return null
-
-        val value = getLongExtra(name, -1L)
-        return if (value != -1L) value else null
-    }
-
-    private fun Bundle.getLongOrNull(name: String): Long? {
-        return if (containsKey(name)) getLong(name) else null
     }
 
     private fun String.toAction() = Action.valueOf(this)
@@ -246,20 +236,29 @@ class ChooseFolderActivity : BaseActivity() {
         const val RESULT_FOLDER_DISPLAY_NAME = "folderDisplayName"
         const val RESULT_MESSAGE_REFERENCE = "messageReference"
 
+        /**
+         * Reads a folder ID that was written to an Intent or saved state with [FolderId.toString].
+         *
+         * Returns `null` if the value is missing or can't be read.
+         */
+        internal fun parseFolderId(value: String?): FolderId? {
+            return value?.let { runCatching { FolderIdFactory.of(it) }.getOrNull() }
+        }
+
         @JvmStatic
         fun buildLaunchIntent(
             context: Context,
             action: Action,
             accountId: AccountId,
-            currentFolderId: Long? = null,
-            scrollToFolderId: Long? = null,
+            currentFolderId: FolderId? = null,
+            scrollToFolderId: FolderId? = null,
             messageReference: MessageReference? = null,
         ): Intent {
             return Intent(context, ChooseFolderActivity::class.java).apply {
                 this.action = action.toString()
                 putExtra(EXTRA_ACCOUNT, accountId.toString())
-                currentFolderId?.let { putExtra(EXTRA_CURRENT_FOLDER_ID, currentFolderId) }
-                scrollToFolderId?.let { putExtra(EXTRA_SCROLL_TO_FOLDER_ID, scrollToFolderId) }
+                currentFolderId?.let { putExtra(EXTRA_CURRENT_FOLDER_ID, it.toString()) }
+                scrollToFolderId?.let { putExtra(EXTRA_SCROLL_TO_FOLDER_ID, it.toString()) }
                 messageReference?.let { putExtra(EXTRA_MESSAGE_REFERENCE, it.toIdentityString()) }
             }
         }

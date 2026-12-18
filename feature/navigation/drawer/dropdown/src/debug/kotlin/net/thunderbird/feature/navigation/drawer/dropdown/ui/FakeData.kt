@@ -8,6 +8,7 @@ import kotlinx.collections.immutable.toPersistentList
 import net.thunderbird.account.fake.FakeAccountData.ACCOUNT_ID
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.avatar.Avatar
+import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.api.Folder
@@ -45,7 +46,7 @@ internal object FakeData {
     )
 
     val FOLDER = Folder(
-        id = 1,
+        id = FolderIdFactory.create(),
         name = "Folder Name",
         type = FolderType.REGULAR,
         isLocalOnly = false,
@@ -197,47 +198,55 @@ internal object FakeData {
         folders.addAll(
             listOf(
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 2, name = "Inbox", type = FolderType.INBOX),
+                    folder = FOLDER.copy(id = FolderIdFactory.create(), name = "Inbox", type = FolderType.INBOX),
                     unreadMessageCount = 12,
                 ),
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 3, name = "Outbox", type = FolderType.OUTBOX),
+                    folder = FOLDER.copy(id = FolderIdFactory.create(), name = "Outbox", type = FolderType.OUTBOX),
                     unreadMessageCount = 0,
                 ),
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 4, name = "Drafts", type = FolderType.DRAFTS),
+                    folder = FOLDER.copy(id = FolderIdFactory.create(), name = "Drafts", type = FolderType.DRAFTS),
                     unreadMessageCount = 0,
                 ),
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 5, name = "Sent", type = FolderType.SENT),
+                    folder = FOLDER.copy(id = FolderIdFactory.create(), name = "Sent", type = FolderType.SENT),
                     unreadMessageCount = 0,
                 ),
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 6, name = "Spam", type = FolderType.SPAM),
+                    folder = FOLDER.copy(id = FolderIdFactory.create(), name = "Spam", type = FolderType.SPAM),
                     unreadMessageCount = 5,
                 ),
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 7, name = "Trash", type = FolderType.TRASH),
+                    folder = FOLDER.copy(id = FolderIdFactory.create(), name = "Trash", type = FolderType.TRASH),
                     unreadMessageCount = 0,
                 ),
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 8, name = "Archive", type = FolderType.ARCHIVE),
+                    folder = FOLDER.copy(id = FolderIdFactory.create(), name = "Archive", type = FolderType.ARCHIVE),
                     unreadMessageCount = 0,
                 ),
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 9, name = "Work", type = FolderType.REGULAR),
+                    folder = FOLDER.copy(id = FolderIdFactory.create(), name = "Work", type = FolderType.REGULAR),
                     unreadMessageCount = 3,
                 ),
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 10, name = "Personal", type = FolderType.REGULAR),
+                    folder = FOLDER.copy(
+                        id = FolderIdFactory.create(),
+                        name = "Personal",
+                        type = FolderType.REGULAR,
+                    ),
                     unreadMessageCount = 4,
                 ),
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 11, name = "Important", type = FolderType.REGULAR),
+                    folder = FOLDER.copy(
+                        id = FolderIdFactory.create(),
+                        name = "Important",
+                        type = FolderType.REGULAR,
+                    ),
                     unreadMessageCount = 0,
                 ),
                 DISPLAY_FOLDER.copy(
-                    folder = FOLDER.copy(id = 12, name = "Later", type = FolderType.REGULAR),
+                    folder = FOLDER.copy(id = FolderIdFactory.create(), name = "Later", type = FolderType.REGULAR),
                     unreadMessageCount = 0,
                 ),
             ),
