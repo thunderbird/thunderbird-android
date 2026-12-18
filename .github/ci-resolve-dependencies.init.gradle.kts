@@ -28,6 +28,47 @@ allprojects {
                     }
             }
             logger.lifecycle("${project.path}: resolved $resolved configurations, skipped $failed")
+
+            // KSP and Spotless resolve their tools at execution time, outside any configuration, so trigger that
+            // through their internals. The plugin classes aren't visible here, hence the reflection by name.
+            // Fails instead of skipping so a plugin update that changes these internals doesn't go unnoticed.
+            project.tasksOfType("com.google.devtools.ksp", "ksp", "com.google.devtools.ksp.gradle.KspAATask")
+                .forEach { task ->
+                    task.resolveViaInternal("getKspClasspath") { (it as FileCollection).files }
+                }
+            project.tasksOfType("com.diffplug.spotless", "spotless", "com.diffplug.gradle.spotless.SpotlessTask")
+                .forEach { task ->
+                    // Serializing the steps makes Spotless provision the formatter artifacts.
+                    task.resolveViaInternal("getStepsInternalEquality") { steps ->
+                        java.io.ObjectOutputStream(java.io.OutputStream.nullOutputStream())
+                            .use { it.writeObject(steps) }
+                    }
+                }
         }
     }
 }
+
+fun Project.tasksOfType(pluginId: String, namePrefix: String, className: String): List<Task> {
+    if (!pluginManager.hasPlugin(pluginId)) return emptyList()
+    return tasks.names.filter { it.startsWith(namePrefix) }
+        .map { tasks.named(it).get() }
+        .filter { task -> generateSequence<Class<*>>(task.javaClass) { it.superclass }.any { it.name == className } }
+        .ifEmpty {
+            throw pluginInternalsChanged("$path applies $pluginId but has no $namePrefix* task of type $className")
+        }
+}
+
+fun Task.resolveViaInternal(methodName: String, resolve: (Any?) -> Unit) {
+    val method = javaClass.methods.firstOrNull { it.name == methodName && it.parameterCount == 0 }
+        ?: throw pluginInternalsChanged("$path (${javaClass.name}) has no $methodName() method")
+    runCatching { resolve(method.invoke(this)) }.onFailure {
+        val cause = (it as? java.lang.reflect.InvocationTargetException)?.targetException ?: it
+        throw pluginInternalsChanged("$path: resolving dependencies via $methodName() failed: $cause", cause)
+    }
+}
+
+fun pluginInternalsChanged(problem: String, cause: Throwable? = null) = GradleException(
+    "$problem. The KSP or Spotless plugin internals this script relies on have likely changed; " +
+        "update .github/ci-resolve-dependencies.init.gradle.kts to match.",
+    cause,
+)
