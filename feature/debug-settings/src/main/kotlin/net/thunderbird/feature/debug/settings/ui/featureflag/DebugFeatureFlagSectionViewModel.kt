@@ -38,6 +38,10 @@ class DebugFeatureFlagSectionViewModel(
                 }
             }
             .launchIn(viewModelScope)
+
+        viewModelScope.launch {
+            runtimeProvider.clearUnknownOverrides()
+        }
     }
 
     override fun event(event: Event) {

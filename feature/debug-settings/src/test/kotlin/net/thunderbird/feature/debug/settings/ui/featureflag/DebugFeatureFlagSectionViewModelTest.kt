@@ -9,6 +9,7 @@ import kotlinx.collections.immutable.persistentMapOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runCurrent
@@ -38,10 +39,11 @@ class DebugFeatureFlagSectionViewModelTest {
     }
 
     @Test
-    fun `should ignore stored overrides for feature flags that no longer exist`() = runTest {
+    fun `should ignore and remove stored overrides for feature flags that no longer exist`() = runTest {
         // Arrange
+        val configStore = FakeFeatureFlagConfigStore()
         val runtimeProvider = RuntimeDebugOverrideFeatureFlagProvider(
-            configStore = FakeFeatureFlagConfigStore(),
+            configStore = configStore,
             logger = TestLogger(),
             scope = backgroundScope,
         )
@@ -62,6 +64,7 @@ class DebugFeatureFlagSectionViewModelTest {
                 overrides = persistentMapOf(ARCHIVE_MARKS_AS_READ to true),
             ),
         )
+        assertThat(configStore.config.first().overrides).isEqualTo(mapOf(ARCHIVE_MARKS_AS_READ.key to true))
     }
 
     private companion object {

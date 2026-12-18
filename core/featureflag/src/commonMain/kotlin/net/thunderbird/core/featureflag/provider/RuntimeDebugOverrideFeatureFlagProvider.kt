@@ -8,15 +8,18 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.io.IOException
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.featureflag.FeatureFlagKey
 import net.thunderbird.core.featureflag.data.configstore.FeatureFlagConfigData
 import net.thunderbird.core.featureflag.data.configstore.FeatureFlagConfigStore
 import net.thunderbird.core.featureflag.data.configstore.safeUpdate
+import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import net.thunderbird.core.featureflag.model.FlagOverrides
 import net.thunderbird.core.featureflag.provider.context.FeatureFlagContext
 
@@ -96,6 +99,28 @@ class RuntimeDebugOverrideFeatureFlagProvider(
             current.copy(overrides = emptyMap())
         }
     }
+
+    /**
+     * Removes the overrides of flags that no longer exist, e.g. an override stored before its flag was removed,
+     * and persists the change. Nothing is written when there is nothing to remove.
+     *
+     * The cleanup is best-effort: storage failures are logged and the stored overrides are left as they are.
+     */
+    suspend fun clearUnknownOverrides() {
+        try {
+            val unknownKeys = configStore.config.first().overrides.keys.filter { key -> key.isUnknownFlagKey() }
+            if (unknownKeys.isEmpty()) return
+
+            logger.verbose(TAG) { "$logPrefix clearing overrides of unknown flags: $unknownKeys" }
+            configStore.safeUpdate { current: FeatureFlagConfigData ->
+                current.copy(overrides = current.overrides.filterKeys { key -> !key.isUnknownFlagKey() })
+            }
+        } catch (e: IOException) {
+            logger.warn(TAG, throwable = e) { "$logPrefix failed to clear overrides of unknown flags" }
+        }
+    }
+
+    private fun String.isUnknownFlagKey(): Boolean = GeneratedFeatureFlagKey.fromKey(this) == null
 
     override fun toString(): String {
         return """
