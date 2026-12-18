@@ -606,9 +606,11 @@
 
     </PreferenceScreen>
 
+    <!-- Hidden while the remote feature flag catalog is disabled, see issues #12166 and #12167 -->
     <Preference
         android:icon="@drawable/ic_remote_feature_flag"
         android:key="remote_feature_flag"
-        android:title="@string/remote_feature_flag_preferences"/>
+        android:title="@string/remote_feature_flag_preferences"
+        app:isPreferenceVisible="false"/>
 
 </PreferenceScreen>
