@@ -12,7 +12,7 @@ internal const val LEARN_MORE_URL = "https://support.mozilla.org/kb/configure-pu
 internal class PushInfoViewModel(
     appNameProvider: AppNameProvider,
     private val pushChannelId: String,
-    private val disablePush: () -> Unit,
+    private val disablePush: PushInfoContract.DisablePush,
     supportsNotificationChannels: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O,
 ) : BaseViewModel<State, Event, Effect>(
     initialState = State(
@@ -37,6 +37,6 @@ internal class PushInfoViewModel(
             return
         }
         updateState { it.copy(isDisablePushEnabled = false) }
-        disablePush()
+        disablePush.execute()
     }
 }

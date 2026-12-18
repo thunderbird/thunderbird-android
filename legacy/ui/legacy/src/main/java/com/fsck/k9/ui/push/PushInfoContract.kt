@@ -26,4 +26,8 @@ interface PushInfoContract {
         data class OpenLearnMore(val url: String) : Effect
         data class OpenNotificationSettings(val channelId: String) : Effect
     }
+
+    fun interface DisablePush {
+        fun execute()
+    }
 }

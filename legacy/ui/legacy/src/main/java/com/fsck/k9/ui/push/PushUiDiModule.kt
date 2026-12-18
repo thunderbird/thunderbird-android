@@ -6,13 +6,17 @@ import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 internal val pushUiDiModule = module {
+    factory<PushInfoContract.DisablePush> {
+        val pushController: PushController = get()
+        PushInfoContract.DisablePush { pushController.disablePush() }
+    }
+
     viewModel {
         val notificationChannelManager: NotificationChannelManager = get()
-        val pushController: PushController = get()
         PushInfoViewModel(
             appNameProvider = get(),
             pushChannelId = notificationChannelManager.pushChannelId,
-            disablePush = pushController::disablePush,
+            disablePush = get(),
         )
     }
 }

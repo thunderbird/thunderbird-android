@@ -96,7 +96,7 @@ class PushInfoViewModelTest {
     private fun createTestSubject(
         appName: String = "Thunderbird",
         pushChannelId: String = "push",
-        disablePush: () -> Unit = {},
+        disablePush: PushInfoContract.DisablePush = PushInfoContract.DisablePush {},
         supportsNotificationChannels: Boolean = true,
     ): PushInfoViewModel {
         return PushInfoViewModel(
