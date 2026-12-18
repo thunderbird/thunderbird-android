@@ -7,12 +7,6 @@ import org.koin.dsl.module
 internal val messageListUiDiModule = module {
     viewModel { MessageListViewModel(messageListLiveDataFactory = get(), logger = get()) }
     factory {
-        DefaultFolderProvider(
-            accountManager = get(),
-            outboxFolderManager = get(),
-        )
-    }
-    factory {
         MessageListLoader(
             accountManager = get(),
             localStoreProvider = get(),
