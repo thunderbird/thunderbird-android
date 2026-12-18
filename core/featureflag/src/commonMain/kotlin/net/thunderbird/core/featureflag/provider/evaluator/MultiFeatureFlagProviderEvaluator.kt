@@ -81,7 +81,7 @@ internal class DefaultMultiFeatureFlagProviderEvaluator(
     }
         .onEach { logger.verbose(TAG) { "[feature-flag][1] provider: $it" } }
         .map { enabledFlagOverrides ->
-            enabledFlagOverrides.keys.mapNotNull { key -> GeneratedFeatureFlagKey.entries.find { it.key == key } }
+            enabledFlagOverrides.keys.mapNotNull { key -> GeneratedFeatureFlagKey.fromKey(key) }
         }
         .stateIn(
             scope = scope,

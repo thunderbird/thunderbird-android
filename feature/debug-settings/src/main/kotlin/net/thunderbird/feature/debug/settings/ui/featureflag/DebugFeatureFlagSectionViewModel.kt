@@ -33,7 +33,7 @@ class DebugFeatureFlagSectionViewModel(
             .onEach { overrides ->
                 updateState { state ->
                     state.copy(
-                        overrides = overrides.mapKeys { (key, _) -> key.toFeatureFlagKey() }.toImmutableMap(),
+                        overrides = overrides.toFeatureFlagKeyMap(),
                     )
                 }
             }
@@ -104,11 +104,13 @@ class DebugFeatureFlagSectionViewModel(
         }
     }
 
+    /**
+     * Maps the keys to their feature flags, dropping keys of flags that no longer exist, e.g. an override stored
+     * before its flag was removed.
+     */
     private fun Map<String, Boolean>.toFeatureFlagKeyMap(): ImmutableMap<FeatureFlagKey, Boolean> =
-        this.entries.associate { (key, value) ->
-            val flagKey: FeatureFlagKey = key.toFeatureFlagKey()
+        this.entries.mapNotNull { (key, value) ->
+            val flagKey: FeatureFlagKey = GeneratedFeatureFlagKey.fromKey(key) ?: return@mapNotNull null
             flagKey to value
-        }.toImmutableMap()
-
-    private fun String.toFeatureFlagKey(): FeatureFlagKey = GeneratedFeatureFlagKey.valueOf(uppercase())
+        }.toMap().toImmutableMap()
 }
