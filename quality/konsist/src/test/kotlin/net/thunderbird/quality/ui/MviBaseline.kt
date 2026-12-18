@@ -20,7 +20,6 @@ internal object MviBaseline {
         "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagedetails/MessageDetailsViewModel.kt::MessageDetailsViewModel",
         "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/MessageListViewModel.kt::MessageListViewModel",
         "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagesource/MessageHeadersViewModel.kt::MessageHeadersViewModel",
-        "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/settings/SettingsViewModel.kt::SettingsViewModel",
         "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/settings/account/AccountSettingsViewModel.kt::AccountSettingsViewModel",
         "legacy/ui/legacy/src/main/java/com/fsck/k9/ui/settings/general/GeneralSettingsViewModel.kt::GeneralSettingsViewModel",
     )

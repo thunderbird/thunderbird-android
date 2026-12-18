@@ -11,7 +11,6 @@
         android:id="@+id/settingsListScreen"
         android:name="com.fsck.k9.ui.settings.SettingsListFragment"
         android:label="@string/prefs_title"
-        tools:layout="@layout/fragment_settings_list"
         >
 
         <action
