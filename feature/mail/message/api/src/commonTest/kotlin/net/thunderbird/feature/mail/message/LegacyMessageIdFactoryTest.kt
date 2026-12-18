@@ -7,10 +7,11 @@ import assertk.assertions.isFalse
 import assertk.assertions.isInstanceOf
 import assertk.assertions.isTrue
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
+// The lower 38 bits of the second half are 1, so the account key only sets the lowest bit of bytes 8-9.
+private val ACCOUNT_UUID = Uuid.parse("00000000-0000-7000-8000-000000000001")
+
 class LegacyMessageIdFactoryTest {
 
     @Test
@@ -19,10 +20,10 @@ class LegacyMessageIdFactoryTest {
         val legacyId = 12345L
 
         // Act
-        val messageId = LegacyMessageIdFactory.of(legacyId)
+        val messageId = LegacyMessageIdFactory.of(ACCOUNT_UUID, legacyId)
 
         // Assert
-        assertThat(messageId.toString()).isEqualTo("d3adc0d3-0000-8000-8000-000000003039")
+        assertThat(messageId.toString()).isEqualTo("d3adc0d3-0000-8000-8001-000000003039")
     }
 
     @Test
@@ -32,7 +33,7 @@ class LegacyMessageIdFactoryTest {
 
         legacyIds.forEach { legacyId ->
             // Act
-            val result = LegacyMessageIdFactory.toLegacyId(LegacyMessageIdFactory.of(legacyId))
+            val result = LegacyMessageIdFactory.toLegacyId(LegacyMessageIdFactory.of(ACCOUNT_UUID, legacyId))
 
             // Assert
             assertThat(result).isEqualTo(legacyId)
@@ -42,7 +43,7 @@ class LegacyMessageIdFactoryTest {
     @Test
     fun `given MessageId created by of when isLegacy is called then returns true`() {
         // Arrange
-        val messageId = LegacyMessageIdFactory.of(legacyId = 1L)
+        val messageId = LegacyMessageIdFactory.of(accountUuid = ACCOUNT_UUID, legacyId = 1L)
 
         // Act
         val result = LegacyMessageIdFactory.isLegacy(messageId)
@@ -69,6 +70,6 @@ class LegacyMessageIdFactoryTest {
         val legacyId = -1L
 
         // Act & Assert
-        assertFailure { LegacyMessageIdFactory.of(legacyId) }.isInstanceOf<IllegalArgumentException>()
+        assertFailure { LegacyMessageIdFactory.of(ACCOUNT_UUID, legacyId) }.isInstanceOf<IllegalArgumentException>()
     }
 }

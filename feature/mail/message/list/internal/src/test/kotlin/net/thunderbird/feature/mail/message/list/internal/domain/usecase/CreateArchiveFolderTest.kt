@@ -11,7 +11,6 @@ import assertk.assertions.prop
 import com.fsck.k9.backend.api.FolderInfo
 import com.fsck.k9.mail.folders.FolderServerId
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -33,7 +32,6 @@ import net.thunderbird.feature.mail.message.list.internal.fakes.FakeLegacyAccoun
 import net.thunderbird.feature.mail.message.list.internal.fakes.FakeSpecialFolderUpdaterFactory
 import com.fsck.k9.mail.FolderType as LegacyFolderType
 
-@OptIn(ExperimentalUuidApi::class)
 @Suppress("MaxLineLength")
 class CreateArchiveFolderTest {
     @Test

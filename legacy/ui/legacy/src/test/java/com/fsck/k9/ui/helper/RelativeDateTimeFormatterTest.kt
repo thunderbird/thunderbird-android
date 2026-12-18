@@ -8,7 +8,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.TimeZone
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import net.thunderbird.core.android.testing.RobolectricTest
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListDateTimeFormat
@@ -18,7 +17,6 @@ import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 
-@OptIn(ExperimentalTime::class)
 @Config(
     qualifiers = "en",
     sdk = [Build.VERSION_CODES.S],

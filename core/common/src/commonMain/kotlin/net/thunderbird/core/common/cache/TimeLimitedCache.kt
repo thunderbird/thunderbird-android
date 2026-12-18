@@ -1,11 +1,8 @@
-@file:OptIn(ExperimentalTime::class)
-
 package net.thunderbird.core.common.cache
 
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
 class TimeLimitedCache<TKey : Any, TValue : Any?>(

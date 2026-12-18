@@ -155,6 +155,8 @@ import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract
 import net.thunderbird.feature.changelog.internal.ui.RecentChangesViewModel
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.domain.model.SortCriteria
 import net.thunderbird.feature.mail.message.list.domain.model.SortType
 import net.thunderbird.feature.mail.message.list.extension.toDomainSortType
@@ -1366,7 +1368,7 @@ class MessageListFragment :
 //            val threadRootId = messageItemUi.threadRoot
 //            messagingController.setFlagForThreads(account.id, listOf(threadRootId), flag, newState)
         } else {
-            val messageId = messageItemUi.id.toLong()
+            val messageId = LegacyMessageIdFactory.of(account.id.value, messageItemUi.id.toLong())
             messagingController.setFlag(account.id, listOf(messageId), flag, newState)
         }
     }
@@ -1374,7 +1376,7 @@ class MessageListFragment :
     private fun setFlagForSelected(flag: Flag, newState: Boolean) {
         if (selectedMessagesCount == 0) return
 
-        val messageMap = mutableMapOf<LegacyAccount, MutableList<Long>>()
+        val messageMap = mutableMapOf<LegacyAccount, MutableList<MessageId>>()
         val threadMap = mutableMapOf<LegacyAccount, MutableList<Long>>()
         val accounts = mutableSetOf<LegacyAccount>()
         // TODO(#10775): apply the flag to each selected message.

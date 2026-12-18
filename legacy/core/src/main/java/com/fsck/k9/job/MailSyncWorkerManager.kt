@@ -10,7 +10,6 @@ import androidx.work.workDataOf
 import java.util.Date
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.preference.BackgroundOps
@@ -19,9 +18,7 @@ import net.thunderbird.feature.account.AccountId
 
 private const val TAG = "MailSyncWorkerManager"
 
-class MailSyncWorkerManager
-@OptIn(ExperimentalTime::class)
-constructor(
+class MailSyncWorkerManager(
     private val workManager: WorkManager,
     val clock: Clock,
     val syncDebugLogger: Logger,
@@ -89,7 +86,6 @@ constructor(
     }
 
     private fun calculateInitialDelay(lastSyncTime: Long, syncIntervalMinutes: Long): Long {
-        @OptIn(ExperimentalTime::class)
         val now = clock.now().toEpochMilliseconds()
         val nextSyncTime = lastSyncTime + (syncIntervalMinutes * 60L * 1000L)
 

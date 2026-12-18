@@ -154,6 +154,9 @@ import net.thunderbird.core.ui.theme.manager.ThemeManager;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.account.AccountIdFactory;
 import net.thunderbird.feature.account.usecase.GetDefaultAccountId;
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
+import net.thunderbird.feature.mail.message.MessageId;
+import net.thunderbird.feature.mail.message.MessageIdFactory;
 import net.thunderbird.feature.mail.message.composer.dialog.SentFolderNotFoundConfirmationDialogFragmentFactory;
 import net.thunderbird.feature.mail.message.composer.signature.HtmlSignatureSanitizer;
 import net.thunderbird.feature.mail.message.composer.signature.SignaturePreviewWebView;
@@ -310,7 +313,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     private boolean alreadyNotifiedUserOfEmptySubject = false;
     private boolean changesMadeSinceLastSave = false;
 
-    private Long draftMessageId = null;
+    private MessageId draftMessageId = null;
 
     private Action action;
 
@@ -778,7 +781,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
         outState.putBoolean(STATE_KEY_SOURCE_MESSAGE_PROCED, relatedMessageProcessed);
         if (draftMessageId != null) {
-            outState.putLong(STATE_KEY_DRAFT_ID, draftMessageId);
+            putDraftId(outState, draftMessageId);
         }
         outState.putParcelable(STATE_IDENTITY, identity);
         outState.putBoolean(STATE_IDENTITY_CHANGED, identityChanged);
@@ -794,6 +797,35 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         quotedMessagePresenter.onSaveInstanceState(outState);
         attachmentPresenter.onSaveInstanceState(outState);
         cameraCaptureHandler.saveInstanceState(outState);
+    }
+
+    /**
+     * Stores the draft ID as text.
+     */
+    static void putDraftId(@NonNull Bundle outState, @NonNull MessageId draftId) {
+        outState.putString(STATE_KEY_DRAFT_ID, draftId.toString());
+    }
+
+    /**
+     * Reads a draft ID stored as text, accepting legacy numbers for backward compatibility.
+     *
+     * @param accountId The ID of the account the draft belongs to, used for a legacy number.
+     * @return The draft ID, or {@code null} if none is stored or the stored value can't be read.
+     */
+    @Nullable
+    @SuppressWarnings("deprecation")
+    static MessageId getDraftId(@NonNull Bundle savedInstanceState, AccountId accountId) {
+        Object value = savedInstanceState.get(STATE_KEY_DRAFT_ID);
+        try {
+            if (value instanceof Long) {
+                return LegacyMessageIdFactory.INSTANCE.of(accountId.getValue(), (Long) value);
+            } else if (value instanceof String) {
+                return MessageIdFactory.INSTANCE.of((String) value);
+            }
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
+        return null;
     }
 
     @Override
@@ -817,11 +849,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         quotedMessagePresenter.onRestoreInstanceState(savedInstanceState);
         attachmentPresenter.onRestoreInstanceState(savedInstanceState);
 
-        if (savedInstanceState.containsKey(STATE_KEY_DRAFT_ID)) {
-            draftMessageId = savedInstanceState.getLong(STATE_KEY_DRAFT_ID);
-        } else {
-            draftMessageId = null;
-        }
+        draftMessageId = getDraftId(savedInstanceState, account.getId());
         identity = BundleCompat.getParcelable(savedInstanceState, STATE_IDENTITY, Identity.class);
         identityChanged = savedInstanceState.getBoolean(STATE_IDENTITY_CHANGED);
         repliedToMessageId = savedInstanceState.getString(STATE_IN_REPLY_TO);
@@ -1124,7 +1152,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
             // test whether there is something to save
             if (changesMadeSinceLastSave || (draftMessageId != null)) {
-                final Long previousDraftId = draftMessageId;
+                final MessageId previousDraftId = draftMessageId;
                 final AccountId previousAccountId = this.account.getId();
 
                 // make current message appear as new
@@ -1658,7 +1686,12 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
 
     private void processDraftMessage(MessageViewInfo messageViewInfo) {
         Message message = messageViewInfo.message;
-        draftMessageId = messagingController.getId(message);
+        if (message instanceof LocalMessage) {
+            draftMessageId = ((LocalMessage) message).getId();
+        } else {
+            logger.warn(TAG, null, () -> "processDraftMessage() called without a LocalMessage");
+            draftMessageId = null;
+        }
         subjectView.setText(messageViewInfo.subject);
 
         replyToPresenter.initFromDraftMessage(message);
@@ -1761,14 +1794,14 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         final AccountId account;
         final Contacts contacts;
         final Message message;
-        final Long draftId;
+        final MessageId draftId;
         final String plaintextSubject;
         final MessageReference messageReference;
         final Flag flag;
         final Logger logger;
 
         SendMessageTask(MessagingController messagingController, AccountId accountId,
-                Contacts contacts, Message message, Long draftId, String plaintextSubject,
+                Contacts contacts, Message message, MessageId draftId, String plaintextSubject,
                 MessageReference messageReference, Flag flag, Logger logger) {
             this.messagingController = messagingController;
             this.logger = logger;
@@ -2271,7 +2304,7 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
                     setProgressBarIndeterminateVisibility(false);
                     break;
                 case MSG_SAVED_DRAFT:
-                    draftMessageId = (Long) msg.obj;
+                    draftMessageId = (MessageId) msg.obj;
                     Toast.makeText(
                             MessageCompose.this,
                             getString(R.string.message_saved_toast),

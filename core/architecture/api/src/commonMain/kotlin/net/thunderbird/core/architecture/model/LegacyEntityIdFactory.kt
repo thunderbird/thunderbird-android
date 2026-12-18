@@ -13,8 +13,8 @@ import org.jetbrains.annotations.VisibleForTesting
  *
  * - `D3ADC0D3` marks the legacy range.
  * - `K` holds the 38-bit account key, derived from the account ID with [accountKeyOf], so that legacy IDs of different
- * accounts differ. It is spread over bytes 4-5, byte 7 and the lower 14 bits of bytes 8-9. It is `0` for identifiers
- * created without an account, which is also the layout of identifiers created before the account key existed.
+ * accounts differ. It is spread over bytes 4-5, byte 7 and the lower 14 bits of bytes 8-9. It is `0` only in
+ * identifiers created before the account key existed.
  * - `8` is the UUID version and `T` the entity type as defined by [ByteRepresentation].
  * - `V` starts with the UUID variant bits `10`.
  * - `LLLLLLLLLLLL` holds the legacy [Long].
@@ -31,18 +31,6 @@ abstract class LegacyEntityIdFactory<TEntityId : BaseUuidIdentifier>(
     private val entityByteRepresentation: ByteRepresentation,
     private val fromUuid: (Uuid) -> TEntityId,
 ) {
-    /**
-     * Creates an entity identifier encoding the given legacy numeric ID without an account.
-     *
-     * Identifiers created this way are only unique within one account. Use the overload with an account ID where the
-     * account is known.
-     *
-     * @param legacyId The non-negative legacy numeric identifier to encode.
-     * @return An entity identifier containing the encoded legacy ID.
-     * @throws IllegalArgumentException If [legacyId] is negative or does not fit into 48 bits.
-     */
-    fun of(legacyId: Long): TEntityId = create(accountKey = NO_ACCOUNT_KEY, legacyId = legacyId)
-
     /**
      * Creates an entity identifier encoding the given legacy numeric ID of the account with the given account ID.
      *
@@ -85,21 +73,12 @@ abstract class LegacyEntityIdFactory<TEntityId : BaseUuidIdentifier>(
         id.value.toLongs { _, leastSignificantBits -> leastSignificantBits and MAX_LEGACY_ID }
 
     /**
-     * Checks whether an identifier was created with an account, as opposed to [of] without an account or before the
-     * account key existed.
-     *
-     * @param id The entity identifier to check.
-     * @return `true` if the identifier carries an account key.
-     */
-    fun hasAccount(id: TEntityId): Boolean = accountKeyOfId(id) != NO_ACCOUNT_KEY
-
-    /**
      * Checks whether an identifier was created with the given account ID.
      *
      * @param id The entity identifier to check.
      * @param accountUuid The UUID of the account ID to compare with.
      * @return `true` if the identifier carries the account key of [accountUuid]. Always `false` for identifiers
-     *   created without an account.
+     *   created before the account key existed.
      */
     fun belongsToAccount(id: TEntityId, accountUuid: Uuid): Boolean {
         val accountKey = accountKeyOfId(id)
@@ -138,7 +117,7 @@ abstract class LegacyEntityIdFactory<TEntityId : BaseUuidIdentifier>(
     /**
      * Encodes a legacy ID into a UUID with the layout described in the class documentation.
      *
-     * @param accountKey The 38-bit account key, or [NO_ACCOUNT_KEY].
+     * @param accountKey The 38-bit account key.
      * @param legacyId The legacy numeric identifier to encode.
      * @return A UUID encoding the account key, the legacy ID and the entity type.
      */
@@ -189,7 +168,8 @@ abstract class LegacyEntityIdFactory<TEntityId : BaseUuidIdentifier>(
 
     companion object {
         /**
-         * The account key of identifiers created without an account.
+         * The reserved account key `0`. No account has it, and only identifiers created before the account key existed
+         * carry it.
          */
         const val NO_ACCOUNT_KEY = 0L
 
@@ -217,10 +197,9 @@ abstract class LegacyEntityIdFactory<TEntityId : BaseUuidIdentifier>(
          * Returns the account key of the account with the given account ID: the lower 38 bits of the second half of its
          * UUID, which are random for UUIDv4 and UUIDv7 account IDs.
          *
-         * The account key `0` is reserved for identifiers created without an account. If the lower 38 bits of the
-         * second half are `0`, the lower 38 bits of the first half are used instead. They contain the UUID version, so
-         * they are not `0` for UUIDv4 and UUIDv7 account IDs. This keeps accounts that existed before the account key
-         * usable.
+         * The account key `0` is reserved (see [NO_ACCOUNT_KEY]). If the lower 38 bits of the second half are `0`, the
+         * lower 38 bits of the first half are used instead. They contain the UUID version, so they are not `0` for
+         * UUIDv4 and UUIDv7 account IDs. This keeps accounts that existed before the account key usable.
          *
          * Account creation and settings import reject an account ID whose key is `0` or equals the key of another
          * account, until the legacy database is replaced. Accounts that existed before the account key are not checked,
@@ -236,9 +215,8 @@ abstract class LegacyEntityIdFactory<TEntityId : BaseUuidIdentifier>(
             }
 
         /**
-         * Checks whether an account ID can be used for a new account: its account key must not be `0`, the key
-         * reserved for identifiers created without an account, and must differ from the account keys of the existing
-         * accounts.
+         * Checks whether an account ID can be used for a new account: its account key must not be the reserved key `0`
+         * (see [NO_ACCOUNT_KEY]), and must differ from the account keys of the existing accounts.
          *
          * Only needed until the legacy database is replaced. Identifiers created after that carry no account key.
          *

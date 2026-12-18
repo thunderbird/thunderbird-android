@@ -39,6 +39,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.message.MessageAttachment
 import net.thunderbird.feature.mail.message.MessageAttachmentContentId
 import net.thunderbird.feature.mail.message.MessageAttachmentDisplayName
+import net.thunderbird.feature.mail.message.MessageIdFactory
 import net.thunderbird.feature.mail.message.MimeType
 import okio.HashingSource
 import org.junit.Rule
@@ -683,9 +684,9 @@ class AttachmentResolverTest : RobolectricTest() {
         const val OTHER_ACCOUNT_UUID = "00000000-0000-4000-8000-000000000001"
         const val PART_ID = 1L
         const val OTHER_PART_ID = 2L
-        const val MESSAGE_ID = 10L
         const val MESSAGE_SERVER_ID = "message-server-id"
         const val MESSAGE_HEADER_ID = "<message-header-id@example.com>"
+        val MESSAGE_ID = MessageIdFactory.create()
         val ACCOUNT_ID = AccountIdFactory.of(ACCOUNT_UUID)
         val OTHER_ACCOUNT_ID = AccountIdFactory.of(OTHER_ACCOUNT_UUID)
         val CONTENT = "ABC".toByteArray(Charsets.US_ASCII)

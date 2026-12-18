@@ -9,11 +9,12 @@ import assertk.assertions.isInstanceOf
 import assertk.assertions.isNotEqualTo
 import assertk.assertions.isTrue
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import net.thunderbird.core.architecture.model.LegacyEntityIdFactory.ByteRepresentation
 
-@OptIn(ExperimentalUuidApi::class)
+// The lower 38 bits of the second half are 1, so the account key only sets the lowest bit of bytes 8-9.
+private val ACCOUNT_UUID = Uuid.parse("00000000-0000-7000-8000-000000000001")
+
 class LegacyEntityIdFactoryTest {
 
     @Test
@@ -29,14 +30,14 @@ class LegacyEntityIdFactoryTest {
         )
 
         // Act
-        val id = testSubject.of(legacyId)
+        val id = testSubject.of(ACCOUNT_UUID, legacyId)
 
         // Assert
         assertThat(id.toString()).isEqualTo(expectedUuid)
     }
 
     @Test
-    fun `of should generate UUID with only fixed marker bytes when given a zero legacy id`() {
+    fun `of should generate UUID with only fixed marker bytes and the account key when given a zero legacy id`() {
         // Arrange
         val byteRepresentation = ByteRepresentation.THREADS
         val testSubject = TestLegacyEntityIdFactory(byteRepresentation)
@@ -48,7 +49,7 @@ class LegacyEntityIdFactoryTest {
         )
 
         // Act
-        val id = testSubject.of(legacyId)
+        val id = testSubject.of(ACCOUNT_UUID, legacyId)
 
         // Assert
         assertThat(id.toString()).isEqualTo(expectedUuid)
@@ -74,8 +75,8 @@ class LegacyEntityIdFactoryTest {
         )
 
         // Act
-        val messageId = messageFactory.of(legacyId)
-        val notificationId = notificationFactory.of(legacyId)
+        val messageId = messageFactory.of(ACCOUNT_UUID, legacyId)
+        val notificationId = notificationFactory.of(ACCOUNT_UUID, legacyId)
 
         // Assert
         assertThat(messageId.toString()).isEqualTo(messageUuid)
@@ -88,7 +89,8 @@ class LegacyEntityIdFactoryTest {
         val testSubject = TestLegacyEntityIdFactory()
 
         // Act & Assert
-        assertFailure { testSubject.of(legacyId = 281_474_976_710_656L) }.isInstanceOf<IllegalArgumentException>()
+        assertFailure { testSubject.of(accountUuid = ACCOUNT_UUID, legacyId = 281_474_976_710_656L) }
+            .isInstanceOf<IllegalArgumentException>()
         assertFailure { testSubject.of(accountUuid = Uuid.random(), legacyId = Long.MAX_VALUE) }
             .isInstanceOf<IllegalArgumentException>()
     }
@@ -134,7 +136,6 @@ class LegacyEntityIdFactoryTest {
         // Assert
         assertThat(id1).isEqualTo(id1Again)
         assertThat(id1).isNotEqualTo(id2)
-        assertThat(id1).isNotEqualTo(testSubject.of(legacyId = 42L))
     }
 
     @Test
@@ -159,7 +160,6 @@ class LegacyEntityIdFactoryTest {
         val id = testSubject.of(accountUuid = accountUuid, legacyId = 42L)
 
         // Assert
-        assertThat(testSubject.hasAccount(id)).isTrue()
         assertThat(testSubject.belongsToAccount(id, accountUuid)).isTrue()
         assertThat(testSubject.belongsToAccount(id, Uuid.random())).isFalse()
         assertThat(testSubject.toLegacyId(id)).isEqualTo(42L)
@@ -206,17 +206,6 @@ class LegacyEntityIdFactoryTest {
         // Act & Assert
         assertThat(testSubject.belongsToAccount(id, accountUuid)).isTrue()
         assertThat(testSubject.belongsToAccount(id, Uuid.random())).isFalse()
-        assertThat(testSubject.belongsToAccount(testSubject.of(legacyId = 42L), accountUuid)).isFalse()
-    }
-
-    @Test
-    fun `hasAccount should tell ids created with and without an account apart`() {
-        // Arrange
-        val testSubject = TestLegacyEntityIdFactory()
-
-        // Act & Assert
-        assertThat(testSubject.hasAccount(testSubject.of(accountUuid = Uuid.random(), legacyId = 42L))).isTrue()
-        assertThat(testSubject.hasAccount(testSubject.of(legacyId = 42L))).isFalse()
     }
 
     @Test
@@ -233,16 +222,15 @@ class LegacyEntityIdFactoryTest {
     }
 
     @Test
-    fun `an id created before the account key existed should be read as legacy id without an account`() {
+    fun `an id created before the account key existed should be read as legacy id that belongs to no account`() {
         // Arrange
         val testSubject = TestLegacyEntityIdFactory()
         val id = TestEntityId(Uuid.parse("d3adc0d3-0000-8000-8000-00000000002a"))
 
         // Act & Assert
         assertThat(testSubject.isLegacy(id)).isTrue()
-        assertThat(testSubject.hasAccount(id)).isFalse()
         assertThat(testSubject.toLegacyId(id)).isEqualTo(42L)
-        assertThat(id).isEqualTo(testSubject.of(legacyId = 42L))
+        assertThat(testSubject.belongsToAccount(id, ACCOUNT_UUID)).isFalse()
     }
 
     @Test
@@ -310,7 +298,7 @@ class LegacyEntityIdFactoryTest {
 
         legacyIds.forEach { legacyId ->
             // Act
-            val result = testSubject.toLegacyId(testSubject.of(legacyId))
+            val result = testSubject.toLegacyId(testSubject.of(ACCOUNT_UUID, legacyId))
 
             // Assert
             assertThat(result).isEqualTo(legacyId)
@@ -321,7 +309,7 @@ class LegacyEntityIdFactoryTest {
     fun `isLegacy should return true when given an id created by of`() {
         // Arrange
         val testSubject = TestLegacyEntityIdFactory(byteRepresentation = ByteRepresentation.MESSAGE)
-        val id = testSubject.of(legacyId = 1L)
+        val id = testSubject.of(accountUuid = ACCOUNT_UUID, legacyId = 1L)
 
         // Act
         val result = testSubject.isLegacy(id)
@@ -335,7 +323,7 @@ class LegacyEntityIdFactoryTest {
         // Arrange
         val messageFactory = TestLegacyEntityIdFactory(byteRepresentation = ByteRepresentation.MESSAGE)
         val folderFactory = TestLegacyEntityIdFactory(byteRepresentation = ByteRepresentation.FOLDERS)
-        val folderId = folderFactory.of(legacyId = 1L)
+        val folderId = folderFactory.of(accountUuid = ACCOUNT_UUID, legacyId = 1L)
 
         // Act
         val result = messageFactory.isLegacy(folderId)
@@ -363,7 +351,8 @@ class LegacyEntityIdFactoryTest {
         // Arrange
         val testSubject = TestLegacyEntityIdFactory()
         // Act & Assert
-        assertFailure { testSubject.of(legacyId = -1L) }.isInstanceOf<IllegalArgumentException>()
+        assertFailure { testSubject.of(accountUuid = ACCOUNT_UUID, legacyId = -1L) }
+            .isInstanceOf<IllegalArgumentException>()
     }
 
     private fun buildExpectedUuid(
@@ -377,7 +366,7 @@ class LegacyEntityIdFactoryTest {
         append("-")
         append(byteRepresentation.toHexString())
         append("-")
-        append("8000")
+        append("8001")
         append("-")
         append(lower48BytesAsString)
     }

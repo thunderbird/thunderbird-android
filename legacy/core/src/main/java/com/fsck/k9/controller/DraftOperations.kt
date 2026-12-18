@@ -16,6 +16,7 @@ import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.common.exception.MessagingException
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import org.jetbrains.annotations.NotNull
 import org.koin.core.component.KoinComponent
@@ -36,9 +37,9 @@ internal class DraftOperations(
     fun saveDraft(
         accountId: AccountId,
         message: Message,
-        existingDraftId: Long?,
+        existingDraftId: MessageId?,
         plaintextSubject: String?,
-    ): Long? {
+    ): MessageId? {
         val account = accountManager.findById(accountId) ?: return null
         return try {
             val draftsFolderId = account.draftsFolderId
@@ -61,9 +62,9 @@ internal class DraftOperations(
         accountId: AccountId,
         message: Message,
         folderId: FolderId,
-        existingDraftId: Long?,
+        existingDraftId: MessageId?,
         subject: String?,
-    ): Long {
+    ): MessageId {
         val messageStore = messageStoreManager.getMessageStore(accountId)
 
         val messageId = messageStore.saveLocalMessage(
@@ -82,7 +83,7 @@ internal class DraftOperations(
         if (previousDraftMessage != null) {
             previousDraftMessage.delete()
 
-            val deleteMessageId = previousDraftMessage.databaseId
+            val deleteMessageId = previousDraftMessage.id
             val command = PendingReplace.create(folderId, messageId, deleteMessageId)
             messagingController.queuePendingCommand(accountId, command)
         } else {
@@ -102,9 +103,9 @@ internal class DraftOperations(
         accountId: AccountId,
         message: Message,
         folderId: FolderId,
-        existingDraftId: Long?,
+        existingDraftId: MessageId?,
         plaintextSubject: String?,
-    ): Long {
+    ): MessageId {
         val messageStore = messageStoreManager.getMessageStore(accountId)
         val messageData = message.toSaveMessageData(plaintextSubject)
 
@@ -142,7 +143,7 @@ internal class DraftOperations(
     ) {
         val folderServerId = localFolder.serverId
         logger.debug(tag = TAG) {
-            "Uploading message [ID: ${localMessage.databaseId}] to remote folder '$folderServerId'"
+            "Uploading message [ID: ${localMessage.id}] to remote folder '$folderServerId'"
         }
 
         val fetchProfile = FetchProfile().apply {
@@ -155,7 +156,7 @@ internal class DraftOperations(
         if (messageServerId == null) {
             logger.warn(tag = TAG) {
                 "Failed to get a server ID for the uploaded message. " +
-                    "Removing local copy [ID: ${localMessage.databaseId}]"
+                    "Removing local copy [ID: ${localMessage.id}]"
             }
             localMessage.destroy()
         } else {
@@ -175,7 +176,7 @@ internal class DraftOperations(
         }
     }
 
-    private fun deleteMessage(backend: Backend, localFolder: LocalFolder, messageId: Long) {
+    private fun deleteMessage(backend: Backend, localFolder: LocalFolder, messageId: MessageId) {
         val messageServerId = localFolder.getMessageUidById(messageId) ?: run {
             logger.info(tag = TAG) {
                 "Couldn't find local copy of message [ID: $messageId] to be deleted. Skipping delete."

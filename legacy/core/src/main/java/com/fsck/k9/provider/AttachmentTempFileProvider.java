@@ -20,7 +20,6 @@ import androidx.core.content.ContextCompat;
 import androidx.core.content.FileProvider;
 import app.k9mail.legacy.di.DI;
 
-import com.fsck.k9.K9;
 import net.thunderbird.components.core.logging.Logger;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import okio.ByteString;

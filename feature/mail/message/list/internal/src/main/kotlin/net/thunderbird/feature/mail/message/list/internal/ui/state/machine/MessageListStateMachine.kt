@@ -1,7 +1,6 @@
 package net.thunderbird.feature.mail.message.list.internal.ui.state.machine
 
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.CoroutineScope
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.action.SwipeActions
@@ -45,7 +44,6 @@ class MessageListStateMachine(
         withLogger(logger, TAG)
         if (debuggingSettingsPreferenceManager.getConfig().isDebugLoggingEnabled) {
             enableDebug {
-                @OptIn(ExperimentalTime::class)
                 withClock(clock)
                 formatValues { obj, _ ->
                     when (obj) {

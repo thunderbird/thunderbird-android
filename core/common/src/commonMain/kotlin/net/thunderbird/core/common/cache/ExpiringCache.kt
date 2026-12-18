@@ -1,12 +1,9 @@
 package net.thunderbird.core.common.cache
 
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 
-class ExpiringCache<KEY : Any, VALUE : Any?>
-@OptIn(ExperimentalTime::class)
-constructor(
+class ExpiringCache<KEY : Any, VALUE : Any?>(
     private val clock: Clock,
     private val delegateCache: Cache<KEY, VALUE> = InMemoryCache(),
     private var lastClearTime: Instant = clock.now(),
@@ -29,7 +26,6 @@ constructor(
     }
 
     override fun clear() {
-        @OptIn(ExperimentalTime::class)
         lastClearTime = clock.now()
         delegateCache.clear()
     }
@@ -41,7 +37,6 @@ constructor(
     }
 
     private fun isExpired(): Boolean {
-        @OptIn(ExperimentalTime::class)
         return (clock.now() - lastClearTime).inWholeMilliseconds >= cacheTimeValidity
     }
 

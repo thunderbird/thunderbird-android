@@ -4,7 +4,6 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.core.app.NotificationManagerCompat
 import java.util.concurrent.Executors
-import kotlin.time.ExperimentalTime
 import org.koin.android.ext.koin.androidApplication
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -95,7 +94,6 @@ internal val coreNotificationDiModule = module {
         )
     }
     single {
-        @OptIn(ExperimentalTime::class)
         NewMailNotificationManager(
             contentCreator = get(),
             notificationRepository = get(),

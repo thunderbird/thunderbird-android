@@ -7,7 +7,6 @@ import assertk.assertions.isEmpty
 import assertk.assertions.isEqualTo
 import assertk.assertions.isInstanceOf
 import assertk.assertions.prop
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.test.runTest
 import net.thunderbird.components.core.outcome.Outcome
@@ -29,7 +28,6 @@ import net.thunderbird.feature.mail.message.list.internal.fakes.FakeSpecialFolde
 import org.junit.Test
 import com.fsck.k9.mail.FolderType as LegacyFolderType
 
-@OptIn(ExperimentalUuidApi::class)
 @Suppress("MaxLineLength")
 class SetArchiveFolderTest {
     @Test

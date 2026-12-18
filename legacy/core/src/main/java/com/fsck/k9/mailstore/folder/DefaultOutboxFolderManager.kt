@@ -8,7 +8,6 @@ import com.fsck.k9.mailstore.LocalStoreProvider
 import com.fsck.k9.mailstore.toDatabaseFolderType
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
-import kotlin.time.ExperimentalTime
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -34,7 +33,6 @@ class DefaultOutboxFolderManager(
     private val outboxFolderIdCache: TimeLimitedCache<AccountId, FolderId>,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : OutboxFolderManager {
-    @OptIn(ExperimentalTime::class)
     override suspend fun getOutboxFolderId(accountId: AccountId): FolderId {
         logger.verbose(TAG) { "getOutboxFolderId() called with: uuid = $accountId" }
         outboxFolderIdCache[accountId]?.let { entry ->

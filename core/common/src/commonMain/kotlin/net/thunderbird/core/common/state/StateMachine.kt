@@ -1,7 +1,6 @@
 package net.thunderbird.core.common.state
 
 import kotlin.reflect.KClass
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -105,7 +104,6 @@ interface StateMachine<TState : Any, TEvent : Any> {
      * @property previousState The state of the state machine before the transition occurred.
      * @property newState The state of the state machine after the transition occurred.
      */
-    @OptIn(ExperimentalTime::class)
     data class StateTransitionRecord<TState : Any, TEvent : Any>(
         val transition: Transition<TState, TEvent>,
         val event: TEvent,

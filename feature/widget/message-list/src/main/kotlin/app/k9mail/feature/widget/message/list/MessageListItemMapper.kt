@@ -5,11 +5,13 @@ import app.k9mail.legacy.mailstore.MessageMapper
 import app.k9mail.legacy.message.controller.MessageReference
 import com.fsck.k9.helper.MessageHelper
 import com.fsck.k9.ui.helper.DisplayAddressHelper
+import com.fsck.k9.ui.helper.toItemIdentifier
 import java.util.Calendar
 import java.util.Locale
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
+import net.thunderbird.feature.mail.message.MessageId
 
 internal class MessageListItemMapper(
     private val messageHelper: MessageHelper,
@@ -59,7 +61,7 @@ internal class MessageListItemMapper(
             sortMessageDate = message.messageDate,
             sortInternalDate = message.internalDate,
             sortIsStarred = message.isStarred,
-            sortDatabaseId = message.id,
+            sortMessageId = message.id,
         )
     }
 
@@ -72,11 +74,7 @@ internal class MessageListItemMapper(
         return String.format("%d %s", dayOfMonth, month)
     }
 
-    private fun createUniqueId(account: LegacyAccount, messageId: Long): Long {
-        return ((account.accountNumber + 1).toLong() shl ACCOUNT_NUMBER_BIT_SHIFT) + messageId
-    }
-
-    private companion object {
-        const val ACCOUNT_NUMBER_BIT_SHIFT = 52
+    private fun createUniqueId(account: LegacyAccount, messageId: MessageId): Long {
+        return messageId.toItemIdentifier(account.accountNumber)
     }
 }

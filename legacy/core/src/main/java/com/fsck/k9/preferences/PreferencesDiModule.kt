@@ -1,6 +1,5 @@
 package com.fsck.k9.preferences
 
-import kotlin.time.ExperimentalTime
 import net.thunderbird.core.preference.DefaultPreferenceChangeBroker
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.core.preference.PreferenceChangeBroker
@@ -187,7 +186,6 @@ internal val preferencesDiModule = module {
     }
 
     factory {
-        @OptIn(ExperimentalTime::class)
         AccountSettingsWriter(
             accountManager = get(),
             storageProvider = get(),

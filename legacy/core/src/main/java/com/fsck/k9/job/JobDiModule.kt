@@ -4,7 +4,6 @@ import android.content.Context
 import androidx.work.WorkManager
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
-import kotlin.time.ExperimentalTime
 import net.thunderbird.components.core.logging.Logger
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -23,7 +22,6 @@ internal val jobDiModule = module {
         )
     }
     factory {
-        @OptIn(ExperimentalTime::class)
         MailSyncWorkerManager(
             workManager = get(),
             clock = get(),

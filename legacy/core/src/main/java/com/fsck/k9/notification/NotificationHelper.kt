@@ -14,7 +14,6 @@ import app.k9mail.legacy.di.DI
 import com.fsck.k9.QuietTimeChecker
 import com.fsck.k9.notification.NotificationChannelManager.ChannelType
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.LegacyAccountManager
 import net.thunderbird.core.preference.GeneralSettingsManager
@@ -170,7 +169,6 @@ internal fun NotificationCompat.Builder.setAppearance(
     }
 }
 
-@OptIn(ExperimentalTime::class)
 internal val NotificationPreference.isQuietTime: Boolean
     get() {
         if (!isQuietTimeEnabled) {

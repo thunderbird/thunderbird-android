@@ -68,7 +68,6 @@ import com.fsck.k9.ui.messageview.MessageCryptoPresenter.MessageCryptoMvpView
 import com.fsck.k9.ui.settings.account.AccountSettingsActivity
 import com.fsck.k9.ui.share.ShareIntentBuilder
 import java.util.Locale
-import kotlin.time.ExperimentalTime
 import kotlin.time.Instant
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -915,7 +914,6 @@ class MessageViewFragment :
         lastSelectedFolderStore.set(account.id, folderId)
     }
 
-    @OptIn(ExperimentalTime::class)
     private fun onExportEml() {
         // Mark this flow as an EML export so the result handler doesn't touch attachment logic
         pendingEmlExport = true

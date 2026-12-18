@@ -5,6 +5,7 @@ import app.k9mail.legacy.mailstore.MessageStore
 import app.k9mail.legacy.mailstore.MoreMessages
 import app.k9mail.legacy.mailstore.SaveMessageData
 import net.thunderbird.core.common.mail.Flag
+import net.thunderbird.feature.mail.message.MessageId
 
 /**
  * [MessageStore] wrapper that triggers notifications on certain changes to the message store.
@@ -19,25 +20,29 @@ class NotifierMessageStore(
         notifyChange()
     }
 
-    override fun saveLocalMessage(folderId: FolderId, messageData: SaveMessageData, existingMessageId: Long?): Long {
+    override fun saveLocalMessage(
+        folderId: FolderId,
+        messageData: SaveMessageData,
+        existingMessageId: MessageId?,
+    ): MessageId {
         return messageStore.saveLocalMessage(folderId, messageData, existingMessageId).also {
             notifyChange()
         }
     }
 
-    override fun copyMessage(messageId: Long, destinationFolderId: FolderId): Long {
+    override fun copyMessage(messageId: MessageId, destinationFolderId: FolderId): MessageId {
         return messageStore.copyMessage(messageId, destinationFolderId).also {
             notifyChange()
         }
     }
 
-    override fun moveMessage(messageId: Long, destinationFolderId: FolderId): Long {
+    override fun moveMessage(messageId: MessageId, destinationFolderId: FolderId): MessageId {
         return messageStore.moveMessage(messageId, destinationFolderId).also {
             notifyChange()
         }
     }
 
-    override fun setFlag(messageIds: Collection<Long>, flag: Flag, set: Boolean) {
+    override fun setFlag(messageIds: Collection<MessageId>, flag: Flag, set: Boolean) {
         messageStore.setFlag(messageIds, flag, set)
         notifyChange()
     }

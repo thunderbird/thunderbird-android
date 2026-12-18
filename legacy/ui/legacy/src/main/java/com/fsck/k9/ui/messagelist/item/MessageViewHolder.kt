@@ -26,6 +26,7 @@ import com.fsck.k9.mail.Address
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.messagelist.MessageListAppearance
 import com.fsck.k9.ui.messagelist.MessageListItem
+import com.fsck.k9.ui.messagelist.MessageListItemKey
 import com.google.android.material.textview.MaterialTextView
 import java.util.Locale
 import kotlin.math.max
@@ -42,7 +43,7 @@ class MessageViewHolder(
     private val colors: MessageViewHolderColors,
 ) : MessageListViewHolder(view) {
 
-    var uniqueId: Long = -1L
+    var itemKey: MessageListItemKey? = null
 
     val selectedView: View = view.findViewById(R.id.selected)
     val contactPictureView: ImageView = view.findViewById(R.id.contact_picture)
@@ -76,7 +77,7 @@ class MessageViewHolder(
             }
         }
 
-        uniqueId = messageListItem.uniqueId
+        itemKey = messageListItem.key
 
         with(messageListItem) {
             val foregroundColor = selectForegroundColor(isSelected, isRead, isActive)

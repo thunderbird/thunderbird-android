@@ -50,6 +50,8 @@ import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
+import net.thunderbird.feature.mail.message.MessageId;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
 import net.thunderbird.feature.search.legacy.LocalMessageSearch;
 import net.thunderbird.feature.search.legacy.api.SearchAttribute;
@@ -208,7 +210,7 @@ public class LocalStore {
         database.open();
 
         Clock clock = DI.get(Clock.class);
-        outboxStateRepository = new OutboxStateRepository(database, clock);
+        outboxStateRepository = new OutboxStateRepository(database, clock, accountId);
     }
 
     public static int getDbVersion() {
@@ -240,6 +242,24 @@ public class LocalStore {
             throw new IllegalArgumentException("Folder ID does not belong to this account");
         }
         return getFolder(LegacyFolderIdFactory.INSTANCE.toLegacyId(folderId));
+    }
+
+    long toLegacyMessageId(MessageId messageId) {
+        if (!LegacyMessageIdFactory.INSTANCE.isLegacy(messageId)) {
+            throw new IllegalArgumentException("Message ID is not backed by legacy storage");
+        }
+        if (!LegacyMessageIdFactory.INSTANCE.belongsToAccount(messageId, accountId.getValue())) {
+            throw new IllegalArgumentException("Message ID does not belong to this account");
+        }
+        return LegacyMessageIdFactory.INSTANCE.toLegacyId(messageId);
+    }
+
+    private List<Long> toLegacyMessageIds(List<MessageId> messageIds) {
+        List<Long> legacyMessageIds = new ArrayList<>(messageIds.size());
+        for (MessageId messageId : messageIds) {
+            legacyMessageIds.add(toLegacyMessageId(messageId));
+        }
+        return legacyMessageIds;
     }
 
     public LocalFolder getFolder(String serverId, String name, FolderType type) {
@@ -863,16 +883,17 @@ public class LocalStore {
      * statements as possible.
      *
      * @param messageIds
-     *         A list of primary keys in the "messages" table.
+     *         The messages to change.
      * @param flag
      *         The flag to change. This must be a flag with a separate column in the database.
      * @param newState
      *         {@code true}, if the flag should be set. {@code false}, otherwise.
      *
      */
-    public void setFlag(final List<Long> messageIds, final Flag flag, final boolean newState)
+    public void setFlag(final List<MessageId> messageIds, final Flag flag, final boolean newState)
             throws MessagingException {
 
+        final List<Long> legacyMessageIds = toLegacyMessageIds(messageIds);
         final ContentValues cv = new ContentValues();
         cv.put(getColumnNameForFlag(flag), newState);
 
@@ -880,12 +901,12 @@ public class LocalStore {
 
             @Override
             public int getListSize() {
-                return messageIds.size();
+                return legacyMessageIds.size();
             }
 
             @Override
             public String getListItem(int index) {
-                return Long.toString(messageIds.get(index));
+                return Long.toString(legacyMessageIds.get(index));
             }
 
             @Override
@@ -957,6 +978,34 @@ public class LocalStore {
      * Get folder ID and UID for the supplied messages.
      *
      * @param messageIds
+     *         The messages to look up.
+     *
+     * @return The list of UIDs for the messages grouped by folder ID.
+     *
+     */
+    public Map<FolderId, List<String>> getFolderIdsAndUids(final List<MessageId> messageIds)
+            throws MessagingException {
+        return getFolderIdsAndUids(toLegacyMessageIds(messageIds), false);
+    }
+
+    /**
+     * Get folder ID and UID for all messages in the supplied threads.
+     *
+     * @param threadRootIds
+     *         The thread IDs of the messages at the root of a thread.
+     *
+     * @return The list of UIDs for the messages grouped by folder ID.
+     *
+     */
+    public Map<FolderId, List<String>> getFolderIdsAndUidsForThreads(final List<Long> threadRootIds)
+            throws MessagingException {
+        return getFolderIdsAndUids(threadRootIds, true);
+    }
+
+    /**
+     * Get folder ID and UID for the supplied messages.
+     *
+     * @param messageIds
      *         A list of primary keys in the "messages" table.
      * @param threadedList
      *         If this is {@code true}, {@code messageIds} contains the thread IDs of the messages
@@ -967,7 +1016,7 @@ public class LocalStore {
      * @return The list of UIDs for the messages grouped by folder ID.
      *
      */
-    public Map<FolderId, List<String>> getFolderIdsAndUids(final List<Long> messageIds,
+    private Map<FolderId, List<String>> getFolderIdsAndUids(final List<Long> messageIds,
             final boolean threadedList) throws MessagingException {
 
         final Map<FolderId, List<String>> folderMap = new HashMap<>();

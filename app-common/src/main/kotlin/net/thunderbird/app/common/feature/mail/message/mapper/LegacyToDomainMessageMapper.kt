@@ -25,7 +25,6 @@ import net.thunderbird.app.common.feature.mail.message.mapper.DefaultMessageData
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import net.thunderbird.feature.mail.message.LegacyThreadIdFactory
 import net.thunderbird.feature.mail.message.Message
 import net.thunderbird.feature.mail.message.MessageAddress
@@ -76,11 +75,11 @@ internal class LegacyToDomainMessageMapper(
         val attachments: List<MessageAttachment>? = dto.toComposedAttachmentsOrNull(accountId)
 
         Message(
-            id = localMessage?.databaseId?.let(LegacyMessageIdFactory::of),
+            id = localMessage?.id,
             serverId = dto.uid?.let(::MessageServerId),
             accountId = accountId,
             folderId = localMessage?.folder?.folderId,
-            threadRoot = localMessage?.threadId?.let(LegacyThreadIdFactory::of),
+            threadRoot = localMessage?.threadId?.let { LegacyThreadIdFactory.of(accountId.value, it) },
             receivedAt = (dto.internalDate ?: Date()).toDomainLocalDateTime(),
             envelope = dto.toMessageEnvelop(),
             headers = dto.toMessageHeaders(),
@@ -198,7 +197,7 @@ internal class LegacyToDomainMessageMapper(
             val resolvedName = resolveAttachmentName()
 
             val copiedFile = resolveAttachmentFile(
-                messageId = (message as? LocalMessage)?.databaseId,
+                messageId = (message as? LocalMessage)?.id,
                 messageServerId = message.uid,
                 messageHeaderId = message.messageId,
                 accountId = accountId,

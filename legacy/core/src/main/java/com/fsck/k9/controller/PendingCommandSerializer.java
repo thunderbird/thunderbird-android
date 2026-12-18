@@ -36,6 +36,7 @@ public class PendingCommandSerializer {
     public PendingCommandSerializer(AccountId accountId) {
         Moshi moshi = new Moshi.Builder()
                 .add(new LegacyFolderIdJsonAdapter(accountId))
+                .add(new LegacyMessageIdJsonAdapter(accountId))
                 .build();
         HashMap<String, JsonAdapter<? extends PendingCommand>> adapters = new HashMap<>();
 

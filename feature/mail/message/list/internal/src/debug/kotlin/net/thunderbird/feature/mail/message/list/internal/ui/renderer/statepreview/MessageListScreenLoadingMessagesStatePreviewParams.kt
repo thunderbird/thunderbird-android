@@ -5,7 +5,6 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewScreenSizes
 import app.k9mail.core.ui.compose.common.koin.koinPreview
-import kotlin.uuid.ExperimentalUuidApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import net.thunderbird.components.ui.bolt.PreviewLightDarkLandscape
@@ -22,7 +21,6 @@ import net.thunderbird.feature.mail.message.list.ui.state.MessageListState
 import net.thunderbird.feature.notification.api.content.InAppNotification
 import net.thunderbird.feature.notification.api.receiver.InAppNotificationStream
 
-@OptIn(ExperimentalUuidApi::class)
 private class MessageListScreenLoadingMessagesStatePreviewParamsProvider : MessageListScreenPreviewParamsProvider() {
     override val params = listOf(
         MessageListScreenPreviewParams(

@@ -1,7 +1,6 @@
 package net.thunderbird.feature.notification.api.content
 
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -55,7 +54,6 @@ sealed interface Notification {
 abstract class AppNotification : Notification {
     override val accessibilityText: String = title
 
-    @OptIn(ExperimentalTime::class)
     override val createdAt: LocalDateTime = Clock.System.now().toLocalDateTime(timeZone = TimeZone.UTC)
     override val actions: Set<NotificationAction> = emptySet()
 }

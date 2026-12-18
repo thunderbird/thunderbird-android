@@ -7,7 +7,6 @@ import kotlinx.coroutines.withContext
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.feature.account.AccountId
-import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
 import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.domain.GetMessageIdCriteria
 import net.thunderbird.feature.mail.message.domain.MessageQueryError
@@ -27,11 +26,10 @@ class DefaultMessageQueryRepository(
     ): Outcome<MessageId?, MessageQueryError> = withContext(ioDispatcher) {
         logger.verbose(TAG) { "$LOG_ID finding message id by account id = '$accountId' and criteria = $criteria" }
         val messageStore = messageStoreManager.getMessageStore(accountId)
-        val legacyMessageId = messageStore.getMessageId(
+        val messageId = messageStore.getMessageId(
             folderId = criteria.folderId,
             messageServerId = criteria.messageServerId.value,
         )
-        val messageId = legacyMessageId?.let(LegacyMessageIdFactory::of)
         logger.verbose(TAG) { "message id = '$messageId'" }
         Outcome.success(messageId)
     }

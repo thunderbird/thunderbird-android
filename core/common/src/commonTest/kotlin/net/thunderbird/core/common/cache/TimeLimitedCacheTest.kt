@@ -8,10 +8,8 @@ import assertk.assertions.isNull
 import kotlin.test.Test
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.ExperimentalTime
 import net.thunderbird.core.testing.TestClock
 
-@OptIn(ExperimentalTime::class)
 class TimeLimitedCacheTest {
 
     private val clock = TestClock()

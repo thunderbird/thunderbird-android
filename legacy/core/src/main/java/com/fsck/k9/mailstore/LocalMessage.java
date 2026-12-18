@@ -13,7 +13,6 @@ import androidx.annotation.VisibleForTesting;
 import app.k9mail.legacy.message.controller.MessageReference;
 import com.fsck.k9.core.BuildConfig;
 import com.fsck.k9.mail.Address;
-import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.common.mail.Flag;
 import net.thunderbird.core.common.exception.MessagingException;
 import com.fsck.k9.mail.MimeType;
@@ -24,8 +23,9 @@ import com.fsck.k9.mailstore.LockableDatabase.DbCallback;
 import app.k9mail.legacy.message.extractors.PreviewResult.PreviewType;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.components.core.logging.Logger;
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.feature.mail.folder.FolderId;
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
+import net.thunderbird.feature.mail.message.MessageId;
 import net.thunderbird.core.preference.GeneralSettingsManager;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
 
@@ -247,6 +247,10 @@ public class LocalMessage extends MimeMessage {
 
     public long getDatabaseId() {
         return databaseId;
+    }
+
+    public MessageId getId() {
+        return LegacyMessageIdFactory.INSTANCE.of(localStore.getAccountId().getValue(), databaseId);
     }
 
     public boolean hasCachedDecryptedSubject() {

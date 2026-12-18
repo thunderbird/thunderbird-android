@@ -6,7 +6,6 @@ import androidx.loader.content.AsyncTaskLoader;
 
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.components.core.logging.Logger;
-import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import app.k9mail.legacy.message.controller.MessageReference;
 import com.fsck.k9.controller.MessagingController;
 import net.thunderbird.core.common.exception.MessagingException;

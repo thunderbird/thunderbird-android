@@ -7,6 +7,7 @@ import assertk.assertions.isEqualTo
 import assertk.assertions.isNull
 import kotlin.test.Test
 import net.thunderbird.core.android.testing.RobolectricTest
+import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
@@ -17,7 +18,7 @@ class ChooseFolderResultContractTest : RobolectricTest() {
     @Test
     fun `parseResult should return the selected folder`() {
         // Arrange
-        val folderId = LegacyFolderIdFactory.of(23L)
+        val folderId = LegacyFolderIdFactory.of(AccountIdFactory.create().value, 23L)
         val intent = createResultIntent(folderId)
 
         // Act

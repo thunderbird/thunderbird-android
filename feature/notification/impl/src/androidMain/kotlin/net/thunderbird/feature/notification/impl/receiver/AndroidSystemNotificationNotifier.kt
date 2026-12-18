@@ -4,7 +4,6 @@ import android.app.Notification
 import android.content.Context
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
-import kotlin.time.ExperimentalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toInstant
 import net.thunderbird.components.core.logging.Logger
@@ -17,7 +16,6 @@ import net.thunderbird.feature.notification.impl.ui.action.NotificationActionCre
 
 private const val TAG = "AndroidSystemNotificationNotifier"
 
-@OptIn(ExperimentalTime::class)
 internal class AndroidSystemNotificationNotifier(
     private val logger: Logger,
     private val applicationContext: Context,

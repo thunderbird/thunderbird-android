@@ -3,7 +3,6 @@ package com.fsck.k9.storage;
 
 import android.database.sqlite.SQLiteDatabase;
 
-import com.fsck.k9.K9;
 import com.fsck.k9.core.BuildConfig;
 import com.fsck.k9.mailstore.LockableDatabase.SchemaDefinition;
 import com.fsck.k9.mailstore.MigrationsHelper;

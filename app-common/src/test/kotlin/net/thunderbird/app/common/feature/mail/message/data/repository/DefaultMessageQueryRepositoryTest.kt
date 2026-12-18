@@ -15,7 +15,7 @@ import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderIdFactory
-import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.MessageIdFactory
 import net.thunderbird.feature.mail.message.MessageServerId
 import net.thunderbird.feature.mail.message.domain.GetMessageIdCriteria
 import org.mockito.kotlin.mock
@@ -51,14 +51,14 @@ class DefaultMessageQueryRepositoryTest {
     @Test
     fun `findIdByCriteria returns message id when matching message is found`() = runTest {
         // Arrange
-        val expectedLegacyMessageId = 42L
-        whenever(messageStore.getMessageId(folderId, serverId)).thenReturn(expectedLegacyMessageId)
+        val expectedMessageId = MessageIdFactory.create()
+        whenever(messageStore.getMessageId(folderId, serverId)).thenReturn(expectedMessageId)
 
         // Act
         val result = testSubject.findIdByCriteria(accountId, criteria)
 
         // Assert
-        assertThat(result).isEqualTo(Outcome.success(LegacyMessageIdFactory.of(expectedLegacyMessageId)))
+        assertThat(result).isEqualTo(Outcome.success(expectedMessageId))
     }
 
     @Test

@@ -79,7 +79,6 @@ import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textview.MaterialTextView
 import java.util.concurrent.Future
-import kotlin.time.ExperimentalTime
 import kotlinx.collections.immutable.persistentSetOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -115,6 +114,8 @@ import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract
 import net.thunderbird.feature.changelog.internal.ui.RecentChangesViewModel
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
+import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.MessageIdFactory
 import net.thunderbird.feature.mail.message.list.domain.DomainContract
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogFragmentFactory
 import net.thunderbird.feature.navigation.changelog.api.ChangeLogMode
@@ -254,7 +255,7 @@ class LegacyMessageListFragment :
     private var showingThreadedList = false
     private var isThreadDisplay = false
     private var activeMessage: MessageReference? = null
-    private var rememberedSelected: Set<Long>? = null
+    private var rememberedSelected: Set<MessageListItemKey>? = null
     private var lastMessageClick = 0L
 
     final override lateinit var localSearch: LocalMessageSearch
@@ -374,7 +375,11 @@ class LegacyMessageListFragment :
     }
 
     private fun restoreSelectedMessages(savedInstanceState: Bundle) {
-        rememberedSelected = savedInstanceState.getLongArray(STATE_SELECTED_MESSAGES)?.toSet()
+        val accountIds = savedInstanceState.getStringArray(STATE_SELECTED_ACCOUNT_IDS) ?: return
+        val messageIds = savedInstanceState.getStringArray(STATE_SELECTED_MESSAGE_IDS) ?: return
+        rememberedSelected = accountIds.zip(messageIds).mapTo(mutableSetOf()) { (accountId, messageId) ->
+            MessageListItemKey(AccountIdFactory.of(accountId), MessageIdFactory.of(messageId))
+        }
     }
 
     private fun decodeArguments(): Error? {
@@ -417,7 +422,6 @@ class LegacyMessageListFragment :
     }
 
     private fun createMessageListAdapter(): MessageListAdapter {
-        @OptIn(ExperimentalTime::class)
         return MessageListAdapter(
             theme = requireActivity().theme,
             res = resources,
@@ -883,7 +887,9 @@ class LegacyMessageListFragment :
 
         if (error != null) return
 
-        outState.putLongArray(STATE_SELECTED_MESSAGES, adapter.selected.toLongArray())
+        val selected = adapter.selected.toList()
+        outState.putStringArray(STATE_SELECTED_ACCOUNT_IDS, selected.map { it.accountId.toString() }.toTypedArray())
+        outState.putStringArray(STATE_SELECTED_MESSAGE_IDS, selected.map { it.messageId.toString() }.toTypedArray())
         outState.putBoolean(STATE_REMOTE_SEARCH_PERFORMED, isRemoteSearch)
         searchView?.let { searchView ->
             outState.putString(STATE_SEARCH_VIEW_QUERY, searchView.query.toString())
@@ -1548,7 +1554,7 @@ class LegacyMessageListFragment :
             val threadRootId = messageListItem.threadRoot
             messagingController.setFlagForThreads(account.id, listOf(threadRootId), flag, newState)
         } else {
-            val messageId = messageListItem.databaseId
+            val messageId = messageListItem.messageId
             messagingController.setFlag(account.id, listOf(messageId), flag, newState)
         }
 
@@ -1558,7 +1564,7 @@ class LegacyMessageListFragment :
     private fun setFlagForSelected(flag: Flag, newState: Boolean) {
         if (adapter.selected.isEmpty()) return
 
-        val messageMap = mutableMapOf<LegacyAccount, MutableList<Long>>()
+        val messageMap = mutableMapOf<LegacyAccount, MutableList<MessageId>>()
         val threadMap = mutableMapOf<LegacyAccount, MutableList<Long>>()
         val accounts = mutableSetOf<LegacyAccount>()
 
@@ -1571,7 +1577,7 @@ class LegacyMessageListFragment :
                 threadRootIdList.add(messageListItem.threadRoot)
             } else {
                 val messageIdList = messageMap.getOrPut(account) { mutableListOf() }
-                messageIdList.add(messageListItem.databaseId)
+                messageIdList.add(messageListItem.messageId)
             }
         }
 
@@ -1941,7 +1947,7 @@ class LegacyMessageListFragment :
             val recyclerView = recyclerView ?: return null
             val focusedView = recyclerView.focusedChild ?: return null
             val viewHolder = recyclerView.findContainingViewHolder(focusedView) as? MessageViewHolder ?: return null
-            return adapter.getItemById(viewHolder.uniqueId)
+            return viewHolder.itemKey?.let { adapter.getItemByKey(it) }
         }
 
     private val selectedMessages: List<MessageReference>
@@ -2780,7 +2786,8 @@ class LegacyMessageListFragment :
         protected const val ARG_THREADED_LIST = "showingThreadedList"
         protected const val ARG_IS_THREAD_DISPLAY = "isThreadedDisplay"
 
-        protected const val STATE_SELECTED_MESSAGES = "selectedMessages"
+        protected const val STATE_SELECTED_ACCOUNT_IDS = "selectedAccountIds"
+        protected const val STATE_SELECTED_MESSAGE_IDS = "selectedMessageIds"
         protected const val STATE_ACTIVE_MESSAGES = "activeMessages"
         protected const val STATE_ACTIVE_MESSAGE = "activeMessage"
         protected const val STATE_REMOTE_SEARCH_PERFORMED = "remoteSearchPerformed"

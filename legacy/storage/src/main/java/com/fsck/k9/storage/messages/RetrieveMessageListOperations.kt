@@ -10,6 +10,8 @@ import com.fsck.k9.mailstore.LockableDatabase
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.search.legacy.sql.SqlWhereClause
 
 internal class RetrieveMessageListOperations(
@@ -26,23 +28,23 @@ internal class RetrieveMessageListOperations(
         return lockableDatabase.execute(false) { database ->
             database.rawQuery(
                 """
-SELECT 
-  messages.id AS id, 
-  uid, 
-  folder_id, 
-  sender_list, 
-  to_list, 
-  cc_list, 
-  date, 
-  internal_date, 
-  subject, 
+SELECT
+  messages.id AS id,
+  uid,
+  folder_id,
+  sender_list,
+  to_list,
+  cc_list,
+  date,
+  internal_date,
+  subject,
   preview_type,
-  preview, 
-  read, 
-  flagged, 
-  answered, 
-  forwarded, 
-  attachment_count, 
+  preview,
+  read,
+  flagged,
+  answered,
+  forwarded,
+  attachment_count,
   root
 FROM messages
 JOIN threads ON (threads.message_id = messages.id)
@@ -82,27 +84,27 @@ ORDER BY $sortOrder
         return lockableDatabase.execute(false) { database ->
             database.rawQuery(
                 """
-SELECT 
-  messages.id AS id, 
-  uid, 
-  folder_id, 
-  sender_list, 
-  to_list, 
-  cc_list, 
-  aggregated.date AS date, 
-  aggregated.internal_date AS internal_date, 
-  subject, 
+SELECT
+  messages.id AS id,
+  uid,
+  folder_id,
+  sender_list,
+  to_list,
+  cc_list,
+  aggregated.date AS date,
+  aggregated.internal_date AS internal_date,
+  subject,
   preview_type,
-  preview, 
-  aggregated.read AS read, 
-  aggregated.flagged AS flagged, 
-  aggregated.answered AS answered, 
-  aggregated.forwarded AS forwarded, 
-  aggregated.attachment_count AS attachment_count, 
-  root, 
+  preview,
+  aggregated.read AS read,
+  aggregated.flagged AS flagged,
+  aggregated.answered AS answered,
+  aggregated.forwarded AS forwarded,
+  aggregated.attachment_count AS attachment_count,
+  root,
   aggregated.thread_count AS thread_count
 FROM (
-  SELECT 
+  SELECT
     threads.root AS thread_root,
     MAX(date) AS date,
     MAX(internal_date) AS internal_date,
@@ -111,13 +113,13 @@ FROM (
     MIN(answered) AS answered,
     MIN(forwarded) AS forwarded,
     SUM(attachment_count) AS attachment_count,
-    COUNT(threads.root) AS thread_count                        
+    COUNT(threads.root) AS thread_count
   FROM messages
   JOIN threads ON (threads.message_id = messages.id)
   JOIN folders ON (folders.id = messages.folder_id)
   WHERE
     threads.root IN (
-      SELECT threads.root 
+      SELECT threads.root
       FROM messages
       JOIN threads ON (threads.message_id = messages.id)
       WHERE messages.empty = 0 AND messages.deleted = 0
@@ -155,25 +157,25 @@ ORDER BY $orderBy
         return lockableDatabase.execute(false) { database ->
             database.rawQuery(
                 """
-SELECT 
-  messages.id AS id, 
-  uid, 
-  folder_id, 
-  sender_list, 
-  to_list, 
-  cc_list, 
-  date, 
-  internal_date, 
-  subject, 
+SELECT
+  messages.id AS id,
+  uid,
+  folder_id,
+  sender_list,
+  to_list,
+  cc_list,
+  date,
+  internal_date,
+  subject,
   preview_type,
-  preview, 
-  read, 
-  flagged, 
-  answered, 
-  forwarded, 
-  attachment_count, 
+  preview,
+  read,
+  flagged,
+  answered,
+  forwarded,
+  attachment_count,
   root
-FROM threads 
+FROM threads
 JOIN messages ON (messages.id = threads.message_id)
 LEFT JOIN FOLDERS ON (folders.id = messages.folder_id)
 WHERE
@@ -202,8 +204,8 @@ private class CursorMessageAccessor(
     val includesThreadCount: Boolean,
     val accountId: AccountId,
 ) : MessageDetailsAccessor {
-    override val id: Long
-        get() = cursor.getLong(0)
+    override val id: MessageId
+        get() = LegacyMessageIdFactory.of(accountId.value, cursor.getLong(0))
     override val messageServerId: String
         get() = cursor.getString(1)
     override val folderId: FolderId

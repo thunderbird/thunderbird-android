@@ -9,7 +9,6 @@ import com.fsck.k9.mailstore.SpecialLocalFoldersCreator
 import java.io.File
 import java.io.IOException
 import kotlin.time.Clock
-import kotlin.time.ExperimentalTime
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.core.android.account.AccountDefaultsProvider.Companion.UNASSIGNED_ACCOUNT_NUMBER
 import net.thunderbird.core.android.account.DeletePolicy

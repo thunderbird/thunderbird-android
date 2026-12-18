@@ -388,8 +388,8 @@ class MessageListSwipeCallback(
 
     private val ViewHolder.messageListItem: MessageListItem?
         get() = when (this) {
-            is MessageViewHolder -> adapter.getItemById(uniqueId)
-            is ComposableMessageViewHolder -> adapter.getItemById(uniqueId)
+            is MessageViewHolder -> itemKey?.let { adapter.getItemByKey(it) }
+            is ComposableMessageViewHolder -> itemKey?.let { adapter.getItemByKey(it) }
             else -> null
         }
 }

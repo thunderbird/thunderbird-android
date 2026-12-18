@@ -3,10 +3,8 @@ package net.thunderbird.feature.mail.folder
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
-import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
-@OptIn(ExperimentalUuidApi::class)
 class FolderIdFactoryTest {
 
     @Test

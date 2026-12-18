@@ -7,6 +7,7 @@ import net.thunderbird.core.common.mail.Flag;
 import net.thunderbird.core.common.exception.MessagingException;
 import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.mail.folder.FolderId;
+import net.thunderbird.feature.mail.message.MessageId;
 
 import static com.fsck.k9.controller.Preconditions.requireNotNull;
 import static com.fsck.k9.controller.Preconditions.requireValidUids;
@@ -188,15 +189,15 @@ public class MessagingControllerCommands {
 
     public static class PendingReplace extends PendingCommand {
         public final FolderId folderId;
-        public final long uploadMessageId;
-        public final long deleteMessageId;
+        public final MessageId uploadMessageId;
+        public final MessageId deleteMessageId;
 
 
-        public static PendingReplace create(FolderId folderId, long uploadMessageId, long deleteMessageId) {
+        public static PendingReplace create(FolderId folderId, MessageId uploadMessageId, MessageId deleteMessageId) {
             return new PendingReplace(folderId, uploadMessageId, deleteMessageId);
         }
 
-        private PendingReplace(FolderId folderId, long uploadMessageId, long deleteMessageId) {
+        private PendingReplace(FolderId folderId, MessageId uploadMessageId, MessageId deleteMessageId) {
             this.folderId = folderId;
             this.uploadMessageId = uploadMessageId;
             this.deleteMessageId = deleteMessageId;
