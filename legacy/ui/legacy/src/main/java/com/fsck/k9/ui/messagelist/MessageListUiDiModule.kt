@@ -1,13 +1,10 @@
 package com.fsck.k9.ui.messagelist
 
 import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
-import net.thunderbird.feature.navigation.drawer.dropdown.featureNavigationDrawerDropdownDiModule
 import org.koin.core.module.dsl.viewModel
 import org.koin.dsl.module
 
 internal val messageListUiDiModule = module {
-    includes(featureNavigationDrawerDropdownDiModule)
-
     viewModel { MessageListViewModel(messageListLiveDataFactory = get(), logger = get()) }
     factory {
         DefaultFolderProvider(
