@@ -19,6 +19,7 @@ import net.thunderbird.core.preference.storage.Storage
 import net.thunderbird.core.preference.storage.StorageProvider
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.account.storage.legacy.LegacyAccountFolderSettingsStorageHandler
 import net.thunderbird.feature.account.storage.legacy.LegacyAccountStorageHandler
 import net.thunderbird.feature.account.storage.legacy.LegacyAvatarDtoStorageHandler
 import net.thunderbird.feature.account.storage.legacy.LegacyProfileDtoStorageHandler
@@ -117,6 +118,7 @@ class LegacyAccountLocalDataSourceStorageTest : RobolectricTest() {
             accountStorageHandler = LegacyAccountStorageHandler(
                 serverSettingsDtoSerializer = ServerSettingsDtoSerializer(),
                 profileDtoStorageHandler = LegacyProfileDtoStorageHandler(LegacyAvatarDtoStorageHandler()),
+                folderSettingsStorageHandler = LegacyAccountFolderSettingsStorageHandler(),
                 logger = logger,
             ),
             accountDefaultsProvider = PassThroughAccountDefaultsProvider(),

@@ -31,6 +31,7 @@ private const val TAG = "LegacyAccountStorageHandler"
 class LegacyAccountStorageHandler(
     private val serverSettingsDtoSerializer: ServerSettingsDtoSerializer,
     private val profileDtoStorageHandler: ProfileDtoStorageHandler,
+    private val folderSettingsStorageHandler: AccountFolderSettingsStorageHandler,
     private val logger: Logger,
 ) : AccountStorageHandler {
 
@@ -265,6 +266,7 @@ class LegacyAccountStorageHandler(
                 key = keyGen.create(FOLDER_PATH_DELIMITER_KEY),
                 defValue = FOLDER_DEFAULT_PATH_DELIMITER,
             ),
+            folderSettings = folderSettingsStorageHandler.load(accountId, storage),
             isFinishedSetup = isFinishedSetup,
         )
     }
@@ -327,6 +329,7 @@ class LegacyAccountStorageHandler(
         val keyGen = AccountKeyGenerator(data.id)
 
         profileDtoStorageHandler.save(data.profile, storage, editor)
+        folderSettingsStorageHandler.save(data.id, data.folderSettings, editor)
 
         if (!storage.getStringOrDefault("accountUuids", "").contains(data.id.toString())) {
             var accountUuids = storage.getStringOrDefault("accountUuids", "")
@@ -436,6 +439,7 @@ class LegacyAccountStorageHandler(
         val accountUuid = accountId.toString()
 
         profileDtoStorageHandler.delete(accountId, storage, editor)
+        folderSettingsStorageHandler.delete(accountId, editor)
 
         // Get the list of account UUIDs
         val uuids = storage

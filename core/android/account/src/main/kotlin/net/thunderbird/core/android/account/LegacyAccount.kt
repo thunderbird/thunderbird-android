@@ -9,6 +9,7 @@ import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.feature.account.Account
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.AccountFolderSettings
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.FolderPathDelimiter
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
@@ -118,6 +119,7 @@ data class LegacyAccount(
     val signatureIsHtml: Boolean = identities.firstOrNull()?.signatureIsHtml ?: false,
     val shouldMigrateToOAuth: Boolean = false,
     val folderPathDelimiter: FolderPathDelimiter = "/",
+    val folderSettings: AccountFolderSettings = AccountFolderSettings(),
 ) : Account {
 
     fun isSortAscending(sortType: SortType): Boolean {

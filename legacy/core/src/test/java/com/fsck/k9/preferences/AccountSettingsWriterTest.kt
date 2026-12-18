@@ -31,6 +31,9 @@ import net.thunderbird.core.preference.storage.StorageProvider
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.storage.legacy.AccountStorageHandler
+import net.thunderbird.feature.mail.folder.AccountFolderSettings
+import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.UnifiedFolderSettings
 import org.junit.Before
 import org.junit.Test
 import org.koin.core.context.loadKoinModules
@@ -138,7 +141,58 @@ class AccountSettingsWriterTest : K9RobolectricTest() {
         assertThat(get<StorageProvider>().storage.getStringOrNull("accountUuids")).isNull()
     }
 
-    private fun createValidatedAccount(accountId: AccountId): ValidatedSettings.Account {
+    @Test
+    fun `write imports unified folder settings`() = runTest {
+        // Arrange
+        val accountId = AccountIdFactory.create()
+        val testSubject = get<AccountSettingsWriter>()
+        val account = createValidatedAccount(
+            accountId = accountId,
+            importedSettings = mapOf(
+                "unifiedFoldersIncluded" to "false",
+                "unifiedFoldersSent" to "false",
+                "unifiedFoldersTrash" to "false",
+            ),
+        )
+
+        // Act
+        testSubject.write(account)
+
+        // Assert
+        assertThat(get<LegacyAccountManager>().findById(accountId)).isNotNull()
+            .prop("unifiedFolderSettings") { it.folderSettings.unified }
+            .isEqualTo(
+                UnifiedFolderSettings(
+                    isAccountIncluded = false,
+                    excludedRoles = setOf(FolderRole.SENT, FolderRole.TRASH),
+                ),
+            )
+    }
+
+    @Test
+    fun `write includes everything in unified folders when importing an older settings file`() = runTest {
+        // Arrange
+        val accountId = AccountIdFactory.create()
+        val testSubject = get<AccountSettingsWriter>()
+        val account = createValidatedAccount(
+            accountId = accountId,
+            version = UNIFIED_FOLDER_SETTINGS_VERSION - 1,
+        )
+
+        // Act
+        testSubject.write(account)
+
+        // Assert
+        assertThat(get<LegacyAccountManager>().findById(accountId)).isNotNull()
+            .prop("folderSettings") { it.folderSettings }
+            .isEqualTo(AccountFolderSettings())
+    }
+
+    private fun createValidatedAccount(
+        accountId: AccountId,
+        importedSettings: Map<String, String> = emptyMap(),
+        version: Int = Settings.VERSION,
+    ): ValidatedSettings.Account {
         val serverSettings = mapOf<String, Any?>(
             "host" to "example.com",
             "port" to 993,
@@ -153,7 +207,7 @@ class AccountSettingsWriterTest : K9RobolectricTest() {
             name = "Imported",
             incoming = ValidatedSettings.Server("imap", serverSettings, emptyMap()),
             outgoing = ValidatedSettings.Server("smtp", serverSettings, emptyMap()),
-            settings = AccountSettingsDescriptions.validate(Settings.VERSION, emptyMap(), true, TestLogger()),
+            settings = AccountSettingsDescriptions.validate(version, importedSettings, true, TestLogger()),
             identities = listOf(
                 ValidatedSettings.Identity(
                     name = "Sender",
@@ -164,6 +218,11 @@ class AccountSettingsWriterTest : K9RobolectricTest() {
             ),
             folders = emptyList(),
         )
+    }
+
+    private companion object {
+        /** The settings version that added the unified folder settings. */
+        const val UNIFIED_FOLDER_SETTINGS_VERSION = 114
     }
 }
 

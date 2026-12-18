@@ -27,7 +27,11 @@ import net.thunderbird.core.common.mail.Protocols
 import net.thunderbird.core.preference.storage.StorageProvider
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
+import net.thunderbird.feature.mail.folder.AccountFolderSettings
+import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.UnifiedFolderSettings
 import org.jdom2.Document
+import org.jdom2.Element
 import org.jdom2.input.SAXBuilder
 import org.junit.Before
 import org.junit.Test
@@ -53,7 +57,7 @@ class SettingsExporterTest : K9RobolectricTest() {
             )
         }
     }
-    private val settingsExporter by lazy {
+    private val testSubject by lazy {
         SettingsExporter(
             contentResolver,
             accountManager,
@@ -72,42 +76,53 @@ class SettingsExporterTest : K9RobolectricTest() {
     }
 
     @Test
-    fun exportPreferences_producesXML() = runTest {
+    fun `exportPreferences produces XML`() = runTest {
+        // Act
         val document = exportPreferences(false, emptySet())
 
+        // Assert
         assertThat(document.rootElement.name).isEqualTo("k9settings")
     }
 
     @Test
-    fun exportPreferences_setsVersionToLatest() = runTest {
+    fun `exportPreferences sets version to latest`() = runTest {
+        // Act
         val document = exportPreferences(false, emptySet())
 
+        // Assert
         assertThat(document.rootElement.getAttributeValue("version")).isEqualTo(Settings.VERSION.toString())
     }
 
     @Test
-    fun exportPreferences_setsFormatTo1() = runTest {
+    fun `exportPreferences sets format to 1`() = runTest {
+        // Act
         val document = exportPreferences(false, emptySet())
 
+        // Assert
         assertThat(document.rootElement.getAttributeValue("format")).isEqualTo("1")
     }
 
     @Test
-    fun exportPreferences_exportsGlobalSettingsWhenRequested() = runTest {
+    fun `exportPreferences exports global settings when requested`() = runTest {
+        // Act
         val document = exportPreferences(true, emptySet())
 
+        // Assert
         assertThat(document.rootElement.getChild("global")).isNotNull()
     }
 
     @Test
-    fun exportPreferences_ignoresGlobalSettingsWhenRequested() = runTest {
+    fun `exportPreferences ignores global settings when not requested`() = runTest {
+        // Act
         val document = exportPreferences(false, emptySet())
 
+        // Assert
         assertThat(document.rootElement.getChild("global")).isNull()
     }
 
     @Test
-    fun exportPreferences_includesAvatarImageForImageAvatar() = runTest {
+    fun `exportPreferences includes avatar image for image avatar`() = runTest {
+        // Arrange
         val avatarUri = "content://test/avatar".toUri()
         val imageBytes = byteArrayOf(1, 2, 3, 4)
         val expectedEncoded = Base64.encodeToString(imageBytes, Base64.NO_WRAP)
@@ -115,59 +130,114 @@ class SettingsExporterTest : K9RobolectricTest() {
         shadowOf(contentResolver).registerInputStream(avatarUri, imageBytes.inputStream())
         val accountUuid = saveAccount(avatarType = AvatarTypeDto.IMAGE, avatarImageUri = avatarUri.toString())
 
+        // Act
         val document = exportPreferences(false, setOf(accountUuid))
 
-        val account = document.rootElement.getChild("accounts").getChild("account")
-        val avatarImage = account.getChild("avatar-image")
-        assertThat(avatarImage).isNotNull()
+        // Assert
+        val account = document.rootElement["accounts"]["account"]
+        val avatarImage = account["avatar-image"]
         assertThat(avatarImage.text).isEqualTo(expectedEncoded)
     }
 
     @Test
-    fun exportPreferences_omitsAvatarImageForMonogramAvatar() = runTest {
+    fun `exportPreferences omits avatar image for monogram avatar`() = runTest {
+        // Arrange
         val accountUuid = saveAccount(avatarType = AvatarTypeDto.MONOGRAM, avatarMonogram = "XX")
 
+        // Act
         val document = exportPreferences(false, setOf(accountUuid))
-        val exported = document.rootElement.getChild("accounts").getChild("account")
+
+        // Assert
+        val exported = document.rootElement["accounts"]["account"]
         assertThat(exported.getChild("avatar-image")).isNull()
     }
 
     @Test
-    fun exportPreferences_omitsAvatarImageForImagePlaceholderUri() = runTest {
+    fun `exportPreferences omits avatar image for placeholder URI`() = runTest {
+        // Arrange
         val accountUuid = saveAccount(
             avatarType = AvatarTypeDto.IMAGE,
             avatarImageUri = AvatarDto.PLACEHOLDER_IMAGE_URI,
         )
 
+        // Act
         val document = exportPreferences(false, setOf(accountUuid))
-        val exported = document.rootElement.getChild("accounts").getChild("account")
+
+        // Assert
+        val exported = document.rootElement["accounts"]["account"]
         assertThat(exported.getChild("avatar-image")).isNull()
     }
 
     @Test
-    fun exportPreferences_omitsAvatarImageForImageWithNullUri() = runTest {
+    fun `exportPreferences omits avatar image for null URI`() = runTest {
+        // Arrange
         val accountUuid = saveAccount(avatarType = AvatarTypeDto.IMAGE)
 
+        // Act
         val document = exportPreferences(false, setOf(accountUuid))
-        val exported = document.rootElement.getChild("accounts").getChild("account")
+
+        // Assert
+        val exported = document.rootElement["accounts"]["account"]
         assertThat(exported.getChild("avatar-image")).isNull()
     }
 
     @Test
-    fun exportPreferences_omitsAvatarImageForIconAvatar() = runTest {
+    fun `exportPreferences omits avatar image for icon avatar`() = runTest {
+        // Arrange
         val accountUuid = saveAccount(avatarType = AvatarTypeDto.ICON, avatarIconName = "star")
 
+        // Act
         val document = exportPreferences(false, setOf(accountUuid))
-        val exported = document.rootElement.getChild("accounts").getChild("account")
+
+        // Assert
+        val exported = document.rootElement["accounts"]["account"]
         assertThat(exported.getChild("avatar-image")).isNull()
     }
 
+
+    @Test
+    fun `exportPreferences includes unified folder settings`() = runTest {
+        // Arrange
+        val accountUuid = saveAccount(
+            avatarType = AvatarTypeDto.MONOGRAM,
+            folderSettings = AccountFolderSettings(
+                unified = UnifiedFolderSettings(
+                    isAccountIncluded = false,
+                    excludedRoles = setOf(FolderRole.SENT),
+                ),
+            ),
+        )
+
+        // Act
+        val document = exportPreferences(false, setOf(accountUuid))
+
+        // Assert
+        val settings = document.rootElement["accounts"]["account"]["settings"]
+        val values = settings.getChildren("value").associate { it.getAttributeValue("key") to it.text }
+        assertThat(values.filterKeys { it.startsWith("unifiedFolders") }).isEqualTo(
+            mapOf(
+                "unifiedFoldersIncluded" to "false",
+                "unifiedFoldersInbox" to "true",
+                "unifiedFoldersDrafts" to "true",
+                "unifiedFoldersSent" to "false",
+                "unifiedFoldersArchive" to "true",
+                "unifiedFoldersSpam" to "true",
+                "unifiedFoldersTrash" to "true",
+            ),
+        )
+    }
 
     private fun exportPreferences(globalSettings: Boolean, accounts: Set<String>): Document = runBlocking {
         ByteArrayOutputStream().use { outputStream ->
-            settingsExporter.exportPreferences(outputStream, globalSettings, accounts, includePasswords = false)
+            testSubject.exportPreferences(outputStream, globalSettings, accounts, includePasswords = false)
             parseXml(outputStream.toByteArray())
         }
+    }
+
+    private operator fun Element.get(name: String): Element {
+        val child = getChild(name)
+        assertThat(child, name = name).isNotNull()
+        return child
     }
 
     private fun parseXml(xml: ByteArray): Document {
@@ -179,6 +249,7 @@ class SettingsExporterTest : K9RobolectricTest() {
         avatarMonogram: String? = null,
         avatarImageUri: String? = null,
         avatarIconName: String? = null,
+        folderSettings: AccountFolderSettings = AccountFolderSettings(),
     ): String {
         val accountId = AccountIdFactory.create()
         val account = LegacyAccount(
@@ -200,6 +271,7 @@ class SettingsExporterTest : K9RobolectricTest() {
             incomingServerSettings = SERVER_SETTINGS,
             outgoingServerSettings = SERVER_SETTINGS,
             identities = listOf(Identity(email = "user@example.com")),
+            folderSettings = folderSettings,
         )
         accountManager.createSync(account)
         return accountId.toString()

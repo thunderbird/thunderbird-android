@@ -40,7 +40,7 @@ fun LocalMessageSearch.conditionsFor(
     account: LegacyAccount,
     outboxFolderManager: OutboxFolderManager,
 ): SearchConditionTreeNode? = conditionsForAccount { role ->
-    account.folderIdFor(role, outboxFolderManager)
+    account.unifiedFolderIdFor(role, outboxFolderManager)
 }
 
 /**
@@ -59,14 +59,25 @@ fun LegacyAccount.folderIdFor(role: FolderRole, outboxFolderManager: OutboxFolde
 }
 
 /**
- * Returns the ID of each account's folder with the given [role], leaving out accounts that don't have one.
+ * Returns the ID of this account's folder with the given [role] that is part of the matching unified folder, or `null`
+ * if the account doesn't have one or the user left it out of the unified folders.
  */
-fun LegacyAccountManager.folderIdsFor(
+fun LegacyAccount.unifiedFolderIdFor(role: FolderRole, outboxFolderManager: OutboxFolderManager): FolderId? {
+    if (!folderSettings.unified.includes(role)) return null
+
+    return folderIdFor(role, outboxFolderManager)
+}
+
+/**
+ * Returns the ID of each account's folder with the given [role] that is part of the matching unified folder, leaving
+ * out accounts that don't have one or that the user left out of the unified folders.
+ */
+fun LegacyAccountManager.unifiedFolderIdsFor(
     role: FolderRole,
     outboxFolderManager: OutboxFolderManager,
 ): Map<AccountId, FolderId> {
     return findAll()
-        .mapNotNull { account -> account.folderIdFor(role, outboxFolderManager)?.let { account.id to it } }
+        .mapNotNull { account -> account.unifiedFolderIdFor(role, outboxFolderManager)?.let { account.id to it } }
         .toMap()
 }
 

@@ -6,12 +6,14 @@ import assertk.assertThat
 import assertk.assertions.isTrue
 import net.thunderbird.core.android.testing.RobolectricTest
 import net.thunderbird.feature.account.AccountIdFactory
+import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import org.junit.Test
 import org.robolectric.Robolectric
 
+private val ACCOUNT_ID = AccountIdFactory.of("6b84207b-25de-4dab-97c3-953bbf03fec6")
 private val MESSAGE_REFERENCE = MessageReference(
-    accountId = AccountIdFactory.of("6b84207b-25de-4dab-97c3-953bbf03fec6"),
-    folderId = 1L,
+    accountId = ACCOUNT_ID,
+    folderId = LegacyFolderIdFactory.of(ACCOUNT_ID.value, 1L),
     uid = "uid-1",
 )
 

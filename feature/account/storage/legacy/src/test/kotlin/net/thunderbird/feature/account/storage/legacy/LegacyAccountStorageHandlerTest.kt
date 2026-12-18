@@ -33,8 +33,11 @@ import net.thunderbird.feature.account.storage.legacy.serializer.ServerSettingsD
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.AccountFolderSettings
 import net.thunderbird.feature.mail.folder.FolderIdFactory
+import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.folder.UnifiedFolderSettings
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.notification.NotificationLight
 import net.thunderbird.feature.notification.NotificationSettings
@@ -45,11 +48,13 @@ class LegacyAccountStorageHandlerTest {
     private val serverSettingsDtoSerializer = ServerSettingsDtoSerializer()
     private val avatarDtoStorageHandler = LegacyAvatarDtoStorageHandler()
     private val profileDtoStorageHandler = LegacyProfileDtoStorageHandler(avatarDtoStorageHandler)
+    private val folderSettingsStorageHandler = LegacyAccountFolderSettingsStorageHandler()
     private val logger = TestLogger()
 
     private val testSubject = LegacyAccountStorageHandler(
         serverSettingsDtoSerializer = serverSettingsDtoSerializer,
         profileDtoStorageHandler = profileDtoStorageHandler,
+        folderSettingsStorageHandler = folderSettingsStorageHandler,
         logger = logger,
     )
 
@@ -565,6 +570,12 @@ class LegacyAccountStorageHandlerTest {
             ),
             shouldMigrateToOAuth = true,
             folderPathDelimiter = ".",
+            folderSettings = AccountFolderSettings(
+                unified = UnifiedFolderSettings(
+                    isAccountIncluded = false,
+                    excludedRoles = setOf(FolderRole.SENT, FolderRole.TRASH),
+                ),
+            ),
         )
     }
 

@@ -28,10 +28,14 @@ import net.thunderbird.core.preference.storage.StorageProvider
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.account.avatar.AvatarImageRepository
+import net.thunderbird.feature.account.storage.legacy.LegacyAccountFolderSettingsStorageHandler.Companion.KEY_UNIFIED_FOLDERS_INCLUDED
+import net.thunderbird.feature.account.storage.legacy.LegacyAccountFolderSettingsStorageHandler.Companion.UNIFIED_FOLDER_ROLE_KEYS
 import net.thunderbird.feature.account.storage.legacy.serializer.ServerSettingsDtoSerializer
 import net.thunderbird.feature.account.storage.profile.AvatarDto
 import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
+import net.thunderbird.feature.mail.folder.AccountFolderSettings
+import net.thunderbird.feature.mail.folder.UnifiedFolderSettings
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
 import net.thunderbird.feature.notification.NotificationLight
 import net.thunderbird.feature.notification.NotificationSettings
@@ -209,6 +213,12 @@ internal class AccountSettingsWriter(
             isMarkMessageAsReadOnDelete = bool("markMessageAsReadOnDelete"),
             isAlwaysShowCcBcc = bool("alwaysShowCcBcc"),
             folderPathDelimiter = string("folderPathDelimiter") ?: "/",
+            folderSettings = AccountFolderSettings(
+                unified = UnifiedFolderSettings(
+                    isAccountIncluded = bool(KEY_UNIFIED_FOLDERS_INCLUDED),
+                    excludedRoles = UNIFIED_FOLDER_ROLE_KEYS.filterValues { key -> !bool(key) }.keys,
+                ),
+            ),
         )
     }
 

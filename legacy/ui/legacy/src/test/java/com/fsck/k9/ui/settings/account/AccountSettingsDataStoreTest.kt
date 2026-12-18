@@ -18,6 +18,8 @@ import net.thunderbird.core.android.account.fake.FakeLegacyAccountManager
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.SpecialFolderSelection
+import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.folder.UnifiedFolderSettings
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.doAnswer
@@ -101,6 +103,44 @@ class AccountSettingsDataStoreTest {
             prop(LegacyAccount::displayCount).isEqualTo(100)
             prop(LegacyAccount::isStripSignature).isTrue()
         }
+    }
+
+    @Test
+    fun `unified folder settings should be included by default`() {
+        // Act
+        val isAccountIncluded = testSubject.getBoolean("unified_folders_included", false)
+        val isInboxIncluded = testSubject.getBoolean("unified_folders_inbox", false)
+
+        // Assert
+        assertThat(isAccountIncluded).isTrue()
+        assertThat(isInboxIncluded).isTrue()
+    }
+
+    @Test
+    fun `excluding the account from unified folders should save it`() {
+        // Act
+        testSubject.putBoolean("unified_folders_included", false)
+
+        // Assert
+        assertThat(accountManager.findById(account.id)).isNotNull()
+            .prop("unifiedFolderSettings") { it.folderSettings.unified }
+            .isEqualTo(UnifiedFolderSettings(isAccountIncluded = false))
+        assertThat(testSubject.getBoolean("unified_folders_included", true)).isFalse()
+    }
+
+    @Test
+    fun `excluding and including unified folder roles should save them`() {
+        // Act
+        testSubject.putBoolean("unified_folders_sent", false)
+        testSubject.putBoolean("unified_folders_trash", false)
+        testSubject.putBoolean("unified_folders_sent", true)
+
+        // Assert
+        assertThat(accountManager.findById(account.id)).isNotNull()
+            .prop("unifiedFolderSettings") { it.folderSettings.unified }
+            .isEqualTo(UnifiedFolderSettings(excludedRoles = setOf(FolderRole.TRASH)))
+        assertThat(testSubject.getBoolean("unified_folders_sent", false)).isTrue()
+        assertThat(testSubject.getBoolean("unified_folders_trash", true)).isFalse()
     }
 
     @Test

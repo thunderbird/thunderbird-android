@@ -503,6 +503,15 @@
     <string name="account_settings_folder_visibility">Folder visibility</string>
     <string name="account_settings_sync">Fetching mail</string>
     <string name="account_settings_folders">Folders</string>
+    <string name="account_settings_unified_folders">Unified folders</string>
+    <string name="account_settings_unified_folders_included_label">Include in unified folders</string>
+    <string name="account_settings_unified_folders_included_summary">Show this account\'s folders in the unified folders. Messages waiting to be sent always appear in the Unified Outbox.</string>
+    <string name="account_settings_unified_folders_inbox_summary">Show this account\'s inbox in the Unified Inbox</string>
+    <string name="account_settings_unified_folders_drafts_summary">Show this account\'s drafts folder in Unified Drafts</string>
+    <string name="account_settings_unified_folders_sent_summary">Show this account\'s sent folder in Unified Sent</string>
+    <string name="account_settings_unified_folders_archive_summary">Show this account\'s archive folder in Unified Archive</string>
+    <string name="account_settings_unified_folders_spam_summary">Show this account\'s spam folder in Unified Spam</string>
+    <string name="account_settings_unified_folders_trash_summary">Show this account\'s trash folder in Unified Trash</string>
     <string name="account_settings_quote_prefix_label">Quoted text prefix</string>
     <string name="account_settings_crypto">End-to-end encryption</string>
     <string name="account_settings_crypto_app">Enable OpenPGP support</string>
