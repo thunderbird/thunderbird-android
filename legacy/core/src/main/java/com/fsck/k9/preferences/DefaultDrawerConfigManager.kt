@@ -4,7 +4,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import net.thunderbird.core.preference.display.inboxSettings.DisplayInboxSettingsPreferenceManager
 import net.thunderbird.core.preference.display.visualSettings.DisplayVisualSettingsPreferenceManager
@@ -16,13 +16,14 @@ internal class DefaultDrawerConfigManager(
     private val displayInboxSettingsPreferenceManager: DisplayInboxSettingsPreferenceManager,
     private val displayVisualSettingsPreferenceManager: DisplayVisualSettingsPreferenceManager,
 ) : DrawerConfigManager {
-    private val drawerConfig: StateFlow<DrawerConfig> = flow {
-        emit(
-            DrawerConfig(
-                showStarredCount = displayInboxSettingsPreferenceManager.getConfig().isShowStarredCount,
-                showUnifiedFolders = displayInboxSettingsPreferenceManager.getConfig().isShowUnifiedInbox,
-                expandAllFolder = displayVisualSettingsPreferenceManager.getConfig().drawerExpandAllFolder,
-            ),
+    private val drawerConfig: StateFlow<DrawerConfig> = combine(
+        displayInboxSettingsPreferenceManager.getConfigFlow(),
+        displayVisualSettingsPreferenceManager.getConfigFlow(),
+    ) { displayInboxSettings, displayVisualSettings ->
+        DrawerConfig(
+            showStarredCount = displayInboxSettings.isShowStarredCount,
+            showUnifiedFolders = displayInboxSettings.isShowUnifiedInbox,
+            expandAllFolder = displayVisualSettings.drawerExpandAllFolder,
         )
     }
         .stateIn(
