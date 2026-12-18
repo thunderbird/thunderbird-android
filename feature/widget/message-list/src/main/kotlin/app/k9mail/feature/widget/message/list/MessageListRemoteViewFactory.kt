@@ -2,11 +2,13 @@ package app.k9mail.feature.widget.message.list
 
 import android.content.Context
 import android.graphics.Typeface
+import android.os.Build
 import android.text.SpannableString
 import android.text.style.StyleSpan
 import android.view.View
 import android.widget.RemoteViews
 import android.widget.RemoteViewsService.RemoteViewsFactory
+import androidx.annotation.ColorRes
 import androidx.core.content.ContextCompat
 import com.fsck.k9.CoreResourceProvider
 import com.fsck.k9.activity.MessageHomeActivity
@@ -27,8 +29,6 @@ internal class MessageListRemoteViewFactory(private val context: Context) : Remo
 
     private var messageListItems = emptyList<MessageListItem>()
     private var senderAboveSubject = false
-    private var readTextColor = 0
-    private var unreadTextColor = 0
 
     override fun onCreate() {
         unifiedInboxFolders = SearchAccount.createUnifiedInboxSearch(
@@ -37,8 +37,6 @@ internal class MessageListRemoteViewFactory(private val context: Context) : Remo
         ).relatedSearch
 
         senderAboveSubject = generalSettingsManager.getConfig().display.inboxSettings.isMessageListSenderAboveSubject
-        readTextColor = ContextCompat.getColor(context, R.color.message_list_widget_text_read)
-        unreadTextColor = ContextCompat.getColor(context, R.color.message_list_widget_text_unread)
     }
 
     override fun onDataSetChanged() {
@@ -92,10 +90,10 @@ internal class MessageListRemoteViewFactory(private val context: Context) : Remo
         }
 
         val textColor = getTextColor(item)
-        remoteView.setTextColor(R.id.sender, textColor)
-        remoteView.setTextColor(R.id.mail_subject, textColor)
-        remoteView.setTextColor(R.id.mail_date, textColor)
-        remoteView.setTextColor(R.id.mail_preview, textColor)
+        remoteView.setTextColorResource(R.id.sender, textColor)
+        remoteView.setTextColorResource(R.id.mail_subject, textColor)
+        remoteView.setTextColorResource(R.id.mail_date, textColor)
+        remoteView.setTextColorResource(R.id.mail_preview, textColor)
 
         if (item.hasAttachments) {
             remoteView.setInt(R.id.attachment, "setVisibility", View.VISIBLE)
@@ -130,7 +128,21 @@ internal class MessageListRemoteViewFactory(private val context: Context) : Remo
         }
     }
 
+    @ColorRes
     private fun getTextColor(messageListItem: MessageListItem): Int {
-        return if (messageListItem.isRead) readTextColor else unreadTextColor
+        return if (messageListItem.isRead) {
+            R.color.message_list_widget_text_read
+        } else {
+            R.color.message_list_widget_text_unread
+        }
+    }
+
+    private fun RemoteViews.setTextColorResource(viewId: Int, @ColorRes colorRes: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // Resolved by the widget host, so the color follows day/night mode changes
+            setColor(viewId, "setTextColor", colorRes)
+        } else {
+            setTextColor(viewId, ContextCompat.getColor(context, colorRes))
+        }
     }
 }

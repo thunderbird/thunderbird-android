@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Material You (dynamic) colors, matching the Glance widget color scheme -->
+    <color name="message_list_widget_background">@android:color/system_accent2_50</color>
+    <color name="message_list_widget_header_background">@android:color/system_accent2_50</color>
+    <color name="message_list_widget_header_text">@android:color/system_neutral1_900</color>
+    <color name="message_list_widget_divider">@android:color/system_accent2_100</color>
+    <color name="message_list_widget_text_read">@android:color/system_neutral2_700</color>
+    <color name="message_list_widget_text_unread">@android:color/system_neutral1_900</color>
+</resources>

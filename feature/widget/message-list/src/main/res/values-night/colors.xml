@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="message_list_widget_background">#262626</color>
+    <color name="message_list_widget_header_background">#424242</color>
+    <color name="message_list_widget_header_text">#e4e4e4</color>
+    <color name="message_list_widget_divider">#3a3a3a</color>
+    <color name="message_list_widget_text_read">#b3b3b3</color>
+    <color name="message_list_widget_text_unread">#ffffff</color>
+</resources>

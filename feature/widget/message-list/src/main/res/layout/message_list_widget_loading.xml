@@ -3,7 +3,7 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@android:color/white"
+    android:background="@color/message_list_widget_background"
     android:gravity="center"
     android:padding="16dp"
     android:text="@string/message_list_widget_initializing"
