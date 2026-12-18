@@ -79,7 +79,9 @@ val featureFlagModule = module {
             providers = buildList {
                 getOrNull<CatalogFeatureFlagProvider>(named(InjectQualifier.InMemory))
                     ?.let { add(it) }
-                add(get<CatalogFeatureFlagProvider>(named(InjectQualifier.Remote)))
+                // The remote catalog is disabled until its problems are fixed, so it is never fetched.
+                // See https://github.com/thunderbird/thunderbird-android/issues/12166 and
+                // https://github.com/thunderbird/thunderbird-android/issues/12167
                 add(get<CatalogFeatureFlagProvider>(named(InjectQualifier.Local)))
             },
             logger = get(),
