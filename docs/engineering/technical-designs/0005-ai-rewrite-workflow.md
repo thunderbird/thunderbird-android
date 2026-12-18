@@ -121,7 +121,7 @@ Agents love these because they get us closer to a formal specification of what t
 
 ### Performance testing
 
-Like e2e, there are [no existing performance tests to draw upon](../../contributing/testing-guide.md#-test-types-we-dont-currently-have), so we would need to decide on an approach and add some. 
+Like e2e, there are [no existing performance tests to draw upon](../../contributing/testing-guide.md#-test-types-we-dont-currently-have), so we would need to decide on an approach and add some.
 
 Google [provides guidance for micro- and macro-benchmarking](https://developer.android.com/topic/performance/inspecting-overview). In earlier experimentation, `dumpsys gfxinfo` was useful for detecting dropped frames, and is a better measure than CPU usage, as it relates to user-perceived smoothness. We can establish a performance baseline given the new-state message list and try to maintain it.
 

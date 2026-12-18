@@ -96,7 +96,7 @@ As above:
 
 AI generated sweep of missing functionality. Doesn't include UI differences, but we would close that gap as well.
 
-|         Area           |                          New-state status                          |                                                                           Gap vs legacy                                                                            |
+|          Area          |                          New-state status                          |                                                                           Gap vs legacy                                                                            |
 |------------------------|--------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | Swipe actions          | Present (`MessageListSwipeableItem`, `MessageItemSwipeBackground`) | Unverified against the spring-back, drag clamp, no-fling and hold-off-screen behaviour. Background colours are hardcoded, with a TODO to move to the design system |
 | Multi-select           | Present (state machine, selecting state)                           | No ActionMode, since the shell is not built; the TODO for select-all and restore is unresolved                                                                     |
