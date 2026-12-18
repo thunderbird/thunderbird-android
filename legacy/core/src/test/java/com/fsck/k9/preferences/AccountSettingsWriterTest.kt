@@ -176,7 +176,6 @@ class AccountSettingsWriterTest : K9RobolectricTest() {
         val testSubject = get<AccountSettingsWriter>()
         val account = createValidatedAccount(
             accountId = accountId,
-            importedSettings = mapOf("unifiedFoldersIncluded" to "false"),
             version = UNIFIED_FOLDER_SETTINGS_VERSION - 1,
         )
 

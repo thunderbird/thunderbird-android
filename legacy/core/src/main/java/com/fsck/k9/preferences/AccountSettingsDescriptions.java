@@ -50,6 +50,7 @@ import static net.thunderbird.core.android.account.AccountDefaultsProvider.DEFAU
 import static net.thunderbird.core.android.account.AccountDefaultsProvider.DEFAULT_SORT_ASCENDING;
 import static net.thunderbird.core.android.account.AccountDefaultsProvider.DEFAULT_STRIP_SIGNATURE;
 import static net.thunderbird.core.android.account.AccountDefaultsProvider.DEFAULT_VISIBLE_LIMIT;
+import static net.thunderbird.feature.account.storage.legacy.LegacyAccountFolderSettingsStorageHandler.DEFAULT_UNIFIED_FOLDERS_INCLUDED;
 import static net.thunderbird.feature.account.storage.legacy.LegacyAccountFolderSettingsStorageHandler.KEY_UNIFIED_FOLDERS_ARCHIVE;
 import static net.thunderbird.feature.account.storage.legacy.LegacyAccountFolderSettingsStorageHandler.KEY_UNIFIED_FOLDERS_DRAFTS;
 import static net.thunderbird.feature.account.storage.legacy.LegacyAccountFolderSettingsStorageHandler.KEY_UNIFIED_FOLDERS_INBOX;
@@ -322,25 +323,25 @@ class AccountSettingsDescriptions {
             Settings.versions(new V(106, new StringSetting(FOLDER_DEFAULT_PATH_DELIMITER)))
         );
         s.put(KEY_UNIFIED_FOLDERS_INCLUDED, Settings.versions(
-                new V(114, new BooleanSetting(true))
+                new V(114, new BooleanSetting(DEFAULT_UNIFIED_FOLDERS_INCLUDED))
         ));
         s.put(KEY_UNIFIED_FOLDERS_INBOX, Settings.versions(
-                new V(114, new BooleanSetting(true))
+                new V(114, new BooleanSetting(DEFAULT_UNIFIED_FOLDERS_INCLUDED))
         ));
         s.put(KEY_UNIFIED_FOLDERS_DRAFTS, Settings.versions(
-                new V(114, new BooleanSetting(true))
+                new V(114, new BooleanSetting(DEFAULT_UNIFIED_FOLDERS_INCLUDED))
         ));
         s.put(KEY_UNIFIED_FOLDERS_SENT, Settings.versions(
-                new V(114, new BooleanSetting(true))
+                new V(114, new BooleanSetting(DEFAULT_UNIFIED_FOLDERS_INCLUDED))
         ));
         s.put(KEY_UNIFIED_FOLDERS_ARCHIVE, Settings.versions(
-                new V(114, new BooleanSetting(true))
+                new V(114, new BooleanSetting(DEFAULT_UNIFIED_FOLDERS_INCLUDED))
         ));
         s.put(KEY_UNIFIED_FOLDERS_SPAM, Settings.versions(
-                new V(114, new BooleanSetting(true))
+                new V(114, new BooleanSetting(DEFAULT_UNIFIED_FOLDERS_INCLUDED))
         ));
         s.put(KEY_UNIFIED_FOLDERS_TRASH, Settings.versions(
-                new V(114, new BooleanSetting(true))
+                new V(114, new BooleanSetting(DEFAULT_UNIFIED_FOLDERS_INCLUDED))
         ));
         // note that there is no setting for openPgpProvider, because this will have to be set up together
         // with the actual provider after import anyways.

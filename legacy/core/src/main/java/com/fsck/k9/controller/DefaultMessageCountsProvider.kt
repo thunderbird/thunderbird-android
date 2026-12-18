@@ -126,7 +126,7 @@ internal class DefaultMessageCountsProvider(
      *
      * Other account changes, e.g. the last sync time, are ignored.
      */
-    private fun accountChanges(): Flow<Unit> = accountManager.observeAll()
+    private fun accountChanges(): Flow<*> = accountManager.observeAll()
         .map { accounts ->
             accounts.map { account ->
                 with(account) {
@@ -144,7 +144,6 @@ internal class DefaultMessageCountsProvider(
             }
         }
         .distinctUntilChanged()
-        .map { }
 
     @Suppress("TooGenericExceptionCaught")
     private fun getMessageCounts(accountId: AccountId, conditions: SearchConditionTreeNode?): MessageCounts {

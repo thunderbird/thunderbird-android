@@ -13,12 +13,15 @@ class LegacyAccountFolderSettingsStorageHandler : AccountFolderSettingsStorageHa
         val keyGen = AccountKeyGenerator(accountId)
 
         val excludedRoles = UNIFIED_FOLDER_ROLE_KEYS
-            .filterValues { key -> !storage.getBoolean(keyGen.create(key), true) }
+            .filterValues { key -> !storage.getBoolean(keyGen.create(key), DEFAULT_UNIFIED_FOLDERS_INCLUDED) }
             .keys
 
         return AccountFolderSettings(
             unified = UnifiedFolderSettings(
-                isAccountIncluded = storage.getBoolean(keyGen.create(KEY_UNIFIED_FOLDERS_INCLUDED), true),
+                isAccountIncluded = storage.getBoolean(
+                    keyGen.create(KEY_UNIFIED_FOLDERS_INCLUDED),
+                    DEFAULT_UNIFIED_FOLDERS_INCLUDED,
+                ),
                 excludedRoles = excludedRoles,
             ),
         )
@@ -43,6 +46,8 @@ class LegacyAccountFolderSettingsStorageHandler : AccountFolderSettingsStorageHa
     }
 
     companion object {
+        const val DEFAULT_UNIFIED_FOLDERS_INCLUDED = true
+
         const val KEY_UNIFIED_FOLDERS_INCLUDED = "unifiedFoldersIncluded"
         const val KEY_UNIFIED_FOLDERS_INBOX = "unifiedFoldersInbox"
         const val KEY_UNIFIED_FOLDERS_DRAFTS = "unifiedFoldersDrafts"
