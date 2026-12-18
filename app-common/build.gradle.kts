@@ -73,6 +73,7 @@ dependencies {
 
     testImplementation(projects.core.android.account.fake)
     testImplementation(projects.feature.account.fake)
+    testImplementation(projects.feature.mail.folder.testing)
     testImplementation(projects.core.testing)
     testImplementation(projects.core.android.testing)
     testImplementation(projects.core.configstore.testing)

@@ -17,7 +17,7 @@ import net.thunderbird.feature.account.storage.profile.AvatarTypeDto
 import net.thunderbird.feature.account.storage.profile.ProfileDto
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.notification.api.NotificationId
-import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
+import net.thunderbird.feature.mail.folder.testing.FakeOutboxFolderManager
 import org.junit.Test
 import org.mockito.Mockito.verify
 import org.mockito.kotlin.any

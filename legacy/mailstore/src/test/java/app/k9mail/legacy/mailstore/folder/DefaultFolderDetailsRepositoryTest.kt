@@ -39,7 +39,7 @@ import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
+import net.thunderbird.feature.mail.folder.testing.FakeOutboxFolderManager
 import net.thunderbird.feature.mail.folder.api.data.FolderError
 import net.thunderbird.feature.mail.folder.api.data.repository.PartialUpdatableFolderDetails
 import org.mockito.kotlin.any
@@ -449,16 +449,4 @@ private class FakeFolderDetailsAccessor(
     override val starredMessageCount: Int = 0,
 ) : FolderDetailsAccessor {
     override fun serverIdOrThrow(): String = serverId ?: error("serverId is null")
-}
-
-private class FakeOutboxFolderManager(
-    private val outboxFolderId: FolderId,
-) : OutboxFolderManager {
-    override suspend fun getOutboxFolderId(accountId: AccountId): FolderId =
-        outboxFolderId
-
-    override suspend fun createOutboxFolder(accountId: AccountId): Outcome<FolderId, Exception> =
-        error("Not implemented")
-
-    override suspend fun hasPendingMessages(accountId: AccountId): Boolean = error("Not implemented")
 }

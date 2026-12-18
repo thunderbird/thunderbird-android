@@ -30,7 +30,7 @@ import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.api.Folder
 import net.thunderbird.feature.mail.folder.api.FolderServerId
 import net.thunderbird.feature.mail.folder.FolderType
-import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
+import net.thunderbird.feature.mail.folder.testing.FakeOutboxFolderManager
 import org.mockito.kotlin.any
 import org.mockito.kotlin.eq
 import org.mockito.kotlin.mock
@@ -346,16 +346,4 @@ private fun createLegacyAccount(id: AccountId): LegacyAccount {
         identities = listOf(Identity(name = "Account", email = "user@example.com")),
         inboxFolderId = INBOX_FOLDER_ID,
     )
-}
-
-private class FakeOutboxFolderManager(
-    private val outboxFolderId: FolderId,
-) : OutboxFolderManager {
-    override suspend fun getOutboxFolderId(accountId: AccountId): FolderId =
-        outboxFolderId
-
-    override suspend fun createOutboxFolder(accountId: AccountId): Outcome<FolderId, Exception> =
-        error("Not implemented")
-
-    override suspend fun hasPendingMessages(accountId: AccountId): Boolean = error("Not implemented")
 }
