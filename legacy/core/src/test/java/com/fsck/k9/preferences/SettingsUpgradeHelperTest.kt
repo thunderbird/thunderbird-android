@@ -90,7 +90,6 @@ class SettingsUpgradeHelperTest {
         val upgraders = mapOf(
             2 to SettingsUpgrader { settings ->
                 settings["two"] = settings["one"]
-                setOf("one")
             },
         )
         val settingsDescriptions = mapOf(

@@ -224,7 +224,7 @@ class AddressTest {
 
         // Assert
         assertThat(addressList[0].personal).isNull()
-        addressList.hashCode()
+        assertThat(addressList[0].hashCode()).isEqualTo(31 * address.hashCode())
     }
 
     @Test

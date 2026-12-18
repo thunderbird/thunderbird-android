@@ -48,7 +48,7 @@ class AndroidFileSystemManagerTest {
 
         val source = checkNotNull(testSubject.openSource(uri.toKmpUri()))
         val readBuffer = Buffer()
-        source.readAtMostTo(readBuffer, 1024)
+        val bytesRead = source.readAtMostTo(readBuffer, 1024)
         val bytes = ByteArray(readBuffer.size.toInt())
         for (i in bytes.indices) {
             bytes[i] = readBuffer.readByte()
@@ -57,6 +57,7 @@ class AndroidFileSystemManagerTest {
         source.close()
 
         // Assert
+        assertThat(bytesRead).isEqualTo(testText.encodeToByteArray().size.toLong())
         assertThat(result).isEqualTo(testText)
     }
 
@@ -91,13 +92,14 @@ class AndroidFileSystemManagerTest {
         // Read back
         val source = checkNotNull(testSubject.openSource(uri.toKmpUri()))
         val readBuffer = Buffer()
-        source.readAtMostTo(readBuffer, 1024)
+        val bytesRead = source.readAtMostTo(readBuffer, 1024)
         val bytes = ByteArray(readBuffer.size.toInt())
         repeat(bytes.size) { i -> bytes[i] = readBuffer.readByte() }
         val result = bytes.decodeToString()
         source.close()
 
         // Assert
+        assertThat(bytesRead).isEqualTo((initial + extra).encodeToByteArray().size.toLong())
         assertThat(result).isEqualTo(initial + extra)
     }
 
@@ -132,13 +134,14 @@ class AndroidFileSystemManagerTest {
         // Read back
         val source = checkNotNull(testSubject.openSource(uri.toKmpUri()))
         val readBuffer = Buffer()
-        source.readAtMostTo(readBuffer, 1024)
+        val bytesRead = source.readAtMostTo(readBuffer, 1024)
         val bytes = ByteArray(readBuffer.size.toInt())
         repeat(bytes.size) { i -> bytes[i] = readBuffer.readByte() }
         val result = bytes.decodeToString()
         source.close()
 
         // Assert
+        assertThat(bytesRead).isEqualTo(second.encodeToByteArray().size.toLong())
         assertThat(result).isEqualTo(second)
     }
 

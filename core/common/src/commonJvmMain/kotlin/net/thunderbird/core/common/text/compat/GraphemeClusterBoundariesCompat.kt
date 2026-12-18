@@ -24,7 +24,9 @@ internal object GraphemeClusterBoundariesCompat {
 
         return buildList {
             add(joined.first())
-            joined.zipWithNext { start, end ->
+            for (index in 1 until joined.size) {
+                val start = joined[index - 1]
+                val end = joined[index]
                 addAll(text.regionalIndicatorPairBoundaries(start, end))
                 add(end)
             }

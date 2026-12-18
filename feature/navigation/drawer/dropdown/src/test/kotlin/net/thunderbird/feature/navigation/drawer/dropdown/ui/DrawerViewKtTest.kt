@@ -4,6 +4,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.k9mail.core.ui.compose.testing.ComposeTest
 import app.k9mail.core.ui.compose.testing.setContentWithTheme
 import assertk.assertThat
+import assertk.assertions.containsExactly
 import assertk.assertions.isEqualTo
 import kotlin.test.Test
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,21 +89,33 @@ internal class DrawerViewKtTest : ComposeTest() {
             )
         }
 
-        drawerStateFlow.emit(initialDrawerState.copy(selectedAccountId = ACCOUNT_ID))
+        fun verifyDrawerStateChange(drawerState: FolderDrawerState, expectedEvent: Event) {
+            composeTestRule.runOnIdle {
+                viewModel.events.clear()
+                drawerStateFlow.value = drawerState
+            }
 
-        viewModel.events.contains(Event.SelectAccount(accountId = ACCOUNT_ID))
+            composeTestRule.runOnIdle {
+                assertThat(viewModel.events).containsExactly(expectedEvent)
+            }
+        }
 
-        drawerStateFlow.emit(initialDrawerState.copy(selectedAccountId = null))
-
-        viewModel.events.contains(Event.SelectAccount(null))
-
-        drawerStateFlow.emit(initialDrawerState.copy(selectedFolderId = "1"))
-
-        viewModel.events.contains(Event.SelectFolder("1"))
-
-        drawerStateFlow.emit(initialDrawerState.copy(selectedFolderId = null))
-
-        viewModel.events.contains(Event.SelectFolder(null))
+        verifyDrawerStateChange(
+            initialDrawerState.copy(selectedAccountId = ACCOUNT_ID),
+            Event.SelectAccount(accountId = ACCOUNT_ID),
+        )
+        verifyDrawerStateChange(
+            initialDrawerState.copy(selectedAccountId = null),
+            Event.SelectAccount(null),
+        )
+        verifyDrawerStateChange(
+            initialDrawerState.copy(selectedFolderId = "1"),
+            Event.SelectFolder("1"),
+        )
+        verifyDrawerStateChange(
+            initialDrawerState.copy(selectedFolderId = null),
+            Event.SelectFolder(null),
+        )
     }
 
     @Suppress("DataClassShouldBeImmutable")
