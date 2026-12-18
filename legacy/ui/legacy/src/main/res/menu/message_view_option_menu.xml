@@ -122,6 +122,12 @@
         />
 
     <item
+        android:id="@+id/translate_to_chinese"
+        android:title="@string/translate_to_chinese_action"
+        app:showAsAction="never"
+        />
+
+    <item
         android:id="@+id/view_compose"
         android:icon="@drawable/ic_edit"
         android:title="@string/compose_action"

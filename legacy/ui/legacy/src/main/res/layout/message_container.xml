@@ -14,6 +14,13 @@
         android:layout_width="fill_parent"
         />
 
+    <!-- Thunderbird Translate: translation result panel, shown below the original message -->
+    <androidx.compose.ui.platform.ComposeView
+        android:id="@+id/translation_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        />
+
     <!-- Unsigned content area -->
     <LinearLayout
         android:layout_width="match_parent"

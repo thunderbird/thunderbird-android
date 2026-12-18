@@ -14,13 +14,13 @@ android {
     namespace = "net.thunderbird.android"
 
     defaultConfig {
-        applicationId = "net.thunderbird.android"
-        testApplicationId = "net.thunderbird.android.tests"
+        applicationId = "net.zzr.thunderbird.translate"
+        testApplicationId = "net.zzr.thunderbird.translate.tests"
 
         versionCode = 4
         versionName = "28.0"
 
-        buildConfigField("String", "CLIENT_INFO_APP_NAME", "\"Thunderbird for Android\"")
+        buildConfigField("String", "CLIENT_INFO_APP_NAME", "\"Thunderbird Translate for Android\"")
     }
 
     androidResources {
@@ -239,6 +239,7 @@ dependencies {
 
     implementation(projects.legacy.core)
     implementation(projects.legacy.ui.legacy)
+    implementation(projects.feature.translation)
 
     implementation(projects.core.featureflag)
 

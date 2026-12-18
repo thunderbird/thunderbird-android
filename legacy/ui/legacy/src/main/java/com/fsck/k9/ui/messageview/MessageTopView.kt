@@ -110,6 +110,21 @@ class MessageTopView(
         }
     }
 
+    private fun messageContainer(): MessageContainerView? {
+        val candidate = containerView.getChildAt(0)
+        return candidate as? MessageContainerView
+    }
+
+    fun displayedSourceHtml(): String? = messageContainer()?.displayedSourceHtml()
+
+    fun showInlineTranslation(html: String) {
+        messageContainer()?.showInlineTranslation(html)
+    }
+
+    fun clearInlineTranslation() {
+        messageContainer()?.clearInlineTranslation()
+    }
+
     private fun showPicturesInAllContainerViews() {
         val messageContainerViewCandidate = containerView.getChildAt(0)
         if (messageContainerViewCandidate is MessageContainerView) {

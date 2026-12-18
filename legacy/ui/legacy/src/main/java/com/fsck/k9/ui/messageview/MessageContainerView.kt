@@ -84,6 +84,8 @@ class MessageContainerView(context: Context, attrs: AttributeSet?) :
 
     private var isShowingPictures = false
     private var currentHtmlText: String? = null
+    /** Display-only HTML with inline translations. Never written back to the message. */
+    private var inlineTranslationHtml: String? = null
     private val attachmentViewMap = mutableMapOf<AttachmentViewInfo, AttachmentView>()
     private val attachments = mutableMapOf<Uri, AttachmentViewInfo>()
     private var attachmentCallback: AttachmentViewCallback? = null
@@ -493,13 +495,48 @@ class MessageContainerView(context: Context, attrs: AttributeSet?) :
     }
 
     private fun refreshDisplayedContent() {
-        val htmlText = checkNotNull(currentHtmlText)
+        val htmlText = inlineTranslationHtml ?: checkNotNull(currentHtmlText)
+        reloadDisplayedHtml(htmlText, keepScroll = false)
+    }
 
+    /** Original displayed HTML, before any inline translation is inserted. */
+    fun displayedSourceHtml(): String? = currentHtmlText
+
+    fun showInlineTranslation(html: String) {
+        inlineTranslationHtml = html
+        reloadDisplayedHtml(html, keepScroll = true)
+    }
+
+    fun clearInlineTranslation() {
+        if (inlineTranslationHtml == null) return
+        inlineTranslationHtml = null
+        val original = currentHtmlText ?: return
+        reloadDisplayedHtml(original, keepScroll = true)
+    }
+
+    private fun reloadDisplayedHtml(htmlText: String, keepScroll: Boolean) {
+        val scroller = findScrollParent()
+        val scrollY = scroller?.scrollY ?: 0
         messageContentView.displayHtmlContentWithInlineAttachments(
             htmlText = htmlText,
             attachmentResolver = currentAttachmentResolver,
-            onPageFinishedListener = null,
+            onPageFinishedListener = if (keepScroll && scroller != null) {
+                MessageWebView.OnPageFinishedListener {
+                    scroller.scrollTo(0, scrollY)
+                }
+            } else {
+                null
+            },
         )
+    }
+
+    private fun findScrollParent(): android.widget.ScrollView? {
+        var parent = parent
+        while (parent != null) {
+            if (parent is android.widget.ScrollView) return parent
+            parent = parent.parent
+        }
+        return null
     }
 
     private fun renderAttachments(
@@ -573,6 +610,7 @@ class MessageContainerView(context: Context, attrs: AttributeSet?) :
         attachmentsContainer.removeAllViews()
 
         currentHtmlText = null
+        inlineTranslationHtml = null
         currentAttachmentResolver = null
 
         /*

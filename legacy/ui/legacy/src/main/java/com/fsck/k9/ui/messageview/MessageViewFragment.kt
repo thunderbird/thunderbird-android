@@ -102,6 +102,16 @@ import net.thunderbird.feature.mail.message.reader.api.ui.MessageReaderViewContr
 import net.thunderbird.feature.mail.message.reader.api.ui.MessageReaderViewContract.Event
 import net.thunderbird.feature.mail.message.reader.api.ui.bridge.MessageReaderBottomSheet
 import org.koin.android.ext.android.inject
+import net.zzr.thunderbird.translate.api.TranslationManagerApi
+import net.zzr.thunderbird.translate.ui.TranslationSettingsActivity
+import kotlinx.coroutines.Job
+import net.zzr.thunderbird.translate.api.EngineConfig
+import net.zzr.thunderbird.translate.ui.TranslationPanel
+import net.zzr.thunderbird.translate.ui.TranslationPanelState
+import net.zzr.thunderbird.translate.ui.TranslationPanelStatus
+import net.zzr.thunderbird.translate.internal.InlineTranslationHtml
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import org.koin.compose.koinInject
 import org.openintents.openpgp.util.OpenPgpIntentStarter
@@ -129,6 +139,7 @@ class MessageViewFragment :
     private val appNameProvider: AppNameProvider by inject()
     private val messageReaderViewModel: MessageReaderViewContract.ViewModel<Part> by viewModel()
     private val logger: Logger by inject()
+    private val translationManager: TranslationManagerApi by inject()
     private val replyAllStrategy: ReplyActionStrategy<LegacyAccount, Message> by inject()
 
     private val createDocumentLauncher: ActivityResultLauncher<CreateDocumentResultContract.Input> =
@@ -512,10 +523,272 @@ class MessageViewFragment :
             R.id.set_format_plain -> onDisplayPlainText()
             R.id.set_format_html -> onDisplayHTML()
             R.id.view_compose -> MessageActions.actionCompose(requireActivity(), account.id)
+            R.id.translate_to_chinese -> onTranslateToChinese()
             else -> return false
         }
 
         return true
+    }
+
+
+    // ---- Thunderbird Translate: manual translation, result shown below the original body ----
+    private val translationPanelState = MutableStateFlow(TranslationPanelState())
+    private var translationJob: Job? = null
+    private var translationForceRefreshNext = false
+
+    /** Engine chosen via "更换引擎" for the current message; null = automatic primary + fallback. */
+    private var translationChosenEngineId: String? = null
+
+    /** Rendered HTML with translations inserted under paragraphs. Display only. */
+    private var translationInlineHtml: String? = null
+    private var translationInlineMessageId: String? = null
+
+    private fun onTranslateToChinese() {
+        val info = mMessageViewInfo
+        if (info == null) {
+            Toast.makeText(requireContext(), R.string.translate_to_chinese_action, Toast.LENGTH_SHORT).show()
+            return
+        }
+        bindTranslationPanel()
+        translationChosenEngineId = null
+        if (translationManager.getPrimaryEngineChoice() == null) {
+            translationPanelState.value = TranslationPanelState(
+                status = TranslationPanelStatus.NEEDS_CONFIGURATION,
+            )
+            return
+        }
+        startTranslationWithConsent(forceRefresh = false)
+    }
+
+    private fun translationBody(): String {
+        val info = mMessageViewInfo ?: return ""
+        return info.textPlainFormatted?.takeIf { it.isNotBlank() } ?: info.text.orEmpty()
+    }
+
+    private fun enginesNeedingConsent(): List<EngineConfig> {
+        val engines = translationManager.listEngines()
+        val chosenId = translationChosenEngineId
+        if (chosenId != null) {
+            // Explicit engine: only that engine receives the body, so only its notice applies.
+            return engines.filter { it.id == chosenId }
+                .filterNot { translationManager.privacyAcceptedFor(it.id) }
+        }
+        val choice = translationManager.getPrimaryEngineChoice() ?: return emptyList()
+        val primary = engines.firstOrNull { it.kind.name == choice.name }
+        val fallbackId = translationManager.getFallbackEngineId()
+        val fallback = fallbackId?.let { id -> engines.firstOrNull { it.id == id } }
+        return listOfNotNull(primary, fallback)
+            .distinctBy { it.id }
+            .filterNot { translationManager.privacyAcceptedFor(it.id) }
+    }
+
+    private fun startTranslationWithConsent(forceRefresh: Boolean) {
+        translationForceRefreshNext = forceRefresh
+        val pending = enginesNeedingConsent()
+        if (pending.isNotEmpty()) {
+            translationPanelState.value = TranslationPanelState(
+                status = TranslationPanelStatus.AWAITING_CONSENT,
+                consentEngineIds = pending.map { it.id },
+                consentEngineNames = pending.map { it.displayName },
+            )
+            return
+        }
+        runTranslation(forceRefresh)
+    }
+
+    private fun runTranslation(forceRefresh: Boolean) {
+        val body = translationBody()
+        if (body.isBlank()) {
+            translationPanelState.value = TranslationPanelState(
+                status = TranslationPanelStatus.FAILED,
+                errorMessage = getString(net.zzr.thunderbird.translate.R.string.tt_empty_body),
+                selectedEngineId = translationChosenEngineId,
+                engineChoices = translationEngineChoices(),
+            )
+            return
+        }
+        val stableId = messageReference.toIdentityString()
+        val chosenEngineId = translationChosenEngineId
+        translationJob?.cancel()
+        clearInlineTranslationDisplay()
+        translationPanelState.value = TranslationPanelState(status = TranslationPanelStatus.LOADING)
+        val sourceHtml = messageTopView.displayedSourceHtml()
+        translationJob = viewLifecycleOwner.lifecycleScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                translateForInlineDisplay(
+                    fallbackBody = body,
+                    sourceHtml = sourceHtml,
+                    stableId = stableId,
+                    forceRefresh = forceRefresh,
+                    engineId = chosenEngineId,
+                )
+            }
+            // Do not show a result that belongs to a different message.
+            if (stableId != messageReference.toIdentityString()) return@launch
+            val choices = withContext(Dispatchers.IO) { translationManager.listEngines() }
+            if (stableId != messageReference.toIdentityString() || chosenEngineId != translationChosenEngineId) return@launch
+            outcome.fold(
+                onSuccess = { built ->
+                    translationInlineHtml = built.inlineHtml
+                    translationInlineMessageId = stableId
+                    translationPanelState.value = built.panel.copy(
+                        selectedEngineId = chosenEngineId,
+                        engineChoices = choices,
+                    )
+                    applyInlineTranslationDisplay()
+                },
+                onFailure = { err ->
+                    clearInlineTranslationDisplay()
+                    translationPanelState.value = TranslationPanelState(
+                        status = TranslationPanelStatus.FAILED,
+                        errorMessage = err.message ?: err.toString(),
+                        selectedEngineId = chosenEngineId,
+                        engineChoices = choices,
+                    )
+                },
+            )
+        }
+    }
+
+    private data class InlineBuild(
+        val panel: TranslationPanelState,
+        val inlineHtml: String?,
+    )
+
+    private suspend fun translateForInlineDisplay(
+        fallbackBody: String,
+        sourceHtml: String?,
+        stableId: String,
+        forceRefresh: Boolean,
+        engineId: String?,
+    ): Result<InlineBuild> {
+        val plan = sourceHtml?.let { InlineTranslationHtml.plan(it) }
+        val paragraphs = plan?.paragraphs.orEmpty()
+        if (plan == null || paragraphs.isEmpty()) {
+            val result = translationManager.translateEmailBody(
+                fallbackBody,
+                messageStableId = stableId,
+                forceRefresh = forceRefresh,
+                engineId = engineId,
+            )
+            return result.map { InlineBuild(TranslationPanelState.fromResult(it), null) }
+        }
+        val joined = plan.sourceText()
+        val whole = translationManager.translateEmailBody(
+            joined,
+            messageStableId = stableId,
+            forceRefresh = forceRefresh,
+            engineId = engineId,
+        )
+        val wholeResult = whole.getOrElse { return Result.failure(it) }
+        val split = InlineTranslationHtml.splitTranslated(wholeResult.translatedText)
+        val pieces = if (split.size == paragraphs.size) {
+            split
+        } else {
+            val each = ArrayList<String>(paragraphs.size)
+            var fallbackUsed = wholeResult.usedFallback
+            var fallbackReason = wholeResult.fallbackReason
+            for (paragraph in paragraphs) {
+                val one = translationManager.translateEmailBody(
+                    paragraph.text,
+                    messageStableId = stableId,
+                    forceRefresh = forceRefresh,
+                    engineId = engineId,
+                ).getOrElse { return Result.failure(it) }
+                each += one.translatedText.trim()
+                if (one.usedFallback) {
+                    fallbackUsed = true
+                    fallbackReason = one.fallbackReason ?: fallbackReason
+                }
+            }
+            val panel = TranslationPanelState.fromResult(wholeResult).copy(
+                translatedText = each.joinToString("\n\n"),
+                usedFallback = fallbackUsed,
+                fallbackReason = fallbackReason,
+            )
+            return Result.success(InlineBuild(panel, plan.render(each)))
+        }
+        val panel = TranslationPanelState.fromResult(wholeResult).copy(
+            translatedText = pieces.joinToString("\n\n"),
+        )
+        return Result.success(InlineBuild(panel, plan.render(pieces)))
+    }
+
+    private fun applyInlineTranslationDisplay() {
+        val html = translationInlineHtml ?: return
+        val state = translationPanelState.value
+        val success = state.status == TranslationPanelStatus.SUCCESS || state.status == TranslationPanelStatus.CACHE_HIT
+        if (!success || state.collapsed) {
+            messageTopView.clearInlineTranslation()
+            return
+        }
+        if (translationInlineMessageId != messageReference.toIdentityString()) {
+            messageTopView.clearInlineTranslation()
+            return
+        }
+        messageTopView.showInlineTranslation(html)
+    }
+
+    private fun clearInlineTranslationDisplay() {
+        translationInlineHtml = null
+        translationInlineMessageId = null
+        if (::messageTopView.isInitialized) {
+            messageTopView.clearInlineTranslation()
+        }
+    }
+
+    private fun cancelTranslation() {
+        translationJob?.cancel()
+        translationJob = null
+        clearInlineTranslationDisplay()
+        translationPanelState.value = TranslationPanelState(
+            status = TranslationPanelStatus.CANCELLED,
+            selectedEngineId = translationChosenEngineId,
+            engineChoices = translationEngineChoices(),
+        )
+    }
+
+    /** Configured engines for the panel's "更换引擎" chooser; empty if the settings cannot be read. */
+    private fun translationEngineChoices(): List<EngineConfig> =
+        runCatching { translationManager.listEngines() }.getOrDefault(emptyList())
+
+    private fun changeTranslationEngine(engineId: String?) {
+        translationJob?.cancel()
+        translationChosenEngineId = engineId
+        startTranslationWithConsent(forceRefresh = false)
+    }
+
+    private fun bindTranslationPanel() {
+        val panel = view?.findViewById<ComposeView>(R.id.translation_panel) ?: return
+        if (panel.getTag(R.id.translation_panel) == true) return
+        panel.setTag(R.id.translation_panel, true)
+        panel.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+        panel.setContent {
+            themeProvider.WithTheme {
+                val state by translationPanelState.collectAsState()
+                TranslationPanel(
+                    state = state,
+                    onCopy = {},
+                    onRetry = { startTranslationWithConsent(forceRefresh = true) },
+                    onToggleCollapse = {
+                        translationPanelState.update { it.copy(collapsed = !it.collapsed) }
+                        applyInlineTranslationDisplay()
+                    },
+                    onCancel = { cancelTranslation() },
+                    onAcceptConsent = {
+                        translationPanelState.value.consentEngineIds.forEach { translationManager.acceptPrivacy(it) }
+                        runTranslation(translationForceRefreshNext)
+                    },
+                    onDeclineConsent = {
+                        translationPanelState.value = TranslationPanelState()
+                    },
+                    onOpenSettings = {
+                        startActivity(Intent(requireActivity(), TranslationSettingsActivity::class.java))
+                    },
+                    onChangeEngine = { engineId -> changeTranslationEngine(engineId) },
+                )
+            }
+        }
     }
 
     private fun printMessage() {
@@ -1188,6 +1461,13 @@ class MessageViewFragment :
         override fun onMessageViewInfoLoadFinished(messageViewInfo: MessageViewInfo) {
             mMessageViewInfo = messageViewInfo
             showMessage(messageViewInfo)
+            // Thunderbird Translate: re-bind panel (container view is recreated) and reset state for this message
+            translationJob?.cancel()
+            translationChosenEngineId = null
+            translationInlineHtml = null
+            translationInlineMessageId = null
+            translationPanelState.value = TranslationPanelState()
+            bindTranslationPanel()
             preferredUnsubscribeUri = messageViewInfo.preferredUnsubscribeUri
             showProgressThreshold = null
         }

@@ -186,6 +186,7 @@ include(
 
 include(
     ":feature:settings:import",
+    ":feature:translation",
 )
 
 include(

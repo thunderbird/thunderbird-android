@@ -32,6 +32,7 @@ import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.common.provider.BrandNameProvider
 import net.thunderbird.feature.funding.api.FundingManager
 import net.thunderbird.feature.funding.api.FundingType
+import net.zzr.thunderbird.translate.ui.TranslationSettingsActivity
 import org.koin.android.ext.android.inject
 import org.koin.androidx.viewmodel.ext.android.viewModel
 import app.k9mail.feature.settings.importing.R as SettingsImportR
@@ -126,6 +127,12 @@ class SettingsListFragment : Fragment(), ItemTouchCallback {
             }
 
             addSection(title = getString(R.string.settings_list_miscellaneous_category)) {
+                addIntent(
+                    text = getString(R.string.translate_settings_title),
+                    icon = Icons.Outlined.Settings,
+                    intent = Intent(requireActivity(), TranslationSettingsActivity::class.java),
+                )
+
                 addAction(
                     text = getString(R.string.about_action),
                     navigationAction = R.id.action_settingsListScreen_to_aboutScreen,
