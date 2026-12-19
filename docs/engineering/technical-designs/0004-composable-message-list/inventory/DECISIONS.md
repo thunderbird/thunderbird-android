@@ -50,10 +50,13 @@ Decisions a maintainer has made for the Compose rewrite of `LegacyMessageListFra
 
 - **Workflow** (maintainer, 2026-12-18): harness-agnostic (`../workflow/`). Safeguards are instructions, an isolated sandbox and a post-chunk gate, not hooks or a particular tool's permission settings.
 
+  - Legacy code is edit-only: deletions and the edits a deletion or move forces. A bigger change is escalated, and the maintainer decides whether to convert the file to Kotlin first. The legacy list stays behaviourally unchanged; cleaning it up is out of scope.
+  - Shared fakes live in `:testing` modules next to the `:api` they fake (`docs/architecture/module-structure.md`), not copied into test source sets. New ones use `:testing`, not `:fake`.
+  - Koin definitions use the implementation as their type and `bind` the interface, so `verify()` checks their dependencies. Modules with a DI module resolve their injected types in a JVM test; the judge's smoke test is the last check.
+  - Bindings for KMP code go in `app-composition`; `app-common` holds Android setup, legacy bridges and bindings that can't be shared yet (`docs/architecture/module-organization.md`). So the Koin modules of `feature:mail:message:internal` (chunk-04) and the new list's `:internal` (chunk-05) are included from `app-composition`; their legacy adapters stay in `app-common`.
+  - E2e state that the UI can't reach (for example the recent-changes hint after an upgrade) is seeded by the harness itself, never through product debug flags, so it goes away with the harness (#12061).
 - **Strings:** assume a supported path exists for porting translated strings to Compose resources.
-
 - **Rollout:** behind a new feature flag.
-
 - **Benchmarks:** a separate plan.
 
 ## KMP conventions
