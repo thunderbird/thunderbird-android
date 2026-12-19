@@ -22,6 +22,7 @@ dependencies {
     testImplementation(projects.core.android.account.fake)
     testImplementation(libs.mockito.kotlin)
     testImplementation(projects.feature.account.fake)
+    testImplementation(projects.feature.mail.folder.testing)
 }
 
 codeCoverage {

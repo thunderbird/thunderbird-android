@@ -31,7 +31,7 @@ import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
 import net.thunderbird.feature.search.legacy.api.SearchCondition
-import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
+import net.thunderbird.feature.mail.folder.testing.FakeOutboxFolderManager
 import org.junit.Test
 import org.mockito.kotlin.any
 import org.mockito.kotlin.anyOrNull

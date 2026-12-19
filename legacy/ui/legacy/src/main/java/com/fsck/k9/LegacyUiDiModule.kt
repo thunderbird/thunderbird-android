@@ -21,7 +21,6 @@ import com.fsck.k9.ui.messageview.messageViewUiDiModule
 import com.fsck.k9.ui.settings.settingsUiDiModule
 import com.fsck.k9.ui.uiDiModule
 import com.fsck.k9.view.viewDiModule
-import net.thunderbird.feature.changelog.internal.featureChangelogDiModule
 import org.koin.dsl.module
 
 val legacyUiDiModule = module {
@@ -40,7 +39,6 @@ val legacyUiDiModule = module {
         contactsDiModule,
         composeDiModule,
         viewDiModule,
-        featureChangelogDiModule,
         messageSourceDiModule,
         accountUiDiModule,
         messageDetailsUiDiModule,

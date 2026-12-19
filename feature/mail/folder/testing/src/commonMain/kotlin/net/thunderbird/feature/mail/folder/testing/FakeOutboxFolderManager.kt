@@ -1,4 +1,4 @@
-package net.thunderbird.legacy.core.mailstore.folder
+package net.thunderbird.feature.mail.folder.testing
 
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.feature.account.AccountId

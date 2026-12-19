@@ -9,7 +9,7 @@ import net.thunderbird.feature.account.AccountIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderIdFactory
-import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
+import net.thunderbird.feature.mail.folder.testing.FakeOutboxFolderManager
 import org.junit.Test
 
 class UnifiedFolderSynchronizerTest {

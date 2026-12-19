@@ -1,0 +1,28 @@
+# chunk-02: preparatory moves. Globs, matched against repo-relative paths.
+# "edit:" entries are edit-only: deletions and the edits a deletion or move forces (rulebook, Legacy code).
+feature/mail/folder/api/**
+feature/mail/folder/testing/**
+feature/changelog/**
+feature/widget/unread/**
+feature/navigation/drawer/dropdown/**
+app-common/**
+app-thunderbird/build.gradle.kts
+app-thunderbird/dependencies/**
+app-thunderbird/src/test/**
+app-k9mail/build.gradle.kts
+app-k9mail/dependencies/**
+app-k9mail/src/test/**
+quality/konsist/**
+settings.gradle.kts
+edit:legacy/ui/legacy/build.gradle.kts
+edit:legacy/ui/legacy/src/main/java/com/fsck/k9/LegacyUiDiModule.kt
+edit:legacy/ui/legacy/src/main/java/com/fsck/k9/activity/MessageHomeActivity.kt
+edit:legacy/ui/legacy/src/main/java/com/fsck/k9/activity/MessageCompose.java
+edit:legacy/ui/legacy/src/main/java/com/fsck/k9/ui/messagelist/**
+edit:legacy/ui/legacy/src/test/**
+edit:legacy/common/src/main/java/com/fsck/k9/notification/**
+# Added at the maintainer's request after the first run: the shared folder fake.
+edit:legacy/core/build.gradle.kts
+edit:legacy/core/src/test/**
+edit:legacy/mailstore/build.gradle.kts
+edit:legacy/mailstore/src/test/**

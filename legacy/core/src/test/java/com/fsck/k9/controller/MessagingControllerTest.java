@@ -50,7 +50,7 @@ import net.thunderbird.feature.notification.testing.fake.FakeInAppNotification;
 import net.thunderbird.feature.notification.testing.fake.FakeNotificationManager;
 import net.thunderbird.legacy.core.StubLocalDeleteOperationDecider;
 import net.thunderbird.legacy.core.mailstore.folder.FakeLocalMessageUidPrefixProvider;
-import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager;
+import net.thunderbird.feature.mail.folder.testing.FakeOutboxFolderManager;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;

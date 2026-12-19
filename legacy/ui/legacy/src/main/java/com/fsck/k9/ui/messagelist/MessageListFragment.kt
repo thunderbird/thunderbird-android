@@ -151,8 +151,6 @@ import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.account.avatar.AvatarMonogramCreator
-import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract
-import net.thunderbird.feature.changelog.internal.ui.RecentChangesViewModel
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
@@ -171,6 +169,7 @@ import net.thunderbird.feature.mail.message.list.ui.state.MessageItemUi
 import net.thunderbird.feature.mail.message.list.ui.state.MessageListMetadata
 import net.thunderbird.feature.mail.message.list.ui.state.MessageListState
 import net.thunderbird.feature.navigation.changelog.api.ChangeLogMode
+import net.thunderbird.feature.navigation.changelog.api.RecentChangesContract
 import net.thunderbird.feature.notification.api.content.InAppNotification
 import net.thunderbird.feature.notification.api.content.SentFolderNotFoundNotification
 import net.thunderbird.feature.notification.api.ui.action.NotificationAction
@@ -215,7 +214,7 @@ class MessageListFragment :
 
     // region [ LegacyMessageListFragment properties ]
     override val legacyViewModel: MessageListViewModel by viewModel()
-    private val recentChangesViewModel: RecentChangesViewModel by viewModel()
+    private val recentChangesViewModel: RecentChangesContract.ViewModel by viewModel()
 
     private val generalSettingsManager: GeneralSettingsManager by inject()
     private val sortTypeToastProvider: SortTypeToastProvider by inject()

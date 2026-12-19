@@ -138,6 +138,7 @@ include(
     ":feature:mail:account:api",
     ":feature:mail:account:fake",
     ":feature:mail:folder:api",
+    ":feature:mail:folder:testing",
     ":feature:mail:message:api",
     ":feature:mail:message:composer:api",
     ":feature:mail:message:composer:internal",

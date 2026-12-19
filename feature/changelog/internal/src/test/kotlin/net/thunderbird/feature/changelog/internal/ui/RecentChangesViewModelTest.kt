@@ -18,8 +18,8 @@ import net.thunderbird.core.preference.GeneralSettings
 import net.thunderbird.core.preference.GeneralSettingsManager
 import net.thunderbird.feature.changelog.internal.ChangeLogManager
 import net.thunderbird.feature.changelog.internal.ChangelogVersionHistory
-import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract.Event
-import net.thunderbird.feature.changelog.internal.ui.RecentChangesContract.State
+import net.thunderbird.feature.navigation.changelog.api.RecentChangesContract.Event
+import net.thunderbird.feature.navigation.changelog.api.RecentChangesContract.State
 import org.mockito.kotlin.doReturn
 import org.mockito.kotlin.mock
 import org.mockito.kotlin.verify

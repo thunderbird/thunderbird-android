@@ -33,7 +33,7 @@ import net.thunderbird.feature.mail.message.reader.api.css.CssStyleProvider
 import net.thunderbird.feature.mail.message.reader.api.css.CssVariableNameProvider
 import net.thunderbird.legacy.core.FakeAccountDefaultsProvider
 import net.thunderbird.legacy.core.mailstore.folder.FakeLocalMessageUidPrefixProvider
-import net.thunderbird.legacy.core.mailstore.folder.FakeOutboxFolderManager
+import net.thunderbird.feature.mail.folder.testing.FakeOutboxFolderManager
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
 import org.mockito.kotlin.doReturn

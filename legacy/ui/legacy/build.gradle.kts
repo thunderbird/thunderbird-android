@@ -16,7 +16,6 @@ dependencies {
     implementation(projects.uiUtils.toolbarBottomSheet)
     implementation(projects.core.android.contact)
     implementation(projects.core.android.webkit)
-    implementation(projects.feature.changelog.internal)
 
     implementation(projects.core.featureflag)
     implementation(projects.core.ui.compose.common)

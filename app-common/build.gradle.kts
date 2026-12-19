@@ -44,10 +44,12 @@ dependencies {
     implementation(projects.feature.account.avatar.impl)
     implementation(projects.feature.account.settings.api)
     implementation(projects.feature.account.setup)
+    implementation(projects.feature.changelog.internal)
     implementation(projects.feature.funding.api)
     implementation(projects.feature.mail.account.api)
     implementation(projects.feature.mail.message.composer.internal)
     implementation(projects.feature.migration.provider)
+    implementation(projects.feature.navigation.drawer.dropdown)
     implementation(projects.feature.notification.api)
     implementation(projects.feature.widget.messageList)
 
@@ -71,6 +73,7 @@ dependencies {
 
     testImplementation(projects.core.android.account.fake)
     testImplementation(projects.feature.account.fake)
+    testImplementation(projects.feature.mail.folder.testing)
     testImplementation(projects.core.testing)
     testImplementation(projects.core.android.testing)
     testImplementation(projects.core.configstore.testing)

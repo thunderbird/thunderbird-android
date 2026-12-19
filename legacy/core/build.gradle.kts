@@ -66,6 +66,7 @@ dependencies {
 
     // test fakes
     testImplementation(projects.feature.account.fake)
+    testImplementation(projects.feature.mail.folder.testing)
     testImplementation(projects.feature.notification.testing)
 }
 
