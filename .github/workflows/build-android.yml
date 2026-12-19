@@ -60,7 +60,7 @@ jobs:
         continue-on-error: true
         run: |
           ./gradlew --init-script .github/ci-resolve-dependencies.init.gradle.kts resolveAllDependencies \
-                    -Dorg.gradle.unsafe.isolated-projects=false --no-configuration-cache
+                    -Dorg.gradle.unsafe.isolated-projects=false --no-configuration-cache --continue
 
       - name: Show disk usage
         uses: ./.github/actions/disk-usage
