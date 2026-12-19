@@ -76,6 +76,7 @@ import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.folder.FolderRole
 import net.thunderbird.feature.mail.folder.FolderType
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
+import net.thunderbird.feature.mail.message.ThreadId
 import net.thunderbird.feature.navigation.drawer.api.NavigationDrawer
 import net.thunderbird.feature.navigation.drawer.dropdown.DropDownDrawer
 import net.thunderbird.feature.search.legacy.LocalMessageSearch
@@ -1253,13 +1254,13 @@ open class MessageHomeActivity :
         return super.startSupportActionMode(callback)
     }
 
-    override fun showThread(accountId: AccountId, threadRootId: Long) {
+    override fun showThread(accountId: AccountId, threadId: ThreadId) {
         showMessageViewPlaceHolder()
 
         val tmpSearch = LocalMessageSearch().apply {
             id = search?.id ?: accountId
             addAccountId(accountId)
-            and(MessageSearchField.THREAD_ID, threadRootId.toString(), SearchAttribute.EQUALS)
+            and(MessageSearchField.THREAD_ID, threadId.toString(), SearchAttribute.EQUALS)
         }
 
         initializeFromLocalSearch(tmpSearch)

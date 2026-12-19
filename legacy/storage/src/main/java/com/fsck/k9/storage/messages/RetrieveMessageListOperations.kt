@@ -11,7 +11,9 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.LegacyThreadIdFactory
 import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.ThreadId
 import net.thunderbird.feature.search.legacy.sql.SqlWhereClause
 
 internal class RetrieveMessageListOperations(
@@ -241,8 +243,8 @@ private class CursorMessageAccessor(
         get() = cursor.getInt(14) == 1
     override val hasAttachments: Boolean
         get() = cursor.getInt(15) > 0
-    override val threadRoot: Long
-        get() = cursor.getLong(16)
+    override val threadRoot: ThreadId
+        get() = LegacyThreadIdFactory.of(accountId.value, cursor.getLong(16))
     override val threadCount: Int
         get() = if (includesThreadCount) cursor.getInt(17) else 0
 }

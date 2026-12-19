@@ -110,7 +110,7 @@ class MessageListLoader(
     private fun loadMessageListForAccount(account: LegacyAccount, config: MessageListConfig): List<MessageListItem> {
         val accountId = account.id
         val conditions = config.search.conditionsFor(account, outboxFolderManager) ?: return emptyList()
-        val threadId = getThreadId(config.search)
+        val threadId = config.search.threadId
         val sortOrder = buildSortOrder(config)
         val mapper = MessageListItemMapper(
             messageHelper,
@@ -118,8 +118,7 @@ class MessageListLoader(
             messageListPreferencesManager,
             outboxFolderManager,
             contactLetterBitmapCreator = contactLetterBitmapCreator.takeIf {
-                featureFlagProvider.provide(GeneratedFeatureFlagKey.USE_COMPOSE_FOR_MESSAGE_LIST_ITEMS).isEnabled() ||
-                    featureFlagProvider.provide(GeneratedFeatureFlagKey.ENABLE_MESSAGE_LIST_NEW_STATE).isEnabled()
+                featureFlagProvider.provide(GeneratedFeatureFlagKey.USE_COMPOSE_FOR_MESSAGE_LIST_ITEMS).isEnabled()
             },
         )
 
@@ -183,12 +182,6 @@ class MessageListLoader(
         val selectionArgs = queryArgs.toTypedArray()
 
         return selection to selectionArgs
-    }
-
-    private fun getThreadId(search: LocalMessageSearch): Long? {
-        return search.leafSet.firstOrNull {
-            it.condition?.field == MessageSearchField.THREAD_ID
-        }?.condition?.value?.toLong()
     }
 
     private fun buildSortOrder(config: MessageListConfig): String {

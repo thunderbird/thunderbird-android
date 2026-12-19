@@ -89,6 +89,23 @@ internal class FeatureFlagKeyWriter(
                         .build(),
                 )
             }
+            addType(createCompanionSpec(enumName))
         }
+        .build()
+
+    /**
+     * Creates the companion object with a lookup that returns `null` for unknown keys, so keys from persisted or
+     * remote data can't crash the app the way `valueOf` would.
+     */
+    private fun createCompanionSpec(enumName: String): TypeSpec = TypeSpec
+        .companionObjectBuilder()
+        .addFunction(
+            FunSpec.builder("fromKey")
+                .addKdoc("Returns the entry with the given [key], or `null` if there is none.")
+                .addParameter("key", String::class)
+                .returns(ClassName(packageName, enumName).copy(nullable = true))
+                .addStatement("return entries.firstOrNull { it.key == key }")
+                .build(),
+        )
         .build()
 }

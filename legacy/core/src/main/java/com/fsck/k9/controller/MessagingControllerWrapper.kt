@@ -11,6 +11,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.ThreadId
 
 /**
  * A wrapper around [MessagingController] that takes care of loading the account by [AccountId] and
@@ -62,7 +63,7 @@ class MessagingControllerWrapper(
         messagingController.sendPendingMessages(accountId, listener)
     }
 
-    fun setFlagForThreads(accountId: AccountId, threadIds: List<Long>, flag: Flag, newState: Boolean) {
+    fun setFlagForThreads(accountId: AccountId, threadIds: List<ThreadId>, flag: Flag, newState: Boolean) {
         messagingController.setFlagForThreads(accountId, threadIds, flag, newState)
     }
 

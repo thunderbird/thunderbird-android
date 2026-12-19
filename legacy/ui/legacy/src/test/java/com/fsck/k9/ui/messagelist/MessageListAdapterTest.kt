@@ -46,6 +46,8 @@ import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderIdFactory
 import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.MessageIdFactory
+import net.thunderbird.feature.mail.message.ThreadId
+import net.thunderbird.feature.mail.message.ThreadIdFactory
 import org.junit.Test
 import org.mockito.kotlin.mock
 import org.robolectric.Robolectric
@@ -520,7 +522,7 @@ class MessageListAdapterTest : RobolectricTest() {
         folderId: FolderId = FolderIdFactory.create(),
         messageUid: String = "irrelevant",
         messageId: MessageId = MessageIdFactory.create(),
-        threadRoot: Long = 0L,
+        threadRoot: ThreadId = ThreadIdFactory.create(),
     ): MessageListItem {
         return MessageListItem(
             account,

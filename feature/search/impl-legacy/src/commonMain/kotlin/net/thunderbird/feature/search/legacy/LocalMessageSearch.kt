@@ -5,6 +5,7 @@ import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.account.UnifiedAccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.FolderRole
+import net.thunderbird.feature.mail.message.ThreadId
 import net.thunderbird.feature.search.legacy.api.MessageSearchField
 import net.thunderbird.feature.search.legacy.api.MessageSearchSpecification
 import net.thunderbird.feature.search.legacy.api.SearchAttribute
@@ -172,6 +173,20 @@ class LocalMessageSearch : MessageSearchSpecification {
     fun getFolderIdAtIndexOrNull(index: Int): FolderId? {
         return folderIds.getOrNull(index)
     }
+
+    /**
+     * The thread this search shows, or `null` if it shows no single thread.
+     *
+     * A thread saved by its legacy number is only read if the search covers exactly one account, see
+     * [parseThreadConditionValue].
+     */
+    val threadId: ThreadId?
+        get() {
+            val accountId = accountIdSet.singleOrNull()
+            return leafSet
+                .firstOrNull { node -> node.condition?.field == MessageSearchField.THREAD_ID }
+                ?.condition?.value?.let { value -> parseThreadConditionValue(value, accountId) }
+        }
 
     /**
      * TODO THIS HAS TO GO!!!!

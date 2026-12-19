@@ -9,6 +9,7 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.ThreadId
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 
 /**
@@ -158,8 +159,10 @@ interface MessageStore {
 
     /**
      * Retrieve list of messages in a thread.
+     *
+     * @param threadId The ID of the thread, derived from the root of the thread.
      */
-    fun <T> getThread(threadId: Long, sortOrder: String, messageMapper: MessageMapper<out T?>): List<T>
+    fun <T> getThread(threadId: ThreadId, sortOrder: String, messageMapper: MessageMapper<out T?>): List<T>
 
     /**
      * Retrieve the date of the oldest message in the given folder.

@@ -51,7 +51,9 @@ import net.thunderbird.feature.account.AccountId;
 import net.thunderbird.feature.mail.folder.FolderId;
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory;
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory;
+import net.thunderbird.feature.mail.message.LegacyThreadIdFactory;
 import net.thunderbird.feature.mail.message.MessageId;
+import net.thunderbird.feature.mail.message.ThreadId;
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider;
 import net.thunderbird.feature.search.legacy.LocalMessageSearch;
 import net.thunderbird.feature.search.legacy.api.SearchAttribute;
@@ -262,6 +264,24 @@ public class LocalStore {
         return legacyMessageIds;
     }
 
+    private long toLegacyThreadId(ThreadId threadId) {
+        if (!LegacyThreadIdFactory.INSTANCE.isLegacy(threadId)) {
+            throw new IllegalArgumentException("Thread ID is not backed by legacy storage");
+        }
+        if (!LegacyThreadIdFactory.INSTANCE.belongsToAccount(threadId, accountId.getValue())) {
+            throw new IllegalArgumentException("Thread ID does not belong to this account");
+        }
+        return LegacyThreadIdFactory.INSTANCE.toLegacyId(threadId);
+    }
+
+    private List<Long> toLegacyThreadIds(List<ThreadId> threadIds) {
+        List<Long> legacyThreadIds = new ArrayList<>(threadIds.size());
+        for (ThreadId threadId : threadIds) {
+            legacyThreadIds.add(toLegacyThreadId(threadId));
+        }
+        return legacyThreadIds;
+    }
+
     public LocalFolder getFolder(String serverId, String name, FolderType type) {
         return new LocalFolder(this, serverId, name, type, generalSettingsManager, localMessageUidPrefixProvider,
             logger);
@@ -460,8 +480,8 @@ public class LocalStore {
 
     }
 
-    public List<LocalMessage> getMessagesInThread(final long rootId) throws MessagingException {
-        String rootIdString = Long.toString(rootId);
+    public List<LocalMessage> getMessagesInThread(final ThreadId threadId) throws MessagingException {
+        String rootIdString = Long.toString(toLegacyThreadId(threadId));
 
         LocalMessageSearch search = new LocalMessageSearch();
         search.and(MessageSearchField.THREAD_ID, rootIdString, SearchAttribute.EQUALS);
@@ -930,18 +950,19 @@ public class LocalStore {
      * The goal of this method is to be fast. Currently this means using as few SQL UPDATE
      * statements as possible.
      *
-     * @param threadRootIds
-     *         A list of root thread IDs.
+     * @param threadIds
+     *         The threads to change.
      * @param flag
      *         The flag to change. This must be a flag with a separate column in the database.
      * @param newState
      *         {@code true}, if the flag should be set. {@code false}, otherwise.
      *
      */
-    public void setFlagForThreads(final List<Long> threadRootIds, Flag flag, final boolean newState)
+    public void setFlagForThreads(final List<ThreadId> threadIds, Flag flag, final boolean newState)
             throws MessagingException {
 
         final String flagColumn = getColumnNameForFlag(flag);
+        final List<Long> threadRootIds = toLegacyThreadIds(threadIds);
 
         doBatchSetSelection(new BatchSetSelection() {
 
@@ -991,15 +1012,15 @@ public class LocalStore {
     /**
      * Get folder ID and UID for all messages in the supplied threads.
      *
-     * @param threadRootIds
-     *         The thread IDs of the messages at the root of a thread.
+     * @param threadIds
+     *         The threads to look up.
      *
      * @return The list of UIDs for the messages grouped by folder ID.
      *
      */
-    public Map<FolderId, List<String>> getFolderIdsAndUidsForThreads(final List<Long> threadRootIds)
+    public Map<FolderId, List<String>> getFolderIdsAndUidsForThreads(final List<ThreadId> threadIds)
             throws MessagingException {
-        return getFolderIdsAndUids(threadRootIds, true);
+        return getFolderIdsAndUids(toLegacyThreadIds(threadIds), true);
     }
 
     /**

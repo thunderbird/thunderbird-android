@@ -21,7 +21,9 @@ import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.LegacyFolderIdFactory
 import net.thunderbird.feature.mail.folder.api.FolderDetails
 import net.thunderbird.feature.mail.message.LegacyMessageIdFactory
+import net.thunderbird.feature.mail.message.LegacyThreadIdFactory
 import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.ThreadId
 import net.thunderbird.feature.mail.message.list.LocalMessageUidPrefixProvider
 import net.thunderbird.feature.search.legacy.SearchConditionTreeNode
 
@@ -168,8 +170,8 @@ class K9MessageStore(
         return retrieveMessageListOperations.getThreadedMessages(selection, selectionArgs, sortOrder, messageMapper)
     }
 
-    override fun <T> getThread(threadId: Long, sortOrder: String, messageMapper: MessageMapper<out T?>): List<T> {
-        return retrieveMessageListOperations.getThread(threadId, sortOrder, messageMapper)
+    override fun <T> getThread(threadId: ThreadId, sortOrder: String, messageMapper: MessageMapper<out T?>): List<T> {
+        return retrieveMessageListOperations.getThread(threadId.toLegacyId(), sortOrder, messageMapper)
     }
 
     override fun getOldestMessageDate(folderId: FolderId): Date? {
@@ -350,5 +352,13 @@ class K9MessageStore(
             "Message ID does not belong to this account"
         }
         return LegacyMessageIdFactory.toLegacyId(this)
+    }
+
+    private fun ThreadId.toLegacyId(): Long {
+        require(LegacyThreadIdFactory.isLegacy(this)) { "Thread ID is not backed by legacy storage" }
+        require(LegacyThreadIdFactory.belongsToAccount(this, accountId.value)) {
+            "Thread ID does not belong to this account"
+        }
+        return LegacyThreadIdFactory.toLegacyId(this)
     }
 }

@@ -4,6 +4,7 @@ import app.k9mail.legacy.message.extractors.PreviewResult
 import com.fsck.k9.mail.Address
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.ThreadId
 
 fun interface MessageMapper<T> {
     fun map(message: MessageDetailsAccessor): T
@@ -25,6 +26,6 @@ interface MessageDetailsAccessor {
     val isAnswered: Boolean
     val isForwarded: Boolean
     val hasAttachments: Boolean
-    val threadRoot: Long
+    val threadRoot: ThreadId
     val threadCount: Int
 }

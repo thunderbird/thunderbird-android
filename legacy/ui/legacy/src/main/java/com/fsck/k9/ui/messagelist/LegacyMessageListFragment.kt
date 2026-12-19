@@ -116,6 +116,7 @@ import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.folder.api.OutboxFolderManager
 import net.thunderbird.feature.mail.message.MessageId
 import net.thunderbird.feature.mail.message.MessageIdFactory
+import net.thunderbird.feature.mail.message.ThreadId
 import net.thunderbird.feature.mail.message.list.domain.DomainContract
 import net.thunderbird.feature.mail.message.list.ui.dialog.SetupArchiveFolderDialogFragmentFactory
 import net.thunderbird.feature.navigation.changelog.api.ChangeLogMode
@@ -1565,7 +1566,7 @@ class LegacyMessageListFragment :
         if (adapter.selected.isEmpty()) return
 
         val messageMap = mutableMapOf<LegacyAccount, MutableList<MessageId>>()
-        val threadMap = mutableMapOf<LegacyAccount, MutableList<Long>>()
+        val threadMap = mutableMapOf<LegacyAccount, MutableList<ThreadId>>()
         val accounts = mutableSetOf<LegacyAccount>()
 
         for (messageListItem in adapter.selectedMessages) {

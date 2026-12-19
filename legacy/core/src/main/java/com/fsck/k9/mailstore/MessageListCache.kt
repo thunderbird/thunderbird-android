@@ -7,13 +7,14 @@ import net.thunderbird.core.common.mail.Flag
 import net.thunderbird.feature.account.AccountId
 import net.thunderbird.feature.mail.folder.FolderId
 import net.thunderbird.feature.mail.message.MessageId
+import net.thunderbird.feature.mail.message.ThreadId
 
 /**
  * Cache to bridge the time needed to write (user-initiated) changes to the database.
  */
 class MessageListCache private constructor(private val accountId: AccountId) {
     private val messageCache = mutableMapOf<MessageId, MutableMap<Flag, Boolean>>()
-    private val threadCache = mutableMapOf<Long, MutableMap<Flag, Boolean>>()
+    private val threadCache = mutableMapOf<ThreadId, MutableMap<Flag, Boolean>>()
     private val hiddenMessageCache = mutableMapOf<MessageId, FolderId>()
 
     fun getFlagForMessage(messageId: MessageId, flag: Flag): Boolean? {
@@ -23,9 +24,9 @@ class MessageListCache private constructor(private val accountId: AccountId) {
         }
     }
 
-    fun getFlagForThread(threadRootId: Long, flag: Flag): Boolean? {
+    fun getFlagForThread(threadId: ThreadId, flag: Flag): Boolean? {
         synchronized(threadCache) {
-            val columnMap = threadCache[threadRootId]
+            val columnMap = threadCache[threadId]
             return columnMap?.get(flag)
         }
     }
@@ -41,10 +42,10 @@ class MessageListCache private constructor(private val accountId: AccountId) {
         notifyChange()
     }
 
-    fun setValueForThreads(threadRootIds: List<Long>, flag: Flag, value: Boolean) {
+    fun setValueForThreads(threadIds: List<ThreadId>, flag: Flag, value: Boolean) {
         synchronized(threadCache) {
-            for (threadRootId in threadRootIds) {
-                val columnMap = threadCache.getOrPut(threadRootId) { mutableMapOf() }
+            for (threadId in threadIds) {
+                val columnMap = threadCache.getOrPut(threadId) { mutableMapOf() }
                 columnMap[flag] = value
             }
         }
@@ -66,14 +67,14 @@ class MessageListCache private constructor(private val accountId: AccountId) {
         }
     }
 
-    fun removeFlagForThreads(threadRootIds: List<Long>, flag: Flag) {
+    fun removeFlagForThreads(threadIds: List<ThreadId>, flag: Flag) {
         synchronized(threadCache) {
-            for (threadRootId in threadRootIds) {
-                val columnMap = threadCache[threadRootId]
+            for (threadId in threadIds) {
+                val columnMap = threadCache[threadId]
                 if (columnMap != null) {
                     columnMap.remove(flag)
                     if (columnMap.isEmpty()) {
-                        threadCache.remove(threadRootId)
+                        threadCache.remove(threadId)
                     }
                 }
             }

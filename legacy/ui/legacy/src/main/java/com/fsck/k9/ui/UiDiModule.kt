@@ -9,13 +9,10 @@ import com.fsck.k9.ui.helper.DisplayHtmlUiFactory
 import com.fsck.k9.ui.helper.SizeFormatter
 import com.fsck.k9.ui.messagelist.LegacyMessageListFragmentFactory
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract
-import com.fsck.k9.ui.messagelist.MessageListFragmentFactory
 import com.fsck.k9.ui.messageview.LinkTextHandler
 import com.fsck.k9.ui.settings.AboutViewModel
 import com.fsck.k9.ui.share.ShareIntentBuilder
 import net.thunderbird.core.common.inject.getList
-import net.thunderbird.core.featureflag.FeatureFlagProvider
-import net.thunderbird.core.featureflag.keys.GeneratedFeatureFlagKey
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
 import org.koin.dsl.module
@@ -45,12 +42,5 @@ internal val uiDiModule = module {
     factory { (activity: Activity) ->
         FoldableStateObserver(activity = activity, logger = get())
     }
-    factory<MessageListFragmentBridgeContract.Factory> {
-        val featureFlagProvider = get<FeatureFlagProvider>()
-        if (featureFlagProvider.provide(GeneratedFeatureFlagKey.ENABLE_MESSAGE_LIST_NEW_STATE).isEnabled()) {
-            MessageListFragmentFactory()
-        } else {
-            LegacyMessageListFragmentFactory()
-        }
-    }
+    factory<MessageListFragmentBridgeContract.Factory> { LegacyMessageListFragmentFactory() }
 }

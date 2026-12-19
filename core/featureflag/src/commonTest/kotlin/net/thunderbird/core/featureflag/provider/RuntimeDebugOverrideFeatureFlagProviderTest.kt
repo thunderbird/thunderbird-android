@@ -19,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.io.IOException
 import net.thunderbird.components.core.logging.testing.TestLogger
 import net.thunderbird.core.featureflag.FeatureFlagResult
 import net.thunderbird.core.featureflag.data.configstore.FeatureFlagConfigData
@@ -173,6 +174,66 @@ class RuntimeDebugOverrideFeatureFlagProviderTest {
         }
 
     @Test
+    fun `clearUnknownOverrides should remove only the overrides of flags that no longer exist`() =
+        runTest(UnconfinedTestDispatcher()) {
+            // Arrange
+            val configStore = FakeFeatureFlagConfigStore(
+                overrides = mapOf(
+                    REMOVED_FLAG_KEY to true,
+                    ARCHIVE_MARKS_AS_READ.key to false,
+                ),
+            )
+            val testSubject = createTestSubject(configStore)
+
+            // Act
+            testSubject.clearUnknownOverrides()
+
+            // Assert
+            assertThat(configStore.current.overrides).containsOnly(ARCHIVE_MARKS_AS_READ.key to false)
+        }
+
+    @Test
+    fun `clearUnknownOverrides should not write to the store when every override belongs to a known flag`() =
+        runTest(UnconfinedTestDispatcher()) {
+            // Arrange
+            val configStore = FakeFeatureFlagConfigStore(
+                overrides = mapOf(ARCHIVE_MARKS_AS_READ.key to false),
+            )
+            val testSubject = createTestSubject(configStore)
+
+            // Act
+            testSubject.clearUnknownOverrides()
+
+            // Assert
+            assertThat(configStore.updateCount).isEqualTo(0)
+            assertThat(configStore.current.overrides).containsOnly(ARCHIVE_MARKS_AS_READ.key to false)
+        }
+
+    @Test
+    fun `clearUnknownOverrides should keep the stored overrides when writing to the store fails`() =
+        runTest(UnconfinedTestDispatcher()) {
+            // Arrange
+            val configStore = FakeFeatureFlagConfigStore(
+                overrides = mapOf(
+                    REMOVED_FLAG_KEY to true,
+                    ARCHIVE_MARKS_AS_READ.key to false,
+                ),
+                updateFailure = IOException("disk full"),
+            )
+            val testSubject = createTestSubject(configStore)
+
+            // Act
+            testSubject.clearUnknownOverrides()
+
+            // Assert
+            assertThat(configStore.updateCount).isEqualTo(1)
+            assertThat(configStore.current.overrides).containsOnly(
+                REMOVED_FLAG_KEY to true,
+                ARCHIVE_MARKS_AS_READ.key to false,
+            )
+        }
+
+    @Test
     fun `overrides should be restored from the config store when the provider is recreated`() =
         runTest(UnconfinedTestDispatcher()) {
             // Arrange
@@ -282,6 +343,9 @@ class RuntimeDebugOverrideFeatureFlagProviderTest {
 
     private companion object {
         const val TARGETING_KEY = "targeting-key"
+
+        /** The key of a flag whose override was stored before the flag was removed from the catalog. */
+        const val REMOVED_FLAG_KEY = "removed_flag"
         val TARGETING_UUID: Uuid = Uuid.parse("f2d9a9a0-6d3f-4b5e-9f4a-1d2c3b4a5e6f")
 
         fun context(): FeatureFlagContext = ImmutableFeatureFlagContext(targetingKey = TARGETING_KEY)
@@ -291,6 +355,7 @@ class RuntimeDebugOverrideFeatureFlagProviderTest {
 private class FakeFeatureFlagConfigStore(
     targetingKey: Uuid? = null,
     overrides: FlagOverrides = emptyMap(),
+    private val updateFailure: Throwable? = null,
 ) : FeatureFlagConfigStore {
     private val state = MutableStateFlow(
         FeatureFlagConfigData(targetingKey = targetingKey, overrides = overrides),
@@ -301,7 +366,13 @@ private class FakeFeatureFlagConfigStore(
     /** The currently persisted configuration, so tests can assert what was written to the store. */
     val current: FeatureFlagConfigData get() = state.value
 
+    /** The number of writes to the store, so tests can assert that nothing was written. */
+    var updateCount: Int = 0
+        private set
+
     override suspend fun update(transform: (FeatureFlagConfigData?) -> FeatureFlagConfigData) {
+        updateCount++
+        if (updateFailure != null) throw updateFailure
         state.update { current -> transform(current) }
     }
 
