@@ -4,15 +4,20 @@ import android.content.Context
 import android.print.PrintAttributes
 import android.print.PrintManager
 import android.text.format.DateFormat
+import android.util.AndroidRuntimeException
 import com.fsck.k9.mail.Address
 import com.fsck.k9.mail.Message
 import com.fsck.k9.mailstore.MessageViewInfo
 import com.fsck.k9.view.MessageWebView
+import net.thunderbird.components.core.logging.Logger
+
+private const val TAG = "MessagePrinter"
 
 class MessagePrinter(
     private val context: Context,
     private val appName: String,
     private val noSubjectText: String,
+    private val logger: Logger,
 ) {
     fun print(messageViewInfo: MessageViewInfo) {
         val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return
@@ -24,7 +29,12 @@ class MessagePrinter(
             .replace(Regex("(?i)</a>"), "")
         val fullHtml = buildFullHtml(headerHtml, cleanBodyHtml)
 
-        val printWebView = MessageWebView(context)
+        val printWebView = try {
+            MessageWebView(context)
+        } catch (e: AndroidRuntimeException) {
+            logger.warn(tag = TAG, throwable = e) { "WebView unavailable, cannot print message" }
+            return
+        }
         printWebView.displayHtmlContentWithInlineAttachments(
             htmlText = fullHtml,
             attachmentResolver = null,

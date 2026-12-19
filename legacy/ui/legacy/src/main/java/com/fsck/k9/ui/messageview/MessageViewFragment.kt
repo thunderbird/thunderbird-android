@@ -524,6 +524,7 @@ class MessageViewFragment :
             context = requireContext(),
             appName = appNameProvider.appName,
             noSubjectText = getString(R.string.general_no_subject),
+            logger = logger,
         ).print(messageViewInfo)
     }
 

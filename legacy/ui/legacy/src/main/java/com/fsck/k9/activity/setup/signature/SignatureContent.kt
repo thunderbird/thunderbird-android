@@ -1,5 +1,7 @@
 package com.fsck.k9.activity.setup.signature
 
+import android.util.AndroidRuntimeException
+import android.view.View
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -31,6 +33,7 @@ import com.fsck.k9.activity.setup.AccountSetupCompositionContract.Event
 import com.fsck.k9.ui.R
 import com.fsck.k9.view.MessageWebView
 import kotlinx.coroutines.delay
+import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.ui.bolt.atom.DividerHorizontal
 import net.thunderbird.components.ui.bolt.atom.RadioGroup
 import net.thunderbird.components.ui.bolt.atom.button.ButtonText
@@ -41,6 +44,9 @@ import net.thunderbird.components.ui.bolt.molecule.input.CheckboxInput
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.android.webkit.WebViewConfig
 import net.thunderbird.feature.mail.message.composer.signature.configureForSignaturePreview
+import org.koin.compose.koinInject
+
+private const val TAG = "SignatureContent"
 
 @Composable
 internal fun SignatureContent(
@@ -199,6 +205,8 @@ private fun SignatureHtmlPreview(
         return
     }
 
+    val logger = koinInject<Logger>()
+
     // Reloading the WebView on every keystroke makes editing a long signature stutter.
     var debouncedSignature by remember { mutableStateOf(signaturePreviewHtmlText) }
     LaunchedEffect(signaturePreviewHtmlText) {
@@ -208,15 +216,20 @@ private fun SignatureHtmlPreview(
 
     AndroidView(
         factory = { context ->
-            MessageWebView(context).apply {
-                configureForSignaturePreview(webViewConfig)
+            try {
+                MessageWebView(context).apply {
+                    configureForSignaturePreview(webViewConfig)
 
-                isVerticalScrollBarEnabled = false
-                isHorizontalScrollBarEnabled = false
+                    isVerticalScrollBarEnabled = false
+                    isHorizontalScrollBarEnabled = false
+                }
+            } catch (e: AndroidRuntimeException) {
+                logger.warn(tag = TAG, throwable = e) { "WebView unavailable for signature preview" }
+                View(context)
             }
         },
         update = { webView ->
-            if (webView.tag != debouncedSignature) {
+            if (webView is MessageWebView && webView.tag != debouncedSignature) {
                 webView.tag = debouncedSignature
                 webView.displayHtmlContentWithInlineAttachments(
                     htmlText = debouncedSignature,
@@ -226,7 +239,9 @@ private fun SignatureHtmlPreview(
             }
         },
         onRelease = { webView ->
-            webView.destroy()
+            if (webView is MessageWebView) {
+                webView.destroy()
+            }
         },
         modifier = modifier
             .heightIn(min = 1.dp)
