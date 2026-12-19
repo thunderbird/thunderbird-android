@@ -18,6 +18,7 @@ import com.fsck.k9.ui.messagedetails.messageDetailsUiDiModule
 import com.fsck.k9.ui.messagelist.messageListUiDiModule
 import com.fsck.k9.ui.messagesource.messageSourceDiModule
 import com.fsck.k9.ui.messageview.messageViewUiDiModule
+import com.fsck.k9.ui.push.pushUiDiModule
 import com.fsck.k9.ui.settings.settingsUiDiModule
 import com.fsck.k9.ui.uiDiModule
 import com.fsck.k9.view.viewDiModule
@@ -45,6 +46,7 @@ val legacyUiDiModule = module {
         accountUiDiModule,
         messageDetailsUiDiModule,
         messageViewUiDiModule,
+        pushUiDiModule,
         identityUiDiModule,
         featureLauncherDiModule,
         setUpDiModule,
