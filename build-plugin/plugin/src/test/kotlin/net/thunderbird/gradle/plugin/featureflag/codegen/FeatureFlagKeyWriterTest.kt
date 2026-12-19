@@ -1,6 +1,7 @@
 package net.thunderbird.gradle.plugin.featureflag.codegen
 
 import assertk.assertThat
+import assertk.assertions.contains
 import assertk.assertions.exists
 import assertk.assertions.isEqualTo
 import assertk.assertions.isTrue
@@ -199,6 +200,21 @@ internal class FeatureFlagKeyWriterTest {
         assertThat(outputDir.generatedFile().enumConstantNames()).isEqualTo(listOf("EMAIL_NOTIFICATIONS"))
     }
 
+    @Test
+    fun `write should generate a fromKey lookup that returns null for unknown keys`() {
+        // Arrange
+        val outputDir = outputFolder.root
+        val testSubject = FeatureFlagKeyWriter(packageName = PACKAGE_NAME, enumName = ENUM_NAME)
+
+        // Act
+        testSubject.write(catalog = catalog(flags("archive_marks_as_read")), outputDir = outputDir)
+
+        // Assert
+        assertThat(outputDir.generatedFile().readText()).contains(
+            "public fun fromKey(key: String): FeatureFlagKeys? = entries.firstOrNull { it.key == key }",
+        )
+    }
+
     private fun File.generatedFile(): File = resolve("${PACKAGE_NAME.replace('.', '/')}/$ENUM_NAME.kt")
 
     private fun File.enumConstantNames(): List<String> =
@@ -223,6 +239,13 @@ internal class FeatureFlagKeyWriterTest {
         ") : FeatureFlagKey {",
         constants,
         "  ;",
+        "",
+        "  public companion object {",
+        "    /**",
+        "     * Returns the entry with the given [key], or `null` if there is none.",
+        "     */",
+        "    public fun fromKey(key: String): FeatureFlagKeys? = entries.firstOrNull { it.key == key }",
+        "  }",
         "}",
         "",
     ).joinToString(separator = "\n")
