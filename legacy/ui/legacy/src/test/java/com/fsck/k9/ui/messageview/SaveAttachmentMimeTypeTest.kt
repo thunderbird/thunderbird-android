@@ -14,8 +14,25 @@ class SaveAttachmentMimeTypeTest : RobolectricTest() {
     }
 
     @Test
-    fun `non-default MIME type should be kept even if it does not match the file extension`() {
-        val result = getSaveAttachmentMimeType(displayName = "image.png", mimeType = "application/pdf")
+    fun `non-default MIME type should be replaced with MIME type inferred from a known file extension`() {
+        val result = getSaveAttachmentMimeType(displayName = "appointment.ics", mimeType = "text/plain")
+
+        assertThat(result).isEqualTo("text/calendar")
+    }
+
+    @Test
+    fun `MIME type should be inferred from file extension known only to MimeTypeUtil`() {
+        val result = getSaveAttachmentMimeType(
+            displayName = "boardingpass.pkpass",
+            mimeType = "application/octet-stream",
+        )
+
+        assertThat(result).isEqualTo("application/vnd.apple.pkpass")
+    }
+
+    @Test
+    fun `non-default MIME type should be kept for unknown file extension`() {
+        val result = getSaveAttachmentMimeType(displayName = "report.v2", mimeType = "application/pdf")
 
         assertThat(result).isEqualTo("application/pdf")
     }
