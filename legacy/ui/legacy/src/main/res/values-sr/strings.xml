@@ -593,8 +593,7 @@
     <string name="mark_all_as_read">Означи све као прочитано</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Обоји слике контаката</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Обоји недостајуће слике контаката</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Видљиве радње за поруке</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Приказивање изабраних радњи у менију приказа поруке</string>
+    <string name="global_settings_messageview_visible_actions_title">Видљиве радње за поруке</string>
     <string name="loading_attachment">Учитавање прилога…</string>
     <string name="fetching_attachment_dialog_title_send">Слање поруке</string>
     <string name="fetching_attachment_dialog_title_save">Чување недовршеног</string>

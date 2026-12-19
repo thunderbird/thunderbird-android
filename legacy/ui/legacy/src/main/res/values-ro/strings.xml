@@ -653,8 +653,7 @@
     <string name="mark_all_as_read">Marchează toate ca citite</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Colorează pozele contactelor</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Colorează pozele contactelor lipsă</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Acțiuni pentru mesaj vizibile</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Arată acțiunile selectate în meniul de vizualizare mesaj</string>
+    <string name="global_settings_messageview_visible_actions_title">Acțiuni pentru mesaj vizibile</string>
     <string name="loading_attachment">Se încarcă anexa…</string>
     <string name="fetching_attachment_dialog_title_send">Se trimite mesajul</string>
     <string name="fetching_attachment_dialog_title_save">Se salvează ciorna</string>

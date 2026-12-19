@@ -653,8 +653,7 @@
     <string name="mark_all_as_read">Atzīmēt visas kā lasītas</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Iekrāsot kontaktu bildes</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Iekrāsot kontaktus ar iztrūkstošām bildēm</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Redzamās darbības ar ziņām</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Rādīt izvēlētās darbības ziņas skata izvēlnē</string>
+    <string name="global_settings_messageview_visible_actions_title">Redzamās darbības ar ziņām</string>
     <string name="loading_attachment">Ielādē pielikumu…</string>
     <string name="fetching_attachment_dialog_title_send">Ziņas nosūtīšana</string>
     <string name="fetching_attachment_dialog_title_save">Melnraksta saglabāšana</string>

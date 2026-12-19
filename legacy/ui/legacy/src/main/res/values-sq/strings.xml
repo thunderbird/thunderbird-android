@@ -645,8 +645,7 @@
     <string name="mark_all_as_read">Vëru shenjë të tërëve si të lexuar</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Ngjyros foto kontakti</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Ngjyros foto për kontakt që mungon</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Veprime të dukshme mbi mesazhet</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Shfaqi veprimet e përzgjedhura te menuja e parjes së mesazheve</string>
+    <string name="global_settings_messageview_visible_actions_title">Veprime të dukshme mbi mesazhet</string>
     <string name="loading_attachment">Po ngarkohet bashkëngjitja…</string>
     <string name="fetching_attachment_dialog_title_send">Po dërgohet mesazhi</string>
     <string name="fetching_attachment_dialog_title_save">Po ruhet skica</string>

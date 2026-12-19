@@ -647,8 +647,7 @@
     <string name="mark_all_as_read">Merkitse kaikki luetuiksi</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Väritä yhteystietojen kuvat</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Väritä yhteystietojen puuttuvat kuvat</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Näytettävät viestitoiminnot</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Näytä valitut toiminnot viestin Näytä-valikossa</string>
+    <string name="global_settings_messageview_visible_actions_title">Näytettävät viestitoiminnot</string>
     <string name="loading_attachment">Ladataan liitettä…</string>
     <string name="fetching_attachment_dialog_title_send">Lähetetään viestiä</string>
     <string name="fetching_attachment_dialog_title_save">Tallennetaan luonnosta</string>

@@ -672,8 +672,7 @@
     <string name="global_settings_show_contact_picture_summary">Taispeáin pictiúir teagmhála i liosta na dteachtaireachtaí</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Dathaigh pictiúir teagmhála</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Dathaigh pictiúir teagmhála ar iarraidh</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Gníomhartha teachtaireachta infheicthe</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Taispeáin na gníomhartha roghnaithe sa roghchlár amharc teachtaireachta</string>
+    <string name="global_settings_messageview_visible_actions_title">Gníomhartha teachtaireachta infheicthe</string>
     <string name="fetching_attachment_dialog_title_send">Teachtaireacht á seoladh</string>
     <string name="fetching_attachment_dialog_title_save">Dréacht a shábháil</string>
     <string name="fetching_attachment_dialog_message">Iatán á fháil…</string>

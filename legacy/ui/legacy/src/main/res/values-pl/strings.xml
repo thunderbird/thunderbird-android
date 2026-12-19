@@ -660,8 +660,7 @@
     <string name="mark_all_as_read">Oznacz wszystkie jako przeczytane</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Pokoloruj zdjęcia kontaktów</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Używa kolorów, gdy brakuje zdjęć kontaktów</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Widoczne czynności wiadomości</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Pokaż wybrane czynności w menu widoku wiadomości</string>
+    <string name="global_settings_messageview_visible_actions_title">Widoczne czynności wiadomości</string>
     <string name="loading_attachment">Wczytywanie załącznika…</string>
     <string name="fetching_attachment_dialog_title_send">Wysyłanie wiadomości</string>
     <string name="fetching_attachment_dialog_title_save">Zapisywanie wersji roboczej</string>

@@ -604,8 +604,7 @@
     <string name="mark_all_as_read">Marki ĉiujn kiel legitajn</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Kolorigi kontaktajn bildojn</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Uzas kolorojn kiam kontakta bildo mankas</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Videblaj mesaĝaj agoj</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Montras elektitajn agojn en la menuo de mesaĝa vido</string>
+    <string name="global_settings_messageview_visible_actions_title">Videblaj mesaĝaj agoj</string>
     <string name="loading_attachment">Ŝargado de kunsendaĵo…</string>
     <string name="fetching_attachment_dialog_title_send">Sendado de mesaĝo</string>
     <string name="fetching_attachment_dialog_title_save">Konservado de malneto</string>

@@ -633,8 +633,7 @@
     <string name="mark_all_as_read">Tümünü okundu olarak işaretle</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Kişi resimlerini renklendir</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Eksik kişi resimlerini renklendir</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Görünecek ileti işlemleri</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">İletilerin görünüm menüsünde seçilen işlemleri göster</string>
+    <string name="global_settings_messageview_visible_actions_title">Görünecek ileti işlemleri</string>
     <string name="loading_attachment">Ek yükleniyor…</string>
     <string name="fetching_attachment_dialog_title_send">İleti gönderiliyor</string>
     <string name="fetching_attachment_dialog_title_save">Taslak kaydediliyor</string>

@@ -641,8 +641,7 @@
     <string name="mark_all_as_read">すべて既読にする</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">頭文字の連絡先アイコンに色を付ける</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">連絡先に画像がない場合に頭文字のアイコンに色を付けます</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">表示するメッセージのアクション</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">メッセージビューのメニューに選択したアクションを表示します</string>
+    <string name="global_settings_messageview_visible_actions_title">表示するメッセージのアクション</string>
     <string name="loading_attachment">添付ファイルを読み込み中…</string>
     <string name="fetching_attachment_dialog_title_send">メッセージを送信中</string>
     <string name="fetching_attachment_dialog_title_save">下書きを保存中</string>

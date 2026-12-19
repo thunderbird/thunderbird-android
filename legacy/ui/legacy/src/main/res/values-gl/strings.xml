@@ -608,8 +608,7 @@
     <string name="mark_all_as_read">Marcar todo como lido</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Dar cor a imaxes de contacto</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Dar cor a imaxes de contacto perdidos</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Accións da mensaxe visible</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Mostar accións seleccionadas no menú de vista da mensaxe</string>
+    <string name="global_settings_messageview_visible_actions_title">Accións da mensaxe visible</string>
     <string name="loading_attachment">A cargar anexo…</string>
     <string name="fetching_attachment_dialog_title_send">Enviando mensaxe</string>
     <string name="fetching_attachment_dialog_title_save">Gardando borrador</string>

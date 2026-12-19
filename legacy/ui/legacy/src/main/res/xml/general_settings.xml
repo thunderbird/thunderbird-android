@@ -356,12 +356,12 @@
                 />
 
             <MultiSelectListPreference
-                android:dialogTitle="@string/global_settings_messageview_visible_refile_actions_title"
+                android:dialogTitle="@string/global_settings_messageview_visible_actions_title"
                 android:entries="@array/messageview_visible_refile_actions_entries"
                 android:entryValues="@array/messageview_visible_refile_actions_values"
                 android:key="messageview_visible_refile_actions"
-                android:summary="@string/global_settings_messageview_visible_refile_actions_summary"
-                android:title="@string/global_settings_messageview_visible_refile_actions_title"
+                android:summary="@string/global_settings_messageview_visible_actions_summary"
+                android:title="@string/global_settings_messageview_visible_actions_title"
                 />
 
             <CheckBoxPreference

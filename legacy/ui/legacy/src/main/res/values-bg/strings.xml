@@ -590,8 +590,7 @@
     <string name="mark_all_as_read">Отбелязване на всички като прочетени</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Оцветяване на снимките</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Оцветяване на контактите с липсващи снимки</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Действия с видимите съобщения</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Показване на избраните действия в менюто на съобщението</string>
+    <string name="global_settings_messageview_visible_actions_title">Действия с видимите съобщения</string>
     <string name="loading_attachment">Зареждане на прикачен файл…</string>
     <string name="fetching_attachment_dialog_title_send">Изпращане на съобщение</string>
     <string name="fetching_attachment_dialog_title_save">Запазване в чернови</string>
