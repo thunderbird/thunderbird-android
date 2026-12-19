@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="onboarding_welcome_start_button">Start</string>
     <string name="onboarding_welcome_import_button">Importér indstillinger</string>
+    <string name="onboarding_welcome_start_button">Start</string>
 </resources>
