@@ -9,18 +9,19 @@ import net.thunderbird.backend.imap.ImapRemoteFolderCreatorFactory
 import net.thunderbird.feature.mail.folder.api.DefaultFolderProvider
 import net.thunderbird.feature.mail.folder.api.SpecialFolderUpdater
 import org.koin.core.qualifier.named
+import org.koin.dsl.bind
 import org.koin.dsl.module
 
 internal val appCommonFeatureMailDiModule = module {
 
     includes(mailMessageDiModule)
 
-    factory<DefaultFolderProvider> {
+    factory {
         LegacyDefaultFolderProvider(
             accountManager = get(),
             outboxFolderManager = get(),
         )
-    }
+    } bind DefaultFolderProvider::class
 
     factory<SpecialFolderUpdater.Factory> {
         DefaultSpecialFolderUpdaterFactory(
