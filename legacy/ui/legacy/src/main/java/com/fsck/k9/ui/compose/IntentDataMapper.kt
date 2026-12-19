@@ -35,6 +35,7 @@ class IntentDataMapper {
             intentData = intentData.copy(
                 startedByExternalIntent = true,
                 extraText = intent.getCharSequenceExtra(Intent.EXTRA_TEXT),
+                extraHtmlText = intent.getStringExtra(Intent.EXTRA_HTML_TEXT),
                 intentType = intent.type,
                 subject = intent.getStringExtra(Intent.EXTRA_SUBJECT),
                 shouldInitFromSendOrViewIntent = true,
@@ -78,6 +79,7 @@ data class IntentData(
     val shouldInitFromSendOrViewIntent: Boolean = false,
     val mailToUri: Uri? = null,
     val extraText: CharSequence? = null,
+    val extraHtmlText: String? = null,
     val intentType: String? = null,
     val extraStream: List<Uri> = emptyList(),
     val subject: String? = null,
