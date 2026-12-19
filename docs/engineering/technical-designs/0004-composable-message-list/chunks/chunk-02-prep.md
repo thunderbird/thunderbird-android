@@ -8,13 +8,13 @@ Remove the dependencies that would force the new module to reach into `legacy:*`
 
 ## Scope
 
-1. **`DefaultFolderProvider`:** move it out of `legacy/ui/legacy/.../ui/messagelist/`: the interface into `feature:mail:folder:api`, the implementation into `app-common`, so the new list and the host can resolve an account's default folder (ML-VIEW-024). Today it's bound in `MessageListUiDiModule.kt`; it's used by `MessageHomeActivity`, `K9NotificationActionCreator` and the unread widget.
+1. **`DefaultFolderProvider`:** move it out of `legacy/ui/legacy/.../ui/messagelist/`: the interface into `feature:mail:folder:api`, the implementation into `app-common`, so the new list and the host can resolve an account's default folder (ML-VIEW-024). Today it's bound in `MessageListUiDiModule.kt`; it's used by `MessageHomeActivity`, `MessageCompose` and the unread widget (callers corrected 2026-12-18 by the first workflow run).
 2. **Drawer Koin include:** `MessageListUiDiModule.kt` includes `featureNavigationDrawerDropdownDiModule`. Move that include to the app wiring layer (`app-common`), so the list's DI module doesn't wire the drawer.
 3. **Changelog `:internal` import:** `LegacyMessageListFragment` uses `RecentChangesContract` and `RecentChangesViewModel` from `feature:changelog:internal`, and `legacy:ui:legacy` depends on that module. Expose what the list needs (ML-CHROME-005/006) through `feature:changelog:api`.
 
 ## Tests
 
-Existing tests pass. The unread widget and notification tests cover `DefaultFolderProvider` after the move.
+Existing tests pass. `LegacyDefaultFolderProviderTest` covers the fallback order, with `FakeOutboxFolderManager` shared from `feature:mail:folder:testing` (added by the maintainer after the first run).
 
 ## Done when
 
