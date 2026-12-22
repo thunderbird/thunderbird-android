@@ -12,7 +12,7 @@ the 'message view theme' setting).
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:layout_weight="1"
-    android:background="?android:attr/windowBackground"
+    android:background="@drawable/sheet_background"
     tools:context=".messageview.MessageViewFragment"
     >
 
@@ -88,7 +88,7 @@ the 'message view theme' setting).
                         android:id="@+id/message_progress"
                         android:max="1000"
                         tools:progress="300"
-                        style="@android:style/Widget.Holo.ProgressBar.Horizontal"
+                        style="?android:attr/progressBarStyleHorizontal"
                         />
 
                     <com.google.android.material.textview.MaterialTextView
@@ -127,6 +127,8 @@ the 'message view theme' setting).
         android:layout_width="fill_parent"
         tools:visibility="visible"
         />
+
+    <include layout="@layout/message_view_reply_bar" />
 
     <androidx.compose.ui.platform.ComposeView
         android:id="@+id/bottom_sheet_compose_view"

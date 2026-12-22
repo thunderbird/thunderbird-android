@@ -13,7 +13,7 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorSecondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         tools:text="to me"
         />
 
@@ -24,7 +24,7 @@
         android:layout_marginStart="4dp"
         android:singleLine="true"
         android:textAppearance="?attr/textAppearanceBodyMedium"
-        android:textColor="?attr/colorSecondary"
+        android:textColor="?attr/colorOnSurfaceVariant"
         tools:text="+2"
         />
 

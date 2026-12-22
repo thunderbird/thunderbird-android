@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.MenuCompat
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.DialogFragment
@@ -313,6 +314,7 @@ class MessageViewFragment :
                 override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                     if (!isActive) return
                     menuInflater.inflate(R.menu.message_view_option_menu, menu)
+                    MenuCompat.setGroupDividerEnabled(menu, true)
                 }
 
                 override fun onPrepareMenu(menu: Menu) {
@@ -482,9 +484,6 @@ class MessageViewFragment :
         when (item.itemId) {
             R.id.toggle_message_view_theme -> onToggleTheme()
             R.id.delete -> onDelete()
-            R.id.reply -> onReply()
-            R.id.reply_all -> onReplyAll()
-            R.id.forward -> onForward()
             R.id.forward_as_attachment -> onForwardAsAttachment()
             R.id.edit_as_new_message -> onEditAsNewMessage()
             R.id.share -> onSendAlternate()
@@ -598,11 +597,12 @@ class MessageViewFragment :
                 R.id.reply -> onReply()
                 R.id.reply_all -> onReplyAll()
                 R.id.forward -> onForward()
-                R.id.forward_as_attachment -> onForwardAsAttachment()
-                R.id.edit_as_new_message -> onEditAsNewMessage()
-                R.id.share -> onSendAlternate()
                 else -> error("Missing handler for reply menu item $itemId")
             }
+        }
+
+        override fun onReplyToSenderClick() {
+            onReply(forceReplyAction = true)
         }
 
         override fun onViewAllAttachmentsClick() {

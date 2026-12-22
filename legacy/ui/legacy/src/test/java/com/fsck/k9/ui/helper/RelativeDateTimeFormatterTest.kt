@@ -58,6 +58,24 @@ class RelativeDateTimeFormatterTest : RobolectricTest() {
     }
 
     @Test
+    fun belowDate_shouldReturnTimeForLastSevenDaysAndDayForOlderDates() {
+        setClockTo("2020-05-17T15:42")
+        val dates = listOf(
+            "2020-05-17T15:41",
+            "2020-05-16T09:00",
+            "2020-05-11T09:00",
+            "2020-05-10T09:00",
+            "2019-11-14T09:00",
+        )
+
+        val displayDates = dates.map { date ->
+            dateTimeFormatter.formatDate(date.toEpochMillis(), contextualDateTimeFormat, isShownBelowDate = true)
+        }
+
+        assertThat(displayDates).isEqualTo(listOf("3:41 PM", "9:00 AM", "9:00 AM", "May 10", "Nov 14"))
+    }
+
+    @Test
     fun oneMinuteAgoFullDate_shouldReturnFullDate() {
         setClockTo("2020-05-17T15:42")
         val date = "2020-05-17T15:41".toEpochMillis()

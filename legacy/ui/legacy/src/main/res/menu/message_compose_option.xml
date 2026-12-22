@@ -12,7 +12,7 @@
     <item
         android:id="@+id/send"
         android:title="@string/send_action"
-        android:icon="@drawable/ic_send"
+        android:icon="@drawable/message_compose_send"
         app:showAsAction="always"
         />
     <item

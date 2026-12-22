@@ -41,5 +41,6 @@ internal val messageListUiDiModule = module {
             oAuth2TokenProviderFactory = get(),
         )
     }
+    factory { MessageListSectionFormatter(context = get(), clock = get()) }
     single { SortTypeToastProvider() }
 }

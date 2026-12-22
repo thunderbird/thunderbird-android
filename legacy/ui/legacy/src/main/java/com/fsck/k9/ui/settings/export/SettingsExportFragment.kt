@@ -10,6 +10,7 @@ import androidx.activity.result.ActivityResultLauncher
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -18,7 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -29,11 +30,12 @@ import com.fsck.k9.ui.R
 import net.thunderbird.components.ui.bolt.atom.CircularProgressIndicator
 import net.thunderbird.components.ui.bolt.atom.DividerHorizontal
 import net.thunderbird.components.ui.bolt.atom.Surface
+import net.thunderbird.components.ui.bolt.atom.card.CardGroupItem
 import net.thunderbird.components.ui.bolt.atom.Switch
 import net.thunderbird.components.ui.bolt.atom.button.ButtonFilled
+import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
 import net.thunderbird.components.ui.bolt.atom.text.TextLabelLarge
-import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.android.common.activity.CreateDocumentResultContract
 import net.thunderbird.core.ui.contract.mvi.observe
@@ -141,6 +143,7 @@ fun SettingsExportScreen(
 ) {
     Surface(
         modifier = modifier.fillMaxSize(),
+        color = BoltTheme.colors.background,
     ) {
         Column(
             modifier = Modifier.fillMaxSize(),
@@ -149,21 +152,31 @@ fun SettingsExportScreen(
                 modifier = Modifier
                     .fillMaxWidth()
                     .weight(1f),
+                contentPadding = PaddingValues(
+                    start = BoltTheme.spacings.oneHalf,
+                    end = BoltTheme.spacings.oneHalf,
+                    bottom = BoltTheme.spacings.oneHalf,
+                ),
             ) {
-                items(
+                itemsIndexed(
                     items = state.settingsList,
-                    key = { item ->
+                    key = { _, item ->
                         item.stableId
                     },
-                ) { setting ->
-                    SettingsExportItem(
-                        setting = setting,
-                        checked = setting.selected,
-                        enabled = state.isSettingsListEnabled,
-                        onCheckedChange = { isChecked ->
-                            onSettingsListItemSelect(setting.stableId, isChecked)
-                        },
-                    )
+                ) { index, setting ->
+                    CardGroupItem(
+                        isFirst = index == 0,
+                        isLast = index == state.settingsList.lastIndex,
+                    ) {
+                        SettingsExportItem(
+                            setting = setting,
+                            checked = setting.selected,
+                            enabled = state.isSettingsListEnabled,
+                            onCheckedChange = { isChecked ->
+                                onSettingsListItemSelect(setting.stableId, isChecked)
+                            },
+                        )
+                    }
                 }
             }
 
@@ -190,13 +203,13 @@ fun SettingsExportItem(
             .clickable(enabled = enabled) {
                 onCheckedChange(!checked)
             }
-            .padding(BoltTheme.spacings.double),
+            .padding(horizontal = BoltTheme.spacings.double, vertical = BoltTheme.spacings.default),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(
             modifier = Modifier.weight(1f),
         ) {
-            TextTitleMedium(
+            TextBodyLarge(
                 text = when (setting) {
                     is SettingsListItem.GeneralSettings ->
                         stringResource(R.string.general_settings_title)
@@ -207,7 +220,7 @@ fun SettingsExportItem(
             )
 
             if (setting is SettingsListItem.Account) {
-                TextBodyMedium(text = setting.email)
+                TextBodyMedium(text = setting.email, color = BoltTheme.colors.onSurfaceVariant)
             }
         }
 

@@ -35,8 +35,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.fragment.app.Fragment
 import net.thunderbird.components.ui.bolt.atom.Surface
+import net.thunderbird.components.ui.bolt.atom.card.CardGroupItem
+import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
-import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import net.thunderbird.components.ui.bolt.atom.text.TextTitleSmall
 import app.k9mail.feature.launcher.FeatureLauncherActivity
 import app.k9mail.feature.launcher.FeatureLauncherTarget
@@ -143,8 +144,10 @@ private fun LibraryList(
     libraries: ImmutableList<Library>,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        libraries.forEach { library ->
-            LibraryItem(library = library)
+        libraries.forEachIndexed { index, library ->
+            CardGroupItem(isFirst = index == 0, isLast = index == libraries.lastIndex) {
+                LibraryItem(library = library)
+            }
         }
     }
 }
@@ -162,12 +165,12 @@ fun LibraryItem(
             )
             .padding(
                 horizontal = BoltTheme.spacings.double,
-                vertical = BoltTheme.spacings.oneHalf,
+                vertical = BoltTheme.spacings.default,
             )
             .fillMaxWidth()
             .wrapContentHeight(),
     ) {
-        TextTitleMedium(
+        TextBodyLarge(
             text = library.name,
             modifier = Modifier
                 .fillMaxWidth()
@@ -182,6 +185,7 @@ fun LibraryItem(
     }
 }
 
+@Suppress("LongMethod")
 @Composable
 fun AboutScreen(
     versionNumber: String,
@@ -201,50 +205,60 @@ fun AboutScreen(
     Surface(
         modifier = modifier
             .fillMaxSize(),
+        color = BoltTheme.colors.background,
     ) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(scrollState),
+                .verticalScroll(scrollState)
+                .padding(horizontal = BoltTheme.spacings.oneHalf)
+                .padding(bottom = BoltTheme.spacings.oneHalf),
         ) {
             AppLogo(logoResId = appLogoResId)
             SectionTitle(title = aboutTitle)
-            SectionContent(
-                sectionLabel = stringResource(R.string.version),
-                sectionText = versionNumber,
-                sectionImageId = DesignSystemR.drawable.ic_info,
-                onClick = displayChangeLog,
-            )
-            SectionContent(
-                sectionLabel = stringResource(R.string.authors),
-                sectionText = stringResource(R.string.about_app_authors_k9),
-                secondarySectionText = stringResource(R.string.about_app_authors_thunderbird),
-                sectionImageId = DesignSystemR.drawable.ic_group,
-                onClick = displayAuthors,
-            )
-
-            SectionContent(
-                sectionLabel = stringResource(R.string.license),
-                sectionText = stringResource(R.string.app_license),
-                sectionImageId = DesignSystemR.drawable.ic_code,
-                onClick = displayLicense,
-            )
+            CardGroupItem(isFirst = true, isLast = false) {
+                SectionContent(
+                    sectionLabel = stringResource(R.string.version),
+                    sectionText = versionNumber,
+                    sectionImageId = DesignSystemR.drawable.ic_info,
+                    onClick = displayChangeLog,
+                )
+            }
+            CardGroupItem(isFirst = false, isLast = false) {
+                SectionContent(
+                    sectionLabel = stringResource(R.string.authors),
+                    sectionText = stringResource(R.string.about_app_authors_k9),
+                    secondarySectionText = stringResource(R.string.about_app_authors_thunderbird),
+                    sectionImageId = DesignSystemR.drawable.ic_group,
+                    onClick = displayAuthors,
+                )
+            }
+            CardGroupItem(isFirst = false, isLast = true) {
+                SectionContent(
+                    sectionLabel = stringResource(R.string.license),
+                    sectionText = stringResource(R.string.app_license),
+                    sectionImageId = DesignSystemR.drawable.ic_code,
+                    onClick = displayLicense,
+                )
+            }
 
             SectionTitle(title = projectTitle)
-
-            SectionContent(
-                sectionLabel = stringResource(R.string.about_website_title),
-                sectionText = stringResource(R.string.app_webpage_url),
-                sectionImageId = DesignSystemR.drawable.ic_link,
-                onClick = displayWebSite,
-            )
-
-            SectionContent(
-                sectionLabel = stringResource(R.string.user_forum_title),
-                sectionText = stringResource(R.string.user_forum_url),
-                sectionImageId = DesignSystemR.drawable.ic_forum,
-                onClick = displayForum,
-            )
+            CardGroupItem(isFirst = true, isLast = false) {
+                SectionContent(
+                    sectionLabel = stringResource(R.string.about_website_title),
+                    sectionText = stringResource(R.string.app_webpage_url),
+                    sectionImageId = DesignSystemR.drawable.ic_link,
+                    onClick = displayWebSite,
+                )
+            }
+            CardGroupItem(isFirst = false, isLast = true) {
+                SectionContent(
+                    sectionLabel = stringResource(R.string.user_forum_title),
+                    sectionText = stringResource(R.string.user_forum_url),
+                    sectionImageId = DesignSystemR.drawable.ic_forum,
+                    onClick = displayForum,
+                )
+            }
 
             SectionTitle(title = librariesTitle)
             LibraryList(libraries = libraries)
@@ -275,6 +289,7 @@ fun AppLogo(
 fun SectionTitle(title: String, modifier: Modifier = Modifier) {
     TextTitleSmall(
         text = title,
+        color = BoltTheme.colors.onSurfaceVariant,
         modifier = modifier
             .fillMaxWidth()
             .padding(
@@ -316,7 +331,7 @@ fun SectionContent(
                 .weight(1f)
                 .wrapContentHeight(),
         ) {
-            TextTitleMedium(
+            TextBodyLarge(
                 text = sectionLabel,
                 modifier = Modifier
                     .fillMaxWidth()

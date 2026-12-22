@@ -3,7 +3,7 @@
     <alpha
         android:fromAlpha="0.0"
         android:toAlpha="1.0"
-        android:interpolator="@android:anim/bounce_interpolator"
-        android:duration="400"
+        android:interpolator="@android:interpolator/decelerate_quad"
+        android:duration="180"
         />
 </set>

@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <set xmlns:android="http://schemas.android.com/apk/res/android">
     <translate
-        android:duration="@android:integer/config_mediumAnimTime"
-        android:fromXDelta="100%p"
+        android:duration="280"
+        android:fromXDelta="10%p"
+        android:interpolator="@android:interpolator/fast_out_slow_in"
         android:toXDelta="0"
+        />
+    <!-- fillAfter holds the final alpha until the longer translation has finished -->
+    <alpha
+        android:duration="200"
+        android:fillAfter="true"
+        android:fromAlpha="0.0"
+        android:interpolator="@android:interpolator/decelerate_quad"
+        android:startOffset="60"
+        android:toAlpha="1.0"
         />
 </set>

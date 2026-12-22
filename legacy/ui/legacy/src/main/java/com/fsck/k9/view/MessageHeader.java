@@ -1,10 +1,9 @@
 package com.fsck.k9.view;
 
 
-import java.util.List;
-
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -15,7 +14,7 @@ import android.widget.Toast;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
-import androidx.appcompat.widget.PopupMenu;
+import androidx.annotation.Nullable;
 import androidx.appcompat.widget.TooltipCompat;
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons;
 import app.k9mail.legacy.di.DI;
@@ -58,6 +57,7 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
 
     private Chip accountNameView;
     private BottomBaselineTextView subjectView;
+    private Typeface subjectTypeface;
     private ImageView starView;
     private ImageView contactPictureView;
     private MaterialTextView fromView;
@@ -89,6 +89,7 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
 
         accountNameView = findViewById(R.id.account_name);
         subjectView = findViewById(R.id.subject);
+        subjectTypeface = subjectView.getTypeface();
         starView = findViewById(R.id.flagged);
         contactPictureView = findViewById(R.id.contact_picture);
         fromView = findViewById(R.id.from);
@@ -112,12 +113,6 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         menuPrimaryActionView = findViewById(R.id.menu_primary_action);
         menuPrimaryActionView.setOnClickListener(this);
 
-        View menuOverflowView = findViewById(R.id.menu_overflow);
-        menuOverflowView.setOnClickListener(this);
-        String menuOverflowDescription =
-            getContext().getString(androidx.appcompat.R.string.abc_action_menu_overflow_description);
-        TooltipCompat.setTooltipText(menuOverflowView, menuOverflowDescription);
-
         findViewById(R.id.participants_container).setOnClickListener(this);
 
         attachmentSummaryContainer = findViewById(R.id.attachment_summary_container);
@@ -134,8 +129,6 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
             toggleSubjectViewMaxLines();
         } else if (id == R.id.menu_primary_action) {
             performPrimaryReplyAction();
-        } else if (id == R.id.menu_overflow) {
-            showOverflowMenu(view);
         } else if (id == R.id.participants_container) {
             messageHeaderClickListener.onParticipantsContainerClick();
         } else if (id == R.id.view_all_attachments || id == R.id.attachment_summary_container) {
@@ -162,17 +155,6 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
                 throw new IllegalStateException("Unknown reply action: " + defaultAction);
             }
         }
-    }
-
-    private void showOverflowMenu(View view) {
-        PopupMenu popupMenu = new PopupMenu(getContext(), view);
-        popupMenu.setOnMenuItemClickListener(item -> {
-            messageHeaderClickListener.onMenuItemClick(item.getItemId());
-            return true;
-        });
-        popupMenu.inflate(R.menu.single_message_options);
-        setAdditionalReplyActions(popupMenu);
-        popupMenu.show();
     }
 
     @Override
@@ -296,6 +278,11 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         }
     }
 
+    @Nullable
+    public ReplyActions getReplyActions() {
+        return replyActions;
+    }
+
     @DrawableRes
     private int getReplyImageResource(@NonNull ReplyAction replyAction) {
         switch (replyAction) {
@@ -327,18 +314,10 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         }
     }
 
-    private void setAdditionalReplyActions(PopupMenu popupMenu) {
-        List<ReplyAction> additionalActions = replyActions.getAdditionalActions();
-        if (!additionalActions.contains(ReplyAction.REPLY)) {
-            popupMenu.getMenu().removeItem(R.id.reply);
-        }
-        if (!additionalActions.contains(ReplyAction.REPLY_ALL)) {
-            popupMenu.getMenu().removeItem(R.id.reply_all);
-        }
-    }
-
     public void setSubject(@NonNull String subject) {
         subjectView.setText(subject);
+        subjectView.setTypeface(
+            TitleTypeface.isPartlySupportedByTitleTypeface(subject) ? Typeface.DEFAULT_BOLD : subjectTypeface);
     }
 
     public void hideCryptoStatus() {

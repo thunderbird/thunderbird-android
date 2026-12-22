@@ -62,6 +62,7 @@ class MessageTopView(
     private lateinit var messageReaderViewModel: MessageReaderViewContract.ViewModel<Part>
     private lateinit var extraHeaderContainer: View
     private lateinit var showPicturesButton: MaterialButton
+    private lateinit var replyBar: MessageReplyBar
 
     private var isShowingProgress = false
     private var showPicturesButtonClicked = false
@@ -93,6 +94,8 @@ class MessageTopView(
         setShowPicturesButtonListener()
 
         containerView = findViewById(R.id.message_container)
+
+        replyBar = findViewById(R.id.reply_bar)
 
         renderPlainFormat = visualSettingsPrefManager.getConfig().bodyContentType == BodyContentType.TEXT_PLAIN
 
@@ -262,6 +265,7 @@ class MessageTopView(
     fun setHeaders(message: Message?, account: LegacyAccount?, showStar: Boolean) {
         messageHeaderView.populate(message, account, showStar, showAccountIndicator)
         messageHeaderView.visibility = VISIBLE
+        messageHeaderView.replyActions?.let { replyBar.show(it) }
     }
 
     fun setSubject(subject: String) {
@@ -274,6 +278,7 @@ class MessageTopView(
 
     fun setMessageHeaderClickListener(listener: MessageHeaderClickListener?) {
         messageHeaderView.setMessageHeaderClickListener(listener)
+        replyBar.setMessageHeaderClickListener(listener)
     }
 
     private fun hideHeaderView() {

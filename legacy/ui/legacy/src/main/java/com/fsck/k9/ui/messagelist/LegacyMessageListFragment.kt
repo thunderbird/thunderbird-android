@@ -30,7 +30,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import androidx.core.view.setPadding
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
@@ -74,7 +73,8 @@ import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListF
 import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
 import com.fsck.k9.ui.messageview.LastSelectedFolderStore
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.fsck.k9.ui.resolveColorAttribute
+import com.google.android.material.R as MaterialR
 import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textview.MaterialTextView
@@ -88,6 +88,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.Expunge
@@ -195,6 +196,7 @@ class LegacyMessageListFragment :
     private val contactRepository: ContactRepository by inject()
     private val avatarMonogramCreator: AvatarMonogramCreator by inject()
     private val relativeDateTimeFormatter: RelativeDateTimeFormatter by inject()
+    private val messageListSectionFormatter: MessageListSectionFormatter by inject()
 
     private val chooseFolderForMoveLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
         registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.MOVE)) { result ->
@@ -216,7 +218,7 @@ class LegacyMessageListFragment :
     private var recyclerView: RecyclerView? = null
     private var itemTouchHelper: ItemTouchHelper? = null
     private var swipeRefreshLayout: SwipeRefreshLayout? = null
-    private var floatingActionButton: FloatingActionButton? = null
+    private var floatingActionButton: View? = null
     private var emptyView: View? = null
     private var isShowingUnsyncedFolders = false
 
@@ -241,6 +243,7 @@ class LegacyMessageListFragment :
     private var threadTitle: String? = null
     private var allAccounts = false
     private var sortType = SortType.SORT_DATE
+    private var sectionsCreatedOn: LocalDate? = null
     private var sortAscending = true
     private var sortDateAscending = false
     private var actionMode: ActionMode? = null
@@ -434,7 +437,11 @@ class LegacyMessageListFragment :
             contactRepository = contactRepository,
             avatarMonogramCreator = avatarMonogramCreator,
             formatDate = { timestamp ->
-                relativeDateTimeFormatter.formatDate(timestamp, messageListSettings.dateTimeFormat)
+                relativeDateTimeFormatter.formatDate(
+                    timestamp = timestamp,
+                    dateTimeFormat = messageListSettings.dateTimeFormat,
+                    isShownBelowDate = !isThreadDisplay && sortType == SortType.SORT_DATE,
+                )
             },
         ).apply {
             activeMessage = this@LegacyMessageListFragment.activeMessage
@@ -540,7 +547,7 @@ class LegacyMessageListFragment :
     }
 
     private fun initializeFloatingActionButtonInsets(view: View) {
-        val floatingActionButton = view.findViewById<FloatingActionButton>(R.id.floating_action_button)
+        val floatingActionButton = view.findViewById<View>(R.id.floating_action_button)
 
         ViewCompat.setOnApplyWindowInsetsListener(floatingActionButton) { v, windowInsets ->
             val insets = windowInsets.getInsets(systemBars())
@@ -558,7 +565,7 @@ class LegacyMessageListFragment :
     }
 
     private fun enableFloatingActionButton(view: View) {
-        val floatingActionButton = view.findViewById<FloatingActionButton>(R.id.floating_action_button)
+        val floatingActionButton = view.findViewById<View>(R.id.floating_action_button)
 
         ViewCompat.setOnApplyWindowInsetsListener(floatingActionButton) { view, windowInsets ->
             val insets = windowInsets.getInsets(systemBars())
@@ -581,7 +588,7 @@ class LegacyMessageListFragment :
     }
 
     private fun disableFloatingActionButton(view: View) {
-        val floatingActionButton = view.findViewById<FloatingActionButton>(R.id.floating_action_button)
+        val floatingActionButton = view.findViewById<View>(R.id.floating_action_button)
         floatingActionButton.isGone = true
     }
 
@@ -589,11 +596,21 @@ class LegacyMessageListFragment :
         val recyclerView = view.findViewById<RecyclerView>(R.id.message_list)
 
         if (!isShowFloatingActionButton) {
-            recyclerView.setPadding(0)
+            recyclerView.updatePadding(bottom = resources.getDimensionPixelSize(R.dimen.messageListCardMargin))
         }
 
         recyclerView.layoutManager = LinearLayoutManager()
         recyclerView.itemAnimator = MessageListItemAnimator()
+        recyclerView.addItemDecoration(
+            ScrolledContentDividerDecoration(
+                color = requireContext().theme.resolveColorAttribute(MaterialR.attr.colorOutlineVariant),
+                thickness = resources.getDimensionPixelSize(R.dimen.messageListScrolledContentDividerHeight),
+            ),
+        )
+
+        recyclerView.addItemDecoration(
+            MessageListCardGapDecoration(gap = resources.getDimensionPixelSize(R.dimen.messageListCardGap)),
+        )
 
         val itemTouchHelper = ItemTouchHelper(
             MessageListSwipeCallback(
@@ -939,6 +956,7 @@ class LegacyMessageListFragment :
         messagingControllerRegistry.addListener(activityListener)
 
         updateTitle()
+        refreshOutdatedSections()
     }
 
     override fun onPause() {
@@ -1216,16 +1234,7 @@ class LegacyMessageListFragment :
     private fun prepareSortMenu(menu: Menu) {
         menu.findItem(R.id.set_sort).isVisible = true
 
-        menu.findItem(R.id.set_sort_date).setTitle(R.string.sort_by_date)
-        menu.findItem(R.id.set_sort_arrival).setTitle(R.string.sort_by_arrival)
-        menu.findItem(R.id.set_sort_subject).setTitle(R.string.sort_by_subject)
-        menu.findItem(R.id.set_sort_sender).setTitle(R.string.sort_by_sender)
-        menu.findItem(R.id.set_sort_unread).setTitle(R.string.sort_by_unread)
-        menu.findItem(R.id.set_sort_flag).setTitle(R.string.sort_by_flag)
-        menu.findItem(R.id.set_sort_attach).setTitle(R.string.sort_by_attach)
-
-        val selectedSortItem = menu.findItem(getSelectedSortId())
-        selectedSortItem.title = "${resources.getString(R.string.sort_by_indicator)} ${selectedSortItem.title}"
+        menu.findItem(getSelectedSortId()).isChecked = true
     }
 
     private fun getSelectedSortId(): Int {
@@ -2090,7 +2099,7 @@ class LegacyMessageListFragment :
             if (featureFlagProvider.provide(GeneratedFeatureFlagKey.DISPLAY_IN_APP_NOTIFICATIONS).isEnabled()) {
                 add(MessageListViewItem.InAppNotificationBannerList)
             }
-            addAll(messageListItems.map { MessageListViewItem.Message(it) })
+            addAll(buildSectionedViewItems(messageListItems))
         }
         updateEmptyState(messageListInfo)
 
@@ -2119,6 +2128,34 @@ class LegacyMessageListFragment :
             currentFolder.moreMessages = messageListInfo.hasMoreMessages
             updateFooterText()
         }
+    }
+
+    private fun buildSectionedViewItems(messageListItems: List<MessageListItem>): List<MessageListViewItem> {
+        sectionsCreatedOn = messageListSectionFormatter.today()
+
+        return buildMessageListViewItems(messageListItems) { item ->
+            if (isThreadDisplay) {
+                null
+            } else {
+                sortType.sectionTimestamp(item)?.let(messageListSectionFormatter::getSection)
+            }
+        }
+    }
+
+    /**
+     * Sections like "Today" are only valid on the day they were created.
+     */
+    private fun refreshOutdatedSections() {
+        if (sectionsCreatedOn == null || sectionsCreatedOn == messageListSectionFormatter.today()) return
+
+        val (messages, otherItems) = adapter.viewItems
+            .filter { it !is MessageListViewItem.SectionHeader }
+            .partition { it is MessageListViewItem.Message }
+        val (footer, banner) = otherItems.partition { it is MessageListViewItem.Footer }
+        val messageListItems = messages.filterIsInstance<MessageListViewItem.Message>().map { it.item }
+
+        adapter.viewItems = banner + buildSectionedViewItems(messageListItems) + footer
+        adapter.refreshFormattedDates()
     }
 
     private fun updateEmptyState(messageListInfo: MessageListInfo) {

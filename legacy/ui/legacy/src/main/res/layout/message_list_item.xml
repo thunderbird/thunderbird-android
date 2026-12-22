@@ -5,7 +5,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:foreground="?attr/selectableItemBackground"
     >
 
     <Space
@@ -23,9 +22,9 @@
         android:layout_marginTop="@dimen/fakeAlignImageTopToTextTopPadding"
         android:contentDescription="@null"
         android:background="@drawable/message_list_item_selection_background"
-        android:padding="4dp"
+        android:padding="8dp"
         android:visibility="gone"
-        app:tint="?attr/colorOnSecondaryContainer"
+        app:tint="?attr/colorOnPrimary"
         app:layout_constraintBottom_toTopOf="@+id/bottom_guideline"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@+id/top_guideline"
@@ -53,18 +52,34 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/messageListDefaultTextViewMargin"
         android:layout_marginEnd="8dp"
-        android:bufferType="spannable"
+        android:ellipsize="end"
+        android:singleLine="true"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        app:layout_constraintBottom_toTopOf="@+id/preview_text"
+        app:layout_constraintEnd_toStartOf="@+id/star"
+        app:layout_constraintStart_toEndOf="@+id/barrier_start"
+        app:layout_constraintTop_toBottomOf="@+id/barrier_first_line_bottom"
+        app:layout_constraintVertical_bias="0.0"
+        app:layout_constraintVertical_chainStyle="packed"
+        app:layout_goneMarginEnd="@dimen/messageListHorizontalPadding"
+        tools:text="Sender"
+        />
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/preview_text"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginEnd="8dp"
+        android:ellipsize="end"
         android:lineSpacingMultiplier="@dimen/messageListDefaultLineSpacingMultiplier"
-        android:singleLine="false"
         android:textAppearance="?attr/textAppearanceBodyMedium"
         app:layout_constraintBottom_toBottomOf="@+id/bottom_guideline"
         app:layout_constraintEnd_toStartOf="@+id/star"
         app:layout_constraintStart_toEndOf="@+id/barrier_start"
-        app:layout_constraintTop_toTopOf="@+id/barrier_first_line_bottom"
-        app:layout_constraintVertical_bias="0.0"
+        app:layout_constraintTop_toBottomOf="@+id/preview"
         app:layout_goneMarginEnd="@dimen/messageListHorizontalPadding"
         tools:maxLines="2"
-        tools:text="Sender – Message preview text that can span multiple lines. Users can specify in settings how much of that is displayed."
+        tools:text="Message preview text that can span multiple lines. Users can specify in settings how much of that is displayed."
         />
 
     <ImageView
@@ -81,18 +96,6 @@
         tools:tint="@color/material_blue_700"
         />
 
-    <ImageView
-        android:id="@+id/status"
-        android:layout_width="20dp"
-        android:layout_height="20dp"
-        android:paddingEnd="2dp"
-        app:layout_constraintStart_toEndOf="@+id/account_color_chip"
-        app:layout_constraintTop_toTopOf="@+id/top_guideline"
-        app:layout_constraintBottom_toBottomOf="@+id/subject"
-        app:srcCompat="@drawable/ic_reply"
-        tools:ignore="RtlSymmetry"
-        />
-
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/subject"
         android:layout_width="wrap_content"
@@ -105,7 +108,7 @@
         app:layout_constraintEnd_toStartOf="@+id/thread_count"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintHorizontal_chainStyle="packed"
-        app:layout_constraintStart_toEndOf="@+id/status"
+        app:layout_constraintStart_toEndOf="@+id/account_color_chip"
         app:layout_constraintTop_toTopOf="@+id/top_guideline"
         tools:text="Subject"
         />
@@ -114,25 +117,44 @@
         android:id="@+id/thread_count"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginEnd="4dp"
+        android:layout_marginEnd="8dp"
+        android:background="@drawable/message_list_thread_count_background"
         android:focusable="false"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:minWidth="20dp"
+        android:gravity="center"
+        android:paddingLeft="6dp"
+        android:paddingRight="6dp"
+        android:paddingTop="1dp"
+        android:paddingBottom="1dp"
+        android:textAppearance="?attr/textAppearanceLabelMedium"
         android:textColor="?attr/colorOnSurfaceVariant"
-        app:layout_constraintBaseline_toBaselineOf="@+id/subject"
-        app:layout_constraintEnd_toStartOf="@+id/attachment"
+        app:layout_constraintBottom_toBottomOf="@+id/subject"
+        app:layout_constraintEnd_toStartOf="@+id/status"
         app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toEndOf="@+id/subject"
-        app:layout_goneMarginEnd="8dp"
+        app:layout_constraintTop_toTopOf="@+id/subject"
         tools:text="3"
         />
 
     <ImageView
-        android:id="@+id/attachment"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:id="@+id/status"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
         android:layout_marginEnd="4dp"
+        app:layout_constraintBottom_toBottomOf="@+id/subject"
+        app:layout_constraintEnd_toStartOf="@+id/attachment"
+        app:layout_constraintTop_toTopOf="@+id/subject"
+        app:srcCompat="@drawable/ic_reply"
+        />
+
+    <ImageView
+        android:id="@+id/attachment"
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="6dp"
+        app:layout_constraintBottom_toBottomOf="@+id/subject"
         app:layout_constraintEnd_toStartOf="@+id/date"
-        app:layout_constraintTop_toTopOf="@+id/top_guideline"
+        app:layout_constraintTop_toTopOf="@+id/subject"
         app:srcCompat="@drawable/ic_attachment"
         />
 
@@ -142,7 +164,7 @@
         android:layout_height="wrap_content"
         android:layout_marginEnd="@dimen/messageListHorizontalPadding"
         android:singleLine="true"
-        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textAppearance="?attr/textAppearanceBodySmall"
         android:textColor="?attr/colorOnSurfaceVariant"
         app:layout_constraintBaseline_toBaselineOf="@+id/subject"
         app:layout_constraintEnd_toEndOf="parent"
@@ -151,16 +173,15 @@
 
     <ImageView
         android:id="@+id/star"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/fakeAlignImageTopToTextTopPadding"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
         android:layout_marginEnd="@dimen/messageListHorizontalPadding"
         android:src="@drawable/btn_select_star"
         android:contentDescription="@string/star_button_description"
         app:layout_constraintBottom_toBottomOf="@+id/bottom_guideline"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@+id/preview"
-        app:layout_constraintVertical_bias="0.0"
+        app:layout_constraintTop_toBottomOf="@+id/barrier_first_line_bottom"
+        app:layout_constraintVertical_bias="1.0"
         />
 
     <androidx.constraintlayout.widget.Guideline
@@ -168,7 +189,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        app:layout_constraintGuide_begin="72dp"
+        app:layout_constraintGuide_begin="@dimen/messageListStartKeyline"
         />
 
     <androidx.constraintlayout.widget.Guideline
@@ -192,7 +213,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         app:barrierDirection="bottom"
-        app:constraint_referenced_ids="subject,date,thread_count,status,attachment,account_color_chip"
+        app:constraint_referenced_ids="subject,date,thread_count,account_color_chip"
         />
 
     <androidx.constraintlayout.widget.Barrier
@@ -201,16 +222,6 @@
         android:layout_height="wrap_content"
         app:barrierDirection="end"
         app:constraint_referenced_ids="margin_start,contact_picture_click_area"
-        />
-
-    <View
-        android:id="@+id/divider"
-        android:layout_width="0dp"
-        android:layout_height="1dp"
-        android:background="?android:attr/listDivider"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toEndOf="@+id/contact_picture_click_area"
         />
 
     <View

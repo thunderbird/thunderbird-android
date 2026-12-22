@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.drawable.Drawable
 import android.view.LayoutInflater
 import android.view.View
@@ -44,6 +45,7 @@ class MessageListSwipeCallback(
     private val swipePadding = context.resources.getDimension(R.dimen.messageListSwipeIconPadding).toInt()
     private val swipeThreshold = context.resources.getDimension(R.dimen.messageListSwipeThreshold)
     private val backgroundColorPaint = Paint()
+    private val cardPath = Path()
 
     private val swipeRightLayout: View
     private val swipeRightIcon: ImageView
@@ -205,6 +207,7 @@ class MessageListSwipeCallback(
         if (dX != 0F) {
             canvas.withTranslation(x = view.left.toFloat(), y = view.top.toFloat()) {
                 val item = viewHolder.messageListItem ?: return@withTranslation
+                clipToCard(viewHolder, viewWidth, viewHeight)
                 if (isCurrentlyActive || !success) {
                     drawLayout(dX, viewWidth, viewHeight, item)
                 } else {
@@ -214,6 +217,24 @@ class MessageListSwipeCallback(
         }
 
         super.onChildDraw(canvas, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive, success)
+    }
+
+    /**
+     * Limits drawing to the area the swiped message used to cover.
+     */
+    private fun Canvas.clipToCard(viewHolder: ViewHolder, width: Int, height: Int) {
+        if (viewHolder !is MessageViewHolder) return
+
+        cardPath.rewind()
+        cardPath.addRoundRect(
+            0F,
+            0F,
+            width.toFloat(),
+            height.toFloat(),
+            viewHolder.cornerRadii,
+            Path.Direction.CW,
+        )
+        clipPath(cardPath)
     }
 
     private fun Canvas.drawBackground(dX: Float, width: Int, height: Int, item: MessageListItem) {

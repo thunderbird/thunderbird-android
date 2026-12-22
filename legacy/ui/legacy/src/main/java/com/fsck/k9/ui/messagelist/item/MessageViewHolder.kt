@@ -1,18 +1,18 @@
 package com.fsck.k9.ui.messagelist.item
 
+import android.content.res.ColorStateList
 import android.content.res.Resources
+import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.Drawable
-import android.text.Spannable
-import android.text.SpannableStringBuilder
-import android.text.style.AbsoluteSizeSpan
-import android.text.style.ForegroundColorSpan
-import android.text.style.StyleSpan
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.RippleDrawable
+import android.os.Build
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.TextView
+import androidx.annotation.ColorInt
 import androidx.annotation.DimenRes
 import androidx.constraintlayout.widget.Guideline
 import androidx.core.content.res.ResourcesCompat
@@ -27,6 +27,7 @@ import com.fsck.k9.ui.R
 import com.fsck.k9.ui.messagelist.MessageListAppearance
 import com.fsck.k9.ui.messagelist.MessageListItem
 import com.fsck.k9.ui.messagelist.MessageListItemKey
+import com.fsck.k9.ui.messagelist.MessageListItemPosition
 import com.google.android.material.textview.MaterialTextView
 import java.util.Locale
 import kotlin.math.max
@@ -45,11 +46,18 @@ class MessageViewHolder(
 
     var itemKey: MessageListItemKey? = null
 
+    /**
+     * The corner radii of the card in the format used by [GradientDrawable.setCornerRadii].
+     */
+    var cornerRadii: FloatArray = FloatArray(CORNER_VALUES)
+        private set
+
     val selectedView: View = view.findViewById(R.id.selected)
     val contactPictureView: ImageView = view.findViewById(R.id.contact_picture)
     val contactPictureClickArea: View = view.findViewById(R.id.contact_picture_click_area)
     val subjectView: MaterialTextView = view.findViewById(R.id.subject)
     val previewView: MaterialTextView = view.findViewById(R.id.preview)
+    val previewTextView: MaterialTextView = view.findViewById(R.id.preview_text)
     val dateView: MaterialTextView = view.findViewById(R.id.date)
     val chipView: ImageView = view.findViewById(R.id.account_color_chip)
     val threadCountView: MaterialTextView = view.findViewById(R.id.thread_count)
@@ -58,8 +66,16 @@ class MessageViewHolder(
     val attachmentView: ImageView = view.findViewById(R.id.attachment)
     val statusView: ImageView = view.findViewById(R.id.status)
 
+    private val readTypeface: Typeface = subjectView.typeface ?: Typeface.DEFAULT
+    private val unreadTypeface: Typeface = createUnreadTypeface(readTypeface)
+
     @Suppress("LongMethod", "CyclomaticComplexMethod")
-    fun bind(messageListItem: MessageListItem, isActive: Boolean, isSelected: Boolean) {
+    fun bind(
+        messageListItem: MessageListItem,
+        isActive: Boolean,
+        isSelected: Boolean,
+        position: MessageListItemPosition,
+    ) {
         val appearance = appearance()
         if (appearance.showContactPicture) {
             contactPictureClickArea.isSelected = isSelected
@@ -81,7 +97,8 @@ class MessageViewHolder(
 
         with(messageListItem) {
             val foregroundColor = selectForegroundColor(isSelected, isRead, isActive)
-            val maybeBoldTypeface = if (isRead) Typeface.NORMAL else Typeface.BOLD
+            val typeface = if (isRead) readTypeface else unreadTypeface
+            val secondaryColor = selectPreviewTextColor(isSelected, isRead, isActive)
             val displayThreadCount = if (appearance.showingThreadedList) threadCount else 0
             val subject = buildSubject(
                 subject = subject,
@@ -100,7 +117,7 @@ class MessageViewHolder(
                 if (isStarred) {
                     starView.clearColorFilter()
                 } else {
-                    starView.setColorFilter(foregroundColor)
+                    starView.setColorFilter(secondaryColor)
                 }
                 starClickAreaView.contentDescription = if (isStarred) {
                     res.getString(R.string.unflag_action)
@@ -112,42 +129,43 @@ class MessageViewHolder(
             if (appearance.showContactPicture && contactPictureView.isVisible) {
                 setContactPicture(contactPictureView, displayAddress)
             }
-            itemView.setBackgroundColor(selectBackgroundColor(isSelected, isRead, isActive))
+            cornerRadii = getCornerRadii(position, isHighlighted = isSelected || isActive)
+            itemView.background = createCard(selectBackgroundColor(isSelected, isRead, isActive))
+            itemView.foreground = createRipple()
             updateWithThreadCount(displayThreadCount)
-            val beforePreviewText = if (appearance.senderAboveSubject) subject else displayName
-            val messageStringBuilder = SpannableStringBuilder(beforePreviewText)
-            if (appearance.previewLines > 0) {
-                val preview = getPreview(isMessageEncrypted, previewText)
-                if (preview.isNotEmpty()) {
-                    messageStringBuilder.append(" – ").append(preview)
-                }
-            }
-            previewView.setTextColor(foregroundColor)
-            previewView.setText(messageStringBuilder, TextView.BufferType.SPANNABLE)
-
-            formatPreviewText(previewView, beforePreviewText, isRead, isActive, isSelected)
-
-            subjectView.typeface = Typeface.create(subjectView.typeface, maybeBoldTypeface)
-            subjectView.setTextColor(foregroundColor)
+            threadCountView.backgroundTintList = ColorStateList.valueOf(
+                if (isRead) colors.threadCountBackground else colors.threadCountUnreadBackground,
+            )
 
             val firstLineText = if (appearance.senderAboveSubject) displayName else subject
+            subjectView.typeface = typeface
+            subjectView.setTextColor(foregroundColor)
             subjectView.text = firstLineText
-
             subjectView.contentDescription = if (isRead) {
                 null
             } else {
                 res.getString(R.string.message_list_content_description_unread_prefix, firstLineText)
             }
 
-            dateView.typeface = Typeface.create(dateView.typeface, maybeBoldTypeface)
-            dateView.setTextColor(foregroundColor)
+            previewView.typeface = typeface
+            previewView.setTextColor(foregroundColor)
+            previewView.text = if (appearance.senderAboveSubject) subject else displayName
+
+            val preview = if (appearance.previewLines > 0) getPreview(isMessageEncrypted, previewText) else ""
+            previewTextView.isVisible = preview.isNotEmpty()
+            previewTextView.setTextColor(secondaryColor)
+            previewTextView.text = preview
+
+            dateView.typeface = typeface
+            dateView.setTextColor(selectDateColor(isSelected, isRead, isActive))
             dateView.text = messageListItem.displayMessageDateTime
             attachmentView.isVisible = hasAttachments
-            attachmentView.setColorFilter(foregroundColor)
+            attachmentView.setColorFilter(secondaryColor)
 
             val statusHolder = buildStatusHolder(isForwarded, isAnswered)
             if (statusHolder != null) {
                 statusView.setImageDrawable(statusHolder)
+                statusView.setColorFilter(secondaryColor)
                 statusView.isVisible = true
             } else {
                 statusView.isVisible = false
@@ -193,46 +211,6 @@ class MessageViewHolder(
         }
     }
 
-    private fun formatPreviewText(
-        preview: MaterialTextView,
-        beforePreviewText: CharSequence,
-        messageRead: Boolean,
-        active: Boolean,
-        selected: Boolean,
-    ) {
-        val previewText = preview.text as Spannable
-        val textColor = selectPreviewTextColor(active, selected)
-
-        val beforePreviewLength = beforePreviewText.length
-        addBeforePreviewSpan(previewText, beforePreviewLength, messageRead)
-
-        previewText.setSpan(
-            ForegroundColorSpan(textColor),
-            beforePreviewLength,
-            previewText.length,
-            Spannable.SPAN_EXCLUSIVE_EXCLUSIVE,
-        )
-    }
-
-    private fun addBeforePreviewSpan(text: Spannable, length: Int, messageRead: Boolean) {
-        val appearance = appearance()
-        val fontSize = if (appearance.senderAboveSubject) {
-            appearance.fontSizes.messageListSubject
-        } else {
-            appearance.fontSizes.messageListSender
-        }
-
-        if (fontSize != FontSizes.FONT_DEFAULT) {
-            val span = AbsoluteSizeSpan(fontSize, true)
-            text.setSpan(span, 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-
-        if (!messageRead) {
-            val span = StyleSpan(Typeface.BOLD)
-            text.setSpan(span, 0, length, Spannable.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-    }
-
     private fun selectForegroundColor(selected: Boolean, read: Boolean, active: Boolean): Int {
         return when {
             selected -> colors.selected
@@ -248,16 +226,45 @@ class MessageViewHolder(
         return when {
             selected -> colors.selectedBackground
             active -> colors.activeBackground
-            backGroundAsReadIndicator && read -> colors.readBackground
-            backGroundAsReadIndicator && !read -> colors.unreadBackground
+            !read -> colors.unreadBackground
+            backGroundAsReadIndicator -> colors.readBackground
             else -> colors.regularBackground
         }
     }
 
-    private fun selectPreviewTextColor(active: Boolean, selected: Boolean): Int {
+    /**
+     * Messages are displayed as a stack of cards. The outer corners of the stack are rounded. Selected and active
+     * messages stand out from the stack by being rounded on all sides.
+     */
+    private fun getCornerRadii(position: MessageListItemPosition, isHighlighted: Boolean): FloatArray {
+        val outerRadius = res.getDimension(R.dimen.messageListCardOuterRadius)
+        val innerRadius = res.getDimension(R.dimen.messageListCardInnerRadius)
+        val topRadius = if (isHighlighted || position.isFirst) outerRadius else innerRadius
+        val bottomRadius = if (isHighlighted || position.isLast) outerRadius else innerRadius
+
+        return FloatArray(CORNER_VALUES) { index -> if (index < CORNER_VALUES / 2) topRadius else bottomRadius }
+    }
+
+    private fun createCard(@ColorInt color: Int): GradientDrawable {
+        return GradientDrawable().apply {
+            setColor(color)
+            cornerRadii = this@MessageViewHolder.cornerRadii
+        }
+    }
+
+    private fun createRipple(): Drawable {
+        return RippleDrawable(ColorStateList.valueOf(colors.ripple), null, createCard(Color.WHITE))
+    }
+
+    private fun selectDateColor(selected: Boolean, read: Boolean, active: Boolean): Int {
+        return if (read || selected || active) selectPreviewTextColor(selected, read, active) else colors.unreadDate
+    }
+
+    private fun selectPreviewTextColor(selected: Boolean, read: Boolean, active: Boolean): Int {
         return when {
             selected -> colors.previewSelectedText
             active -> colors.previewActiveText
+            !read -> colors.previewUnreadText
             else -> colors.previewText
         }
     }
@@ -275,6 +282,8 @@ class MessageViewHolder(
     }
 
     companion object {
+        private const val UNREAD_FONT_WEIGHT = 600
+        private const val CORNER_VALUES = 8
 
         @Suppress("LongParameterList")
         fun create(
@@ -317,9 +326,8 @@ class MessageViewHolder(
 
             holder.chipView.isVisible = appearance.showAccountIndicator
 
-            // 1 preview line is needed even if it is set to 0, because subject is part of the same text view
-            holder.previewView.maxLines = max(appearance.previewLines, 1)
-            appearance.fontSizes.setViewTextSize(holder.previewView, appearance.fontSizes.messageListPreview)
+            holder.previewTextView.maxLines = max(appearance.previewLines, 1)
+            appearance.fontSizes.setViewTextSize(holder.previewTextView, appearance.fontSizes.messageListPreview)
             appearance.fontSizes.setViewTextSize(
                 holder.threadCountView,
                 appearance.fontSizes.messageListSubject,
@@ -337,8 +345,10 @@ class MessageViewHolder(
         private fun applyFontSizes(holder: MessageViewHolder, fontSizes: FontSizes, senderAboveSubject: Boolean) {
             if (senderAboveSubject) {
                 fontSizes.setViewTextSize(holder.subjectView, fontSizes.messageListSender)
+                fontSizes.setViewTextSize(holder.previewView, fontSizes.messageListSubject)
             } else {
                 fontSizes.setViewTextSize(holder.subjectView, fontSizes.messageListSubject)
+                fontSizes.setViewTextSize(holder.previewView, fontSizes.messageListSender)
             }
 
             fontSizes.setViewTextSize(holder.dateView, fontSizes.messageListDate)
@@ -370,9 +380,18 @@ class MessageViewHolder(
 
             holder.itemView.findViewById<Guideline>(R.id.top_guideline).setGuidelineBegin(verticalPadding)
             holder.itemView.findViewById<Guideline>(R.id.bottom_guideline).setGuidelineEnd(verticalPadding)
-            holder.previewView.apply {
+            holder.previewView.setMarginTop(textViewMarginTop)
+            holder.previewTextView.apply {
                 setMarginTop(textViewMarginTop)
                 setLineSpacing(lineSpacingExtra, lineSpacingMultiplier)
+            }
+        }
+
+        private fun createUnreadTypeface(typeface: Typeface): Typeface {
+            return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                Typeface.create(typeface, UNREAD_FONT_WEIGHT, false)
+            } else {
+                Typeface.create(typeface, Typeface.BOLD)
             }
         }
 
