@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.graphics.Canvas
 import android.graphics.Outline
 import android.graphics.Paint
+import android.graphics.Path
 import android.graphics.Rect
 import android.view.View
 import android.view.ViewOutlineProvider
@@ -26,6 +27,7 @@ import com.fsck.k9.ui.resolveColorAttribute
 internal class CardListDecoration(
     @ColorInt cardColor: Int,
     @Px private val cornerRadius: Int,
+    @Px private val innerCornerRadius: Int,
     @Px private val gap: Int,
     private val isHeader: (position: Int) -> Boolean,
 ) : RecyclerView.ItemDecoration() {
@@ -42,7 +44,7 @@ internal class CardListDecoration(
 
         val isFirst = position == 0 || isHeader(position - 1)
         val isLast = position == state.itemCount - 1 || isHeader(position + 1)
-        view.outlineProvider = CardOutlineProvider(cornerRadius, isFirst, isLast)
+        view.outlineProvider = CardOutlineProvider(cornerRadius, innerCornerRadius, isFirst, isLast)
         view.clipToOutline = true
         outRect.bottom = if (isLast) 0 else gap
     }
@@ -61,7 +63,6 @@ internal class CardListDecoration(
         cardPaint.alpha = (view.alpha * OPAQUE).toInt()
         val saveCount = canvas.save()
         canvas.translate(view.x, view.y)
-        canvas.clipRect(0, 0, view.width, view.height)
         outlineProvider.draw(canvas, view, cardPaint)
         canvas.restoreToCount(saveCount)
     }
@@ -72,32 +73,38 @@ internal class CardListDecoration(
 }
 
 /**
- * An outline can only have the same radius for all corners. To keep corners square the rectangle is extended beyond the
- * bounds of the view.
+ * An outline can only have the same radius for all corners. For items at the start or end of a card, the corners facing
+ * other items stay square when clipping. They are only rounded when drawing the background.
  */
 private class CardOutlineProvider(
     private val cornerRadius: Int,
+    private val innerCornerRadius: Int,
     private val isFirst: Boolean,
     private val isLast: Boolean,
 ) : ViewOutlineProvider() {
-    private fun getTop() = if (isFirst) 0 else -cornerRadius
-    private fun getBottom(view: View) = if (isLast) view.height else view.height + cornerRadius
+    private val path = Path()
 
     override fun getOutline(view: View, outline: Outline) {
-        outline.setRoundRect(0, getTop(), view.width, getBottom(view), cornerRadius.toFloat())
+        val radius = if (isFirst || isLast) cornerRadius else innerCornerRadius
+        val top = if (isLast && !isFirst) -cornerRadius else 0
+        val bottom = if (isFirst && !isLast) view.height + cornerRadius else view.height
+        outline.setRoundRect(0, top, view.width, bottom, radius.toFloat())
     }
 
     fun draw(canvas: Canvas, view: View, paint: Paint) {
-        val radius = cornerRadius.toFloat()
-        canvas.drawRoundRect(
-            0f,
-            getTop().toFloat(),
-            view.width.toFloat(),
-            getBottom(view).toFloat(),
-            radius,
-            radius,
-            paint,
-        )
+        val topRadius = (if (isFirst) cornerRadius else innerCornerRadius).toFloat()
+        val bottomRadius = (if (isLast) cornerRadius else innerCornerRadius).toFloat()
+        val radii = FloatArray(CORNER_VALUES) { index ->
+            if (index < CORNER_VALUES / 2) topRadius else bottomRadius
+        }
+
+        path.rewind()
+        path.addRoundRect(0f, 0f, view.width.toFloat(), view.height.toFloat(), radii, Path.Direction.CW)
+        canvas.drawPath(path, paint)
+    }
+
+    private companion object {
+        private const val CORNER_VALUES = 8
     }
 }
 
@@ -112,6 +119,7 @@ internal fun RecyclerView.displayAsCards(isHeader: (position: Int) -> Boolean) {
         CardListDecoration(
             cardColor = context.theme.resolveColorAttribute(ThemeR.attr.colorCard),
             cornerRadius = resources.getDimensionPixelSize(R.dimen.settingsCardCornerRadius),
+            innerCornerRadius = resources.getDimensionPixelSize(R.dimen.settingsCardInnerCornerRadius),
             gap = resources.getDimensionPixelSize(R.dimen.settingsCardGap),
             isHeader = isHeader,
         ),

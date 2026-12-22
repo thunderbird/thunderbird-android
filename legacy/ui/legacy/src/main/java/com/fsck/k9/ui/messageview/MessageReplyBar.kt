@@ -3,9 +3,9 @@ package com.fsck.k9.ui.messageview
 import android.content.Context
 import android.util.AttributeSet
 import android.view.View
-import android.widget.LinearLayout
 import androidx.core.view.isVisible
 import com.fsck.k9.ui.R
+import com.google.android.material.button.MaterialButtonGroup
 import net.thunderbird.feature.mail.message.reader.api.domain.ReplyAction
 import net.thunderbird.feature.mail.message.reader.api.domain.ReplyActions
 
@@ -14,7 +14,7 @@ import net.thunderbird.feature.mail.message.reader.api.domain.ReplyActions
  *
  * Note: This view is tightly coupled to message_view_reply_bar.xml
  */
-class MessageReplyBar(context: Context, attrs: AttributeSet?) : LinearLayout(context, attrs) {
+class MessageReplyBar(context: Context, attrs: AttributeSet?) : MaterialButtonGroup(context, attrs) {
     private lateinit var replyButton: View
     private lateinit var replyAllButton: View
     private lateinit var forwardButton: View

@@ -14,7 +14,8 @@ import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
 private val CARD_GROUP_CORNER_RADIUS = 20.dp
-private val CARD_GROUP_ITEM_GAP = 1.dp
+private val CARD_GROUP_INNER_CORNER_RADIUS = 4.dp
+private val CARD_GROUP_ITEM_GAP = 2.dp
 
 /**
  * An item of a list that is displayed as one card on top of the page background.
@@ -33,8 +34,8 @@ fun CardGroupItem(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
-    val topRadius = if (isFirst) CARD_GROUP_CORNER_RADIUS else 0.dp
-    val bottomRadius = if (isLast) CARD_GROUP_CORNER_RADIUS else 0.dp
+    val topRadius = if (isFirst) CARD_GROUP_CORNER_RADIUS else CARD_GROUP_INNER_CORNER_RADIUS
+    val bottomRadius = if (isLast) CARD_GROUP_CORNER_RADIUS else CARD_GROUP_INNER_CORNER_RADIUS
 
     Surface(
         modifier = modifier

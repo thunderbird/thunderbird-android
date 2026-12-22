@@ -40,8 +40,9 @@
     <dimen name="floatingActionButtonSpaceAroundLabel">104dp</dimen>
 
     <dimen name="settingsCardMargin">12dp</dimen>
-    <dimen name="settingsCardGap">1dp</dimen>
+    <dimen name="settingsCardGap">2dp</dimen>
     <dimen name="settingsCardCornerRadius">20dp</dimen>
+    <dimen name="settingsCardInnerCornerRadius">4dp</dimen>
 
     <!-- Edit Identity -->
     <dimen name="edit_identity_screen_padding">16dp</dimen>

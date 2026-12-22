@@ -102,7 +102,7 @@ the 'composer theme' setting).
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/quoted_text_show"
-            style="@style/Widget.Material3.Button.TonalButton"
+            style="@style/Widget.Material3Expressive.Button.TonalButton"
             android:layout_marginLeft="16dp"
             android:layout_marginRight="16dp"
             android:text="@string/message_compose_show_quoted_text_action"
@@ -150,7 +150,7 @@ the 'composer theme' setting).
                 >
 
                 <com.google.android.material.button.MaterialButton
-                    style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                    style="@style/Widget.Material3Expressive.Button.IconButton.Tonal"
                     android:id="@+id/quoted_text_edit"
                     android:contentDescription="@string/message_compose_description_edit_quoted_text"
                     android:layout_width="wrap_content"
@@ -160,7 +160,7 @@ the 'composer theme' setting).
                     />
 
                 <com.google.android.material.button.MaterialButton
-                    style="@style/Widget.Material3.Button.IconButton.Filled.Tonal"
+                    style="@style/Widget.Material3Expressive.Button.IconButton.Tonal"
                     android:id="@+id/quoted_text_delete"
                     android:contentDescription="@string/message_compose_description_delete_quoted_text"
                     android:layout_width="wrap_content"

@@ -80,9 +80,10 @@
 
                     <com.google.android.material.progressindicator.LinearProgressIndicator
                         android:id="@+id/message_list_progress"
-                        style="@style/MessageListProgress"
+                        style="@style/WavyProgressIndicator"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:layout_marginHorizontal="16dp"
                         android:max="10000"
                         android:visibility="invisible"
                         />

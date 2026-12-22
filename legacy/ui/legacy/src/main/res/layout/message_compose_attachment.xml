@@ -86,9 +86,8 @@
             app:barrierDirection="left"
             />
 
-        <ProgressBar
+        <com.google.android.material.loadingindicator.LoadingIndicator
             android:id="@+id/progressBar"
-            style="?android:attr/progressBarStyleSmall"
             android:layout_width="32dp"
             android:layout_height="32dp"
             android:layout_marginStart="8dp"
@@ -96,6 +95,9 @@
             app:layout_constraintEnd_toStartOf="@+id/attachment_delete"
             app:layout_constraintStart_toEndOf="@id/barrier_button"
             app:layout_constraintTop_toBottomOf="@+id/attachment_preview"
+            app:containerHeight="32dp"
+            app:containerWidth="32dp"
+            app:indicatorSize="24dp"
             />
 
         <ImageButton

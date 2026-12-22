@@ -79,7 +79,7 @@
     <style name="Theme.Thunderbird.Light.Dialog" parent="Theme.Thunderbird.Light" />
     <style name="Theme.Thunderbird.Dark.Dialog" parent="Theme.Thunderbird.Dark" />
 
-    <style name="Theme.Thunderbird.Light.Dialog.Translucent" parent="Theme.Material3.Light.Dialog">
+    <style name="Theme.Thunderbird.Light.Dialog.Translucent" parent="Theme.Material3Expressive.Light.Dialog">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:windowIsTranslucent">true</item>
@@ -93,7 +93,7 @@
         <item name="tintColorBulletPointNeutral">#bbb</item>
     </style>
 
-    <style name="Theme.Thunderbird.Dark.Dialog.Translucent" parent="Theme.Material3.Dark.Dialog">
+    <style name="Theme.Thunderbird.Dark.Dialog.Translucent" parent="Theme.Material3Expressive.Dark.Dialog">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:windowIsTranslucent">true</item>

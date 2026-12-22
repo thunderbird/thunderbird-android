@@ -2,9 +2,9 @@
 <resources xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!-- Empty base themes that can be easily replaced by RRO (Runtime Resource Overlay) themes -->
-    <style name="Theme2.Main.Light.Base" parent="Theme.Material3.Light.NoActionBar" />
-    <style name="Theme2.Main.Dark.Base" parent="Theme.Material3.Dark.NoActionBar" />
-    <style name="Theme2.Main.DayNight.Base" parent="Theme.Material3.DayNight.NoActionBar" />
+    <style name="Theme2.Main.Light.Base" parent="Theme.Material3Expressive.Light.NoActionBar" />
+    <style name="Theme2.Main.Dark.Base" parent="Theme.Material3Expressive.Dark.NoActionBar" />
+    <style name="Theme2.Main.DayNight.Base" parent="Theme.Material3Expressive.DayNight.NoActionBar" />
 
     <!-- Common main themes -->
     <style name="Theme2.Main.Light.Common" parent="Theme2.Main.Light.Base">

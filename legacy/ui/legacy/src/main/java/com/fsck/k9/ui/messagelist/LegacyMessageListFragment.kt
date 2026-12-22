@@ -39,7 +39,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
-import app.k9mail.core.ui.legacy.theme2.common.R as ThemeR
 import app.k9mail.feature.launcher.FeatureLauncherActivity
 import app.k9mail.feature.launcher.FeatureLauncherTarget
 import app.k9mail.legacy.message.controller.MessageReference
@@ -75,6 +74,7 @@ import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
 import com.fsck.k9.ui.messageview.LastSelectedFolderStore
 import com.fsck.k9.ui.resolveColorAttribute
+import com.fsck.k9.view.useLoadingIndicator
 import com.google.android.material.R as MaterialR
 import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
@@ -219,6 +219,8 @@ class LegacyMessageListFragment :
     private var recyclerView: RecyclerView? = null
     private var itemTouchHelper: ItemTouchHelper? = null
     private var swipeRefreshLayout: SwipeRefreshLayout? = null
+    private val isPullToRefreshIndicatorVisible: Boolean
+        get() = swipeRefreshLayout?.isRefreshing == true
     private var floatingActionButton: View? = null
     private var emptyView: View? = null
     private var isShowingUnsyncedFolders = false
@@ -527,9 +529,7 @@ class LegacyMessageListFragment :
             swipeRefreshLayout.setOnRefreshListener { checkMail() }
         }
 
-        val theme = view.context.theme
-        swipeRefreshLayout.setColorSchemeColors(theme.resolveColorAttribute(androidx.appcompat.R.attr.colorPrimary))
-        swipeRefreshLayout.setProgressBackgroundColorSchemeColor(theme.resolveColorAttribute(ThemeR.attr.colorCard))
+        swipeRefreshLayout.useLoadingIndicator()
 
         // Disable pull-to-refresh until the message list has been loaded
         swipeRefreshLayout.isEnabled = false
@@ -797,6 +797,12 @@ class LegacyMessageListFragment :
             }
         }
 
+        if (level > 0 && isPullToRefreshIndicatorVisible) {
+            // Now that there's something to download the progress bar is more useful than the pull-to-refresh indicator
+            swipeRefreshLayout?.isRefreshing = false
+            fragmentListener.setMessageListProgressEnabled(true)
+        }
+
         fragmentListener.setMessageListProgress(level)
     }
 
@@ -831,7 +837,8 @@ class LegacyMessageListFragment :
             }
         }
 
-        fragmentListener.setMessageListProgressEnabled(progress)
+        // Don't show two indicators at the same time
+        fragmentListener.setMessageListProgressEnabled(progress && !isPullToRefreshIndicatorVisible)
     }
 
     override fun onFooterClicked() {

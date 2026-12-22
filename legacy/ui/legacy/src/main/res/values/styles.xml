@@ -45,7 +45,7 @@
         <item name="strokeColor">?attr/colorOutlineVariant</item>
     </style>
 
-    <style name="ReplyBarButton" parent="Widget.Material3.Button.TonalButton.Icon">
+    <style name="ReplyBarButton" parent="Widget.Material3Expressive.Button.TonalButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
@@ -107,13 +107,10 @@
         <item name="android:layout">@layout/preference_row</item>
     </style>
 
-    <!-- Thin line below the toolbar while messages are synchronized -->
-    <style name="MessageListProgress" parent="Widget.Material3.LinearProgressIndicator">
-        <item name="indicatorTrackGapSize">0dp</item>
-        <item name="trackColor">@android:color/transparent</item>
-        <item name="trackCornerRadius">2dp</item>
-        <item name="trackStopIndicatorSize">0dp</item>
-        <item name="trackThickness">3dp</item>
+    <!-- The wave is drawn slightly outside of the indicator's bounds. The padding makes sure that area is redrawn, too. -->
+    <style name="WavyProgressIndicator" parent="Widget.Material3Expressive.LinearProgressIndicator.Wavy">
+        <item name="android:paddingTop">1dp</item>
+        <item name="android:paddingBottom">1dp</item>
     </style>
 
 </resources>

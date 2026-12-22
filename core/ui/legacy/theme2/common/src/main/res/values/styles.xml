@@ -4,16 +4,16 @@
         The app bar shares the colour of the page below it. Content is placed on the page as cards or sheets. The toolbar
         is transparent so it always matches the app bar it's placed in.
     -->
-    <style name="Widget.App.AppBarLayout" parent="Widget.Material3.AppBarLayout">
+    <style name="Widget.App.AppBarLayout" parent="Widget.Material3Expressive.AppBarLayout">
         <item name="android:background">?android:attr/colorBackground</item>
         <item name="liftOnScrollColor">?android:attr/colorBackground</item>
     </style>
 
-    <style name="Widget.App.Toolbar" parent="Widget.Material3.Toolbar">
+    <style name="Widget.App.Toolbar" parent="Widget.Material3Expressive.Toolbar">
         <item name="android:background">@android:color/transparent</item>
     </style>
 
-    <style name="ThemeOverlay.App.AlertDialog" parent="ThemeOverlay.Material3.Dialog.Alert">
+    <style name="ThemeOverlay.App.AlertDialog" parent="ThemeOverlay.Material3Expressive.Dialog.Alert">
         <item name="android:windowBackground">@drawable/dialog_background</item>
     </style>
 

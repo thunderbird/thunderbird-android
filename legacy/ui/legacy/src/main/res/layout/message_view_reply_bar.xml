@@ -8,8 +8,9 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingLeft="12dp"
-    android:paddingRight="12dp"
+    android:spacing="8dp"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
     android:paddingTop="4dp"
     android:paddingBottom="4dp"
     android:visibility="gone"
@@ -19,8 +20,6 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/reply_bar_reply"
         style="@style/ReplyBarButton"
-        android:layout_marginStart="4dp"
-        android:layout_marginEnd="4dp"
         android:text="@string/reply_action"
         app:icon="@drawable/ic_reply"
         />
@@ -28,8 +27,6 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/reply_bar_reply_all"
         style="@style/ReplyBarButton"
-        android:layout_marginStart="4dp"
-        android:layout_marginEnd="4dp"
         android:text="@string/reply_all_action"
         app:icon="@drawable/ic_reply_all"
         />
@@ -37,8 +34,6 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/reply_bar_forward"
         style="@style/ReplyBarButton"
-        android:layout_marginStart="4dp"
-        android:layout_marginEnd="4dp"
         android:text="@string/forward_action"
         app:icon="@drawable/ic_forward"
         />
