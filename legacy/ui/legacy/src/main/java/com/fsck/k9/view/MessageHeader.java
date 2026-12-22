@@ -3,7 +3,6 @@ package com.fsck.k9.view;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
-import android.graphics.Typeface;
 import android.util.AttributeSet;
 import android.view.View;
 import android.view.View.OnClickListener;
@@ -57,7 +56,6 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
 
     private Chip accountNameView;
     private BottomBaselineTextView subjectView;
-    private Typeface subjectTypeface;
     private ImageView starView;
     private ImageView contactPictureView;
     private MaterialTextView fromView;
@@ -89,7 +87,6 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
 
         accountNameView = findViewById(R.id.account_name);
         subjectView = findViewById(R.id.subject);
-        subjectTypeface = subjectView.getTypeface();
         starView = findViewById(R.id.flagged);
         contactPictureView = findViewById(R.id.contact_picture);
         fromView = findViewById(R.id.from);
@@ -316,8 +313,6 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
 
     public void setSubject(@NonNull String subject) {
         subjectView.setText(subject);
-        subjectView.setTypeface(
-            TitleTypeface.isPartlySupportedByTitleTypeface(subject) ? Typeface.DEFAULT_BOLD : subjectTypeface);
     }
 
     public void hideCryptoStatus() {

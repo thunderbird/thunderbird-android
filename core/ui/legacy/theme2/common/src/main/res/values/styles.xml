@@ -27,16 +27,16 @@
         <item name="popupMenuBackground">@drawable/popup_menu_background</item>
     </style>
 
-    <!-- Material's type scale with tighter tracking and titles in the brand typeface -->
+    <!-- Material's type scale with tighter tracking and titles in Inter -->
     <style name="TextAppearance.App.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
-        <item name="fontFamily">@font/metropolis_semibold</item>
-        <item name="android:fontFamily">@font/metropolis_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="android:letterSpacing">0</item>
     </style>
 
     <style name="TextAppearance.App.SectionTitle" parent="TextAppearance.Material3.TitleSmall">
-        <item name="fontFamily">@font/metropolis_semibold</item>
-        <item name="android:fontFamily">@font/metropolis_semibold</item>
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
         <item name="android:letterSpacing">0</item>
         <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
     </style>
