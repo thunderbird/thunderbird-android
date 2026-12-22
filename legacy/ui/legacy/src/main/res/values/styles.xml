@@ -107,5 +107,13 @@
         <item name="android:layout">@layout/preference_row</item>
     </style>
 
-</resources>
+    <!-- Thin line below the toolbar while messages are synchronized -->
+    <style name="MessageListProgress" parent="Widget.Material3.LinearProgressIndicator">
+        <item name="indicatorTrackGapSize">0dp</item>
+        <item name="trackColor">@android:color/transparent</item>
+        <item name="trackCornerRadius">2dp</item>
+        <item name="trackStopIndicatorSize">0dp</item>
+        <item name="trackThickness">3dp</item>
+    </style>
 
+</resources>

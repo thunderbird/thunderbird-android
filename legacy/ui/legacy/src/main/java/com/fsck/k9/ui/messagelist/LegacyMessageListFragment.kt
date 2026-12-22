@@ -39,6 +39,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.RecyclerView
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import app.k9mail.core.ui.legacy.theme2.common.R as ThemeR
 import app.k9mail.feature.launcher.FeatureLauncherActivity
 import app.k9mail.feature.launcher.FeatureLauncherTarget
 import app.k9mail.legacy.message.controller.MessageReference
@@ -525,6 +526,10 @@ class LegacyMessageListFragment :
         } else if (isCheckMailSupported) {
             swipeRefreshLayout.setOnRefreshListener { checkMail() }
         }
+
+        val theme = view.context.theme
+        swipeRefreshLayout.setColorSchemeColors(theme.resolveColorAttribute(androidx.appcompat.R.attr.colorPrimary))
+        swipeRefreshLayout.setProgressBackgroundColorSchemeColor(theme.resolveColorAttribute(ThemeR.attr.colorCard))
 
         // Disable pull-to-refresh until the message list has been loaded
         swipeRefreshLayout.isEnabled = false

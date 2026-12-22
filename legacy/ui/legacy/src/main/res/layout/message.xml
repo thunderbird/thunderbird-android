@@ -79,16 +79,14 @@ the 'message view theme' setting).
                     android:layout_margin="8dp"
                     >
 
-                    <ProgressBar
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/message_progress"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:paddingTop="30dp"
-                        android:paddingBottom="30dp"
-                        android:indeterminate="false"
-                        android:id="@+id/message_progress"
+                        android:layout_marginHorizontal="8dp"
+                        android:layout_marginVertical="30dp"
                         android:max="1000"
                         tools:progress="300"
-                        style="?android:attr/progressBarStyleHorizontal"
                         />
 
                     <com.google.android.material.textview.MaterialTextView

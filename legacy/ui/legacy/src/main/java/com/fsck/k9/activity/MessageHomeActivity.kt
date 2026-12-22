@@ -11,7 +11,6 @@ import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
 import android.view.animation.AnimationUtils
-import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.VisibleForTesting
@@ -19,6 +18,7 @@ import androidx.appcompat.app.ActionBar
 import androidx.appcompat.view.ActionMode
 import androidx.core.net.toUri
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.drawerlayout.widget.DrawerLayout.DrawerListener
 import androidx.fragment.app.Fragment
@@ -52,6 +52,7 @@ import com.fsck.k9.ui.messageview.PlaceholderFragment
 import com.fsck.k9.ui.settings.SettingsActivity
 import com.fsck.k9.view.ViewSwitcher
 import com.fsck.k9.view.ViewSwitcher.OnSwitchCompleteListener
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textview.MaterialTextView
 import kotlinx.coroutines.launch
 import net.thunderbird.components.core.logging.Logger
@@ -138,7 +139,7 @@ open class MessageHomeActivity :
 
     private var navigationDrawer: NavigationDrawer? = null
     private var openFolderTransaction: FragmentTransaction? = null
-    private var progressBar: ProgressBar? = null
+    private var progressBar: LinearProgressIndicator? = null
     private var messageViewPlaceHolder: PlaceholderFragment? = null
     private val messageListFragmentFactory: MessageListFragmentBridgeContract.Factory by inject()
     private var messageListFragment: MessageListFragmentBridgeContract? = null
@@ -1116,11 +1117,22 @@ open class MessageHomeActivity :
     }
 
     override fun setMessageListProgressEnabled(enable: Boolean) {
-        progressBar!!.visibility = if (enable) View.VISIBLE else View.INVISIBLE
+        val progressBar = progressBar!!
+        if (enable) {
+            if (!progressBar.isVisible) {
+                progressBar.isIndeterminate = true
+            }
+            progressBar.show()
+        } else {
+            progressBar.hide()
+        }
     }
 
     override fun setMessageListProgress(level: Int) {
-        progressBar!!.progress = level
+        // The number of messages to synchronize is unknown at first
+        if (level > 0) {
+            progressBar!!.setProgressCompat(level, true)
+        }
     }
 
     override fun openMessage(messageReference: MessageReference) {
