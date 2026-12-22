@@ -45,7 +45,7 @@
             android:ellipsize="end"
             android:maxLines="3"
             android:textAppearance="?attr/textAppearanceTitleLarge"
-            app:layout_goneMarginTop="4dp"
+            app:layout_goneMarginTop="16dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toStartOf="@+id/flagged"
             app:layout_constraintStart_toStartOf="parent"
