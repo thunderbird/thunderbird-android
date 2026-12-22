@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
@@ -28,8 +28,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyLargeAutoResize
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
@@ -39,6 +41,8 @@ import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.DisplayA
 import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisplayAccount
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.AnimatedExpandIcon
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.getDisplayAccountName
+
+private val ACCOUNT_VIEW_MIN_HEIGHT = 56.dp
 
 @Composable
 internal fun AccountView(
@@ -97,7 +101,7 @@ private fun RowScope.AccountSelectedView(
     ) { targetAccount ->
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(BoltTheme.spacings.double),
+            horizontalArrangement = Arrangement.spacedBy(BoltTheme.spacings.oneHalf),
         ) {
             AccountAvatar(
                 account = targetAccount,
@@ -124,6 +128,8 @@ private fun RowScope.AccountSelectedView(
                 if (targetAccount is MailDisplayAccount && targetAccount.name != targetAccount.email) {
                     TextBodyMedium(
                         text = targetAccount.email,
+                        overflow = TextOverflow.Ellipsis,
+                        maxLines = 1,
                     )
                 }
             }
@@ -155,18 +161,18 @@ private fun AccountLayout(
         modifier = modifier
             .clickable(onClick = onClick)
             .padding(
-                top = BoltTheme.spacings.default,
-                start = BoltTheme.spacings.triple,
-                end = BoltTheme.spacings.double,
-                bottom = BoltTheme.spacings.default,
+                top = BoltTheme.spacings.half,
+                start = BoltTheme.spacings.double,
+                end = BoltTheme.spacings.default,
+                bottom = BoltTheme.spacings.half,
             ),
     ) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(BoltTheme.sizes.large),
+                .heightIn(min = ACCOUNT_VIEW_MIN_HEIGHT),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(BoltTheme.spacings.double),
+            horizontalArrangement = Arrangement.spacedBy(BoltTheme.spacings.oneHalf),
         ) {
             content()
         }

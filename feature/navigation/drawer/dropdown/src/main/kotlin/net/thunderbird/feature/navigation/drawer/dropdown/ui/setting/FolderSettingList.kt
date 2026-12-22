@@ -38,7 +38,7 @@ internal fun FolderSettingList(
                 .height(BoltTheme.sizes.iconAvatar)
         } else {
             modifier
-                .padding(vertical = BoltTheme.spacings.default)
+                .padding(vertical = BoltTheme.spacings.half)
                 .fillMaxWidth()
         },
     ) {

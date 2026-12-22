@@ -25,7 +25,7 @@ internal fun AccountList(
         state = listState,
         modifier = modifier
             .fillMaxWidth(),
-        contentPadding = PaddingValues(vertical = BoltTheme.spacings.default),
+        contentPadding = PaddingValues(vertical = BoltTheme.spacings.half),
     ) {
         items(
             items = accounts,
