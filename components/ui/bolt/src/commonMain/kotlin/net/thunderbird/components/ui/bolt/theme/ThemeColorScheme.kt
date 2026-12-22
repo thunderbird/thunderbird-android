@@ -19,6 +19,11 @@ import androidx.compose.material3.contentColorFor as material3ContentColorFor
  */
 @Immutable
 data class ThemeColorScheme(
+    /** The page, i.e. the background of a screen. */
+    val background: Color,
+    /** Content that is grouped on top of [background]. */
+    val card: Color,
+
     val primary: Color,
     val onPrimary: Color,
     val primaryContainer: Color,
@@ -127,7 +132,7 @@ internal fun ThemeColorScheme.toMaterial3ColorScheme(): ColorScheme {
 
         // Remapping properties due to changes in Material 3 tone based surface colors
         // https://material.io/blog/tone-based-surface-color-m3
-        background = surface,
+        background = background,
         onBackground = onSurface,
         surfaceVariant = surfaceContainerHighest,
 

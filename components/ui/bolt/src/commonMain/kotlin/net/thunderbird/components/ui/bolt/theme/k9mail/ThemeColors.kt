@@ -4,6 +4,9 @@ import androidx.compose.ui.graphics.Color
 import net.thunderbird.components.ui.bolt.theme.ThemeColorScheme
 
 internal val lightThemeColorScheme = ThemeColorScheme(
+    background = Color(color = 0xFFF1EDEC),
+    card = Color(color = 0xFFFFFFFF),
+
     primary = Color(color = 0xFF5F303D),
     onPrimary = Color(color = 0xFFFFFFFF),
     primaryContainer = Color(color = 0xFF875360),
@@ -62,6 +65,9 @@ internal val lightThemeColorScheme = ThemeColorScheme(
 )
 
 internal val darkThemeColorScheme = ThemeColorScheme(
+    background = Color(color = 0xFF0E0E0F),
+    card = Color(color = 0xFF1B1B1C),
+
     primary = Color(color = 0xFFF1E7FF),
     onPrimary = Color(color = 0xFF37265D),
     primaryContainer = Color(color = 0xFFCBB7F9),

@@ -35,8 +35,9 @@ fun TopAppBar(
         modifier = modifier,
         navigationIcon = navigationIcon,
         actions = actions,
+        expandedHeight = BoltTheme.sizes.topBarHeight,
         colors = topAppBarColors(
-            containerColor = BoltTheme.colors.surfaceContainer,
+            containerColor = BoltTheme.colors.background,
         ),
     )
 }

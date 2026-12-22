@@ -1,15 +1,24 @@
 package net.thunderbird.components.ui.bolt.organism.drawer
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountBox
-import androidx.compose.material3.NavigationDrawerItem as Material3NavigationDrawerItem
-import androidx.compose.material3.NavigationDrawerItemDefaults
+import androidx.compose.material3.Surface as Material3Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
@@ -124,16 +133,32 @@ fun NavigationDrawerItem(
     icon: (@Composable () -> Unit)? = null,
     badge: (@Composable () -> Unit)? = null,
 ) {
-    Material3NavigationDrawerItem(
-        label = label,
+    // Material's NavigationDrawerItem has a fixed minimum height of 56dp and wide insets
+    Material3Surface(
         selected = selected,
         onClick = onClick,
         modifier = Modifier
-            .padding(NavigationDrawerItemDefaults.ItemPadding)
-            .then(modifier),
-        icon = icon,
-        badge = badge,
-    )
+            .padding(horizontal = BoltTheme.spacings.default)
+            .then(modifier)
+            .semantics { role = Role.Tab }
+            .heightIn(min = BoltTheme.sizes.minTouchTarget)
+            .fillMaxWidth(),
+        shape = CircleShape,
+        color = if (selected) BoltTheme.colors.secondaryContainer else Color.Transparent,
+        contentColor = if (selected) BoltTheme.colors.onSecondaryContainer else BoltTheme.colors.onSurfaceVariant,
+    ) {
+        Row(
+            modifier = Modifier.padding(start = BoltTheme.spacings.oneHalf, end = BoltTheme.spacings.double),
+            horizontalArrangement = Arrangement.spacedBy(BoltTheme.spacings.oneHalf),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            icon?.invoke()
+            Box(modifier = Modifier.weight(1f)) {
+                label()
+            }
+            badge?.invoke()
+        }
+    }
 }
 
 @Composable
