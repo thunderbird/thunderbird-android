@@ -1416,6 +1416,11 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
     }
 
     private void openDefaultFolder() {
+        Uri referrer = getReferrer();
+        if (!isTaskRoot() && referrer != null && getPackageName().equals(referrer.getHost())) {
+            finish();
+            return;
+        }
         FolderId folderId = defaultFolderProvider.getDefaultFolder(account.getId());
         LocalMessageSearch search = new LocalMessageSearch();
         search.addAccountId(account.getId());
