@@ -3,8 +3,8 @@ package net.thunderbird.core.ui.setting.dialog.ui.components.list.value
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
-import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.ui.setting.SettingValue
 import net.thunderbird.core.ui.setting.component.list.item.SettingItemLayout
@@ -29,9 +29,9 @@ internal fun ColorItem(
         },
         modifier = modifier,
     ) {
-        TextTitleMedium(text = setting.title())
+        TextBodyLarge(text = setting.title())
         setting.description()?.let {
-            TextBodyMedium(text = it)
+            TextBodyMedium(text = it, color = BoltTheme.colors.onSurfaceVariant)
         }
     }
 }

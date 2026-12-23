@@ -4,13 +4,15 @@ import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import net.thunderbird.components.ui.bolt.atom.icon.Icon
 import net.thunderbird.components.ui.bolt.atom.icon.Icons
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyLargeAutoResize
@@ -24,6 +26,8 @@ import net.thunderbird.feature.navigation.drawer.dropdown.domain.entity.MailDisp
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.getDisplayAccountAvatar
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.getDisplayAccountColor
 import net.thunderbird.feature.navigation.drawer.dropdown.ui.common.getDisplayAccountName
+
+private val ACCOUNT_ITEM_MIN_HEIGHT = 56.dp
 
 @Composable
 internal fun AccountListItem(
@@ -42,7 +46,7 @@ internal fun AccountListItem(
         onClick = { onClick(account) },
         modifier = modifier
             .fillMaxWidth()
-            .height(BoltTheme.sizes.large),
+            .heightIn(min = ACCOUNT_ITEM_MIN_HEIGHT),
         icon = {
             Avatar(
                 avatar = avatar,
@@ -96,6 +100,8 @@ private fun AccountLabel(
         if (account is MailDisplayAccount && account.name != account.email) {
             TextBodyMedium(
                 text = account.email,
+                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
             )
         }
     }

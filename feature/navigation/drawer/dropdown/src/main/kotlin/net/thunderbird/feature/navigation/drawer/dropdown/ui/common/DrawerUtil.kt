@@ -11,7 +11,7 @@ import androidx.compose.ui.unit.dp
 
 // As long as we use DrawerLayout, we don't have to worry about screens narrower than DRAWER_WIDTH. DrawerLayout will
 // automatically limit the width of the content view so there's still room for a scrim with minimum tap width.
-internal val DRAWER_WIDTH = 360.dp
+internal val DRAWER_WIDTH = 304.dp
 
 @Composable
 internal fun getAdditionalWidth(): Dp {

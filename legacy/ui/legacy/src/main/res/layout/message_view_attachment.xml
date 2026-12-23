@@ -19,7 +19,6 @@
         android:orientation="vertical"
         android:focusable="true"
         android:clickable="true"
-        app:cardElevation="1dp"
         >
 
         <androidx.constraintlayout.widget.ConstraintLayout
@@ -31,7 +30,7 @@
                 android:id="@+id/attachment_preview"
                 android:layout_width="match_parent"
                 android:layout_height="150dp"
-                android:background="?android:attr/windowBackground"
+                android:background="?attr/colorSurface"
                 android:contentDescription="@null"
                 android:visibility="gone"
                 app:layout_constraintEnd_toEndOf="parent"
@@ -52,7 +51,7 @@
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/attachment_preview"
-                app:tint="?attr/colorSecondary"
+                app:tint="?attr/colorPrimary"
                 />
 
             <com.google.android.material.textview.MaterialTextView
@@ -79,7 +78,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="8dp"
                 android:singleLine="true"
-                android:textColor="?attr/colorSecondary"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textAppearance="?attr/textAppearanceBodySmall"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintEnd_toEndOf="@+id/attachment_name"

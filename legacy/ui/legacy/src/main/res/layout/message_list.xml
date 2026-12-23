@@ -57,17 +57,6 @@
             android:layout_below="@id/app_bar_layout"
             >
 
-            <ProgressBar
-                android:id="@+id/message_list_progress"
-                style="?android:attr/progressBarStyleHorizontal"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="-6dp"
-                android:elevation="8dp"
-                android:max="10000"
-                android:visibility="invisible"
-                />
-
             <com.fsck.k9.view.ViewSwitcher
                 android:id="@+id/container"
                 android:layout_width="match_parent"

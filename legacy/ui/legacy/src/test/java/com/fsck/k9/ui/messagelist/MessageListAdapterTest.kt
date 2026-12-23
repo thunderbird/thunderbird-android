@@ -1,8 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
 import android.content.Context
-import android.text.Spannable
-import android.text.style.AbsoluteSizeSpan
 import android.view.ContextThemeWrapper
 import android.view.LayoutInflater
 import android.view.View
@@ -17,8 +15,9 @@ import assertk.assertions.containsExactly
 import assertk.assertions.containsExactlyInAnyOrder
 import assertk.assertions.isEqualTo
 import assertk.assertions.isFalse
-import assertk.assertions.isNull
+import assertk.assertions.isNotEqualTo
 import assertk.assertions.support.expected
+import app.k9mail.core.ui.legacy.theme2.common.R as ThemeR
 import com.fsck.k9.FontSizes
 import com.fsck.k9.FontSizes.Companion.FONT_DEFAULT
 import com.fsck.k9.FontSizes.Companion.LARGE
@@ -28,7 +27,9 @@ import com.fsck.k9.mail.AuthType
 import com.fsck.k9.mail.ConnectionSecurity
 import com.fsck.k9.mail.ServerSettings
 import com.fsck.k9.ui.R
+import com.fsck.k9.ui.messagelist.item.MessageViewHolderColors
 import com.google.android.material.textview.MaterialTextView
+import kotlinx.datetime.LocalDate
 import net.thunderbird.core.android.account.Identity
 import net.thunderbird.core.android.account.LegacyAccount
 import net.thunderbird.core.android.testing.RobolectricTest
@@ -53,13 +54,14 @@ import org.robolectric.Robolectric
 private val SOME_ACCOUNT_ID = AccountIdFactory.of("6b84207b-25de-4dab-97c3-953bbf03fec6")
 private const val FIRST_LINE_DEFAULT_FONT_SIZE = 16f
 private const val SECOND_LINE_DEFAULT_FONT_SIZE = 14f
-private const val DATE_DEFAULT_FONT_SIZE = 14f
+private const val PREVIEW_DEFAULT_FONT_SIZE = 14f
+private const val DATE_DEFAULT_FONT_SIZE = 12f
 
 private val DATE_TIME_FORMAT = MessageListDateTimeFormat.Contextual
 
 class MessageListAdapterTest : RobolectricTest() {
     val activity = Robolectric.buildActivity(AppCompatActivity::class.java).create().get()
-    val context: Context = ContextThemeWrapper(activity, com.google.android.material.R.style.Theme_Material3_Light)
+    val context: Context = ContextThemeWrapper(activity, ThemeR.style.Theme2_Main_Light_Common)
 
     val contactsPictureLoader: ContactPictureLoader = mock()
     val listItemListener: MessageListItemActionListener = mock()
@@ -239,13 +241,15 @@ class MessageListAdapterTest : RobolectricTest() {
     }
 
     @Test
-    fun withoutSenderAboveSubjectAndPreviewLines_shouldShowDisplayNameAndPreviewInSecondLine() {
+    fun withoutSenderAboveSubjectAndPreviewLines_shouldShowDisplayNameInSecondLineAndPreviewBelow() {
         val adapter = createAdapter(senderAboveSubject = false, previewLines = 1)
         val messageListItem = createMessageListItem(displayName = "Display Name", previewText = "Preview")
 
         val view = adapter.createAndBindView(messageListItem)
 
-        assertThat(view.secondLineView.textString).isEqualTo(secondLine("Display Name", "Preview"))
+        assertThat(view.secondLineView.textString).isEqualTo("Display Name")
+        assertThat(view.previewView).isVisible()
+        assertThat(view.previewView.textString).isEqualTo("Preview")
     }
 
     @Test
@@ -259,13 +263,15 @@ class MessageListAdapterTest : RobolectricTest() {
     }
 
     @Test
-    fun withSenderAboveSubjectAndPreviewLines_shouldShowSubjectAndPreviewInSecondLine() {
+    fun withSenderAboveSubjectAndPreviewLines_shouldShowSubjectInSecondLineAndPreviewBelow() {
         val adapter = createAdapter(senderAboveSubject = true, previewLines = 1)
         val messageListItem = createMessageListItem(subject = "Subject", previewText = "Preview")
 
         val view = adapter.createAndBindView(messageListItem)
 
-        assertThat(view.secondLineView.textString).isEqualTo(secondLine("Subject", "Preview"))
+        assertThat(view.secondLineView.textString).isEqualTo("Subject")
+        assertThat(view.previewView).isVisible()
+        assertThat(view.previewView.textString).isEqualTo("Preview")
     }
 
     @Test
@@ -357,7 +363,7 @@ class MessageListAdapterTest : RobolectricTest() {
     }
 
     @Test
-    fun withoutSenderAboveSubjectAndDefaultFontSize_shouldNotSetTextSizeSpanInSecondLineView() {
+    fun withoutSenderAboveSubjectAndDefaultFontSize_shouldNotSetTextSizeOfSecondLineView() {
         val adapter = createAdapter(
             fontSizes = createFontSizes(sender = FONT_DEFAULT),
             senderAboveSubject = false,
@@ -365,11 +371,11 @@ class MessageListAdapterTest : RobolectricTest() {
 
         val view = adapter.createAndBindView()
 
-        assertThat(view.secondLineView.text).firstAbsoluteSizeSpanValue().isNull()
+        assertThat(view.secondLineView.textSize).isEqualTo(SECOND_LINE_DEFAULT_FONT_SIZE)
     }
 
     @Test
-    fun withoutSenderAboveSubjectAndNonDefaultFontSize_shouldSetTextSizeSpanInSecondLineView() {
+    fun withoutSenderAboveSubjectAndNonDefaultFontSize_shouldSetTextSizeOfSecondLineView() {
         val adapter = createAdapter(
             fontSizes = createFontSizes(sender = LARGE),
             senderAboveSubject = false,
@@ -377,11 +383,11 @@ class MessageListAdapterTest : RobolectricTest() {
 
         val view = adapter.createAndBindView()
 
-        assertThat(view.secondLineView.text).firstAbsoluteSizeSpanValue().isEqualTo(22)
+        assertThat(view.secondLineView.textSize).isEqualTo(22f)
     }
 
     @Test
-    fun withSenderAboveSubjectAndDefaultFontSize_shouldNotSetTextSizeSpanInSecondLineView() {
+    fun withSenderAboveSubjectAndDefaultFontSize_shouldNotSetTextSizeOfSecondLineView() {
         val adapter = createAdapter(
             fontSizes = createFontSizes(subject = FONT_DEFAULT),
             senderAboveSubject = true,
@@ -389,11 +395,11 @@ class MessageListAdapterTest : RobolectricTest() {
 
         val view = adapter.createAndBindView()
 
-        assertThat(view.secondLineView.text).firstAbsoluteSizeSpanValue().isNull()
+        assertThat(view.secondLineView.textSize).isEqualTo(SECOND_LINE_DEFAULT_FONT_SIZE)
     }
 
     @Test
-    fun withSenderAboveSubjectAndNonDefaultFontSize_shouldSetTextSizeSpanInSecondLineView() {
+    fun withSenderAboveSubjectAndNonDefaultFontSize_shouldSetTextSizeOfSecondLineView() {
         val adapter = createAdapter(
             fontSizes = createFontSizes(subject = LARGE),
             senderAboveSubject = true,
@@ -401,7 +407,7 @@ class MessageListAdapterTest : RobolectricTest() {
 
         val view = adapter.createAndBindView()
 
-        assertThat(view.secondLineView.text).firstAbsoluteSizeSpanValue().isEqualTo(22)
+        assertThat(view.secondLineView.textSize).isEqualTo(22f)
     }
 
     @Test
@@ -423,7 +429,7 @@ class MessageListAdapterTest : RobolectricTest() {
     }
 
     @Test
-    fun previewWithDefaultFontSize_shouldNotSetTextSizeOfSecondLineView() {
+    fun previewWithDefaultFontSize_shouldNotSetTextSizeOfPreviewView() {
         val adapter = createAdapter(
             fontSizes = createFontSizes(preview = FONT_DEFAULT),
             previewLines = 1,
@@ -431,11 +437,11 @@ class MessageListAdapterTest : RobolectricTest() {
 
         val view = adapter.createAndBindView()
 
-        assertThat(view.secondLineView.textSize).isEqualTo(SECOND_LINE_DEFAULT_FONT_SIZE)
+        assertThat(view.previewView.textSize).isEqualTo(PREVIEW_DEFAULT_FONT_SIZE)
     }
 
     @Test
-    fun previewWithNonDefaultFontSize_shouldSetTextSizeOfSecondLineView() {
+    fun previewWithNonDefaultFontSize_shouldSetTextSizeOfPreviewView() {
         val adapter = createAdapter(
             fontSizes = createFontSizes(preview = LARGE),
             previewLines = 1,
@@ -443,7 +449,122 @@ class MessageListAdapterTest : RobolectricTest() {
 
         val view = adapter.createAndBindView()
 
-        assertThat(view.secondLineView.textSize).isEqualTo(22f)
+        assertThat(view.previewView.textSize).isEqualTo(22f)
+    }
+
+    @Test
+    fun withZeroPreviewLines_shouldHidePreviewView() {
+        val adapter = createAdapter(previewLines = 0)
+        val messageListItem = createMessageListItem(previewText = "Preview")
+
+        val view = adapter.createAndBindView(messageListItem)
+
+        assertThat(view.previewView).isGone()
+    }
+
+    @Test
+    fun withEmptyPreviewText_shouldHidePreviewView() {
+        val adapter = createAdapter(previewLines = 2)
+        val messageListItem = createMessageListItem(previewText = "")
+
+        val view = adapter.createAndBindView(messageListItem)
+
+        assertThat(view.previewView).isGone()
+    }
+
+    @Test
+    fun unreadMessage_shouldHaveDifferentBackgroundThanReadMessage() {
+        val colors = MessageViewHolderColors.resolveColors(context.theme)
+
+        assertThat(colors.unreadBackground).isNotEqualTo(colors.regularBackground)
+        assertThat(colors.unreadBackground).isNotEqualTo(colors.readBackground)
+    }
+
+    @Test
+    fun selectingMessage_shouldNotAddPaddingToItemView() {
+        val adapter = createAdapter()
+        val messageListItem = createMessageListItem()
+        adapter.viewItems = listOf(MessageListViewItem.Message(messageListItem))
+        adapter.selectMessage(messageListItem)
+
+        val view = adapter.createAndBindView(messageListItem)
+
+        assertThat(view.paddingLeft).isEqualTo(0)
+        assertThat(view.paddingTop).isEqualTo(0)
+    }
+
+    @Test
+    fun `message list items should have different types and unique ids`() {
+        // Arrange
+        val testSubject = createAdapter()
+        val message = createMessageListItem(uniqueId = 1L)
+
+        // Act
+        testSubject.viewItems = buildMessageListViewItems(listOf(message)) {
+            MessageListSection(key = LocalDate(2026, 12, 22), title = "Today")
+        }
+
+        // Assert
+        assertThat(testSubject.itemCount).isEqualTo(2)
+        assertThat(testSubject.getItemViewType(0)).isNotEqualTo(testSubject.getItemViewType(1))
+        assertThat(testSubject.getItemId(0)).isNotEqualTo(testSubject.getItemId(1))
+    }
+
+    @Test
+    fun `section header should display title`() {
+        // Arrange
+        val testSubject = createAdapter()
+        testSubject.viewItems = buildMessageListViewItems(listOf(createMessageListItem())) {
+            MessageListSection(key = LocalDate(2026, 12, 22), title = "Today")
+        }
+
+        // Act
+        val holder = testSubject.onCreateViewHolder(LinearLayout(context), testSubject.getItemViewType(0))
+        testSubject.onBindViewHolder(holder, 0)
+
+        // Assert
+        assertThat(holder.itemView.findViewById<MaterialTextView>(R.id.section_title).textString).isEqualTo("Today")
+    }
+
+    @Test
+    fun `messages should be grouped into sections`() {
+        // Arrange
+        val today = MessageListSection(key = LocalDate(2026, 12, 22), title = "Today")
+        val yesterday = MessageListSection(key = LocalDate(2026, 12, 21), title = "Yesterday")
+        val sections = mapOf(1L to today, 2L to today, 3L to today, 4L to yesterday, 5L to today)
+        val messages = sections.keys.map { createMessageListItem(uniqueId = it) }
+
+        // Act
+        val result = buildMessageListViewItems(messages) { sections[it.uniqueId] }
+
+        // Assert
+        assertThat(result).isEqualTo(
+            listOf(
+                MessageListViewItem.SectionHeader(today.key, occurrence = 0, title = "Today"),
+                MessageListViewItem.Message(messages[0], MessageListItemPosition.First),
+                MessageListViewItem.Message(messages[1], MessageListItemPosition.Middle),
+                MessageListViewItem.Message(messages[2], MessageListItemPosition.Last),
+                MessageListViewItem.SectionHeader(yesterday.key, occurrence = 0, title = "Yesterday"),
+                MessageListViewItem.Message(messages[3], MessageListItemPosition.Single),
+                MessageListViewItem.SectionHeader(today.key, occurrence = 1, title = "Today"),
+                MessageListViewItem.Message(messages[4], MessageListItemPosition.Single),
+            ),
+        )
+        assertThat(result.map { it.toString() }.toSet().size).isEqualTo(result.size)
+    }
+
+    @Test
+    fun `messages without section should be displayed as one stack without header`() {
+        val messages = listOf(createMessageListItem(uniqueId = 1L), createMessageListItem(uniqueId = 2L))
+
+        val result = buildMessageListViewItems(messages) { null }
+
+        assertThat(result).isEqualTo(
+            listOf(
+                MessageListViewItem.Message(messages[0], MessageListItemPosition.First),
+                MessageListViewItem.Message(messages[1], MessageListItemPosition.Last),
+            ),
+        )
     }
 
     fun createFontSizes(
@@ -600,14 +721,13 @@ class MessageListAdapterTest : RobolectricTest() {
         return holder.itemView
     }
 
-    fun secondLine(senderOrSubject: String, preview: String) = "$senderOrSubject – $preview"
-
     val View.accountIndicatorView: View get() = findViewById(R.id.account_color_chip)
     val View.starView: View get() = findViewById(R.id.star)
     val View.contactPictureContainerView: View get() = findViewById(R.id.contact_picture_click_area)
     val View.threadCountView: MaterialTextView get() = findViewById(R.id.thread_count)
     val View.firstLineView: MaterialTextView get() = findViewById(R.id.subject)
     val View.secondLineView: MaterialTextView get() = findViewById(R.id.preview)
+    val View.previewView: MaterialTextView get() = findViewById(R.id.preview_text)
     val View.attachmentCountView: View get() = findViewById(R.id.attachment)
     val View.dateView: MaterialTextView get() = findViewById(R.id.date)
 
@@ -637,11 +757,6 @@ class MessageListAdapterTest : RobolectricTest() {
 
     private fun Assert<CharSequence>.isMissingSubjectText() {
         isEqualTo(context.getString(R.string.general_no_subject))
-    }
-
-    private fun Assert<CharSequence>.firstAbsoluteSizeSpanValue() = transform { text ->
-        val spans = (text as Spannable).getSpans(0, text.length, AbsoluteSizeSpan::class.java)
-        spans.firstOrNull()?.size
     }
 
     private val MaterialTextView.textString: String

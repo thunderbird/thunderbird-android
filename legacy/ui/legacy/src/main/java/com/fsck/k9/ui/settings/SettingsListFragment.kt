@@ -78,6 +78,7 @@ class SettingsListFragment : Fragment(), ItemTouchCallback {
         recyclerView.adapter = settingsListAdapter
         recyclerView.layoutManager = LinearLayoutManager(context)
         touchHelper.attachToRecyclerView(recyclerView)
+        recyclerView.displayAsCards { position -> itemAdapter.getAdapterItem(position) is SettingsDividerItem }
     }
 
     private fun populateSettingsList() {

@@ -19,7 +19,7 @@ val defaultThemeSizes = ThemeSizes(
 
     badge = 12.dp,
 
-    topBarHeight = 64.dp,
+    topBarHeight = 56.dp,
     bottomBarHeight = 80.dp,
     bottomBarHeightWithFab = 72.dp,
     bannerGlobalHeight = 48.dp,

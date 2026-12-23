@@ -23,7 +23,7 @@ fun ResponsiveContentWithSurface(
     ResponsiveContent { contentPadding ->
         Surface(
             modifier = modifier.padding(contentPadding),
-            color = BoltTheme.colors.surface,
+            color = BoltTheme.colors.background,
         ) {
             content()
         }

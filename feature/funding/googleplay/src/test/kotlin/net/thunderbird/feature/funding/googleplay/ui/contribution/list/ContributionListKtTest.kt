@@ -131,7 +131,7 @@ internal class ContributionListKtTest : ComposeTest() {
 
         // Act
         setContentWithTheme {
-            ContributionListOfWidth(width = 420.dp, oneTimeContributions = contributions)
+            ContributionListOfWidth(width = 390.dp, oneTimeContributions = contributions)
         }
 
         // Assert

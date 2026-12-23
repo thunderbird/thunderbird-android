@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Background of AppCompat dialogs, e.g. the ones of preferences. Looks like the one of Material dialogs. -->
+<inset
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetBottom="16dp"
+    android:insetLeft="16dp"
+    android:insetRight="16dp"
+    android:insetTop="16dp"
+    >
+    <shape android:shape="rectangle">
+        <solid android:color="?attr/colorSurfaceContainerHigh" />
+        <corners android:radius="28dp" />
+    </shape>
+</inset>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A sheet with rounded top corners that lies on the page. Everything is opaque, so it can be used with any theme. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Only as high as the corners, so the rest of the sheet isn't painted twice -->
+    <item
+        android:height="24dp"
+        android:gravity="top|fill_horizontal"
+        >
+        <shape android:shape="rectangle">
+            <solid android:color="?android:attr/colorBackground" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorSurface" />
+            <corners
+                android:topLeftRadius="24dp"
+                android:topRightRadius="24dp"
+                />
+        </shape>
+    </item>
+</layer-list>

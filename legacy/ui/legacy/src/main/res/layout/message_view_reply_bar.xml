@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.fsck.k9.ui.messageview.MessageReplyBar
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/reply_bar"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:spacing="8dp"
+    android:paddingLeft="16dp"
+    android:paddingRight="16dp"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp"
+    android:visibility="gone"
+    tools:visibility="visible"
+    >
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/reply_bar_reply"
+        style="@style/ReplyBarButton"
+        android:text="@string/reply_action"
+        app:icon="@drawable/ic_reply"
+        />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/reply_bar_reply_all"
+        style="@style/ReplyBarButton"
+        android:text="@string/reply_all_action"
+        app:icon="@drawable/ic_reply_all"
+        />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/reply_bar_forward"
+        style="@style/ReplyBarButton"
+        android:text="@string/forward_action"
+        app:icon="@drawable/ic_forward"
+        />
+
+</com.fsck.k9.ui.messageview.MessageReplyBar>

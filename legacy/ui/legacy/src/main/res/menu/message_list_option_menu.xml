@@ -27,34 +27,36 @@
         app:showAsAction="ifRoom"
         >
         <menu>
-            <item
-                android:id="@+id/set_sort_date"
-                android:title="@string/sort_by_date"
-                />
-            <item
-                android:id="@+id/set_sort_arrival"
-                android:title="@string/sort_by_arrival"
-                />
-            <item
-                android:id="@+id/set_sort_subject"
-                android:title="@string/sort_by_subject"
-                />
-            <item
-                android:id="@+id/set_sort_sender"
-                android:title="@string/sort_by_sender"
-                />
-            <item
-                android:id="@+id/set_sort_flag"
-                android:title="@string/sort_by_flag"
-                />
-            <item
-                android:id="@+id/set_sort_unread"
-                android:title="@string/sort_by_unread"
-                />
-            <item
-                android:id="@+id/set_sort_attach"
-                android:title="@string/sort_by_attach"
-                />
+            <group android:checkableBehavior="single">
+                <item
+                    android:id="@+id/set_sort_date"
+                    android:title="@string/sort_by_date"
+                    />
+                <item
+                    android:id="@+id/set_sort_arrival"
+                    android:title="@string/sort_by_arrival"
+                    />
+                <item
+                    android:id="@+id/set_sort_subject"
+                    android:title="@string/sort_by_subject"
+                    />
+                <item
+                    android:id="@+id/set_sort_sender"
+                    android:title="@string/sort_by_sender"
+                    />
+                <item
+                    android:id="@+id/set_sort_flag"
+                    android:title="@string/sort_by_flag"
+                    />
+                <item
+                    android:id="@+id/set_sort_unread"
+                    android:title="@string/sort_by_unread"
+                    />
+                <item
+                    android:id="@+id/set_sort_attach"
+                    android:title="@string/sort_by_attach"
+                    />
+            </group>
         </menu>
     </item>
 

@@ -4,6 +4,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     >
     <item
+        android:id="@+id/show_remote_images"
+        android:icon="@drawable/ic_image"
+        android:title="@string/message_view_show_remote_images_action"
+        android:visible="false"
+        app:showAsAction="always"
+        />
+
+    <item
         android:id="@+id/delete"
         android:icon="@drawable/ic_delete"
         android:title="@string/delete_action"
@@ -51,75 +59,99 @@
         app:showAsAction="never"
         />
 
-    <item
-        android:id="@+id/refile"
-        android:title="@string/refile_action"
-        app:showAsAction="never"
-        >
-        <menu>
-            <item
-                android:id="@+id/refile_archive"
-                android:title="@string/archive_action"
-                />
+    <group android:id="@+id/message_view_send_actions">
+        <item
+            android:id="@+id/forward_as_attachment"
+            android:title="@string/forward_as_attachment_action"
+            app:showAsAction="never"
+            />
 
-            <item
-                android:id="@+id/refile_spam"
-                android:title="@string/spam_action"
-                />
+        <item
+            android:id="@+id/edit_as_new_message"
+            android:title="@string/edit_as_new_message_action"
+            app:showAsAction="never"
+            />
 
-            <item
-                android:id="@+id/refile_move"
-                android:title="@string/move_action"
-                />
+        <item
+            android:id="@+id/share"
+            android:title="@string/send_alternate_action"
+            app:showAsAction="never"
+            />
+    </group>
 
-            <item
-                android:id="@+id/refile_copy"
-                android:title="@string/copy_action"
-                />
-        </menu>
-    </item>
+    <group android:id="@+id/message_view_organize_actions">
+        <item
+            android:id="@+id/refile"
+            android:title="@string/refile_action"
+            app:showAsAction="never"
+            >
+            <menu>
+                <item
+                    android:id="@+id/refile_archive"
+                    android:title="@string/archive_action"
+                    />
 
-    <item
-        android:id="@+id/unsubscribe"
-        android:title="@string/unsubscribe_action"
-        app:showAsAction="never"
-        />
+                <item
+                    android:id="@+id/refile_spam"
+                    android:title="@string/spam_action"
+                    />
 
-    <item
-        android:id="@+id/show_headers"
-        android:title="@string/show_headers_action"
-        app:showAsAction="never"
-        />
+                <item
+                    android:id="@+id/refile_move"
+                    android:title="@string/move_action"
+                    />
 
-    <item
-        android:id="@+id/export_eml"
-        android:title="@string/message_view_menu_action_export_eml"
-        app:showAsAction="never"
-        />
+                <item
+                    android:id="@+id/refile_copy"
+                    android:title="@string/copy_action"
+                    />
+            </menu>
+        </item>
 
-    <item
-        android:id="@+id/print"
-        android:title="@string/print_message_action"
-        app:showAsAction="never"
-        />
+        <item
+            android:id="@+id/unsubscribe"
+            android:title="@string/unsubscribe_action"
+            app:showAsAction="never"
+            />
+    </group>
 
-    <item
-        android:id="@+id/set_format_html"
-        android:title="@string/set_format_html_action"
-        android:titleCondensed="@string/set_format_html_condensed_action"
-        app:showAsAction="never" />
+    <group android:id="@+id/message_view_display_actions">
+        <item
+            android:id="@+id/show_headers"
+            android:title="@string/show_headers_action"
+            app:showAsAction="never"
+            />
 
-    <item
-        android:id="@+id/set_format_plain"
-        android:title="@string/set_format_plain_action"
-        android:titleCondensed="@string/set_format_plain_condensed_action"
-        app:showAsAction="never" />
+        <item
+            android:id="@+id/export_eml"
+            android:title="@string/message_view_menu_action_export_eml"
+            app:showAsAction="never"
+            />
 
-    <item
-        android:id="@+id/toggle_message_view_theme"
-        android:title="@string/message_view_theme_action_dark"
-        app:showAsAction="never"
-        />
+        <item
+            android:id="@+id/print"
+            android:title="@string/print_message_action"
+            app:showAsAction="never"
+            />
+
+        <item
+            android:id="@+id/set_format_html"
+            android:title="@string/set_format_html_action"
+            android:titleCondensed="@string/set_format_html_condensed_action"
+            app:showAsAction="never" />
+
+        <item
+            android:id="@+id/set_format_plain"
+            android:title="@string/set_format_plain_action"
+            android:titleCondensed="@string/set_format_plain_condensed_action"
+            app:showAsAction="never" />
+
+        <item
+            android:id="@+id/toggle_message_view_theme"
+            android:title="@string/message_view_theme_action_dark"
+            app:showAsAction="never"
+            />
+    </group>
 
     <item
         android:id="@+id/view_compose"

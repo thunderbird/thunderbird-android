@@ -49,7 +49,7 @@ fun SettingItemLayout(
             }
             Column(
                 modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(BoltTheme.spacings.half),
+                verticalArrangement = Arrangement.spacedBy(BoltTheme.spacings.quarter),
             ) {
                 content()
             }

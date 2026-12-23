@@ -37,7 +37,7 @@ internal fun AccountSettingList(
                 .height(BoltTheme.sizes.iconAvatar)
         } else {
             modifier
-                .padding(vertical = BoltTheme.spacings.default)
+                .padding(vertical = BoltTheme.spacings.half)
                 .fillMaxWidth()
         },
     ) {

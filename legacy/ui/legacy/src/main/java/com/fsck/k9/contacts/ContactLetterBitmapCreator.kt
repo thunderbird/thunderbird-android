@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Rect
+import android.graphics.Typeface
 import com.fsck.k9.mail.Address
 
 /**
@@ -25,7 +26,8 @@ class ContactLetterBitmapCreator(
             isAntiAlias = true
             style = Paint.Style.FILL
             setARGB(255, 255, 255, 255)
-            textSize = pictureSizeInPx.toFloat() * 0.65f
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            textSize = pictureSizeInPx.toFloat() * LETTER_SIZE_RATIO
         }
 
         val rect = Rect()
@@ -55,5 +57,9 @@ class ContactLetterBitmapCreator(
 
     fun signatureOf(address: Address): String {
         return calcUnknownContactColor(address).toString()
+    }
+
+    private companion object {
+        const val LETTER_SIZE_RATIO = 0.45f
     }
 }

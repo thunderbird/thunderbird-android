@@ -11,6 +11,7 @@ import app.k9mail.feature.migration.qrcode.ui.QrCodeScannerContract.Event
 import app.k9mail.feature.migration.qrcode.ui.QrCodeScannerContract.State
 import app.k9mail.feature.migration.qrcode.ui.QrCodeScannerContract.UiPermissionState
 import net.thunderbird.components.ui.bolt.atom.Surface
+import net.thunderbird.components.ui.bolt.theme.BoltTheme
 
 @Composable
 internal fun QrCodeScannerContent(
@@ -22,6 +23,7 @@ internal fun QrCodeScannerContent(
         modifier = Modifier
             .fillMaxSize()
             .safeDrawingPadding(),
+        color = BoltTheme.colors.background,
     ) {
         when (state.cameraPermissionState) {
             UiPermissionState.Unknown -> {

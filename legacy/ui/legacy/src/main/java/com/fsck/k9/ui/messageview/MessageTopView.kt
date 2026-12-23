@@ -60,12 +60,24 @@ class MessageTopView(
     private lateinit var downloadRemainderButton: MaterialButton
     private lateinit var attachmentCallback: AttachmentViewCallback
     private lateinit var messageReaderViewModel: MessageReaderViewContract.ViewModel<Part>
-    private lateinit var extraHeaderContainer: View
-    private lateinit var showPicturesButton: MaterialButton
+    private lateinit var replyBar: MessageReplyBar
 
     private var isShowingProgress = false
     private var showPicturesButtonClicked = false
     var renderPlainFormat = false
+
+    /**
+     * Whether the displayed message references remote images that have not been loaded.
+     */
+    var hasHiddenRemoteImages = false
+        private set(value) {
+            if (field != value) {
+                field = value
+                hiddenRemoteImagesListener?.invoke()
+            }
+        }
+
+    private var hiddenRemoteImagesListener: (() -> Unit)? = null
 
     private var showAccountIndicator = false
 
@@ -88,11 +100,9 @@ class MessageTopView(
         downloadRemainderButton = findViewById(R.id.download_remainder)
         downloadRemainderButton.visibility = GONE
 
-        extraHeaderContainer = findViewById(R.id.extra_header_container)
-        showPicturesButton = findViewById(R.id.show_pictures)
-        setShowPicturesButtonListener()
-
         containerView = findViewById(R.id.message_container)
+
+        replyBar = findViewById(R.id.reply_bar)
 
         renderPlainFormat = visualSettingsPrefManager.getConfig().bodyContentType == BodyContentType.TEXT_PLAIN
 
@@ -103,24 +113,26 @@ class MessageTopView(
         this.showAccountIndicator = showAccountIndicator
     }
 
-    private fun setShowPicturesButtonListener() {
-        showPicturesButton.setOnClickListener {
-            showPicturesInAllContainerViews()
-            showPicturesButtonClicked = true
-        }
+    /**
+     * Sets a listener that is notified when [hasHiddenRemoteImages] changes.
+     */
+    fun setHiddenRemoteImagesListener(listener: (() -> Unit)?) {
+        hiddenRemoteImagesListener = listener
     }
 
-    private fun showPicturesInAllContainerViews() {
+    fun showRemoteImages() {
+        showPicturesButtonClicked = true
         val messageContainerViewCandidate = containerView.getChildAt(0)
         if (messageContainerViewCandidate is MessageContainerView) {
             messageContainerViewCandidate.showPictures()
         }
-        hideShowPicturesButton()
+        hasHiddenRemoteImages = false
     }
 
     private fun resetAndPrepareMessageView(messageViewInfo: MessageViewInfo) {
         downloadRemainderButton.visibility = GONE
         containerView.removeAllViews()
+        hasHiddenRemoteImages = false
         setShowDownloadButton(messageViewInfo)
     }
 
@@ -153,11 +165,7 @@ class MessageTopView(
             messageReaderViewModel,
         )
 
-        if (view.hasHiddenExternalImages && !showPicturesButtonClicked) {
-            showShowPicturesButton()
-        } else {
-            hideShowPicturesButton()
-        }
+        hasHiddenRemoteImages = view.hasHiddenExternalImages && !showPicturesButtonClicked
 
         updateAttachmentSummary(messageViewInfo)
     }
@@ -262,6 +270,7 @@ class MessageTopView(
     fun setHeaders(message: Message?, account: LegacyAccount?, showStar: Boolean) {
         messageHeaderView.populate(message, account, showStar, showAccountIndicator)
         messageHeaderView.visibility = VISIBLE
+        messageHeaderView.replyActions?.let { replyBar.show(it) }
     }
 
     fun setSubject(subject: String) {
@@ -274,6 +283,7 @@ class MessageTopView(
 
     fun setMessageHeaderClickListener(listener: MessageHeaderClickListener?) {
         messageHeaderView.setMessageHeaderClickListener(listener)
+        replyBar.setMessageHeaderClickListener(listener)
     }
 
     private fun hideHeaderView() {
@@ -311,14 +321,6 @@ class MessageTopView(
         } else {
             downloadRemainderButton.visibility = GONE
         }
-    }
-
-    private fun showShowPicturesButton() {
-        extraHeaderContainer.visibility = VISIBLE
-    }
-
-    private fun hideShowPicturesButton() {
-        extraHeaderContainer.visibility = GONE
     }
 
     private fun shouldAutomaticallyLoadPictures(showPicturesSetting: ShowPictures, message: Message): Boolean {

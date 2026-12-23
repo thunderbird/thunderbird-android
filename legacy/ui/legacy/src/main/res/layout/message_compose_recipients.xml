@@ -5,7 +5,6 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="fill_parent"
     android:layout_height="wrap_content"
-    android:background="?attr/colorSurfaceContainerLow"
     android:orientation="vertical"
     >
 
@@ -13,8 +12,8 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:layout_marginStart="12dp"
-        android:minHeight="50dp"
+        android:layout_marginStart="16dp"
+        android:minHeight="48dp"
         android:animateLayoutChanges="true"
         >
 
@@ -211,9 +210,11 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
         android:visibility="gone"
         android:id="@+id/reply_to_divider"
-        android:background="?android:attr/listDivider"
+        android:background="?attr/colorOutlineVariant"
         />
 
     <LinearLayout
@@ -221,11 +222,11 @@
         android:visibility="gone"
         android:layout_height="wrap_content"
         android:layout_width="match_parent"
-        android:layout_marginLeft="12dip"
-        android:layout_marginRight="12dip"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:minHeight="50dp"
+        android:minHeight="48dp"
         >
 
 
@@ -262,16 +263,18 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="?android:attr/listDivider"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
+        android:background="?attr/colorOutlineVariant"
         />
 
     <RelativeLayout
         android:id="@+id/to_wrapper"
         android:layout_height="wrap_content"
         android:layout_width="match_parent"
-        android:layout_marginLeft="12dp"
-        android:layout_marginRight="12dp"
-        android:minHeight="50dp"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
+        android:minHeight="48dp"
         >
 
         <com.google.android.material.textview.MaterialTextView
@@ -339,7 +342,9 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:background="?android:attr/listDivider"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
+        android:background="?attr/colorOutlineVariant"
         />
 
     <LinearLayout
@@ -347,11 +352,11 @@
         android:visibility="gone"
         android:layout_height="wrap_content"
         android:layout_width="match_parent"
-        android:layout_marginLeft="12dip"
-        android:layout_marginRight="12dip"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:minHeight="50dp"
+        android:minHeight="48dp"
         >
 
         <com.google.android.material.textview.MaterialTextView
@@ -387,9 +392,11 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
         android:visibility="gone"
         android:id="@+id/cc_divider"
-        android:background="?android:attr/listDivider"
+        android:background="?attr/colorOutlineVariant"
         />
 
     <LinearLayout
@@ -397,11 +404,11 @@
         android:visibility="gone"
         android:layout_height="wrap_content"
         android:layout_width="match_parent"
-        android:layout_marginLeft="12dip"
-        android:layout_marginRight="12dip"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:minHeight="50dp"
+        android:minHeight="48dp"
         >
 
         <com.google.android.material.textview.MaterialTextView
@@ -437,9 +444,11 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
+        android:layout_marginLeft="16dp"
+        android:layout_marginRight="16dp"
         android:visibility="gone"
         android:id="@+id/bcc_divider"
-        android:background="?android:attr/listDivider"
+        android:background="?attr/colorOutlineVariant"
         />
 
 </LinearLayout>

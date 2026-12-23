@@ -1,38 +1,70 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <color name="contact_picture_fallback_light_red">#D9596A</color>
+    <color name="contact_picture_fallback_light_deep_purple">#8467D1</color>
+    <color name="contact_picture_fallback_light_light_blue">#2F8FD0</color>
+    <color name="contact_picture_fallback_light_green">#379A6E</color>
+    <color name="contact_picture_fallback_light_deep_orange">#DE6E43</color>
+    <color name="contact_picture_fallback_light_blue_gray">#667F97</color>
+    <color name="contact_picture_fallback_light_pink">#D05F94</color>
+    <color name="contact_picture_fallback_light_indigo">#5673D3</color>
+    <color name="contact_picture_fallback_light_cyan">#2499AB</color>
+    <color name="contact_picture_fallback_light_amber">#C98A12</color>
+    <color name="contact_picture_fallback_light_brown">#9A7561</color>
+    <color name="contact_picture_fallback_light_purple">#A35FBE</color>
+    <color name="contact_picture_fallback_light_blue">#3F7FDB</color>
+    <color name="contact_picture_fallback_light_teal">#2A9789</color>
+    <color name="contact_picture_fallback_light_orange">#D97F22</color>
+
+    <color name="contact_picture_fallback_dark_red">#B94F5E</color>
+    <color name="contact_picture_fallback_dark_deep_purple">#7158B8</color>
+    <color name="contact_picture_fallback_dark_light_blue">#2B79B3</color>
+    <color name="contact_picture_fallback_dark_green">#338A62</color>
+    <color name="contact_picture_fallback_dark_deep_orange">#BE6040</color>
+    <color name="contact_picture_fallback_dark_blue_gray">#5A7086</color>
+    <color name="contact_picture_fallback_dark_pink">#B25380</color>
+    <color name="contact_picture_fallback_dark_indigo">#4C64B8</color>
+    <color name="contact_picture_fallback_dark_cyan">#258594</color>
+    <color name="contact_picture_fallback_dark_amber">#A97712</color>
+    <color name="contact_picture_fallback_dark_brown">#84654F</color>
+    <color name="contact_picture_fallback_dark_purple">#8D54A4</color>
+    <color name="contact_picture_fallback_dark_blue">#3A6FBC</color>
+    <color name="contact_picture_fallback_dark_teal">#27827A</color>
+    <color name="contact_picture_fallback_dark_orange">#B56C22</color>
+
     <integer-array name="contact_picture_fallback_background_colors_light">
-        <item>@color/material_red_300</item>
-        <item>@color/material_deep_purple_300</item>
-        <item>@color/material_light_blue_300</item>
-        <item>@color/material_green_300</item>
-        <item>@color/material_deep_orange_300</item>
-        <item>@color/material_blue_gray_300</item>
-        <item>@color/material_pink_300</item>
-        <item>@color/material_indigo_300</item>
-        <item>@color/material_cyan_300</item>
-        <item>@color/material_amber_400</item>
-        <item>@color/material_brown_300</item>
-        <item>@color/material_purple_300</item>
-        <item>@color/material_blue_300</item>
-        <item>@color/material_teal_300</item>
-        <item>@color/material_orange_400</item>
+        <item>@color/contact_picture_fallback_light_red</item>
+        <item>@color/contact_picture_fallback_light_deep_purple</item>
+        <item>@color/contact_picture_fallback_light_light_blue</item>
+        <item>@color/contact_picture_fallback_light_green</item>
+        <item>@color/contact_picture_fallback_light_deep_orange</item>
+        <item>@color/contact_picture_fallback_light_blue_gray</item>
+        <item>@color/contact_picture_fallback_light_pink</item>
+        <item>@color/contact_picture_fallback_light_indigo</item>
+        <item>@color/contact_picture_fallback_light_cyan</item>
+        <item>@color/contact_picture_fallback_light_amber</item>
+        <item>@color/contact_picture_fallback_light_brown</item>
+        <item>@color/contact_picture_fallback_light_purple</item>
+        <item>@color/contact_picture_fallback_light_blue</item>
+        <item>@color/contact_picture_fallback_light_teal</item>
+        <item>@color/contact_picture_fallback_light_orange</item>
     </integer-array>
 
     <integer-array name="contact_picture_fallback_background_colors_dark">
-        <item>@color/material_red_600</item>
-        <item>@color/material_deep_purple_600</item>
-        <item>@color/material_light_blue_600</item>
-        <item>@color/material_green_600</item>
-        <item>@color/material_deep_orange_600</item>
-        <item>@color/material_blue_gray_600</item>
-        <item>@color/material_pink_600</item>
-        <item>@color/material_indigo_600</item>
-        <item>@color/material_cyan_600</item>
-        <item>@color/material_amber_600</item>
-        <item>@color/material_brown_600</item>
-        <item>@color/material_purple_600</item>
-        <item>@color/material_blue_600</item>
-        <item>@color/material_teal_600</item>
-        <item>@color/material_orange_600</item>
+        <item>@color/contact_picture_fallback_dark_red</item>
+        <item>@color/contact_picture_fallback_dark_deep_purple</item>
+        <item>@color/contact_picture_fallback_dark_light_blue</item>
+        <item>@color/contact_picture_fallback_dark_green</item>
+        <item>@color/contact_picture_fallback_dark_deep_orange</item>
+        <item>@color/contact_picture_fallback_dark_blue_gray</item>
+        <item>@color/contact_picture_fallback_dark_pink</item>
+        <item>@color/contact_picture_fallback_dark_indigo</item>
+        <item>@color/contact_picture_fallback_dark_cyan</item>
+        <item>@color/contact_picture_fallback_dark_amber</item>
+        <item>@color/contact_picture_fallback_dark_brown</item>
+        <item>@color/contact_picture_fallback_dark_purple</item>
+        <item>@color/contact_picture_fallback_dark_blue</item>
+        <item>@color/contact_picture_fallback_dark_teal</item>
+        <item>@color/contact_picture_fallback_dark_orange</item>
     </integer-array>
 </resources>

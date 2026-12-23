@@ -4,6 +4,7 @@ import android.content.Context
 import android.text.format.DateUtils
 import android.text.format.DateUtils.FORMAT_ABBREV_MONTH
 import android.text.format.DateUtils.FORMAT_ABBREV_WEEKDAY
+import android.text.format.DateUtils.FORMAT_NO_YEAR
 import android.text.format.DateUtils.FORMAT_NUMERIC_DATE
 import android.text.format.DateUtils.FORMAT_SHOW_DATE
 import android.text.format.DateUtils.FORMAT_SHOW_TIME
@@ -33,10 +34,14 @@ class RelativeDateTimeFormatter(
      *
      * @param timestamp The timestamp to format.
      * @param dateTimeFormat The date format to use.
+     * @param isShownBelowDate Whether the text is displayed below a header with the weekday of recent dates and the
+     * month and year of older ones. [MessageListDateTimeFormat.Contextual] then adds only what the header leaves open.
      */
+    @JvmOverloads
     fun formatDate(
         timestamp: Long,
         dateTimeFormat: MessageListDateTimeFormat,
+        isShownBelowDate: Boolean = false,
     ): String {
         val timeZone = TimeZone.currentSystemDefault()
         val now = clock.now().toLocalDateTime(timeZone)
@@ -44,6 +49,7 @@ class RelativeDateTimeFormatter(
         return formatDate(
             timestamp = timestamp,
             dateTimeFormat = dateTimeFormat,
+            isShownBelowDate = isShownBelowDate,
             now = now,
             timeZone = timeZone,
         )
@@ -52,6 +58,7 @@ class RelativeDateTimeFormatter(
     private fun formatDate(
         timestamp: Long,
         dateTimeFormat: MessageListDateTimeFormat,
+        isShownBelowDate: Boolean,
         now: LocalDateTime,
         timeZone: TimeZone,
     ): String {
@@ -61,6 +68,8 @@ class RelativeDateTimeFormatter(
             MessageListDateTimeFormat.Contextual -> {
                 val flags = when {
                     date.isSameDayAs(now) -> FORMAT_SHOW_TIME
+                    isShownBelowDate && date.isWithinPastSevenDaysOf(now) -> FORMAT_SHOW_TIME
+                    isShownBelowDate -> FORMAT_SHOW_DATE or FORMAT_ABBREV_MONTH or FORMAT_NO_YEAR
                     date.isWithinPastSevenDaysOf(now) -> FORMAT_SHOW_WEEKDAY or FORMAT_ABBREV_WEEKDAY
                     date.isSameYearAs(now) -> FORMAT_SHOW_DATE or FORMAT_ABBREV_MONTH
                     else -> FORMAT_SHOW_DATE or FORMAT_SHOW_YEAR or FORMAT_NUMERIC_DATE

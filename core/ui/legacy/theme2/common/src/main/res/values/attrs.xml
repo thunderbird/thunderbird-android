@@ -2,5 +2,7 @@
 <resources>
     <declare-styleable name="BoltTheme">
         <attr name="appLogo" format="reference" />
+        <!-- Background of content that is grouped on top of android:colorBackground -->
+        <attr name="colorCard" format="color" />
     </declare-styleable>
 </resources>

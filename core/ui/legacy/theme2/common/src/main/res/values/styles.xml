@@ -1,15 +1,59 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Widget.App.AppBarLayout" parent="Widget.Material3.AppBarLayout">
-        <item name="android:background">?attr/colorSurfaceContainer</item>
+    <!--
+        The app bar shares the colour of the page below it. Content is placed on the page as cards or sheets. The toolbar
+        is transparent so it always matches the app bar it's placed in.
+    -->
+    <style name="Widget.App.AppBarLayout" parent="Widget.Material3Expressive.AppBarLayout">
+        <item name="android:background">?android:attr/colorBackground</item>
+        <item name="liftOnScrollColor">?android:attr/colorBackground</item>
     </style>
 
-    <style name="Widget.App.Toolbar" parent="Widget.Material3.Toolbar">
-        <item name="android:background">?attr/colorSurfaceContainer</item>
+    <style name="Widget.App.Toolbar" parent="Widget.Material3Expressive.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+    </style>
+
+    <style name="ThemeOverlay.App.AlertDialog" parent="ThemeOverlay.Material3Expressive.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_background</item>
+    </style>
+
+    <style name="Widget.App.ActionMode" parent="Widget.Material3.ActionMode">
+        <item name="background">?android:attr/colorBackground</item>
+        <item name="titleTextStyle">@style/TextAppearance.App.TitleLarge</item>
     </style>
 
     <style name="Widget.App.ActionMode.PopupMenu" parent="Widget.Material3.PopupMenu">
         <item name="android:textColor">?attr/colorOnSurface</item>
-        <item name="android:background">?attr/colorSurfaceContainer</item>
+        <item name="popupMenuBackground">@drawable/popup_menu_background</item>
+    </style>
+
+    <!-- Material's type scale with tighter tracking and titles in Inter -->
+    <style name="TextAppearance.App.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.App.SectionTitle" parent="TextAppearance.Material3.TitleSmall">
+        <item name="fontFamily">@font/inter_semibold</item>
+        <item name="android:fontFamily">@font/inter_semibold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="TextAppearance.App.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.App.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.App.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:letterSpacing">0</item>
+    </style>
+
+    <style name="TextAppearance.App.BodySmall" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:letterSpacing">0.01</item>
     </style>
 </resources>

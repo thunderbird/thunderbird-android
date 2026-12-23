@@ -19,6 +19,8 @@ import com.fsck.k9.ui.messagelist.item.FooterViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageListViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
 import com.fsck.k9.ui.messagelist.item.MessageViewHolderColors
+import com.fsck.k9.ui.messagelist.item.SectionHeaderViewHolder
+import kotlinx.datetime.LocalDate
 import net.thunderbird.core.android.common.contact.ContactRepository
 import net.thunderbird.core.featureflag.FeatureFlagProvider
 import net.thunderbird.core.featureflag.FeatureFlagResult
@@ -34,6 +36,10 @@ private const val IN_APP_NOTIFICATION_BANNER_INLINE_LIST_ID = -1L
 private const val TYPE_MESSAGE = 0
 private const val TYPE_FOOTER = 1
 private const val TYPE_IN_APP_NOTIFICATION_BANNER_INLINE_LIST = 2
+private const val TYPE_SECTION_HEADER = 3
+
+private const val SECTION_HEADER_ID_OFFSET = -1_000L
+private const val MAXIMUM_SECTION_OCCURRENCES = 1_000L
 
 @Suppress("LongParameterList")
 class MessageListAdapter internal constructor(
@@ -175,8 +181,6 @@ class MessageListAdapter internal constructor(
         notifyItemRangeChanged(0, itemCount)
     }
 
-    private fun getItem(position: Int): MessageListItem = (viewItems[position] as MessageListViewItem.Message).item
-
     fun getItemByKey(key: MessageListItemKey): MessageListItem? {
         return messagesMap[key]
     }
@@ -219,6 +223,8 @@ class MessageListAdapter internal constructor(
                     createMessageViewHolder(parent)
                 }
             }
+
+            TYPE_SECTION_HEADER -> SectionHeaderViewHolder.create(layoutInflater, parent)
 
             TYPE_FOOTER -> FooterViewHolder.create(layoutInflater, parent, footerClickListener)
 
@@ -267,7 +273,8 @@ class MessageListAdapter internal constructor(
                 (holder as BannerInlineListInAppNotificationViewHolder).bind()
 
             TYPE_MESSAGE -> {
-                val messageListItem = getItem(position)
+                val viewItem = viewItems[position] as MessageListViewItem.Message
+                val messageListItem = viewItem.item
                 val formattedMessageListItem = messageListItem.withFormattedDate()
                 val result = featureFlagProvider.provide(GeneratedFeatureFlagKey.USE_COMPOSE_FOR_MESSAGE_LIST_ITEMS)
                 if (result.isEnabled()) {
@@ -283,8 +290,14 @@ class MessageListAdapter internal constructor(
                         messageListItem = formattedMessageListItem,
                         isActive = isActiveMessage(messageListItem),
                         isSelected = isSelected(messageListItem),
+                        position = viewItem.position,
                     )
                 }
+            }
+
+            TYPE_SECTION_HEADER -> {
+                val sectionHeader = viewItems[position] as MessageListViewItem.SectionHeader
+                (holder as SectionHeaderViewHolder).bind(sectionHeader.title)
             }
 
             TYPE_FOOTER -> {
@@ -401,6 +414,9 @@ private class MessageListDiffCallback(
             is MessageListViewItem.Message
                 if newItem is MessageListViewItem.Message -> oldItem.item.key == newItem.item.key
 
+            is MessageListViewItem.SectionHeader
+                if newItem is MessageListViewItem.SectionHeader -> oldItem.viewId == newItem.viewId
+
             is MessageListViewItem.Footer if newItem is MessageListViewItem.Footer -> true
             else -> false
         }
@@ -429,9 +445,23 @@ sealed interface MessageListViewItem {
         override val viewType: Int = TYPE_IN_APP_NOTIFICATION_BANNER_INLINE_LIST
     }
 
-    data class Message(val item: MessageListItem) : MessageListViewItem {
+    data class Message(
+        val item: MessageListItem,
+        val position: MessageListItemPosition = MessageListItemPosition.Single,
+    ) : MessageListViewItem {
         override val viewId: Long get() = item.uniqueId
         override val viewType: Int = TYPE_MESSAGE
+    }
+
+    /**
+     * @property date Identifies the section.
+     * @property occurrence How many other sections with the same [date] come before this one.
+     */
+    data class SectionHeader(val date: LocalDate, val occurrence: Int, val title: String) : MessageListViewItem {
+        // Messages have positive IDs, so negative values are free to be used here
+        override val viewId: Long
+            get() = SECTION_HEADER_ID_OFFSET - date.toEpochDays() * MAXIMUM_SECTION_OCCURRENCES - occurrence
+        override val viewType: Int = TYPE_SECTION_HEADER
     }
 
     data class Footer(val text: String) : MessageListViewItem {

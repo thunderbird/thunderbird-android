@@ -11,7 +11,6 @@ import android.view.KeyEvent
 import android.view.MenuItem
 import android.view.View
 import android.view.animation.AnimationUtils
-import android.widget.ProgressBar
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.annotation.VisibleForTesting
@@ -19,6 +18,7 @@ import androidx.appcompat.app.ActionBar
 import androidx.appcompat.view.ActionMode
 import androidx.core.net.toUri
 import androidx.core.view.isGone
+import androidx.core.view.isVisible
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.drawerlayout.widget.DrawerLayout.DrawerListener
 import androidx.fragment.app.Fragment
@@ -50,6 +50,7 @@ import com.fsck.k9.ui.messageview.MessageViewContainerFragment.MessageViewContai
 import com.fsck.k9.ui.messageview.MessageViewFragment.MessageViewFragmentListener
 import com.fsck.k9.ui.messageview.PlaceholderFragment
 import com.fsck.k9.ui.settings.SettingsActivity
+import com.fsck.k9.view.ToolbarLoadingIndicator
 import com.fsck.k9.view.ViewSwitcher
 import com.fsck.k9.view.ViewSwitcher.OnSwitchCompleteListener
 import com.google.android.material.textview.MaterialTextView
@@ -138,7 +139,8 @@ open class MessageHomeActivity :
 
     private var navigationDrawer: NavigationDrawer? = null
     private var openFolderTransaction: FragmentTransaction? = null
-    private var progressBar: ProgressBar? = null
+    private lateinit var loadingIndicator: ToolbarLoadingIndicator
+    private var isMessageListLoading = false
     private var messageViewPlaceHolder: PlaceholderFragment? = null
     private val messageListFragmentFactory: MessageListFragmentBridgeContract.Factory by inject()
     private var messageListFragment: MessageListFragmentBridgeContract? = null
@@ -415,7 +417,7 @@ open class MessageHomeActivity :
     }
 
     private fun initializeLayout() {
-        progressBar = findViewById(R.id.message_list_progress)
+        loadingIndicator = ToolbarLoadingIndicator(findViewById(R.id.toolbarLoadingIndicator))
         messageViewPlaceHolder = PlaceholderFragment()
     }
 
@@ -1116,11 +1118,17 @@ open class MessageHomeActivity :
     }
 
     override fun setMessageListProgressEnabled(enable: Boolean) {
-        progressBar!!.visibility = if (enable) View.VISIBLE else View.INVISIBLE
+        isMessageListLoading = enable
+        updateLoadingIndicator()
     }
 
-    override fun setMessageListProgress(level: Int) {
-        progressBar!!.progress = level
+    private fun updateLoadingIndicator() {
+        when {
+            // The toolbar belongs to the opened message, not to the message list
+            displayMode == DisplayMode.MESSAGE_VIEW -> loadingIndicator.hideImmediately()
+            isMessageListLoading -> loadingIndicator.show()
+            else -> loadingIndicator.hide()
+        }
     }
 
     override fun openMessage(messageReference: MessageReference) {
@@ -1407,7 +1415,7 @@ open class MessageHomeActivity :
         if (!messageListWasDisplayed) {
             viewSwitcher!!.animateFirstView = false
         }
-        viewSwitcher!!.showSecondView()
+        showSecondView(messageViewContainerFragment)
 
         if (isDrawerEnabled) {
             lockDrawer()
@@ -1416,20 +1424,35 @@ open class MessageHomeActivity :
         showMessageTitleView()
     }
 
+    private fun showSecondView(messageViewContainerFragment: MessageViewContainerFragment) {
+        val viewSwitcher = checkNotNull(this.viewSwitcher)
+        viewSwitcher.showSecondView()
+
+        if (viewSwitcher.isSwitching) {
+            messageViewContainerFragment.onOpening(
+                onMessageViewCreated = { viewSwitcher.postOnAnimation { viewSwitcher.restartAnimations() } },
+            )
+        }
+    }
+
     private fun showDefaultTitleView() {
         if (messageListFragment != null) {
             messageListFragment!!.updateTitle()
         }
+        updateLoadingIndicator()
     }
 
     private fun showMessageTitleView() {
         setActionBarTitle("")
+        updateLoadingIndicator()
     }
 
     override fun onSwitchComplete(displayedChild: Int) {
         if (displayedChild == 0) {
             removeMessageViewContainerFragment()
             messageListFragment?.onFullyActive()
+        } else {
+            messageViewContainerFragment?.onOpened()
         }
     }
 

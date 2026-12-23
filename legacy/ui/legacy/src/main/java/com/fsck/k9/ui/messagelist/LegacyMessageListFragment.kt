@@ -14,7 +14,6 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.annotation.Discouraged
-import androidx.annotation.GuardedBy
 import androidx.annotation.StringRes
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.SearchView
@@ -30,7 +29,6 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.isGone
 import androidx.core.view.isVisible
-import androidx.core.view.setPadding
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
@@ -70,11 +68,12 @@ import com.fsck.k9.ui.choosefolder.ChooseFolderActivity
 import com.fsck.k9.ui.choosefolder.ChooseFolderResultContract
 import com.fsck.k9.ui.helper.RelativeDateTimeFormatter
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListFragmentListener
-import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListFragmentListener.Companion.MAX_PROGRESS
 import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
 import com.fsck.k9.ui.messageview.LastSelectedFolderStore
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.fsck.k9.ui.resolveColorAttribute
+import com.fsck.k9.view.useLoadingIndicator
+import com.google.android.material.R as MaterialR
 import com.google.android.material.snackbar.BaseTransientBottomBar.BaseCallback
 import com.google.android.material.snackbar.Snackbar
 import com.google.android.material.textview.MaterialTextView
@@ -88,6 +87,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDate
 import net.thunderbird.components.core.logging.Logger
 import net.thunderbird.components.core.outcome.Outcome
 import net.thunderbird.core.android.account.Expunge
@@ -195,6 +195,7 @@ class LegacyMessageListFragment :
     private val contactRepository: ContactRepository by inject()
     private val avatarMonogramCreator: AvatarMonogramCreator by inject()
     private val relativeDateTimeFormatter: RelativeDateTimeFormatter by inject()
+    private val messageListSectionFormatter: MessageListSectionFormatter by inject()
 
     private val chooseFolderForMoveLauncher: ActivityResultLauncher<ChooseFolderResultContract.Input> =
         registerForActivityResult(ChooseFolderResultContract(ChooseFolderActivity.Action.MOVE)) { result ->
@@ -216,7 +217,7 @@ class LegacyMessageListFragment :
     private var recyclerView: RecyclerView? = null
     private var itemTouchHelper: ItemTouchHelper? = null
     private var swipeRefreshLayout: SwipeRefreshLayout? = null
-    private var floatingActionButton: FloatingActionButton? = null
+    private var floatingActionButton: View? = null
     private var emptyView: View? = null
     private var isShowingUnsyncedFolders = false
 
@@ -241,6 +242,7 @@ class LegacyMessageListFragment :
     private var threadTitle: String? = null
     private var allAccounts = false
     private var sortType = SortType.SORT_DATE
+    private var sectionsCreatedOn: LocalDate? = null
     private var sortAscending = true
     private var sortDateAscending = false
     private var actionMode: ActionMode? = null
@@ -434,7 +436,11 @@ class LegacyMessageListFragment :
             contactRepository = contactRepository,
             avatarMonogramCreator = avatarMonogramCreator,
             formatDate = { timestamp ->
-                relativeDateTimeFormatter.formatDate(timestamp, messageListSettings.dateTimeFormat)
+                relativeDateTimeFormatter.formatDate(
+                    timestamp = timestamp,
+                    dateTimeFormat = messageListSettings.dateTimeFormat,
+                    isShownBelowDate = !isThreadDisplay && sortType == SortType.SORT_DATE,
+                )
             },
         ).apply {
             activeMessage = this@LegacyMessageListFragment.activeMessage
@@ -514,15 +520,23 @@ class LegacyMessageListFragment :
         val swipeRefreshLayout = view.findViewById<SwipeRefreshLayout>(R.id.swiperefresh)
 
         if (isRemoteSearchAllowed) {
-            swipeRefreshLayout.setOnRefreshListener { onRemoteSearchRequested() }
+            swipeRefreshLayout.setOnRefreshListener { onPulledToRefresh { onRemoteSearchRequested() } }
         } else if (isCheckMailSupported) {
-            swipeRefreshLayout.setOnRefreshListener { checkMail() }
+            swipeRefreshLayout.setOnRefreshListener { onPulledToRefresh { checkMail() } }
         }
+
+        swipeRefreshLayout.useLoadingIndicator()
 
         // Disable pull-to-refresh until the message list has been loaded
         swipeRefreshLayout.isEnabled = false
 
         this.swipeRefreshLayout = swipeRefreshLayout
+    }
+
+    private fun onPulledToRefresh(refresh: () -> Unit) {
+        // The loading indicator in the toolbar takes over
+        swipeRefreshLayout?.isRefreshing = false
+        refresh()
     }
 
     private fun initializeFloatingActionButton(view: View) {
@@ -540,7 +554,7 @@ class LegacyMessageListFragment :
     }
 
     private fun initializeFloatingActionButtonInsets(view: View) {
-        val floatingActionButton = view.findViewById<FloatingActionButton>(R.id.floating_action_button)
+        val floatingActionButton = view.findViewById<View>(R.id.floating_action_button)
 
         ViewCompat.setOnApplyWindowInsetsListener(floatingActionButton) { v, windowInsets ->
             val insets = windowInsets.getInsets(systemBars())
@@ -558,7 +572,7 @@ class LegacyMessageListFragment :
     }
 
     private fun enableFloatingActionButton(view: View) {
-        val floatingActionButton = view.findViewById<FloatingActionButton>(R.id.floating_action_button)
+        val floatingActionButton = view.findViewById<View>(R.id.floating_action_button)
 
         ViewCompat.setOnApplyWindowInsetsListener(floatingActionButton) { view, windowInsets ->
             val insets = windowInsets.getInsets(systemBars())
@@ -581,7 +595,7 @@ class LegacyMessageListFragment :
     }
 
     private fun disableFloatingActionButton(view: View) {
-        val floatingActionButton = view.findViewById<FloatingActionButton>(R.id.floating_action_button)
+        val floatingActionButton = view.findViewById<View>(R.id.floating_action_button)
         floatingActionButton.isGone = true
     }
 
@@ -589,11 +603,21 @@ class LegacyMessageListFragment :
         val recyclerView = view.findViewById<RecyclerView>(R.id.message_list)
 
         if (!isShowFloatingActionButton) {
-            recyclerView.setPadding(0)
+            recyclerView.updatePadding(bottom = resources.getDimensionPixelSize(R.dimen.messageListCardMargin))
         }
 
         recyclerView.layoutManager = LinearLayoutManager()
         recyclerView.itemAnimator = MessageListItemAnimator()
+        recyclerView.addItemDecoration(
+            ScrolledContentDividerDecoration(
+                color = requireContext().theme.resolveColorAttribute(MaterialR.attr.colorOutlineVariant),
+                thickness = resources.getDimensionPixelSize(R.dimen.messageListScrolledContentDividerHeight),
+            ),
+        )
+
+        recyclerView.addItemDecoration(
+            MessageListCardGapDecoration(gap = resources.getDimensionPixelSize(R.dimen.messageListCardGap)),
+        )
 
         val itemTouchHelper = ItemTouchHelper(
             MessageListSwipeCallback(
@@ -760,22 +784,6 @@ class LegacyMessageListFragment :
         }
 
         setWindowTitle()
-
-        if (!localSearch.isManualSearch) {
-            setWindowProgress()
-        }
-    }
-
-    private fun setWindowProgress() {
-        var level = 0
-        if (currentFolder?.loading == true) {
-            val folderTotal = activityListener.getFolderTotal()
-            if (folderTotal > 0) {
-                level = (MAX_PROGRESS * activityListener.getFolderCompleted() / folderTotal).coerceAtMost(MAX_PROGRESS)
-            }
-        }
-
-        fragmentListener.setMessageListProgress(level)
     }
 
     private fun setWindowTitle() {
@@ -800,13 +808,9 @@ class LegacyMessageListFragment :
     }
 
     override fun progress(progress: Boolean) {
-        if (!progress) {
-            swipeRefreshLayout?.isRefreshing = false
-
-            // A sync that finds no messages doesn't change the message list, so reload it to update the empty state.
-            if (isShowingUnsyncedFolders) {
-                loadMessageList(forceUpdate = true)
-            }
+        // A sync that finds no messages doesn't change the message list, so reload it to update the empty state.
+        if (!progress && isShowingUnsyncedFolders) {
+            loadMessageList(forceUpdate = true)
         }
 
         fragmentListener.setMessageListProgressEnabled(progress)
@@ -867,6 +871,9 @@ class LegacyMessageListFragment :
     }
 
     override fun onDestroyView() {
+        // This fragment won't be told when a sync that's still running has finished
+        fragmentListener.setMessageListProgressEnabled(false)
+
         coordinatorLayout = null
         recyclerView = null
         messageListSwipeCallback = null
@@ -939,6 +946,7 @@ class LegacyMessageListFragment :
         messagingControllerRegistry.addListener(activityListener)
 
         updateTitle()
+        refreshOutdatedSections()
     }
 
     override fun onPause() {
@@ -1216,16 +1224,7 @@ class LegacyMessageListFragment :
     private fun prepareSortMenu(menu: Menu) {
         menu.findItem(R.id.set_sort).isVisible = true
 
-        menu.findItem(R.id.set_sort_date).setTitle(R.string.sort_by_date)
-        menu.findItem(R.id.set_sort_arrival).setTitle(R.string.sort_by_arrival)
-        menu.findItem(R.id.set_sort_subject).setTitle(R.string.sort_by_subject)
-        menu.findItem(R.id.set_sort_sender).setTitle(R.string.sort_by_sender)
-        menu.findItem(R.id.set_sort_unread).setTitle(R.string.sort_by_unread)
-        menu.findItem(R.id.set_sort_flag).setTitle(R.string.sort_by_flag)
-        menu.findItem(R.id.set_sort_attach).setTitle(R.string.sort_by_attach)
-
-        val selectedSortItem = menu.findItem(getSelectedSortId())
-        selectedSortItem.title = "${resources.getString(R.string.sort_by_indicator)} ${selectedSortItem.title}"
+        menu.findItem(getSelectedSortId()).isChecked = true
     }
 
     private fun getSelectedSortId(): Int {
@@ -2068,7 +2067,6 @@ class LegacyMessageListFragment :
 
         hasRemoteFolders = messageListInfo.hasRemoteFolders
         swipeRefreshLayout?.let { swipeRefreshLayout ->
-            swipeRefreshLayout.isRefreshing = false
             swipeRefreshLayout.isEnabled = isPullToRefreshAllowed
         }
 
@@ -2090,7 +2088,7 @@ class LegacyMessageListFragment :
             if (featureFlagProvider.provide(GeneratedFeatureFlagKey.DISPLAY_IN_APP_NOTIFICATIONS).isEnabled()) {
                 add(MessageListViewItem.InAppNotificationBannerList)
             }
-            addAll(messageListItems.map { MessageListViewItem.Message(it) })
+            addAll(buildSectionedViewItems(messageListItems))
         }
         updateEmptyState(messageListInfo)
 
@@ -2119,6 +2117,35 @@ class LegacyMessageListFragment :
             currentFolder.moreMessages = messageListInfo.hasMoreMessages
             updateFooterText()
         }
+    }
+
+    private fun buildSectionedViewItems(messageListItems: List<MessageListItem>): List<MessageListViewItem> {
+        sectionsCreatedOn = messageListSectionFormatter.today()
+        val getSection = messageListSectionFormatter.createSectionProvider()
+
+        return buildMessageListViewItems(messageListItems) { item ->
+            if (isThreadDisplay) {
+                null
+            } else {
+                sortType.sectionTimestamp(item)?.let(getSection)
+            }
+        }
+    }
+
+    /**
+     * Sections like "Today" are only valid on the day they were created.
+     */
+    private fun refreshOutdatedSections() {
+        if (sectionsCreatedOn == null || sectionsCreatedOn == messageListSectionFormatter.today()) return
+
+        val (messages, otherItems) = adapter.viewItems
+            .filter { it !is MessageListViewItem.SectionHeader }
+            .partition { it is MessageListViewItem.Message }
+        val (footer, banner) = otherItems.partition { it is MessageListViewItem.Footer }
+        val messageListItems = messages.filterIsInstance<MessageListViewItem.Message>().map { it.item }
+
+        adapter.viewItems = banner + buildSectionedViewItems(messageListItems) + footer
+        adapter.refreshFormattedDates()
     }
 
     private fun updateEmptyState(messageListInfo: MessageListInfo) {
@@ -2419,14 +2446,6 @@ class LegacyMessageListFragment :
     }
 
     internal inner class MessageListActivityListener : SimpleMessagingListener() {
-        private val lock = Any()
-
-        @GuardedBy("lock")
-        private var folderCompleted = 0
-
-        @GuardedBy("lock")
-        private var folderTotal = 0
-
         override fun remoteSearchFailed(folderServerId: String?, err: String?) {
             handler.post {
                 activity?.let { activity ->
@@ -2488,50 +2507,8 @@ class LegacyMessageListFragment :
                 handler.progress(true)
                 handler.folderLoading(folderId, true)
 
-                synchronized(lock) {
-                    folderCompleted = 0
-                    folderTotal = 0
-                }
-
                 informUserOfStatus()
             }
-        }
-
-        override fun synchronizeMailboxHeadersProgress(
-            accountId: AccountId,
-            folderServerId: String,
-            completed: Int,
-            total: Int,
-        ) {
-            synchronized(lock) {
-                folderCompleted = completed
-                folderTotal = total
-            }
-
-            informUserOfStatus()
-        }
-
-        override fun synchronizeMailboxHeadersFinished(
-            accountId: AccountId,
-            folderServerId: String,
-            total: Int,
-            completed: Int,
-        ) {
-            synchronized(lock) {
-                folderCompleted = 0
-                folderTotal = 0
-            }
-
-            informUserOfStatus()
-        }
-
-        override fun synchronizeMailboxProgress(accountId: AccountId, folderId: FolderId, completed: Int, total: Int) {
-            synchronized(lock) {
-                folderCompleted = completed
-                folderTotal = total
-            }
-
-            informUserOfStatus()
         }
 
         override fun synchronizeMailboxFinished(accountId: AccountId, folderId: FolderId) {
@@ -2557,18 +2534,6 @@ class LegacyMessageListFragment :
 
             val folderIds = localSearch.folderIds
             return folderIds.isEmpty() || folderId in folderIds
-        }
-
-        fun getFolderCompleted(): Int {
-            synchronized(lock) {
-                return folderCompleted
-            }
-        }
-
-        fun getFolderTotal(): Int {
-            synchronized(lock) {
-                return folderTotal
-            }
         }
     }
 

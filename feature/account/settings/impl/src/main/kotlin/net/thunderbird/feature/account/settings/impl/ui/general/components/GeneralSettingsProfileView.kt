@@ -12,7 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import net.thunderbird.components.ui.bolt.atom.card.CardElevated
+import net.thunderbird.components.ui.bolt.atom.card.CardGroupItem
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextHeadlineSmall
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
@@ -30,7 +30,7 @@ internal fun GeneralSettingsProfileView(
 ) {
     Box(
         modifier = modifier
-            .padding(BoltTheme.spacings.double),
+            .padding(vertical = BoltTheme.spacings.oneHalf),
         contentAlignment = Alignment.TopCenter,
     ) {
         ProfileCard(
@@ -54,8 +54,10 @@ private fun ProfileCard(
     email: String?,
     modifier: Modifier = Modifier,
 ) {
-    CardElevated(
-        modifier = modifier.fillMaxWidth(),
+    CardGroupItem(
+        isFirst = true,
+        isLast = true,
+        modifier = modifier,
     ) {
         Column(
             modifier = Modifier

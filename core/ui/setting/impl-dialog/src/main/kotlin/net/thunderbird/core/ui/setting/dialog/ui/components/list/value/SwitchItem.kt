@@ -10,8 +10,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import net.thunderbird.components.ui.bolt.atom.Switch
+import net.thunderbird.components.ui.bolt.atom.text.TextBodyLarge
 import net.thunderbird.components.ui.bolt.atom.text.TextBodyMedium
-import net.thunderbird.components.ui.bolt.atom.text.TextTitleMedium
 import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.ui.setting.SettingValue
 
@@ -26,14 +26,17 @@ internal fun SwitchItem(
 ) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.alpha(if (enabled) 1f else DISABLED_ROW_ALPHA).padding(BoltTheme.spacings.double),
+        modifier = modifier.alpha(if (enabled) 1f else DISABLED_ROW_ALPHA).padding(
+            horizontal = BoltTheme.spacings.double,
+            vertical = BoltTheme.spacings.default,
+        ),
     ) {
         Column(
             Modifier.weight(1f),
         ) {
-            TextTitleMedium(text = setting.title())
+            TextBodyLarge(text = setting.title())
             setting.description()?.let {
-                TextBodyMedium(text = it)
+                TextBodyMedium(text = it, color = BoltTheme.colors.onSurfaceVariant)
             }
         }
         Spacer(modifier = Modifier.width(BoltTheme.spacings.default))

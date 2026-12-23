@@ -8,7 +8,7 @@
         <item name="toolbarStyle">@style/Widget.App.Toolbar</item>
 
         <!-- Legacy styles -->
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.App</item>
 
         <item name="iconStarColor">#fbbc04</item>
 
@@ -45,7 +45,7 @@
         <item name="toolbarStyle">@style/Widget.App.Toolbar</item>
 
         <!-- Legacy styles -->
-        <item name="preferenceTheme">@style/PreferenceThemeOverlay</item>
+        <item name="preferenceTheme">@style/PreferenceThemeOverlay.App</item>
 
         <item name="iconStarColor">#fdd663</item>
 
@@ -76,7 +76,7 @@
         <item name="openpgp_dark_grey">#bbb</item>
     </style>
 
-    <style name="Theme.K9.Light.Dialog.Translucent" parent="Theme.Material3.Light.Dialog">
+    <style name="Theme.K9.Light.Dialog.Translucent" parent="Theme.Material3Expressive.Light.Dialog">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:windowIsTranslucent">true</item>
@@ -93,7 +93,7 @@
     <style name="Theme.K9.Light.Dialog" parent="Theme.K9.Light" />
     <style name="Theme.K9.Dark.Dialog" parent="Theme.K9.Dark" />
 
-    <style name="Theme.K9.Dark.Dialog.Translucent" parent="Theme.Material3.Dark.Dialog">
+    <style name="Theme.K9.Dark.Dialog.Translucent" parent="Theme.Material3Expressive.Dark.Dialog">
         <item name="android:windowBackground">@android:color/transparent</item>
         <item name="android:colorBackgroundCacheHint">@null</item>
         <item name="android:windowIsTranslucent">true</item>

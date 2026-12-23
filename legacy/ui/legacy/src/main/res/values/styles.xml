@@ -38,9 +38,80 @@
         <item name="android:layout_width">match_parent</item>
     </style>
 
-    <style name="AttachmentCard" parent="">
+    <style name="AttachmentCard" parent="Widget.Material3.CardView.Outlined">
         <item name="android:layout_width">match_parent</item>
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+    </style>
+
+    <style name="ReplyBarButton" parent="Widget.Material3Expressive.Button.TonalButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">6dp</item>
+        <item name="autoSizeTextType">uniform</item>
+        <!-- In dp, so that the labels still fit when a large font size is set in the system settings -->
+        <item name="autoSizeMinTextSize">10dp</item>
+        <item name="autoSizeMaxTextSize">14sp</item>
+    </style>
+
+
+    <style name="PreferenceThemeOverlay.App" parent="PreferenceThemeOverlay">
+        <item name="preferenceStyle">@style/Preference.App</item>
+        <item name="preferenceCategoryStyle">@style/Preference.App.Category</item>
+        <item name="preferenceScreenStyle">@style/Preference.App.PreferenceScreen</item>
+        <item name="checkBoxPreferenceStyle">@style/Preference.App.CheckBoxPreference</item>
+        <item name="switchPreferenceStyle">@style/Preference.App.SwitchPreference</item>
+        <item name="switchPreferenceCompatStyle">@style/Preference.App.SwitchPreferenceCompat</item>
+        <item name="dialogPreferenceStyle">@style/Preference.App.DialogPreference</item>
+        <item name="editTextPreferenceStyle">@style/Preference.App.EditTextPreference</item>
+    </style>
+
+    <style name="Preference.App" parent="Preference.Material">
+        <item name="android:layout">@layout/preference_row</item>
+    </style>
+
+    <style name="Preference.App.Category" parent="Preference.Category.Material">
+        <item name="android:layout">@layout/preference_category_header</item>
+        <item name="pref_categoryColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Preference.App.PreferenceScreen" parent="Preference.PreferenceScreen.Material">
+        <item name="android:layout">@layout/preference_row</item>
+    </style>
+
+    <style name="Preference.App.CheckBoxPreference" parent="Preference.CheckBoxPreference.Material">
+        <item name="android:layout">@layout/preference_row</item>
+        <item name="android:widgetLayout">@layout/preference_switch</item>
+    </style>
+
+    <style name="Preference.App.SwitchPreference" parent="Preference.SwitchPreference.Material">
+        <item name="android:layout">@layout/preference_row</item>
+        <item name="android:widgetLayout">@layout/preference_switch_widget</item>
+    </style>
+
+    <style name="Preference.App.SwitchPreferenceCompat" parent="Preference.SwitchPreferenceCompat.Material">
+        <item name="android:layout">@layout/preference_row</item>
+        <item name="android:widgetLayout">@layout/preference_switch_compat_widget</item>
+    </style>
+
+    <style name="Preference.App.DialogPreference" parent="Preference.DialogPreference.Material">
+        <item name="android:layout">@layout/preference_row</item>
+    </style>
+
+    <style name="Preference.App.EditTextPreference" parent="Preference.DialogPreference.EditTextPreference.Material">
+        <item name="android:layout">@layout/preference_row</item>
+    </style>
+
+    <!-- The wave is drawn slightly outside of the indicator's bounds. The padding makes sure that area is redrawn, too. -->
+    <style name="WavyProgressIndicator" parent="Widget.Material3Expressive.LinearProgressIndicator.Wavy">
+        <item name="android:paddingTop">1dp</item>
+        <item name="android:paddingBottom">1dp</item>
     </style>
 
 </resources>
-

@@ -59,11 +59,12 @@
         <!-- Remapping properties due to changes in Material 3 tone based surface colors
              https://material.io/blog/tone-based-surface-color-m3
              -->
-        <item name="android:colorBackground">@color/lightSurface</item>
+        <item name="android:colorBackground">@color/lightPage</item>
         <item name="colorOnBackground">@color/lightOnSurface</item>
         <item name="colorSurfaceVariant">@color/lightSurfaceContainerHighest</item>
 
         <!-- Custom attributes -->
+        <item name="colorCard">@color/lightSurface</item>
         <item name="appLogo">@drawable/ic_app_logo</item>
     </style>
 
@@ -125,11 +126,12 @@
         <!-- Remapping properties due to changes in Material 3 tone based surface colors
              https://material.io/blog/tone-based-surface-color-m3
              -->
-        <item name="android:colorBackground">@color/darkSurface</item>
+        <item name="android:colorBackground">@color/darkSurfaceContainerLowest</item>
         <item name="colorOnBackground">@color/darkOnSurface</item>
         <item name="colorSurfaceVariant">@color/darkSurfaceContainerHighest</item>
 
         <!-- Custom attributes -->
+        <item name="colorCard">@color/darkSurfaceContainerLow</item>
         <item name="appLogo">@drawable/ic_app_logo</item>
     </style>
 

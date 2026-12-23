@@ -5,7 +5,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?android:attr/windowBackground"
+    android:background="?attr/colorCard"
     android:clickable="true"
     android:focusable="true"
     android:foreground="?selectableItemBackground"
@@ -36,12 +36,12 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:ellipsize="end"
-            android:paddingStart="24dp"
+            android:paddingStart="8dp"
             android:paddingTop="8dp"
             android:paddingEnd="16dp"
             android:paddingBottom="8dp"
             android:singleLine="true"
-            android:textAppearance="?attr/textAppearanceTitleMedium"
+            android:textAppearance="?attr/textAppearanceBodyLarge"
             tools:text="List item with simple text"
             />
     </LinearLayout>

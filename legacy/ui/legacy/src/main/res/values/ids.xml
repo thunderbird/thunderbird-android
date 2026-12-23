@@ -19,4 +19,8 @@
     <item type="id" name="settings_list_intent_item" />
 
     <item type="id" name="message_list_swipe_tag" />
+
+    <item type="id" name="reply" />
+    <item type="id" name="reply_all" />
+    <item type="id" name="forward" />
 </resources>

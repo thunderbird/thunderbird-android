@@ -7,6 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.core.view.MenuHost
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.FragmentManager
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
@@ -31,6 +32,19 @@ class MessageViewContainerFragment : Fragment() {
             setMenuVisibility(value)
             (requireActivity() as MenuHost).invalidateMenu()
         }
+
+    /**
+     * `true` while the animation that opens this fragment is running.
+     *
+     * Displaying the message body blocks the UI thread, so [MessageViewFragment] waits for the end of the animation.
+     * Updates of the message list, e.g. because the message was marked as read, are held back for the same reason.
+     */
+    var isOpening: Boolean = false
+        private set
+
+    private val openingTimeout = Runnable { onOpened() }
+
+    private var messageListViewModel: MessageListViewModel? = null
 
     private var showAccountIndicator: Boolean = true
 
@@ -126,7 +140,57 @@ class MessageViewContainerFragment : Fragment() {
         outState.putString(STATE_MESSAGE_REFERENCE, messageReference.toIdentityString())
     }
 
+    /**
+     * Call this when the animation that opens this fragment starts.
+     *
+     * @param onMessageViewCreated Called when the view of the first message has been created.
+     */
+    fun onOpening(onMessageViewCreated: () -> Unit) {
+        val view = view ?: return
+
+        isOpening = true
+        messageListViewModel?.pauseUpdates()
+        view.postDelayed(openingTimeout, OPENING_TIMEOUT_MILLIS)
+
+        childFragmentManager.registerFragmentLifecycleCallbacks(
+            object : FragmentManager.FragmentLifecycleCallbacks() {
+                override fun onFragmentViewCreated(
+                    fragmentManager: FragmentManager,
+                    fragment: Fragment,
+                    view: View,
+                    savedInstanceState: Bundle?,
+                ) {
+                    fragmentManager.unregisterFragmentLifecycleCallbacks(this)
+                    onMessageViewCreated()
+                }
+            },
+            false,
+        )
+    }
+
+    /**
+     * Call this when the animation that opens this fragment has ended.
+     */
+    fun onOpened() {
+        if (!isOpening) return
+
+        isOpening = false
+        view?.removeCallbacks(openingTimeout)
+        childFragmentManager.fragments.filterIsInstance<MessageViewFragment>().forEach { it.onOpened() }
+        messageListViewModel?.resumeUpdates()
+    }
+
+    override fun onDestroyView() {
+        view?.removeCallbacks(openingTimeout)
+        if (isOpening) {
+            isOpening = false
+            messageListViewModel?.resumeUpdates()
+        }
+        super.onDestroyView()
+    }
+
     fun setViewModel(viewModel: MessageListViewModel) {
+        messageListViewModel = viewModel
         viewModel.getMessageListLiveData().observe(this) { messageListInfo ->
             updateMessageList(messageListInfo.messageListItems)
         }
@@ -274,6 +338,9 @@ class MessageViewContainerFragment : Fragment() {
     }
 
     companion object {
+        /** Upper limit in case the end of the animation is never reported */
+        private const val OPENING_TIMEOUT_MILLIS = 600L
+
         private const val VIEW_PAGER_SWIPE_THRESHOLD = 0.4f
         private const val VIEW_PAGER_SWIPE_VELOCITY_THRESHOLD = 3.0f
 

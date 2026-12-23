@@ -85,6 +85,7 @@ private fun ButtonBar(
     )
 
     Surface(
+        color = if (scrollState.canScrollForward) BoltTheme.colors.surface else BoltTheme.colors.background,
         tonalElevation = elevation,
         modifier = modifier,
     ) {

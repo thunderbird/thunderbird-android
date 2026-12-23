@@ -8,16 +8,18 @@
     android:layout_height="match_parent"
     tools:context=".messagelist.LegacyMessageListFragment"
     >
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/floating_action_button"
+        style="?attr/extendedFloatingActionButtonSmallStyle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="@dimen/floatingActionButtonMargin"
         android:contentDescription="@string/compose_action"
-        app:layout_behavior="com.fsck.k9.ui.fab.HideFabOnScrollBehavior"
-        app:srcCompat="@drawable/ic_edit"
+        app:layout_behavior="com.fsck.k9.ui.fab.ShrinkFabOnScrollBehavior"
         android:focusable="true"
+        android:text="@string/compose_action"
+        app:icon="@drawable/ic_edit"
         />
 
     <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -38,6 +40,8 @@
                 android:layout_height="match_parent"
                 android:clipToPadding="false"
                 android:fadingEdge="none"
+                android:paddingLeft="@dimen/messageListCardMargin"
+                android:paddingRight="@dimen/messageListCardMargin"
                 android:paddingBottom="@dimen/floatingActionButtonSpacing"
                 android:scrollbarStyle="outsideOverlay"
                 android:scrollbars="vertical"
@@ -51,17 +55,29 @@
                 android:layout_gravity="center"
                 android:gravity="center_horizontal"
                 android:orientation="vertical"
-                android:padding="16dp"
+                android:padding="32dp"
                 android:visibility="gone"
                 tools:visibility="visible"
                 >
+
+                <ImageView
+                    android:layout_width="96dp"
+                    android:layout_height="96dp"
+                    android:layout_marginBottom="24dp"
+                    android:background="@drawable/message_list_empty_icon_background"
+                    android:contentDescription="@null"
+                    android:importantForAccessibility="no"
+                    android:padding="28dp"
+                    app:srcCompat="@drawable/ic_inbox"
+                    app:tint="?attr/colorPrimary"
+                    />
 
                 <com.google.android.material.textview.MaterialTextView
                     android:id="@+id/message_list_empty_message"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:gravity="center"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
                     tools:text="@string/message_list_not_synced"
                     />
 
@@ -69,9 +85,10 @@
                     android:id="@+id/message_list_empty_hint"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
+                    android:layout_marginTop="4dp"
                     android:gravity="center"
                     android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     tools:text="@string/message_list_not_synced_hint"
                     />
 

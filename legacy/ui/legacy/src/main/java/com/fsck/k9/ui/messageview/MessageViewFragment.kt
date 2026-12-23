@@ -29,6 +29,7 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.MenuCompat
 import androidx.core.view.MenuHost
 import androidx.core.view.MenuProvider
 import androidx.fragment.app.DialogFragment
@@ -155,6 +156,7 @@ class MessageViewFragment :
     private lateinit var messageCryptoPresenter: MessageCryptoPresenter
     private var showProgressThreshold: Long? = null
     private var mMessageViewInfo: MessageViewInfo? = null
+    private var pendingMessageViewInfo: MessageViewInfo? = null
     private var preferredUnsubscribeUri: UnsubscribeUri? = null
 
     private val messageExporter: MessageExporter by inject()
@@ -298,6 +300,7 @@ class MessageViewFragment :
         }
 
         messageTopView.setMessageHeaderClickListener(messageHeaderClickListener)
+        messageTopView.setHiddenRemoteImagesListener(::invalidateMenu)
 
         messageTopView.setOnDownloadButtonClickListener {
             onDownloadButtonClicked()
@@ -313,6 +316,7 @@ class MessageViewFragment :
                 override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) {
                     if (!isActive) return
                     menuInflater.inflate(R.menu.message_view_option_menu, menu)
+                    MenuCompat.setGroupDividerEnabled(menu, true)
                 }
 
                 override fun onPrepareMenu(menu: Menu) {
@@ -381,6 +385,8 @@ class MessageViewFragment :
 
     @Suppress("LongMethod")
     private fun prepareMenu(menu: Menu) {
+        menu.findItem(R.id.show_remote_images).isVisible = messageTopView.hasHiddenRemoteImages
+
         menu.findItem(R.id.delete).apply {
             isVisible = generalSettingsManager.getConfig()
                 .display.visualSettings.isMessageViewDeleteActionVisible
@@ -481,10 +487,8 @@ class MessageViewFragment :
 
         when (item.itemId) {
             R.id.toggle_message_view_theme -> onToggleTheme()
+            R.id.show_remote_images -> messageTopView.showRemoteImages()
             R.id.delete -> onDelete()
-            R.id.reply -> onReply()
-            R.id.reply_all -> onReplyAll()
-            R.id.forward -> onForward()
             R.id.forward_as_attachment -> onForwardAsAttachment()
             R.id.edit_as_new_message -> onEditAsNewMessage()
             R.id.share -> onSendAlternate()
@@ -535,6 +539,27 @@ class MessageViewFragment :
     private fun onToggleTheme() {
         themeManager.toggleMessageViewTheme()
         ActivityCompat.recreate(requireActivity())
+    }
+
+    private fun showMessageWhenOpened(messageViewInfo: MessageViewInfo) {
+        val isOpening = (parentFragment as? MessageViewContainerFragment)?.isOpening == true
+        if (isOpening) {
+            pendingMessageViewInfo = messageViewInfo
+        } else {
+            showMessage(messageViewInfo)
+        }
+    }
+
+    /**
+     * Called when the animation that opens the message view has ended.
+     */
+    fun onOpened() {
+        val messageViewInfo = pendingMessageViewInfo ?: return
+        pendingMessageViewInfo = null
+
+        if (view != null) {
+            showMessage(messageViewInfo)
+        }
     }
 
     private fun showMessage(messageViewInfo: MessageViewInfo) {
@@ -598,11 +623,12 @@ class MessageViewFragment :
                 R.id.reply -> onReply()
                 R.id.reply_all -> onReplyAll()
                 R.id.forward -> onForward()
-                R.id.forward_as_attachment -> onForwardAsAttachment()
-                R.id.edit_as_new_message -> onEditAsNewMessage()
-                R.id.share -> onSendAlternate()
                 else -> error("Missing handler for reply menu item $itemId")
             }
+        }
+
+        override fun onReplyToSenderClick() {
+            onReply(forceReplyAction = true)
         }
 
         override fun onViewAllAttachmentsClick() {
@@ -1211,13 +1237,13 @@ class MessageViewFragment :
 
         override fun onMessageViewInfoLoadFinished(messageViewInfo: MessageViewInfo) {
             mMessageViewInfo = messageViewInfo
-            showMessage(messageViewInfo)
+            showMessageWhenOpened(messageViewInfo)
             preferredUnsubscribeUri = messageViewInfo.preferredUnsubscribeUri
             showProgressThreshold = null
         }
 
         override fun onMessageViewInfoLoadFailed(messageViewInfo: MessageViewInfo) {
-            showMessage(messageViewInfo)
+            showMessageWhenOpened(messageViewInfo)
             preferredUnsubscribeUri = null
             showProgressThreshold = null
         }

@@ -20,6 +20,7 @@ import com.fsck.k9.job.K9JobManager
 import com.fsck.k9.ui.BuildConfig
 import com.fsck.k9.ui.R
 import com.fsck.k9.ui.base.extensions.withArguments
+import com.fsck.k9.ui.settings.displayPreferencesAsCards
 import com.fsck.k9.ui.settings.notificationactions.NotificationActionsSettingsActivity
 import com.fsck.k9.ui.settings.remove
 import com.google.android.material.snackbar.Snackbar
@@ -143,6 +144,7 @@ class GeneralSettingsFragment : PreferenceFragmentCompat() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
+        displayPreferencesAsCards()
         activity?.title = preferenceScreen.title
 
         val menuHost = requireActivity()

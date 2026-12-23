@@ -1,8 +1,6 @@
 package com.fsck.k9.view;
 
 
-import java.util.List;
-
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.util.AttributeSet;
@@ -13,10 +11,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
-import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
-import androidx.appcompat.widget.PopupMenu;
-import androidx.appcompat.widget.TooltipCompat;
+import androidx.annotation.Nullable;
 import app.k9mail.core.ui.legacy.designsystem.atom.icon.Icons;
 import app.k9mail.legacy.di.DI;
 import com.fsck.k9.FontSizes;
@@ -41,7 +37,6 @@ import net.thunderbird.core.android.account.LegacyAccount;
 import net.thunderbird.core.common.mail.Flag;
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListDateTimeFormat;
 import net.thunderbird.core.preference.display.visualSettings.message.list.MessageListPreferencesManager;
-import net.thunderbird.feature.mail.message.reader.api.domain.ReplyAction;
 import net.thunderbird.feature.mail.message.reader.api.domain.ReplyActions;
 import net.thunderbird.feature.mail.message.reader.api.strategy.ReplyActionStrategy;
 
@@ -64,7 +59,6 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
     private ImageView cryptoStatusIcon;
     private RecipientNamesView recipientNamesView;
     private MaterialTextView dateView;
-    private ImageView menuPrimaryActionView;
     private View attachmentSummaryContainer;
     private MaterialTextView attachmentSummaryText;
     private MaterialTextView viewAllAttachmentsButton;
@@ -109,15 +103,6 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         subjectView.setOnClickListener(this);
         subjectView.setOnLongClickListener(this);
 
-        menuPrimaryActionView = findViewById(R.id.menu_primary_action);
-        menuPrimaryActionView.setOnClickListener(this);
-
-        View menuOverflowView = findViewById(R.id.menu_overflow);
-        menuOverflowView.setOnClickListener(this);
-        String menuOverflowDescription =
-            getContext().getString(androidx.appcompat.R.string.abc_action_menu_overflow_description);
-        TooltipCompat.setTooltipText(menuOverflowView, menuOverflowDescription);
-
         findViewById(R.id.participants_container).setOnClickListener(this);
 
         attachmentSummaryContainer = findViewById(R.id.attachment_summary_container);
@@ -132,47 +117,11 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
         int id = view.getId();
         if (id == R.id.subject) {
             toggleSubjectViewMaxLines();
-        } else if (id == R.id.menu_primary_action) {
-            performPrimaryReplyAction();
-        } else if (id == R.id.menu_overflow) {
-            showOverflowMenu(view);
         } else if (id == R.id.participants_container) {
             messageHeaderClickListener.onParticipantsContainerClick();
         } else if (id == R.id.view_all_attachments || id == R.id.attachment_summary_container) {
             messageHeaderClickListener.onViewAllAttachmentsClick();
         }
-    }
-
-    private void performPrimaryReplyAction() {
-        ReplyAction defaultAction = replyActions.getDefaultAction();
-        if (defaultAction == null) {
-            return;
-        }
-
-        switch (defaultAction) {
-            case REPLY: {
-                messageHeaderClickListener.onMenuItemClick(R.id.reply);
-                break;
-            }
-            case REPLY_ALL: {
-                messageHeaderClickListener.onMenuItemClick(R.id.reply_all);
-                break;
-            }
-            default: {
-                throw new IllegalStateException("Unknown reply action: " + defaultAction);
-            }
-        }
-    }
-
-    private void showOverflowMenu(View view) {
-        PopupMenu popupMenu = new PopupMenu(getContext(), view);
-        popupMenu.setOnMenuItemClickListener(item -> {
-            messageHeaderClickListener.onMenuItemClick(item.getItemId());
-            return true;
-        });
-        popupMenu.inflate(R.menu.single_message_options);
-        setAdditionalReplyActions(popupMenu);
-        popupMenu.show();
     }
 
     @Override
@@ -260,7 +209,7 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
 
         setRecipientNames(message, account);
 
-        setReplyActions(message, account);
+        replyActions = replyActionStrategy.getReplyActions(account, message);
 
         setVisibility(View.VISIBLE);
     }
@@ -275,66 +224,9 @@ public class MessageHeader extends LinearLayout implements OnClickListener, OnLo
             displayRecipients.getNumberOfRecipients());
     }
 
-    private void setReplyActions(Message message, LegacyAccount account) {
-        ReplyActions replyActions = replyActionStrategy.getReplyActions(account, message);
-        this.replyActions = replyActions;
-
-        setDefaultReplyAction(replyActions.getDefaultAction());
-    }
-
-    private void setDefaultReplyAction(ReplyAction defaultAction) {
-        if (defaultAction == null) {
-            menuPrimaryActionView.setVisibility(View.GONE);
-        } else {
-            int replyIconResource = getReplyImageResource(defaultAction);
-            menuPrimaryActionView.setImageResource(replyIconResource);
-
-            String replyActionName = getReplyActionName(defaultAction);
-            TooltipCompat.setTooltipText(menuPrimaryActionView, replyActionName);
-
-            menuPrimaryActionView.setVisibility(View.VISIBLE);
-        }
-    }
-
-    @DrawableRes
-    private int getReplyImageResource(@NonNull ReplyAction replyAction) {
-        switch (replyAction) {
-            case REPLY: {
-                return Icons.Outlined.Reply;
-            }
-            case REPLY_ALL: {
-                return Icons.Outlined.ReplyAll;
-            }
-            default: {
-                throw new IllegalStateException("Unknown reply action: " + replyAction);
-            }
-        }
-    }
-
-    @NonNull
-    private String getReplyActionName(@NonNull ReplyAction replyAction) {
-        Context context = getContext();
-        switch (replyAction) {
-            case REPLY: {
-                return context.getString(R.string.reply_action);
-            }
-            case REPLY_ALL: {
-                return context.getString(R.string.reply_all_action);
-            }
-            default: {
-                throw new IllegalStateException("Unknown reply action: " + replyAction);
-            }
-        }
-    }
-
-    private void setAdditionalReplyActions(PopupMenu popupMenu) {
-        List<ReplyAction> additionalActions = replyActions.getAdditionalActions();
-        if (!additionalActions.contains(ReplyAction.REPLY)) {
-            popupMenu.getMenu().removeItem(R.id.reply);
-        }
-        if (!additionalActions.contains(ReplyAction.REPLY_ALL)) {
-            popupMenu.getMenu().removeItem(R.id.reply_all);
-        }
+    @Nullable
+    public ReplyActions getReplyActions() {
+        return replyActions;
     }
 
     public void setSubject(@NonNull String subject) {

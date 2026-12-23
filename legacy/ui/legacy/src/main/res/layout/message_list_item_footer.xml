@@ -4,7 +4,6 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="fill_parent"
     android:layout_height="?android:attr/listPreferredItemHeight"
-    android:background="?attr/colorSurface"
     android:foreground="?attr/selectableItemBackground"
     android:gravity="center"
     android:orientation="horizontal"
@@ -12,7 +11,8 @@
 
     <com.google.android.material.textview.MaterialTextView
         android:id="@+id/main_text"
-        android:textAppearance="?attr/textAppearanceBodyLarge"
+        android:textAppearance="?attr/textAppearanceLabelLarge"
+        android:textColor="?attr/colorPrimary"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"

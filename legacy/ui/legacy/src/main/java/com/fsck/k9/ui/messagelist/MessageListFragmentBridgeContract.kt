@@ -56,7 +56,6 @@ interface MessageListFragmentBridgeContract {
 
     interface MessageListFragmentListener {
         fun setMessageListProgressEnabled(enable: Boolean)
-        fun setMessageListProgress(level: Int)
         fun showThread(accountId: AccountId, threadRootId: Long)
         fun openMessage(messageReference: MessageReference)
         fun setMessageListTitle(title: String, subtitle: String? = null)
@@ -64,10 +63,6 @@ interface MessageListFragmentBridgeContract {
         fun startSearch(query: String, accountId: AccountId?, folderId: FolderId?): Boolean
         fun startSupportActionMode(callback: ActionMode.Callback): ActionMode?
         fun goBack()
-
-        companion object Companion {
-            const val MAX_PROGRESS = 10000
-        }
     }
 
     /**
