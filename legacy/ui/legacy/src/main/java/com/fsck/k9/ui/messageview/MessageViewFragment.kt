@@ -156,6 +156,7 @@ class MessageViewFragment :
     private lateinit var messageCryptoPresenter: MessageCryptoPresenter
     private var showProgressThreshold: Long? = null
     private var mMessageViewInfo: MessageViewInfo? = null
+    private var pendingMessageViewInfo: MessageViewInfo? = null
     private var preferredUnsubscribeUri: UnsubscribeUri? = null
 
     private val messageExporter: MessageExporter by inject()
@@ -538,6 +539,27 @@ class MessageViewFragment :
     private fun onToggleTheme() {
         themeManager.toggleMessageViewTheme()
         ActivityCompat.recreate(requireActivity())
+    }
+
+    private fun showMessageWhenOpened(messageViewInfo: MessageViewInfo) {
+        val isOpening = (parentFragment as? MessageViewContainerFragment)?.isOpening == true
+        if (isOpening) {
+            pendingMessageViewInfo = messageViewInfo
+        } else {
+            showMessage(messageViewInfo)
+        }
+    }
+
+    /**
+     * Called when the animation that opens the message view has ended.
+     */
+    fun onOpened() {
+        val messageViewInfo = pendingMessageViewInfo ?: return
+        pendingMessageViewInfo = null
+
+        if (view != null) {
+            showMessage(messageViewInfo)
+        }
     }
 
     private fun showMessage(messageViewInfo: MessageViewInfo) {
@@ -1215,13 +1237,13 @@ class MessageViewFragment :
 
         override fun onMessageViewInfoLoadFinished(messageViewInfo: MessageViewInfo) {
             mMessageViewInfo = messageViewInfo
-            showMessage(messageViewInfo)
+            showMessageWhenOpened(messageViewInfo)
             preferredUnsubscribeUri = messageViewInfo.preferredUnsubscribeUri
             showProgressThreshold = null
         }
 
         override fun onMessageViewInfoLoadFailed(messageViewInfo: MessageViewInfo) {
-            showMessage(messageViewInfo)
+            showMessageWhenOpened(messageViewInfo)
             preferredUnsubscribeUri = null
             showProgressThreshold = null
         }

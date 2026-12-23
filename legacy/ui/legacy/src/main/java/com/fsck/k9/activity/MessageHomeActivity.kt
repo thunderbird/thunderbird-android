@@ -1415,13 +1415,24 @@ open class MessageHomeActivity :
         if (!messageListWasDisplayed) {
             viewSwitcher!!.animateFirstView = false
         }
-        viewSwitcher!!.showSecondView()
+        showSecondView(messageViewContainerFragment)
 
         if (isDrawerEnabled) {
             lockDrawer()
         }
 
         showMessageTitleView()
+    }
+
+    private fun showSecondView(messageViewContainerFragment: MessageViewContainerFragment) {
+        val viewSwitcher = checkNotNull(this.viewSwitcher)
+        viewSwitcher.showSecondView()
+
+        if (viewSwitcher.isSwitching) {
+            messageViewContainerFragment.onOpening(
+                onMessageViewCreated = { viewSwitcher.postOnAnimation { viewSwitcher.restartAnimations() } },
+            )
+        }
     }
 
     private fun showDefaultTitleView() {
@@ -1440,6 +1451,8 @@ open class MessageHomeActivity :
         if (displayedChild == 0) {
             removeMessageViewContainerFragment()
             messageListFragment?.onFullyActive()
+        } else {
+            messageViewContainerFragment?.onOpened()
         }
     }
 

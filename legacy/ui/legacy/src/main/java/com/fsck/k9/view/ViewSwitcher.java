@@ -55,6 +55,34 @@ public class ViewSwitcher extends ViewAnimator implements AnimationListener {
         handleSwitchCompleteCallback();
     }
 
+    /**
+     * @return {@code true} if the switch to the displayed child is animated and the animation has not ended yet.
+     */
+    public boolean isSwitching() {
+        for (int i = 0; i < getChildCount(); i++) {
+            if (getChildAt(i).getAnimation() != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Starts the running animations from the beginning.
+     *
+     * Use this when creating the content of the displayed child has blocked the UI thread. Otherwise the animation would
+     * skip the frames it has missed.
+     */
+    public void restartAnimations() {
+        for (int i = 0; i < getChildCount(); i++) {
+            Animation animation = getChildAt(i).getAnimation();
+            if (animation != null) {
+                animation.setStartTime(Animation.START_ON_FIRST_FRAME);
+            }
+        }
+        invalidate();
+    }
+
     private void setupAnimations(Animation in, Animation out) {
         if (animationManager.shouldShowAnimations()) {
             setInAnimation(in);
