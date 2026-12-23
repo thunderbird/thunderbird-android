@@ -55,7 +55,8 @@
         <item name="iconGravity">textStart</item>
         <item name="iconPadding">6dp</item>
         <item name="autoSizeTextType">uniform</item>
-        <item name="autoSizeMinTextSize">10sp</item>
+        <!-- In dp, so that the labels still fit when a large font size is set in the system settings -->
+        <item name="autoSizeMinTextSize">10dp</item>
         <item name="autoSizeMaxTextSize">14sp</item>
     </style>
 
