@@ -1,7 +1,6 @@
 package com.fsck.k9.ui.messagelist
 
 import androidx.lifecycle.LiveData
-import androidx.lifecycle.MediatorLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import app.k9mail.legacy.message.controller.MessageReference
@@ -15,12 +14,23 @@ class MessageListViewModel(
     private val logger: Logger,
 ) : ViewModel() {
     private var currentMessageListLiveData: MessageListLiveData? = null
-    private val messageListLiveData = MediatorLiveData<MessageListInfo>()
+    private val messageListLiveData = PausableLiveData<MessageListInfo>()
 
     val messageSortOverrides = LinkedList<Pair<MessageReference, MessageSortOverride>>()
 
     fun getMessageListLiveData(): LiveData<MessageListInfo> {
         return messageListLiveData
+    }
+
+    /**
+     * Holds back changes of the message list until [resumeUpdates] is called.
+     */
+    fun pauseUpdates() {
+        messageListLiveData.pause()
+    }
+
+    fun resumeUpdates() {
+        messageListLiveData.resume()
     }
 
     fun loadMessageList(config: MessageListConfig, forceUpdate: Boolean = false) {
