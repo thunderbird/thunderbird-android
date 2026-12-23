@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="account_common_button_next">Далее</string>
     <string name="account_common_button_back">Назад</string>
+    <string name="account_common_button_next">Далее</string>
     <string name="account_common_error_server_message">Сервер вернул следующее сообщение: \n%s</string>
 </resources>

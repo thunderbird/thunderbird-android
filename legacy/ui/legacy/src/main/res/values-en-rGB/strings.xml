@@ -1,947 +1,947 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <!--=== App-specific strings =============================================================-->
-    <!--This should make it easier for forks to change the branding-->
-    <!--Used in AndroidManifest.xml-->
-    <!--Used in the about dialog-->
-    <!--Displayed in a "snack bar" at the bottom of the screen when the app was updated.-->
-    <!--Button text of the "snack bar" that is displayed when the app was updated.-->
-    <!--Default signature-->
-    <!--General strings that include the app name-->
-    <!--=== General strings ==================================================================-->
-    <!--Used to confirm acceptance of dialog boxes, warnings, errors, etc.-->
-    <!--Shown in place of the subject when a message has no subject. Showing this in parentheses is customary.-->
-    <!--Title of an error notification that is displayed when creating a notification for a new message has failed-->
-    <!--Body of an error notification that is displayed when creating a notification for a new message has failed-->
-    <!--Used to display the recipient list in the message view screen.-->
-    <!--Displayed in the message view screen in front of the number of additional recipients (the ones that are not displayed).-->
-    <!--Displayed in the message view screen if the message was addressed to the user. Make sure this works with 'message_view_recipient_prefix'. In English it's "to me".-->
-    <!--Text of the button that is displayed below the message header when the message body references one or more remote images-->
-    <string name="global_settings_registered_name_color_label">Colourise contacts</string>
-    <string name="global_settings_registered_name_color_changed">Colourise names in your contact list</string>
-    <!--Title of the screen to configure swipe actions-->
-    <!--Name of the setting to configure the right swipe action-->
-    <!--Name of the setting to configure the left swipe action-->
-    <!--The list item users select to not use a swipe action for a particular direction-->
-    <!--Name of the swipe action to select/deselect a message-->
-    <!--Name of the swipe action to mark as message as read/unread-->
-    <!--Name of the swipe action to add/remove a star-->
-    <!--Name of the swipe action to archive a message-->
-    <!--Name of the swipe action to delete a message-->
-    <!--Name of the swipe action to move a message to the spam folder-->
-    <!--Name of the swipe action to move a message to another folder-->
-    <!--Title of the setting to specify the density of the message list-->
-    <!--Please use the same translation for "screen lock" as is used in the 'Security' section in Android's settings app-->
-    <string name="move_copy_cannot_copy_unsynced_message">Cannot copy or move a message that is not synchronised with the server</string>
-    <string name="account_settings_notification_light_account_color">Account colour</string>
-    <!--Displayed in the font size settings screen to configure the font size of the account name in the message view.-->
-    <!--Displayed after importing accounts when one or multiple accounts require entering a password-->
-    <!--Displayed after importing accounts when one or multiple accounts require to use the OAuth authorization flow-->
-    <!--Displayed after importing accounts when some accounts require entering a password and some to use the OAuth authorization flow-->
-    <!--Content description for the icon that is displayed next to an imported account that requires sign-in-->
-    <string name="global_settings_colorize_missing_contact_pictures_label">Colourise contact pictures</string>
-    <string name="global_settings_colorize_missing_contact_pictures_summary">Colourise missing contact pictures</string>
-    <!--=== Client certificates specific ==================================================================-->
-    <!--Note: This references message_view_download_remainder-->
-    <string name="error_crypto_provider_ui_required">Failed to initialise end-to-end encryption, please check your settings</string>
-    <!--Displayed in the the message list widget when the app hasn't had a chance to send content to it yet-->
-    <!--Might be displayed in the message list widget when the list is scrolled and new data can't be fetched fast enough-->
-    <!--permissions-->
-    <!--Name of the swipe action to select a message. Try to keep it short.-->
-    <!--Name of the swipe action to deselect a message. Try to keep it short.-->
-    <!--Name of the swipe action to mark a message as read. Try to keep it short.-->
-    <!--Name of the swipe action to mark a message as unread. Try to keep it short.-->
-    <!--Name of the swipe action to add the star to a message. Try to keep it short.-->
-    <!--Name of the swipe action to remove the star from a message. Try to keep it short.-->
-    <!--Name of the swipe action to archive a message. Try to keep it short.-->
-    <!--Name of the swipe action to delete a message. Try to keep it short.-->
-    <!--Name of the swipe action to move a message to the Spam folder. Try to keep it short.-->
-    <!--Name of the swipe action to move a message. The ellipsis (…) indicates that there is another step (selecting a folder) before the action is performed. Try to keep it short.-->
-    <!--Name of setting to configure whether to show a "compose" floating action button on top of the message list-->
-    <!--Displayed in the toolbar when there was an error loading the message list, e.g. because the folder no longer exists.-->
-    <!--Displayed instead of the message list when a folder couldn't be found, e.g. due to an outdated home screen shortcut.-->
-    <!--Title of the toolbar that is displayed when the message details bottom sheet has been expanded-->
-    <!--Displayed when an email is missing the 'Date' header field and no date can be displayed in the message details bottom sheet.-->
-    <!--Title of the "From" section in the message details bottom sheet. This should probably be the same as the string 'recipient_from'.-->
-    <!--Title of the "Sender" section in the message details bottom sheet. This refers to the 'Sender' header. Be careful with translations.-->
-    <!--Title of the "Reply to" section in the message details bottom sheet. This should probably be the same as the string 'reply_to_label'.-->
-    <!--Title of the "To" section in the message details bottom sheet. This should probably be the same as the string 'recipient_to'.-->
-    <!--Title of the "Cc" section in the message details bottom sheet. This should probably be the same as the string 'recipient_cc'.-->
-    <!--Title of the "Bcc" section in the message details bottom sheet. This should probably be the same as the string 'recipient_bcc'.-->
-    <!--Displayed when loading the message details has failed-->
-    <!--Name of the action to add a person to contacts. Usually displayed in a menu or in a tooltip when long-pressing the associated icon.-->
-    <!--Name of the action to compose a new message to a particular address. Usually displayed in a menu or in a tooltip when long-pressing the associated icon.-->
-    <!--Name of the action to copy an email address to the clipboard. Usually displayed in a menu or in a tooltip when long-pressing the associated icon.-->
-    <!--Name of the action to copy a name and email address to the clipboard. Usually displayed in a menu or in a tooltip when long-pressing the associated icon.-->
-    <!--A user visible label for the email address copied to the clipboard-->
-    <!--A user visible label for the name and email address copied to the clipboard-->
-    <string name="empty_subject">Subject is empty, click again to send anyway</string>
-    <string name="forward_as_attachment_action">Forward as attachment</string>
+    <string name="about_action">About</string>
+    <string name="about_app_authors_k9">The K-9 Dog Walkers</string>
+    <string name="about_app_authors_thunderbird">Thunderbird Mobile Team</string>
     <string name="about_libraries">Libraries</string>
-    <string name="changelog_recent_changes_title">What\'s new</string>
-    <string name="compose_title_forward_as_attachment">Forward as attachment</string>
-    <string name="copy_subject_to_clipboard">Subject text copied to clipboard</string>
-    <string name="edit_as_new_message_action">Edit as new message</string>
-    <string name="archive_action">Archive</string>
-    <string name="check_mail_action">Check mail</string>
-    <string name="send_alternate_chooser_title">Choose sender</string>
-    <string name="choose_folder_move_title">Move to…</string>
-    <string name="mark_as_read_action">Mark as read</string>
-    <string name="font_size_settings_description">Configure font size</string>
-    <string name="compose_title_reply_all">Reply all</string>
-    <string name="compose_title_compose">Compose</string>
-    <string name="search_action">Search</string>
-    <string name="forward_action">Forward</string>
-    <string name="move_to_drafts_action">Move to Drafts</string>
+    <string name="about_project_title">Open Source Project</string>
+    <string name="about_title">About <xliff:g id="app_name">%s</xliff:g></string>
+    <string name="about_website_title">Website</string>
+    <string name="ac_transfer_button_send">Send Setup Message</string>
+    <string name="ac_transfer_error_send">An error occurred while sending the message. Please check your network connectivity and outgoing server configuration.</string>
+    <string name="ac_transfer_finish">To finish, open the message on your other device and enter the setup code.</string>
+    <string name="ac_transfer_generating">Generating setup message…</string>
+    <string name="ac_transfer_intro">An Autocrypt Setup Message securely shares your end-to-end setup with other devices.</string>
+    <string name="ac_transfer_msg_body">This message contains all information to transfer your Autocrypt settings along with your secret key securely from your original device. To set up your new device for Autocrypt, please follow the instructions that should be presented by your new device. You can keep this message and use it as a backup for your secret key. If you want to do this, you should write down the password and store it securely.</string>
+    <string name="ac_transfer_msg_subject">Autocrypt Setup Message</string>
+    <string name="ac_transfer_sending_to">Sending message to:</string>
+    <string name="ac_transfer_setting_summary">Securely share end-to-end setup with other devices</string>
+    <string name="ac_transfer_setting_title">Send Autocrypt Setup Message</string>
+    <string name="ac_transfer_show_code">Show Setup Code</string>
+    <string name="ac_transfer_title">Autocrypt Setup Message</string>
+    <string name="ac_transfer_will_be_sent">The message will be sent to your address:</string>
+    <string name="accessibility_move_cutoff_down">Move shown actions cutoff down</string>
+    <string name="accessibility_move_cutoff_up">Move shown actions cutoff up</string>
+    <string name="accessibility_move_down">Move down</string>
+    <string name="accessibility_move_item_down">Move <xliff:g id="item">%1$s</xliff:g> down</string>
+    <string name="accessibility_move_item_up">Move <xliff:g id="item">%1$s</xliff:g> up</string>
+    <string name="accessibility_move_up">Move up</string>
+    <string name="account_delete_dlg_instructions_fmt">The account \"<xliff:g id="account">%1$s</xliff:g>\" will be removed from <xliff:g id="app_name">%2$s</xliff:g>.</string>
+    <string name="account_delete_dlg_title">Remove Account</string>
+    <string name="account_notify_contacts_mail_only_label">Contacts only</string>
+    <string name="account_notify_contacts_mail_only_summary">Show notifications only for messages from known contacts</string>
+    <string name="account_settings_action">Account settings</string>
+    <string name="account_settings_always_bcc_label">Bcc all messages to</string>
+    <string name="account_settings_always_show_cc_bcc_label">Always show Cc/Bcc</string>
+    <string name="account_settings_autodownload_message_size_1">1 KiB</string>
+    <string name="account_settings_autodownload_message_size_1024">1 MiB</string>
+    <string name="account_settings_autodownload_message_size_10240">10 MiB</string>
+    <string name="account_settings_autodownload_message_size_128">128 KiB</string>
+    <string name="account_settings_autodownload_message_size_16">16 KiB</string>
+    <string name="account_settings_autodownload_message_size_2">2 KiB</string>
+    <string name="account_settings_autodownload_message_size_2048">2 MiB</string>
+    <string name="account_settings_autodownload_message_size_256">256 KiB</string>
+    <string name="account_settings_autodownload_message_size_32">32 KiB</string>
+    <string name="account_settings_autodownload_message_size_4">4 KiB</string>
+    <string name="account_settings_autodownload_message_size_512">512 KiB</string>
+    <string name="account_settings_autodownload_message_size_5120">5 MiB</string>
+    <string name="account_settings_autodownload_message_size_64">64 KiB</string>
+    <string name="account_settings_autodownload_message_size_8">8 KiB</string>
+    <string name="account_settings_autodownload_message_size_any">any size (no limit)</string>
+    <string name="account_settings_autodownload_message_size_label">Fetch messages up to</string>
+    <string name="account_settings_automatic_special_folder">Automatic (%s)</string>
+    <string name="account_settings_composition">Sending mail</string>
+    <string name="account_settings_composition_label">Composition defaults</string>
+    <string name="account_settings_composition_summary">Set your default From, Bcc and signature</string>
+    <string name="account_settings_composition_title">Message composition options</string>
+    <string name="account_settings_crypto">End-to-end encryption</string>
+    <string name="account_settings_crypto_app">Enable OpenPGP support</string>
+    <string name="account_settings_crypto_app_select_title">Select OpenPGP app</string>
+    <string name="account_settings_crypto_encrypt_all_drafts">Store all drafts encrypted</string>
+    <string name="account_settings_crypto_encrypt_all_drafts_off">Encrypt drafts only if encryption is enabled</string>
+    <string name="account_settings_crypto_encrypt_all_drafts_on">All drafts will be stored encrypted</string>
+    <string name="account_settings_crypto_encrypt_subject">Encrypt message subjects</string>
+    <string name="account_settings_crypto_encrypt_subject_subtitle">May not be supported by some recipients</string>
+    <string name="account_settings_crypto_hide_sign_only">Hide unencrypted signatures</string>
+    <string name="account_settings_crypto_hide_sign_only_off">All signatures will be displayed</string>
+    <string name="account_settings_crypto_hide_sign_only_on">Only encrypted signatures will be displayed</string>
+    <string name="account_settings_crypto_key">Configure end-to-end key</string>
+    <string name="account_settings_crypto_prefer_encrypt">Autocrypt mutual mode</string>
+    <string name="account_settings_crypto_summary_config">Configuring…</string>
+    <string name="account_settings_crypto_summary_off">No OpenPGP app configured</string>
+    <string name="account_settings_crypto_summary_on">Connected to %s</string>
+    <string name="account_settings_default_quoted_text_shown_label">Quote message when replying</string>
+    <string name="account_settings_default_quoted_text_shown_summary">Include the original message in your reply.</string>
+    <string name="account_settings_email_label">Your email address</string>
+    <string name="account_settings_folders">Folders</string>
+    <string name="account_settings_general_title">General settings</string>
+    <string name="account_settings_identities_label">Manage identities</string>
+    <string name="account_settings_identities_summary">Set up alternate \'From\' addresses and signatures</string>
+    <string name="account_settings_ignore_chat_messages_label">Ignore chat messages</string>
+    <string name="account_settings_ignore_chat_messages_summary">Don\'t show notifications for messages belonging to an email chat</string>
+    <string name="account_settings_incoming_label">Incoming server</string>
+    <string name="account_settings_incoming_summary">Configure the incoming mail server</string>
+    <string name="account_settings_mail_check_frequency_label">Folder poll frequency</string>
+    <string name="account_settings_mail_display_count_label">Local folder size</string>
+    <string name="account_settings_mark_message_as_read_on_delete_label">Mark as read when deleted</string>
+    <string name="account_settings_mark_message_as_read_on_delete_summary">Mark a message as read when it is deleted</string>
+    <string name="account_settings_mark_message_as_read_on_view_label">Mark as read when opened</string>
+    <string name="account_settings_mark_message_as_read_on_view_summary">Mark a message as read when it is opened for viewing</string>
+    <string name="account_settings_message_age_0">today</string>
+    <string name="account_settings_message_age_1">the last 2 days</string>
+    <string name="account_settings_message_age_14">the last 2 weeks</string>
+    <string name="account_settings_message_age_1_month">the last month</string>
+    <string name="account_settings_message_age_1_year">the last year</string>
+    <string name="account_settings_message_age_2">the last 3 days</string>
+    <string name="account_settings_message_age_21">the last 3 weeks</string>
+    <string name="account_settings_message_age_2_months">the last 2 months</string>
+    <string name="account_settings_message_age_3_months">the last 3 months</string>
+    <string name="account_settings_message_age_6_months">the last 6 months</string>
+    <string name="account_settings_message_age_7">the last week</string>
+    <string name="account_settings_message_age_any">any time (no limit)</string>
+    <string name="account_settings_message_age_label">Sync messages from</string>
+    <string name="account_settings_message_format_auto">Automatic</string>
+    <string name="account_settings_message_format_html">HTML (keep images and formatting)</string>
+    <string name="account_settings_message_format_label">Message Format</string>
+    <string name="account_settings_message_format_text">Plain Text (remove images and formatting)</string>
+    <string name="account_settings_message_read_receipt_label">Read receipt</string>
+    <string name="account_settings_message_read_receipt_summary">Always request a read receipt</string>
+    <string name="account_settings_name_label">Your name</string>
+    <string name="account_settings_no_folder_selected">None</string>
+    <string name="account_settings_notification_channels_label">Notification categories</string>
+    <string name="account_settings_notification_light_account_color">Account colour</string>
+    <string name="account_settings_notification_light_blue">Blue</string>
+    <string name="account_settings_notification_light_cyan">Cyan</string>
+    <string name="account_settings_notification_light_default_color">System default colour</string>
+    <string name="account_settings_notification_light_disabled">Disabled</string>
+    <string name="account_settings_notification_light_green">Green</string>
+    <string name="account_settings_notification_light_label">Notification light</string>
+    <string name="account_settings_notification_light_magenta">Magenta</string>
+    <string name="account_settings_notification_light_red">Red</string>
+    <string name="account_settings_notification_light_white">White</string>
+    <string name="account_settings_notification_light_yellow">Yellow</string>
+    <string name="account_settings_notify_label">New mail notifications</string>
+    <string name="account_settings_notify_self_label">Include outgoing mail</string>
+    <string name="account_settings_notify_self_summary">Show a notification for messages I sent</string>
+    <string name="account_settings_notify_summary">Notify in status bar when mail arrives</string>
+    <string name="account_settings_notify_sync_label">Sync notifications</string>
+    <string name="account_settings_notify_sync_summary">Notify in status bar while mail is checked</string>
+    <string name="account_settings_open_notification_settings_messages_summary">Configure notifications for new messages</string>
+    <string name="account_settings_open_notification_settings_miscellaneous_summary">Configure error and status notifications</string>
+    <string name="account_settings_openpgp_missing">Missing OpenPGP app - was it uninstalled?</string>
+    <string name="account_settings_outgoing_label">Outgoing server</string>
+    <string name="account_settings_outgoing_summary">Configure the outgoing mail (SMTP) server</string>
+    <string name="account_settings_push_advanced_title">Advanced</string>
+    <string name="account_settings_quote_prefix_label">Quoted text prefix</string>
+    <string name="account_settings_quote_style_header">Header (like Outlook)</string>
+    <string name="account_settings_quote_style_label">Reply quoting style</string>
+    <string name="account_settings_quote_style_prefix">Prefix (like Gmail)</string>
+    <string name="account_settings_reading_mail">Reading mail</string>
+    <string name="account_settings_remote_search_num_label">Server search limit</string>
+    <string name="account_settings_remote_search_num_results_entries_10">10</string>
+    <string name="account_settings_remote_search_num_results_entries_100">100</string>
+    <string name="account_settings_remote_search_num_results_entries_1000">1000</string>
+    <string name="account_settings_remote_search_num_results_entries_25">25</string>
+    <string name="account_settings_remote_search_num_results_entries_250">250</string>
+    <string name="account_settings_remote_search_num_results_entries_50">50</string>
+    <string name="account_settings_remote_search_num_results_entries_500">500</string>
+    <string name="account_settings_remote_search_num_results_entries_all">All</string>
+    <string name="account_settings_reply_after_quote_label">Reply after quoted text</string>
+    <string name="account_settings_reply_after_quote_summary">The original message will appear above your reply.</string>
+    <string name="account_settings_ringtone">New mail ringtone</string>
+    <string name="account_settings_search">Search</string>
+    <string name="account_settings_show_pictures_always">From anyone</string>
+    <string name="account_settings_show_pictures_label">Always show images</string>
+    <string name="account_settings_show_pictures_never">No</string>
+    <string name="account_settings_show_pictures_only_from_contacts">From contacts</string>
+    <string name="account_settings_signature__location_after_quoted_text">After quoted message</string>
+    <string name="account_settings_signature__location_before_quoted_text">Before quoted message</string>
+    <string name="account_settings_signature__location_label">Signature position</string>
+    <string name="account_settings_signature_label">Signature</string>
+    <string name="account_settings_signature_use_label">Use Signature</string>
+    <string name="account_settings_strip_signature_label">Strip signatures on reply</string>
+    <string name="account_settings_strip_signature_summary">Signatures will be removed from quoted messages</string>
+    <string name="account_settings_sync">Fetching mail</string>
+    <string name="account_settings_sync_remote_deletetions_label">Sync server deletions</string>
+    <string name="account_settings_sync_remote_deletetions_summary">Remove messages when deleted on server</string>
+    <string name="account_settings_title_fmt">Account settings</string>
+    <string name="account_settings_upload_sent_messages_label">Upload sent messages</string>
+    <string name="account_settings_upload_sent_messages_summary">Upload messages to Sent folder after sending</string>
+    <string name="account_settings_vibrate_enable">Vibrate</string>
+    <string name="account_settings_vibrate_pattern_1">Pattern 1</string>
+    <string name="account_settings_vibrate_pattern_2">Pattern 2</string>
+    <string name="account_settings_vibrate_pattern_3">Pattern 3</string>
+    <string name="account_settings_vibrate_pattern_4">Pattern 4</string>
+    <string name="account_settings_vibrate_pattern_5">Pattern 5</string>
+    <string name="account_settings_vibrate_pattern_default">Default</string>
+    <string name="account_settings_vibrate_pattern_label">Vibration pattern</string>
+    <string name="account_settings_vibrate_summary_disabled">Disabled</string>
+    <string name="account_settings_vibrate_times">Repeat vibration</string>
+    <string name="account_settings_vibration">Vibration</string>
+    <string name="account_setup_auto_select_folder">Auto-select folder</string>
+    <string name="account_setup_basics_title">Set up a new account</string>
+    <string name="account_setup_expunge_policy_immediately">Immediately</string>
+    <string name="account_setup_expunge_policy_label">Erase deleted messages on server</string>
+    <string name="account_setup_expunge_policy_manual">Manually</string>
+    <string name="account_setup_expunge_policy_on_poll">When polling</string>
+    <string name="account_setup_incoming_delete_policy_delete_label">Delete from server</string>
+    <string name="account_setup_incoming_delete_policy_label">When I delete a message</string>
+    <string name="account_setup_incoming_delete_policy_markread_label">Mark as read on server</string>
+    <string name="account_setup_incoming_delete_policy_never_label">Do not delete on server</string>
+    <string name="account_setup_incoming_subscribed_folders_only_label">Show only subscribed folders</string>
+    <string name="account_setup_options_mail_check_frequency_12hour">Every 12 hours</string>
+    <string name="account_setup_options_mail_check_frequency_15min">Every 15 minutes</string>
+    <string name="account_setup_options_mail_check_frequency_1hour">Every hour</string>
+    <string name="account_setup_options_mail_check_frequency_24hour">Every 24 hours</string>
+    <string name="account_setup_options_mail_check_frequency_2hour">Every 2 hours</string>
+    <string name="account_setup_options_mail_check_frequency_30min">Every 30 minutes</string>
+    <string name="account_setup_options_mail_check_frequency_3hour">Every 3 hours</string>
+    <string name="account_setup_options_mail_check_frequency_6hour">Every 6 hours</string>
+    <string name="account_setup_options_mail_check_frequency_never">Never</string>
+    <string name="account_setup_options_mail_display_count_10">10 messages</string>
+    <string name="account_setup_options_mail_display_count_100">100 messages</string>
+    <string name="account_setup_options_mail_display_count_1000">1000 messages</string>
+    <string name="account_setup_options_mail_display_count_10000">10000 messages</string>
+    <string name="account_setup_options_mail_display_count_25">25 messages</string>
+    <string name="account_setup_options_mail_display_count_250">250 messages</string>
+    <string name="account_setup_options_mail_display_count_2500">2500 messages</string>
+    <string name="account_setup_options_mail_display_count_50">50 messages</string>
+    <string name="account_setup_options_mail_display_count_500">500 messages</string>
+    <string name="account_setup_options_mail_display_count_5000">5000 messages</string>
+    <string name="account_setup_options_mail_display_count_all">all messages</string>
+    <string name="account_setup_push_limit_10">10 folders</string>
+    <string name="account_setup_push_limit_100">100 folders</string>
+    <string name="account_setup_push_limit_1000">1000 folders</string>
+    <string name="account_setup_push_limit_25">25 folders</string>
+    <string name="account_setup_push_limit_250">250 folders</string>
+    <string name="account_setup_push_limit_5">5 folders</string>
+    <string name="account_setup_push_limit_50">50 folders</string>
+    <string name="account_setup_push_limit_500">500 folders</string>
+    <string name="account_setup_push_limit_label">Max folders to check with push</string>
+    <string name="accountlist_preferences">Account list</string>
+    <string name="accounts_title">Accounts</string>
+    <string name="action_add_to_contacts">Add to contacts</string>
+    <string name="action_compose_message_to">Compose message to</string>
+    <string name="action_copy_email_address">Copy email address</string>
+    <string name="action_copy_name_and_email_address">Copy name and email address</string>
+    <string name="action_remote_search">Search messages on server</string>
     <string name="add_account_action">Add account</string>
-    <string name="spam_action">Spam</string>
+    <string name="add_attachment_action">Add attachment</string>
+    <string name="add_from_contacts">Add from Contacts</string>
+    <string name="address_type_home">Home</string>
+    <string name="address_type_mobile">Mobile</string>
+    <string name="address_type_other">Other</string>
+    <string name="address_type_work">Work</string>
+    <string name="animations_title">Animation</string>
+    <string name="app_license">Apache Licence, Version 2.0</string>
+    <string name="archive_action">Archive</string>
+    <string name="archive_folder_label">Archive folder</string>
+    <string name="archiving_not_available_for_this_account">Archiving is not available for this account.</string>
+    <string name="attach_file">Attach File</string>
+    <string name="authors">Authors</string>
+    <string name="background_ops_always">Always</string>
+    <string name="background_ops_auto_sync_only">When \'Auto-sync\' is checked</string>
+    <string name="background_ops_label">Background sync</string>
+    <string name="background_ops_never">Never</string>
+    <string name="background_work_notification_remove_account">Removing account…</string>
+    <string name="batch_select_all">Select all</string>
+    <string name="camera_permission_denied">Camera Permission Denied! Unable to take photo</string>
+    <string name="changelog_loading_error">Couldn\'t load the changelog.</string>
+    <string name="changelog_recent_changes_title">What\'s new</string>
+    <string name="changelog_show_recent_changes">Show recent changes when app was updated</string>
+    <string name="changelog_snackbar_button_text">View</string>
+    <string name="changelog_snackbar_text">Find out what\'s new in this release</string>
+    <string name="changelog_title">Changelog</string>
+    <string name="changelog_version_title">Version %s</string>
+    <string name="check_mail_action">Check mail</string>
+    <string name="choose_folder_copy_title">Copy to…</string>
+    <string name="choose_folder_move_title">Move to…</string>
+    <string name="choose_folder_title">Choose Folder</string>
+    <string name="choose_identity_title">Choose identity</string>
+    <string name="clipboard_label_email_address">Email address</string>
+    <string name="clipboard_label_name_and_email_address">Name and email address</string>
+    <string name="compose_action">Compose</string>
+    <string name="compose_error_incomplete_recipient">Recipient field contains incomplete input!</string>
+    <string name="compose_error_no_draft_folder">No Drafts folder configured for this account!</string>
+    <string name="compose_error_no_key_configured">No key configured for this account! Check your settings.</string>
+    <string name="compose_title_compose">Compose</string>
+    <string name="compose_title_forward">Forward</string>
+    <string name="compose_title_forward_as_attachment">Forward as attachment</string>
+    <string name="compose_title_reply">Reply</string>
+    <string name="compose_title_reply_all">Reply all</string>
+    <string name="confirm_discard_draft_message">Are you sure you want to discard this message?</string>
+    <string name="confirm_discard_draft_message_title">Discard message?</string>
+    <string name="copy_action">Copy</string>
     <plurals name="copy_address_to_clipboard">
         <item quantity="one">Address copied to clipboard</item>
         <item quantity="other">Addresses copied to clipboard</item>
     </plurals>
-    <string name="done_action">Done</string>
-    <string name="authors">Authors</string>
-    <string name="message_view_theme_action_light">Switch to light theme</string>
-    <string name="send_messages_action">Send messages</string>
-    <string name="account_settings_notification_light_default_color">System default colour</string>
-    <string name="save_draft_action">Save as draft</string>
-    <string name="folders_action">Manage folders</string>
-    <string name="mark_as_unread_action">Mark unread</string>
-    <string name="choose_folder_title">Choose Folder</string>
-    <string name="compose_action">Compose</string>
-    <string name="unflag_action">Remove star</string>
-    <string name="refile_action">Refile…</string>
-    <string name="source_code">Source code</string>
-    <string name="changelog_snackbar_text">Find out what\'s new in this release</string>
-    <string name="flag_action">Add star</string>
-    <string name="move_action">Move</string>
-    <string name="general_settings_contact_name_color_label">Contact name colour</string>
-    <string name="account_settings_autodownload_message_size_any">any size (no limit)</string>
-    <string name="compose_title_forward">Forward</string>
-    <string name="font_size_settings_title">Font size</string>
-    <string name="discard_action">Discard</string>
-    <string name="unsubscribe_action">Unsubscribe</string>
-    <string name="changelog_show_recent_changes">Show recent changes when app was updated</string>
-    <string name="changelog_snackbar_button_text">View</string>
-    <string name="about_project_title">Open Source Project</string>
-    <string name="compose_title_reply">Reply</string>
-    <string name="license">Licence</string>
-    <string name="refresh_folders_action">Refresh folder list</string>
-    <string name="changelog_title">Changelog</string>
-    <string name="filter_folders_action">Find folder</string>
-    <string name="message_view_theme_action_dark">Switch to dark theme</string>
-    <string name="notification_channel_push_title">Synchronise (Push)</string>
-    <string name="account_settings_action">Account settings</string>
-    <string name="read_receipt_enabled">Will request read receipt</string>
-    <string name="reply_all_action">Reply all</string>
-    <string name="copy_action">Copy</string>
-    <string name="choose_folder_copy_title">Copy to…</string>
-    <string name="remove_account_action">Remove account</string>
-    <string name="about_app_authors_k9">The K-9 Dog Walkers</string>
-    <string name="reply_action">Reply</string>
-    <string name="show_headers_action">Show headers</string>
-    <string name="user_forum_title">User forum</string>
-    <string name="app_license">Apache Licence, Version 2.0</string>
-    <string name="about_website_title">Website</string>
-    <string name="get_help_title">Get help</string>
-    <string name="changelog_loading_error">Couldn\'t load the changelog.</string>
-    <string name="search_results">Search results</string>
-    <string name="send_action">Send</string>
-    <string name="read_receipt">Read receipt</string>
-    <string name="search_everywhere_action">Search everywhere</string>
-    <string name="send_alternate_action">Share</string>
-    <string name="accounts_title">Accounts</string>
-    <string name="new_messages_title">New messages</string>
-    <string name="changelog_version_title">Version %s</string>
-    <string name="delete_action">Delete</string>
-    <string name="account_settings_mail_display_count_label">Local folder size</string>
-    <string name="notification_certificate_error_public">Certificate error</string>
-    <string name="account_settings_incoming_label">Incoming server</string>
-    <string name="account_notify_contacts_mail_only_summary">Show notifications only for messages from known contacts</string>
-    <string name="message_compose_error_no_recipients">You must add at least one recipient.</string>
-    <string name="notification_channel_messages_title">Messages</string>
-    <string name="quiet_time_description">Disable ringing, buzzing and flashing at night</string>
-    <string name="global_settings_confirm_action_delete">Delete</string>
-    <string name="general_settings_post_mark_as_unread_action_stay">Stay on current message</string>
-    <string name="account_settings_composition_summary">Set your default From, Bcc and signature</string>
-    <string name="manage_identities_move_down_action">Move down</string>
-    <string name="message_to_fmt">To:<xliff:g id="counterParty">%s</xliff:g></string>
-    <string name="from_same_sender">More from this sender</string>
-    <string name="notification_channel_miscellaneous_title">Miscellaneous</string>
-    <string name="general_settings_swipe_action_toggle_read">Mark as read/unread</string>
-    <string name="notification_bg_sync_ticker">Checking mail: <xliff:g id="account">%1$s</xliff:g>:<xliff:g id="folder">%2$s</xliff:g></string>
-    <string name="global_settings_lock_screen_notification_visibility_app_name">Application name</string>
-    <string name="account_settings_autodownload_message_size_10240">10 MiB</string>
-    <string name="font_size_tiniest">Tiniest</string>
-    <string name="idle_refresh_period_12min">Every 12 minutes</string>
-    <string name="general_no_sender">No sender</string>
-    <string name="message_view_to_me_text">me</string>
-    <string name="notifications_title">Notifications</string>
-    <string name="account_settings_notification_channels_label">Notification categories</string>
-    <string name="message_compose_quote_header_subject">Subject:</string>
-    <string name="new_identity_action">New identity</string>
-    <string name="account_setup_push_limit_10">10 folders</string>
-    <string name="account_settings_autodownload_message_size_512">512 KiB</string>
-    <string name="background_ops_never">Never</string>
-    <string name="global_settings_lock_screen_notification_visibility_senders">Message count and senders</string>
-    <string name="settings_message_theme_selection_summary_on">Use a fixed message view theme</string>
-    <string name="account_settings_ringtone">New mail ringtone</string>
-    <string name="account_settings_message_age_1_year">the last year</string>
-    <string name="account_settings_signature_use_label">Use Signature</string>
-    <string name="account_setup_options_mail_check_frequency_30min">Every 30 minutes</string>
-    <string name="sort_attach_first">Messages with attachments first</string>
-    <string name="folder_list_filter_hint">Folder name contains</string>
-    <string name="sort_by_sender">Sender</string>
-    <string name="account_settings_default_quoted_text_shown_summary">Include the original message in your reply.</string>
-    <string name="font_size_larger">Larger</string>
-    <string name="account_settings_autodownload_message_size_1024">1 MiB</string>
-    <string name="background_ops_always">Always</string>
-    <string name="settings_export_button">Export</string>
-    <string name="account_setup_push_limit_5">5 folders</string>
-    <string name="account_settings_notification_light_white">White</string>
-    <string name="message_discarded_toast">Message discarded</string>
-    <string name="edit_identity_description_label">Identity description</string>
-    <string name="account_settings_vibrate_pattern_label">Vibration pattern</string>
-    <string name="account_setup_options_mail_check_frequency_1hour">Every hour</string>
-    <string name="folder_settings_in_top_group_label">Show in top group</string>
-    <string name="account_settings_reply_after_quote_summary">The original message will appear above your reply.</string>
-    <string name="account_settings_notification_light_disabled">Disabled</string>
-    <string name="account_setup_options_mail_check_frequency_12hour">Every 12 hours</string>
-    <string name="general_settings_post_remove_action_return_to_list">Return to message list</string>
-    <string name="account_setup_incoming_delete_policy_delete_label">Delete from server</string>
-    <string name="quiet_time_notification_description">Completely disable notifications during Quiet Time</string>
-    <string name="notification_action_archive_all">Archive All</string>
-    <string name="notification_channel_push_description">Displayed while waiting for new messages</string>
-    <string name="account_settings_general_title">General settings</string>
-    <string name="dialog_confirm_delete_confirm_button">Yes</string>
-    <string name="account_settings_notify_sync_summary">Notify in status bar while mail is checked</string>
-    <string name="settings_export_success_generic">Settings successfully exported</string>
-    <string name="account_setup_push_limit_label">Max folders to check with push</string>
-    <string name="notification_additional_messages">+ <xliff:g id="additional_messages">%1$d</xliff:g> more on <xliff:g id="account">%2$s</xliff:g></string>
-    <string name="setting_theme_light">Light</string>
-    <string name="general_settings_post_mark_as_unread_action_title">After marking a message as unread</string>
-    <string name="account_setup_expunge_policy_manual">Manually</string>
-    <string name="general_settings_post_mark_as_unread_action_return_to_list">Return to message list</string>
-    <string name="global_settings_notification_quick_delete_when_single_msg">For single message notification</string>
-    <string name="dialog_confirm_clear_local_folder_action">Clear messages</string>
-    <string name="account_setup_push_limit_250">250 folders</string>
-    <string name="save_or_discard_draft_message_dlg_title">Save draft message?</string>
-    <string name="account_settings_crypto_summary_on">Connected to %s</string>
-    <string name="account_settings_vibration">Vibration</string>
-    <string name="sort_earliest_first">Earliest messages first</string>
-    <string name="general_settings_message_list_density_title">Density</string>
-    <string name="settings_list_backup_category">Backup</string>
-    <string name="account_settings_message_age_1">the last 2 days</string>
-    <string name="global_settings_show_correspondent_names_summary">Show correspondent names rather than their email addresses</string>
-    <string name="account_settings_message_age_2">the last 3 days</string>
-    <string name="general_settings_swipe_action_spam">Spam</string>
-    <string name="font_size_message_view_date">Time and date</string>
-    <string name="dialog_confirm_clear_local_folder_message">This will remove all local messages from the folder. No messages will be deleted from the server.</string>
-    <string name="account_settings_message_age_3_months">the last 3 months</string>
-    <string name="sort_by_subject">Subject</string>
-    <string name="account_settings_message_format_text">Plain Text (remove images and formatting)</string>
-    <string name="sort_unread_first">Unread messages first</string>
-    <string name="global_settings_notification_quick_delete_title">Show \'Delete\' button</string>
-    <string name="font_size_message_view_recipients">Recipients</string>
-    <string name="font_size_default">Default</string>
-    <string name="debug_preferences">Debugging</string>
-    <string name="dialog_attachment_progress_title">Downloading attachment</string>
-    <string name="read_receipt_disabled">Will not request read receipt</string>
-    <string name="general_settings_swipe_action_move">Move</string>
-    <string name="global_settings_confirm_action_spam">Spam</string>
-    <string name="account_settings_message_age_label">Sync messages from</string>
-    <string name="folder_settings_title">Folder settings</string>
-    <string name="idle_refresh_period_60min">Every 60 minutes</string>
-    <string name="sort_by_flag">Star</string>
-    <string name="message_compose_reply_header_fmt"><xliff:g id="sender">%s</xliff:g> wrote:</string>
-    <string name="global_settings_privacy_hide_timezone">Hide timezone</string>
-    <string name="dialog_confirm_delete_cancel_button">No</string>
-    <string name="settings_message_theme_selection_label">Fixed message theme</string>
-    <string name="edit_identity_reply_to_label">Reply-to address</string>
-    <string name="account_settings_vibrate_pattern_5">Pattern 5</string>
-    <string name="account_settings_mark_message_as_read_on_delete_summary">Mark a message as read when it is deleted</string>
-    <string name="general_settings_swipe_action_toggle_star">Add/remove star</string>
-    <string name="global_settings_show_correspondent_names_label">Show correspondent names</string>
-    <string name="send_failure_subject">Failed to send some messages</string>
-    <string name="global_settings_confirm_action_delete_starred">Delete Starred (in message view)</string>
-    <string name="account_settings_notify_label">New mail notifications</string>
-    <string name="general_settings_right_swipe_title">Right swipe</string>
-    <string name="global_settings_messageview_autofit_width_label">Auto-fit messages</string>
-    <string name="font_size_message_list_date">Date</string>
-    <string name="account_settings_crypto_encrypt_all_drafts_off">Encrypt drafts only if encryption is enabled</string>
-    <string name="account_settings_quote_style_prefix">Prefix (like Gmail)</string>
-    <string name="account_settings_message_age_0">today</string>
-    <string name="edit_identity_signature_label">Signature</string>
-    <string name="account_settings_notification_light_label">Notification light</string>
-    <string name="message_view_no_viewer">Unable to find viewer for <xliff:g id="mimetype">%s</xliff:g>.</string>
-    <string name="message_view_status_attachment_not_saved">Unable to save attachment.</string>
-    <string name="account_settings_vibrate_enable">Vibrate</string>
-    <string name="sort_latest_first">Latest messages first</string>
-    <string name="account_settings_upload_sent_messages_summary">Upload messages to Sent folder after sending</string>
-    <string name="account_settings_signature_label">Signature</string>
-    <string name="settings_language_label">Language</string>
-    <string name="account_settings_email_label">Your email address</string>
-    <string name="global_settings_messageview_autofit_width_summary">Shrink messages to fit the screen</string>
-    <string name="dialog_confirm_mark_all_as_read_title">Confirm mark all as read</string>
-    <string name="setting_theme_global">Use app theme</string>
-    <string name="account_setup_expunge_policy_immediately">Immediately</string>
-    <string name="integrated_inbox_title">Unified Inbox</string>
-    <string name="global_settings_lock_screen_notification_visibility_nothing">No lock screen notifications</string>
-    <string name="general_settings_post_remove_action_show_previous_message">Show previous message</string>
-    <string name="global_settings_confirm_menu_discard">Discard message</string>
-    <string name="account_setup_options_mail_display_count_5000">5000 messages</string>
-    <string name="account_settings_mark_message_as_read_on_view_summary">Mark a message as read when it is opened for viewing</string>
-    <string name="edit_identity_email_hint">(Required)</string>
-    <string name="message_list_load_more_messages_action">Load more messages</string>
-    <string name="font_size_message_compose">Message composition</string>
-    <string name="account_settings_sync_remote_deletetions_label">Sync server deletions</string>
-    <string name="font_size_tiny">Tiny</string>
-    <string name="notification_action_mark_all_as_read">Mark All Read</string>
-    <string name="font_size_message_list_preview">Preview</string>
-    <string name="error_contact_address_not_found">No email address could be found for this contact.</string>
-    <string name="sort_flagged_first">Starred messages first</string>
-    <plurals name="dialog_confirm_delete_messages">
-        <item quantity="one">Do you really want to delete this message?</item>
-        <item quantity="other">Do you really want to delete <xliff:g id="message_count">%1$d</xliff:g> messages?</item>
-    </plurals>
-    <string name="notification_action_spam">Spam</string>
-    <string name="account_settings_identities_label">Manage identities</string>
-    <string name="account_setup_options_mail_display_count_250">250 messages</string>
-    <string name="notification_action_reply">Reply</string>
-    <string name="edit_identity_description_hint">(Optional)</string>
-    <string name="accountlist_preferences">Account list</string>
-    <string name="account_settings_show_pictures_only_from_contacts">From contacts</string>
-    <string name="account_settings_autodownload_message_size_1">1 KiB</string>
-    <string name="font_size_message_list_subject">Subject</string>
-    <string name="message_compose_quote_header_cc">Cc:</string>
-    <string name="account_settings_autodownload_message_size_8">8 KiB</string>
-    <string name="notification_notify_error_title">Notification error</string>
-    <string name="setting_theme_follow_system">Use system default</string>
-    <string name="show_starred_count_title">Show starred count</string>
-    <string name="dialog_confirm_spam_cancel_button">No</string>
-    <string name="account_setup_options_mail_display_count_all">all messages</string>
-    <string name="account_settings_autodownload_message_size_label">Fetch messages up to</string>
-    <string name="account_settings_crypto_encrypt_all_drafts">Store all drafts encrypted</string>
-    <string name="account_settings_vibrate_pattern_4">Pattern 4</string>
-    <string name="debug_export_logs_success">Export successful. Logs might contain sensitive information. Be careful who you send them to.</string>
-    <string name="notification_notify_error_text">An error has occurred while trying to create a system notification for a new message. The reason is most likely a missing notification sound. \n \nTap to open notification settings.</string>
-    <string name="general_settings_swipe_action_archive">Archive</string>
-    <string name="add_attachment_action">Add attachment</string>
-    <string name="idle_refresh_period_24min">Every 24 minutes</string>
-    <string name="account_settings_crypto_summary_config">Configuring…</string>
-    <string name="debug_export_logs_title">Export logs</string>
-    <string name="account_setup_push_limit_100">100 folders</string>
-    <string name="idle_refresh_period_48min">Every 48 minutes</string>
-    <string name="confirm_discard_draft_message_title">Discard message?</string>
-    <string name="folder_settings_clear_local_folder_action">Clear local messages</string>
-    <string name="global_preferences">Global</string>
-    <string name="account_settings_message_format_html">HTML (keep images and formatting)</string>
-    <string name="quiet_time_notification">Disable notifications</string>
-    <string name="message_compose_content_hint">Message text</string>
-    <string name="message_compose_quote_header_separator">-------- Original Message --------</string>
-    <string name="edit_identity_signature_hint">(Optional)</string>
-    <string name="notification_bg_send_ticker">Sending mail: <xliff:g id="account">%s</xliff:g></string>
-    <string name="notification_certificate_error_text">Check your server settings</string>
-    <string name="account_setup_expunge_policy_label">Erase deleted messages on server</string>
-    <string name="account_settings_incoming_summary">Configure the incoming mail server</string>
-    <string name="edit_identity_reply_to_hint">(Optional)</string>
-    <string name="dialog_confirm_empty_trash_title">Confirm empty Deleted Items folder</string>
-    <string name="account_settings_show_pictures_always">From anyone</string>
-    <string name="global_settings_lock_screen_notification_visibility_title">Lock Screen Notifications</string>
-    <string name="debug_enable_debug_logging_summary">Log extra diagnostic information</string>
-    <string name="message_compose_subject_hint">Subject</string>
-    <string name="manage_identities_context_menu_title">Manage identity</string>
-    <string name="settings_export_progress_text">Exporting settings…</string>
-    <string name="setting_theme_dark">Dark</string>
-    <string name="account_settings_crypto_encrypt_all_drafts_on">All drafts will be stored encrypted</string>
-    <string name="account_settings_message_read_receipt_summary">Always request a read receipt</string>
-    <string name="account_settings_default_quoted_text_shown_label">Quote message when replying</string>
-    <string name="account_settings_message_age_14">the last 2 weeks</string>
-    <string name="notification_action_archive">Archive</string>
-    <string name="font_size_message_view_content">Message body</string>
-    <string name="account_setup_push_limit_1000">1000 folders</string>
-    <string name="account_setup_options_mail_check_frequency_15min">Every 15 minutes</string>
-    <string name="notification_channel_miscellaneous_description">Miscellaneous notifications like errors etc.</string>
-    <string name="version">Version</string>
-    <string name="global_settings_notification_quick_delete_never">Never</string>
-    <string name="status_invalid_id_error">Message not found</string>
-    <string name="message_compose_signature_hint">Signature</string>
-    <string name="account_settings_notification_light_red">Red</string>
-    <string name="account_settings_composition_label">Composition defaults</string>
-    <string name="settings_export_title">Export settings</string>
-    <string name="identity_has_no_email">You can\'t use an identity without an email address</string>
-    <string name="message_view_recipients_format">to <xliff:g id="recipients">%s</xliff:g></string>
-    <string name="manage_identities_move_up_action">Move up</string>
-    <string name="idle_refresh_period_2min">Every 2 minutes</string>
-    <string name="message_compose_description_edit_quoted_text">Edit quoted text</string>
-    <string name="font_size_small">Small</string>
-    <string name="empty_trash_action">Empty Bin</string>
-    <string name="account_setup_incoming_delete_policy_label">When I delete a message</string>
-    <string name="account_settings_signature__location_before_quoted_text">Before quoted message</string>
-    <string name="compose_error_incomplete_recipient">Recipient field contains incomplete input!</string>
-    <string name="sort_by">Sort by…</string>
-    <string name="message_view_download_remainder">Download complete message</string>
-    <string name="account_settings_open_notification_settings_messages_summary">Configure notifications for new messages</string>
-    <string name="account_settings_notification_light_green">Green</string>
-    <string name="spam_folder_label">Spam folder</string>
-    <string name="general_settings_ui_density_default">Default</string>
-    <string name="sort_subject_re_alpha">Subject reverse alphabetical</string>
-    <string name="sort_by_arrival">Arrival</string>
-    <string name="send_as">Send as</string>
-    <string name="account_setup_push_limit_25">25 folders</string>
-    <string name="account_setup_push_limit_500">500 folders</string>
-    <string name="show_unified_inbox_title">Show Unified Inbox</string>
-    <string name="general_settings_ui_density_relaxed">Relaxed</string>
-    <string name="account_setup_options_mail_check_frequency_never">Never</string>
-    <string name="global_settings_sender_above_subject_summary">Show correspondent names above the subject line, rather than below it</string>
-    <string name="background_ops_auto_sync_only">When \'Auto-sync\' is checked</string>
-    <string name="font_size_medium">Medium</string>
-    <string name="message_compose_attachments_skipped_toast">Some attachments cannot be forwarded because they have not been downloaded.</string>
-    <string name="account_settings_always_show_cc_bcc_label">Always show Cc/Bcc</string>
-    <string name="dialog_confirm_empty_trash_message">Do you want to empty the Deleted Items folder?</string>
-    <string name="account_settings_signature__location_label">Signature position</string>
-    <string name="account_settings_outgoing_summary">Configure the outgoing mail (SMTP) server</string>
-    <string name="notification_action_delete">Delete</string>
-    <string name="font_size_message_list_sender">Sender</string>
-    <string name="account_settings_crypto_app_select_title">Select OpenPGP app</string>
-    <string name="account_settings_upload_sent_messages_label">Upload sent messages</string>
-    <string name="account_settings_vibrate_pattern_2">Pattern 2</string>
-    <string name="account_settings_vibrate_pattern_default">Default</string>
-    <string name="account_settings_vibrate_pattern_1">Pattern 1</string>
-    <string name="general_no_subject">(No subject)</string>
-    <string name="account_setup_incoming_delete_policy_never_label">Do not delete on server</string>
-    <string name="account_settings_notify_self_summary">Show a notification for messages I sent</string>
-    <string name="prefs_title">Settings</string>
-    <string name="notification_authentication_error_text">Authentication failed for <xliff:g id="account">%s</xliff:g>. Update your server settings.</string>
-    <string name="sort_by_unread">Read/unread</string>
-    <string name="account_settings_sync">Fetching mail</string>
-    <string name="account_setup_incoming_delete_policy_markread_label">Mark as read on server</string>
-    <string name="quiet_time_starts">Quiet Time starts</string>
-    <string name="account_setup_options_mail_display_count_10">10 messages</string>
-    <string name="account_settings_crypto_summary_off">No OpenPGP app configured</string>
-    <string name="account_settings_message_read_receipt_label">Read receipt</string>
-    <string name="account_settings_mark_message_as_read_on_view_label">Mark as read when opened</string>
-    <string name="choose_identity_title">Choose identity</string>
-    <string name="size_format_megabytes">%.1f MB</string>
-    <string name="account_settings_outgoing_label">Outgoing server</string>
-    <string name="idle_refresh_period_label">Refresh IDLE connection</string>
-    <string name="account_settings_quote_prefix_label">Quoted text prefix</string>
-    <string name="account_settings_ignore_chat_messages_summary">Don\'t show notifications for messages belonging to an email chat</string>
-    <string name="account_setup_basics_title">Set up a new account</string>
-    <string name="account_settings_openpgp_missing">Missing OpenPGP app - was it uninstalled?</string>
-    <string name="account_settings_message_age_6_months">the last 6 months</string>
-    <string name="account_setup_options_mail_check_frequency_24hour">Every 24 hours</string>
-    <string name="font_size_message_view_subject">Subject</string>
-    <string name="status_loading_more">Loading messages…</string>
-    <string name="global_settings_notification_quick_delete_always">Always</string>
-    <string name="notification_authentication_error_title">Authentication failed</string>
-    <string name="notification_channel_messages_description">Notifications related to messages</string>
-    <string name="account_settings_composition">Sending mail</string>
-    <string name="dialog_confirm_spam_title">Confirm move to spam folder</string>
-    <string name="account_settings_composition_title">Message composition options</string>
-    <string name="account_settings_notify_self_label">Include outgoing mail</string>
-    <string name="account_delete_dlg_title">Remove Account</string>
-    <string name="global_settings_flag_label">Show stars</string>
-    <string name="account_setup_options_mail_display_count_2500">2500 messages</string>
-    <string name="display_preferences">Display</string>
-    <plurals name="notification_new_messages_title">
-        <item quantity="one"><xliff:g id="new_message_count">%d</xliff:g> new message</item>
-        <item quantity="other"><xliff:g id="new_message_count">%d</xliff:g> new messages</item>
-    </plurals>
-    <string name="account_setup_options_mail_check_frequency_2hour">Every 2 hours</string>
-    <string name="general_settings_swipe_action_toggle_selection">Toggle selection</string>
-    <string name="status_loading_error">Message loading error</string>
-    <string name="debug_enable_sensitive_logging_summary">May show passwords in logs.</string>
-    <string name="account_setup_options_mail_display_count_500">500 messages</string>
-    <string name="account_setup_push_limit_50">50 folders</string>
-    <string name="account_settings_autodownload_message_size_16">16 KiB</string>
-    <string name="global_settings_lock_screen_notification_visibility_everything">Same as when screen unlocked</string>
-    <string name="account_settings_autodownload_message_size_2048">2 MiB</string>
-    <string name="account_settings_mark_message_as_read_on_delete_label">Mark as read when deleted</string>
-    <string name="global_settings_confirm_actions_title">Confirm actions</string>
-    <string name="error_activity_not_found">No suitable application for this action found.</string>
-    <string name="font_size_message_view">Messages</string>
-    <string name="account_setup_options_mail_display_count_100">100 messages</string>
-    <string name="idle_refresh_period_36min">Every 36 minutes</string>
-    <string name="sort_by_attach">Attachments</string>
-    <string name="global_settings_privacy_hide_timezone_detail">Use UTC instead of local timezone in mail headers and reply header</string>
-    <string name="global_settings_messageview_fixedwidth_label">Fixed-width fonts</string>
-    <string name="message_compose_attachments_forward_toast">The message cannot be forwarded because some attachments have not been downloaded.</string>
-    <string name="dialog_confirm_mark_all_as_read_cancel_button">No</string>
-    <string name="network_preferences">Network</string>
-    <string name="load_more_messages_fmt">Load up to <xliff:g id="messages_to_load">%d</xliff:g> more</string>
-    <string name="account_settings_notify_summary">Notify in status bar when mail arrives</string>
-    <string name="dialog_confirm_mark_all_as_read_message">Do you want to mark all messages as read?</string>
-    <string name="message_view_sender_label">via %1$s</string>
-    <string name="message_compose_quote_header_send_date">Sent:</string>
-    <string name="size_format_kilobytes">%.1f kB</string>
-    <string name="account_settings_notification_light_magenta">Magenta</string>
-    <string name="global_settings_lock_screen_notification_visibility_message_count">New message count</string>
-    <string name="messagelist_preferences">Message lists</string>
-    <string name="font_size_large">Large</string>
-    <string name="quiet_time_ends">Quiet Time ends</string>
-    <string name="expunge_action">Expunge</string>
-    <string name="edit_identity_save">Save</string>
-    <string name="edit_identity_name_hint">(Optional)</string>
-    <string name="message_compose_reply_header_fmt_with_date">On <xliff:g id="sent_date">%1$s</xliff:g>, <xliff:g id="sender">%2$s</xliff:g> wrote:</string>
-    <string name="account_settings_message_format_label">Message Format</string>
-    <string name="account_settings_show_pictures_never">No</string>
-    <string name="message_compose_quote_header_to">To:</string>
-    <string name="setting_language_system">System default</string>
-    <string name="quiet_time">Quiet Time</string>
-    <string name="notification_certificate_error_title">Certificate error for <xliff:g id="account">%s</xliff:g></string>
-    <string name="account_settings_signature__location_after_quoted_text">After quoted message</string>
-    <string name="edit_identity_email_label">Email address</string>
-    <string name="size_format_bytes">%d B</string>
-    <string name="animations_title">Animation</string>
-    <string name="account_settings_message_age_7">the last week</string>
-    <string name="account_settings_show_pictures_label">Always show images</string>
-    <string name="account_settings_identities_summary">Set up alternate \'From\' addresses and signatures</string>
-    <string name="debug_enable_debug_logging_title">Enable debug logging</string>
-    <string name="font_size_message_compose_input">Text input fields</string>
-    <string name="dialog_confirm_clear_local_folder_title">Clear local messages?</string>
-    <string name="global_settings_preview_lines_label">Preview lines</string>
-    <string name="confirm_discard_draft_message">Are you sure you want to discard this message?</string>
-    <string name="settings_list_miscellaneous_category">Miscellaneous</string>
-    <string name="account_settings_message_age_2_months">the last 2 months</string>
-    <string name="general_settings_left_swipe_title">Left swipe</string>
-    <string name="message_view_cc_label">Cc:</string>
-    <string name="global_settings_show_contact_name_label">Show contact names</string>
-    <string name="notification_action_mark_as_read">Mark Read</string>
-    <string name="account_setup_options_mail_display_count_25">25 messages</string>
-    <string name="account_settings_mail_check_frequency_label">Folder poll frequency</string>
-    <string name="global_settings_confirm_action_delete_notif">Delete (from notification)</string>
-    <string name="notification_bg_title_separator">:</string>
-    <string name="send_failed_reason">Send failed: %s</string>
-    <string name="general_settings_ui_density_compact">Compact</string>
-    <string name="message_compose_description_delete_quoted_text">Remove quoted text</string>
-    <string name="account_settings_folders">Folders</string>
-    <string name="message_saved_toast">Message saved as draft</string>
-    <string name="no_removable_identity">You can\'t remove your only identity</string>
-    <string name="general_settings_swipe_actions_title">Swipe actions</string>
-    <string name="drafts_folder_label">Drafts folder</string>
-    <string name="account_settings_name_label">Your name</string>
-    <string name="edit_identity_name_label">Your name</string>
-    <string name="account_settings_autodownload_message_size_128">128 KiB</string>
-    <string name="font_size_message_view_sender">Sender</string>
-    <string name="account_settings_autodownload_message_size_4">4 KiB</string>
-    <string name="notification_bg_sync_title">Checking mail</string>
-    <string name="account_settings_sync_remote_deletetions_summary">Remove messages when deleted on server</string>
-    <string name="remove_attachment_action">Remove attachment</string>
-    <string name="general_settings_swipe_action_delete">Delete</string>
-    <string name="account_setup_incoming_subscribed_folders_only_label">Show only subscribed folders</string>
-    <string name="account_setup_options_mail_check_frequency_6hour">Every 6 hours</string>
-    <string name="message_compose_quote_header_from">From:</string>
-    <string name="account_settings_notification_light_cyan">Cyan</string>
-    <string name="account_setup_expunge_policy_on_poll">When polling</string>
-    <string name="font_size_message_view_account">Account name</string>
-    <string name="global_settings_sender_above_subject_label">Correspondent above subject</string>
-    <string name="account_settings_crypto">End-to-end encryption</string>
-    <string name="sort_subject_alpha">Subject alphabetical</string>
-    <string name="account_settings_message_format_auto">Automatic</string>
-    <string name="account_settings_ignore_chat_messages_label">Ignore chat messages</string>
-    <string name="account_settings_always_bcc_label">Bcc all messages to</string>
-    <string name="account_settings_strip_signature_label">Strip signatures on reply</string>
-    <string name="message_to_label">To:</string>
-    <string name="interaction_preferences">Interaction</string>
-    <string name="archive_folder_label">Archive folder</string>
-    <string name="account_settings_message_age_21">the last 3 weeks</string>
-    <string name="account_settings_quote_style_header">Header (like Outlook)</string>
-    <string name="account_settings_autodownload_message_size_2">2 KiB</string>
-    <string name="account_settings_autodownload_message_size_32">32 KiB</string>
-    <plurals name="dialog_confirm_spam_message">
-        <item quantity="one">Do you really want to move this message to the spam folder?</item>
-        <item quantity="other">Do you really want to move <xliff:g id="message_count">%1$d</xliff:g> messages to the spam folder?</item>
-    </plurals>
-    <string name="save_or_discard_draft_message_changes">Save or Discard changes?</string>
-    <string name="global_settings_show_contact_name_summary">Use recipient names from Contacts when available</string>
-    <string name="debug_enable_sensitive_logging_title">Log sensitive information</string>
-    <string name="preference_search_no_results">No settings found</string>
-    <string name="sort_by_date">Date</string>
-    <string name="account_settings_automatic_special_folder">Automatic (%s)</string>
-    <string name="message_view_additional_recipient_prefix">+</string>
-    <string name="background_ops_label">Background sync</string>
-    <string name="idle_refresh_period_3min">Every 3 minutes</string>
-    <string name="messageview_preferences">Messages</string>
-    <string name="sent_folder_label">Sent folder</string>
-    <string name="trash_folder_label">Deleted Items folder</string>
-    <string name="settings_message_theme_selection_summary_off">Select the message view theme while viewing the message</string>
-    <string name="global_settings_confirm_menu_mark_all_read">Mark all messages as read</string>
-    <string name="account_setup_options_mail_display_count_50">50 messages</string>
-    <string name="dialog_confirm_mark_all_as_read_confirm_button">Yes</string>
-    <string name="account_settings_notification_light_blue">Blue</string>
-    <string name="settings_export_failure">Failed to export settings</string>
-    <string name="account_setup_options_mail_display_count_1000">1000 messages</string>
-    <string name="batch_select_all">Select all</string>
-    <string name="dialog_confirm_delete_message">Do you want to delete this message?</string>
-    <string name="account_settings_message_age_1_month">the last month</string>
-    <string name="global_settings_privacy_hide_useragent">Hide mail client</string>
-    <string name="account_settings_autodownload_message_size_5120">5 MiB</string>
-    <string name="font_size_message_list">Message lists</string>
-    <string name="general_settings_post_remove_action_show_next_message">Show next message</string>
-    <string name="general_settings_post_remove_action_title">After deleting or moving a message</string>
-    <string name="sort_unattached_first">Messages without attachments first</string>
-    <string name="account_settings_message_age_any">any time (no limit)</string>
-    <string name="account_settings_crypto_app">Enable OpenPGP support</string>
-    <string name="sort_unread_last">Read messages first</string>
-    <string name="edit_identity_title">Edit identity</string>
-    <string name="message_compose_show_quoted_text_action">Include quoted message</string>
-    <string name="sort_sender_alpha">Sender alphabetical</string>
-    <string name="account_settings_reading_mail">Reading mail</string>
-    <string name="account_setup_options_mail_display_count_10000">10000 messages</string>
-    <string name="manage_identities_move_top_action">Move to top / make default</string>
-    <string name="account_settings_no_folder_selected">None</string>
-    <string name="account_settings_notify_sync_label">Sync notifications</string>
-    <string name="manage_identities_remove_action">Remove</string>
-    <string name="dialog_confirm_delete_title">Confirm deletion</string>
-    <string name="status_network_error">Connection error</string>
-    <string name="dialog_confirm_spam_confirm_button">Yes</string>
-    <string name="account_settings_notification_light_yellow">Yellow</string>
-    <string name="settings_theme_label">Theme</string>
-    <string name="account_setup_options_mail_check_frequency_3hour">Every 3 hours</string>
-    <string name="account_settings_open_notification_settings_miscellaneous_summary">Configure error and status notifications</string>
-    <string name="manage_identities_edit_action">Edit</string>
-    <string name="global_settings_messageview_fixedwidth_summary">Use a fixed-width font when showing plain text messages</string>
-    <string name="about_action">About</string>
-    <string name="account_settings_vibrate_times">Repeat vibration</string>
-    <string name="idle_refresh_period_6min">Every 6 minutes</string>
-    <string name="account_settings_quote_style_label">Reply quoting style</string>
-    <string name="notification_bg_send_title">Sending mail</string>
-    <string name="sort_flagged_last">Unstarred messages first</string>
-    <string name="save_or_discard_draft_message_instructions_fmt">Save or Discard this message?</string>
-    <string name="account_settings_strip_signature_summary">Signatures will be removed from quoted messages</string>
-    <string name="account_settings_autodownload_message_size_64">64 KiB</string>
-    <string name="account_settings_push_advanced_title">Advanced</string>
-    <string name="settings_compose_theme_label">Composer theme</string>
-    <string name="account_notify_contacts_mail_only_label">Contacts only</string>
-    <string name="account_settings_crypto_key">Configure end-to-end key</string>
-    <string name="account_settings_vibrate_summary_disabled">Disabled</string>
-    <string name="account_settings_reply_after_quote_label">Reply after quoted text</string>
-    <string name="global_settings_flag_summary">Stars indicate flagged messages</string>
-    <string name="account_settings_vibrate_pattern_3">Pattern 3</string>
-    <string name="message_view_bcc_label">Bcc:</string>
-    <string name="general_settings_swipe_action_none">None</string>
-    <string name="size_format_gigabytes">%.1f GB</string>
-    <string name="debug_export_logs_failure">Export failed.</string>
-    <string name="notification_action_delete_all">Delete All</string>
-    <string name="message_view_show_remote_images_action">Show remote images</string>
-    <string name="privacy_preferences">Privacy</string>
-    <string name="account_settings_autodownload_message_size_256">256 KiB</string>
-    <string name="settings_export_share_button">Share</string>
-    <string name="font_size_smaller">Smaller</string>
-    <string name="manage_identities_title">Manage identities</string>
-    <string name="settings_message_theme_label">Message view theme</string>
-    <string name="sort_sender_re_alpha">Sender reverse alphabetical</string>
-    <string name="global_settings_confirm_actions_summary">Show a dialog whenever you perform selected actions</string>
-    <string name="default_identity_description">Initial identity</string>
-    <string name="account_settings_title_fmt">Account settings</string>
-    <string name="webview_contextmenu_phone_save_action">Save to Contacts</string>
-    <string name="account_settings_remote_search_num_label">Server search limit</string>
-    <string name="account_settings_search">Search</string>
-    <string name="dialog_autocrypt_mutual_description_2">If both sender and recipients enable mutual mode, encryption will be enabled by default.</string>
-    <string name="global_settings_show_contact_picture_label">Show contact pictures</string>
-    <string name="account_settings_crypto_hide_sign_only_off">All signatures will be displayed</string>
-    <string name="action_copy_email_address">Copy email address</string>
-    <string name="dialog_autocrypt_mutual_learn_more">You can <a href="https://k9mail.app/2018/02/26/OpenPGP-Considerations-Part-III-Autocrypt.html">click here</a> to learn more.</string>
-    <string name="action_compose_message_to">Compose message to</string>
-    <string name="crypto_no_provider_title">This email is encrypted</string>
-    <string name="account_settings_remote_search_num_results_entries_500">500</string>
-    <string name="crypto_msg_title_unencrypted_signed">Signed plaintext</string>
-    <string name="crypto_msg_encrypted_no_provider">but no crypto app is configured</string>
-    <string name="webview_contextmenu_image_save_action">Save image</string>
-    <string name="disable_encryption">Disable Encryption</string>
-    <string name="global_settings_threaded_view_summary">Group messages by conversation</string>
-    <string name="global_settings_show_contact_picture_summary">Show contact pictures in the message list</string>
-    <string name="crypto_msg_unencrypted_sign_mismatch">but end-to-end key didn\'t match sender</string>
-    <string name="webview_contextmenu_image_copy_action">Copy image URL to clipboard</string>
-    <string name="global_settings_threaded_view_label">Threaded view</string>
-    <string name="webview_contextmenu_email_copy_action">Copy address to clipboard</string>
-    <string name="push_notification_state_initializing">Initialising…</string>
-    <string name="crypto_msg_title_encrypted_signed_e2e">End-to-End encrypted</string>
-    <string name="message_list_content_description_unread_prefix">unread, %s</string>
-    <string name="general_settings_title">General settings</string>
-    <string name="generic_loading_error">An error occurred while loading the data</string>
-    <string name="error_sign_only_no_encryption">Encryption unavailable in sign-only mode!</string>
-    <string name="webview_contextmenu_link_text_clipboard_label">Link text</string>
-    <string name="openpgp_inline_ok">Got it!</string>
-    <string name="crypto_msg_unsupported_encrypted">Message is encrypted, but in an unsupported format.</string>
-    <string name="crypto_no_provider_message">This email has been encrypted with OpenPGP. \nTo read it, you need to install and configure a compatible OpenPGP App.</string>
-    <string name="fetching_attachment_dialog_title_send">Sending message</string>
-    <string name="message_details_missing_date">Missing \'Date\' header</string>
-    <string name="crypto_msg_encrypted_insecure">but encryption not considered secure</string>
-    <string name="openpgp_inline_minus_attach">Attachments are not supported</string>
-    <string name="messageview_decrypt_cancelled">Decryption was cancelled.</string>
-    <string name="ac_transfer_show_code">Show Setup Code</string>
-    <string name="recipient_cc">Cc</string>
-    <string name="add_from_contacts">Add from Contacts</string>
-    <string name="ac_transfer_intro">An Autocrypt Setup Message securely shares your end-to-end setup with other devices.</string>
-    <string name="webview_contextmenu_phone_clipboard_label">Phone number</string>
-    <string name="locked_attach_unencrypted">This part was not encrypted, and may be insecure.</string>
-    <string name="webview_empty_message">No text</string>
-    <string name="openpgp_description_text1">Encrypting messages ensures they can be read by the recipient, and nobody else.</string>
-    <string name="dialog_openkeychain_info_install">Install</string>
-    <string name="account_settings_remote_search_num_results_entries_25">25</string>
-    <string name="switch_off">Off</string>
-    <string name="crypto_msg_unencrypted_sign_revoked">but end-to-end key is revoked</string>
+    <string name="copy_subject_to_clipboard">Subject text copied to clipboard</string>
     <string name="crypto_msg_cancelled">Message is encrypted, but decryption was cancelled.</string>
-    <string name="crypto_msg_encrypted_sign_unknown">from unknown end-to-end key</string>
-    <string name="ac_transfer_msg_body">This message contains all information to transfer your Autocrypt settings along with your secret key securely from your original device. To set up your new device for Autocrypt, please follow the instructions that should be presented by your new device. You can keep this message and use it as a backup for your secret key. If you want to do this, you should write down the password and store it securely.</string>
-    <string name="crypto_msg_encrypted_unsigned">but not end-to-end</string>
-    <string name="message_details_sender_section_title">Sender</string>
-    <string name="openpgp_description_text2">Toggle encryption by clicking this icon.</string>
-    <string name="toast_account_not_found">Internal error: Invalid account!</string>
-    <string name="message_details_toolbar_title">Message details</string>
-    <string name="webview_contextmenu_link_text_copy_action">Copy link text to clipboard</string>
-    <string name="unsigned_text_divider_label">Unsigned Text</string>
-    <string name="global_settings_splitview_when_in_landscape">When in Landscape orientation</string>
-    <string name="webview_contextmenu_email_save_action">Save to Contacts</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Show selected actions in the message view menu</string>
-    <string name="recipient_error_non_ascii">Special characters are currently not supported!</string>
-    <string name="message_details_cc_section_title">Cc</string>
-    <string name="clipboard_label_name_and_email_address">Name and email address</string>
-    <string name="push_info_configure_notification_text">However, Android also allows you to hide the notification.</string>
-    <string name="crypto_msg_unencrypted_sign_error">end-to-end signature contained an error</string>
-    <string name="global_settings_splitview_never">Never</string>
-    <string name="message_details_bcc_section_title">Bcc</string>
-    <string name="openpgp_dialog_sign_only_plus_verified">This does not encrypt the email, but verifies that it was sent from your key.</string>
-    <string name="openpgp_inline_minus_transit">Signatures may break during transit</string>
-    <string name="ac_transfer_button_send">Send Setup Message</string>
-    <string name="messageview_decrypt_incomplete">Encrypted message must be downloaded for decryption.</string>
-    <string name="webview_contextmenu_email_clipboard_label">Email address</string>
-    <string name="openpgp_dialog_sign_only_title">PGP Sign-Only Mode</string>
-    <string name="message_progress_text">Loading…</string>
-    <string name="ac_transfer_generating">Generating setup message…</string>
-    <string name="webview_contextmenu_link_clipboard_label">Link</string>
-    <string name="unknown_recipient">&lt;Unknown Recipient&gt;</string>
-    <string name="account_settings_remote_search_num_results_entries_1000">1000</string>
-    <string name="disable_sign_only">Disable PGP Sign-Only</string>
-    <string name="remote_search_sending_query">Sending query to server</string>
-    <string name="disable_inline_pgp">Disable PGP/INLINE</string>
-    <string name="general_settings_show_compose_button_title">Show floating compose button</string>
-    <string name="webview_contextmenu_image_clipboard_label">Image URL</string>
-    <string name="openpgp_dialog_sign_only_neutral_encsigned">Encrypted messages always include a signature.</string>
-    <string name="ac_transfer_setting_title">Send Autocrypt Setup Message</string>
-    <string name="address_type_other">Other</string>
-    <string name="webview_contextmenu_image_title">Image</string>
-    <string name="crypto_msg_encrypted_sign_revoked">but end-to-end key is revoked</string>
-    <string name="crypto_msg_encrypted_sign_expired">but end-to-end key is expired</string>
-    <string name="account_settings_crypto_hide_sign_only">Hide unencrypted signatures</string>
-    <string name="webview_contextmenu_phone_copy_action">Copy number to clipboard</string>
-    <string name="openpgp_description_text3">Encryption will only show up if supported by all recipients, and they must have sent you an email before.</string>
-    <string name="enable_inline_pgp">Enable PGP/INLINE</string>
-    <string name="enable_encryption">Enable Encryption</string>
-    <string name="crypto_msg_unencrypted_sign_unknown">from unknown end-to-end key</string>
-    <string name="crypto_msg_unencrypted_sign_insecure">but end-to-end key is not considered secure</string>
-    <string name="account_settings_crypto_encrypt_subject_subtitle">May not be supported by some recipients</string>
-    <string name="ac_transfer_will_be_sent">The message will be sent to your address:</string>
-    <string name="action_copy_name_and_email_address">Copy name and email address</string>
-    <string name="compose_error_no_draft_folder">No Drafts folder configured for this account!</string>
-    <string name="push_notification_state_listening">Waiting for new emails</string>
-    <string name="push_info_title">Push Info</string>
-    <string name="crypto_msg_encrypted_incomplete">must fully download message for decryption</string>
-    <string name="crypto_msg_unsupported_signed">contains unsupported end-to-end signature</string>
-    <string name="openpgp_sign_only_disable">Disable</string>
-    <string name="openpgp_dialog_sign_only_text">In this mode, your PGP key will be used to create a cryptographic signature of an unencrypted email.</string>
-    <string name="crypto_msg_title_encrypted_unsigned">Encrypted</string>
-    <string name="crypto_msg_title_encrypted_unknown">Encrypted</string>
-    <string name="openpgp_encryption">OpenPGP Encryption</string>
-    <string name="openpgp_dialog_sign_only_minus_break">Signatures may break when sent to mailing lists.</string>
-    <string name="crypto_msg_title_encrypted_signed">Encrypted</string>
-    <string name="ac_transfer_msg_subject">Autocrypt Setup Message</string>
-    <string name="webview_contextmenu_email_send_action">Send mail</string>
-    <string name="crypto_msg_unencrypted_sign_expired">but end-to-end key is expired</string>
-    <string name="global_settings_background_as_unread_indicator_summary">A different background will show that the message has been read</string>
-    <string name="locked_attach_unlock">Unlock</string>
-    <string name="recipient_bcc">Bcc</string>
-    <plurals name="remote_search_downloading">
-        <item quantity="one">Fetching %d result</item>
-        <item quantity="other">Fetching %d results</item>
-    </plurals>
-    <string name="webview_contextmenu_link_view_action">Open link</string>
-    <string name="recipient_to">To</string>
-    <string name="account_settings_crypto_prefer_encrypt">Autocrypt mutual mode</string>
-    <string name="crypto_msg_encrypted_sign_insecure">but end-to-end key is not considered secure</string>
-    <string name="remote_search_unavailable_no_network">A network connection is required for server search.</string>
-    <string name="account_settings_crypto_hide_sign_only_on">Only encrypted signatures will be displayed</string>
-    <string name="preview_encrypted">*Encrypted*</string>
-    <string name="enable_sign_only">Enable PGP Sign-Only</string>
-    <string name="dialog_openkeychain_info_title">No OpenPGP app installed</string>
-    <string name="push_notification_state_wait_network">Sleeping until network is available</string>
-    <string name="crypto_msg_encrypted_sign_error">but end-to-end data has errors</string>
-    <string name="global_settings_splitview_mode_label">Show split-screen</string>
-    <string name="dialog_autocrypt_mutual_title">Autocrypt mutual mode</string>
-    <string name="messageview_decrypt_retry">Retry</string>
-    <string name="message_details_loading_error">An error occurred while loading the message details.</string>
-    <string name="message_view_empty">Please select a message on the left</string>
-    <string name="global_settings_background_as_unread_indicator_label">Change colour when read</string>
-    <string name="account_settings_remote_search_num_results_entries_all">All</string>
-    <string name="upgrade_database_format">Upgrading database of account \"<xliff:g id="account">%s</xliff:g>\"</string>
-    <string name="account_settings_remote_search_num_results_entries_100">100</string>
-    <string name="fetching_attachment_dialog_title_save">Saving draft</string>
-    <string name="crypto_msg_encrypted_sign_mismatch">but end-to-end key didn\'t match sender</string>
-    <string name="ac_transfer_finish">To finish, open the message on your other device and enter the setup code.</string>
-    <string name="address_type_home">Home</string>
-    <string name="crypto_msg_title_plaintext">Plaintext</string>
-    <string name="message_details_replyto_section_title">Reply to</string>
-    <string name="push_info_learn_more_text">Learn more</string>
-    <string name="webview_contextmenu_link_share_action">Share link</string>
-    <string name="openpgp_sign_only_ok">Got it!</string>
-    <string name="upgrade_databases_title">Upgrading databases</string>
-    <string name="push_notification_state_wait_background_sync">Sleeping until background sync is allowed</string>
-    <string name="openpgp_sign_only_keep_enabled">Keep Enabled</string>
-    <string name="webview_contextmenu_image_view_action">View image</string>
-    <string name="action_add_to_contacts">Add to contacts</string>
-    <string name="switch_on">On</string>
-    <string name="crypto_msg_unencrypted_sign_verified">from verified signer</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Visible message actions</string>
-    <string name="openpgp_dialog_sign_only_minus_attach">Signatures may be displayed as \'signature.asc\' attachments in some clients.</string>
-    <string name="mark_all_as_read">Mark all as read</string>
-    <string name="ac_transfer_title">Autocrypt Setup Message</string>
-    <string name="error_crypto_provider_connect">Cannot connect to crypto provider, check your settings or click crypto icon to retry!</string>
-    <string name="webview_contextmenu_image_download_action">Download image</string>
-    <string name="upgrade_databases_unspecified">Upgrading databases…</string>
-    <string name="account_settings_remote_search_num_results_entries_50">50</string>
-    <string name="message_details_to_section_title">To</string>
-    <string name="webview_contextmenu_link_copy_action">Copy link to clipboard</string>
-    <string name="crypto_no_provider_button">Go to Settings</string>
-    <string name="ac_transfer_error_send">An error occurred while sending the message. Please check your network connectivity and outgoing server configuration.</string>
-    <string name="unknown_sender">&lt;Unknown Sender&gt;</string>
-    <string name="ac_transfer_setting_summary">Securely share end-to-end setup with other devices</string>
-    <string name="message_list_error_title">Error</string>
-    <string name="clipboard_label_email_address">Email address</string>
-    <string name="action_remote_search">Search messages on server</string>
-    <string name="global_settings_splitview_always">Always</string>
-    <string name="address_type_work">Work</string>
-    <string name="openpgp_inline_text">The email is sent in PGP/INLINE format. \nThis should only be used for compatibility:</string>
-    <string name="openpgp_enabled_error_back">Back</string>
-    <string name="account_settings_remote_search_num_results_entries_250">250</string>
-    <string name="address_type_mobile">Mobile</string>
-    <string name="openpgp_inline_keep_enabled">Keep Enabled</string>
-    <string name="ac_transfer_sending_to">Sending message to:</string>
-    <string name="reply_to_label">Reply to</string>
-    <string name="account_settings_remote_search_num_results_entries_10">10</string>
-    <string name="toast_openpgp_provider_error">Error connecting to %s!</string>
-    <string name="message_details_from_section_title">From</string>
-    <string name="push_notification_info">Tap to learn more.</string>
-    <string name="messageview_crypto_error_title">Error decrypting email</string>
-    <plurals name="remote_search_downloading_limited">
-        <item quantity="one">Fetching %1$d of %2$d results</item>
-        <item quantity="other">Fetching %1$d of %2$d results</item>
-    </plurals>
-    <string name="compose_error_no_key_configured">No key configured for this account! Check your settings.</string>
-    <string name="recipient_error_parse_failed">Error parsing address!</string>
-    <string name="error_crypto_inline_attach">PGP/INLINE mode does not support attachments!</string>
-    <string name="openpgp_inline_plus_compat">Some clients only support this format</string>
-    <string name="openpgp_enabled_error_disable">Disable Encryption</string>
-    <string name="remote_search_error">Remote search failed</string>
-    <string name="push_info_disable_push_action">Disable Push</string>
-    <string name="recipient_from">From</string>
-    <string name="fetching_attachment_dialog_message">Fetching attachment…</string>
-    <string name="dialog_autocrypt_mutual_description_1">Messages will normally be encrypted by choice, or when replying to an encrypted message.</string>
-    <string name="crypto_msg_encrypted_sign_verified">from verified sender</string>
-    <string name="crypto_msg_incomplete_signed">must fully download message to process signature</string>
-    <string name="account_settings_crypto_encrypt_subject">Encrypt message subjects</string>
-    <string name="crypto_msg_title_unencrypted_signed_e2e">End-to-End signed plaintext</string>
-    <string name="webview_contextmenu_phone_call_action">Call number</string>
-    <string name="openpgp_enabled_error_msg">Some of the selected recipients don\'t support this feature!</string>
-    <string name="message_list_error_folder_not_found">Folder not found</string>
-    <string name="background_work_notification_remove_account">Removing account…</string>
-    <string name="push_info_configure_notification_action">Configure notification</string>
-    <string name="push_info_disable_push_text">If you don\'t need instant notifications about new messages, you should disable Push and use Polling. Polling checks for new mail at regular intervals and does not need the notification.</string>
-    <string name="loading_attachment">Loading attachment…</string>
-    <string name="openpgp_inline_title">PGP/INLINE Mode</string>
-    <string name="openpgp_inline_disable">Disable</string>
-    <string name="openpgp_enabled_error_title">Encryption not possible</string>
-    <string name="error_crypto_provider_incompatible">Crypto provider uses incompatible version. Please check your settings!</string>
-    <string name="openpgp_enabled_error_gotit">Got it</string>
     <string name="crypto_msg_encrypted_error">but there was a decryption error</string>
-    <string name="about_app_authors_thunderbird">Thunderbird Mobile Team</string>
-    <string name="empty_spam_action">Empty Spam</string>
-    <string name="about_title">About <xliff:g id="app_name">%s</xliff:g></string>
-    <string name="account_delete_dlg_instructions_fmt">The account \"<xliff:g id="account">%1$s</xliff:g>\" will be removed from <xliff:g id="app_name">%2$s</xliff:g>.</string>
-    <string name="save_attachment_action">Save attachment</string>
-    <string name="dialog_openkeychain_info_text">The app OpenKeychain is required to enable support for end-to-end encryption.</string>
-    <string name="push_notification_state_alarm_permission_missing">Missing permission to schedule alarms</string>
-    <string name="folder_list_show_hidden_folders">Show hidden folders</string>
-    <string name="settings_ui_telemetry_description">Shares performance, usage, hardware and customisation data about this app with Mozilla to help us make Thunderbird better</string>
-    <string name="volume_navigation_title_short">Volume key navigation</string>
-    <string name="volume_navigation_summary">Navigate between messages using the volume keys in message view</string>
-    <string name="dialog_confirm_empty_spam_title">Confirm empty spam</string>
-    <string name="dialog_confirm_empty_spam_message">Do you want to empty the spam folder?</string>
-    <string name="settings_list_action_support">Support <xliff:g id="app_name">%s</xliff:g></string>
-    <string name="expand_content_description">Expand</string>
-    <string name="settings_ui_telemetry_title">Usage and technical data</string>
-    <string name="global_settings_privacy_hide_useragent_detail">Remove User-Agent from mail headers</string>
-    <string name="folder_settings_push_label">Enable Push</string>
-    <string name="folder_settings_notifications_label">Notifications</string>
-    <string name="settings_ui_data_collection">Data collection</string>
-    <string name="push_notification_grant_alarm_permission">Tap to grant permission.</string>
-    <string name="push_info_notification_explanation_text">When using Push, <xliff:g id="app_name">%1$s</xliff:g> maintains a connection to the mail server. Android requires displaying an ongoing notification while the app is active in the background. <xliff:g id="optional_extended_explanation">%2$s</xliff:g></string>
-    <string name="folder_settings_sync_label">Enable sync</string>
-    <string name="folder_settings_visible_label">Show folder</string>
-    <string name="open_camera">Open Camera</string>
-    <string name="attach_file">Attach File</string>
-    <string name="camera_permission_denied">Camera Permission Denied! Unable to take photo</string>
-    <string name="debug_enable_sync_debug_logging_title">Enable sync debug logging</string>
+    <string name="crypto_msg_encrypted_incomplete">must fully download message for decryption</string>
+    <string name="crypto_msg_encrypted_insecure">but encryption not considered secure</string>
+    <string name="crypto_msg_encrypted_no_provider">but no crypto app is configured</string>
+    <string name="crypto_msg_encrypted_sign_error">but end-to-end data has errors</string>
+    <string name="crypto_msg_encrypted_sign_expired">but end-to-end key is expired</string>
+    <string name="crypto_msg_encrypted_sign_insecure">but end-to-end key is not considered secure</string>
+    <string name="crypto_msg_encrypted_sign_mismatch">but end-to-end key didn\'t match sender</string>
+    <string name="crypto_msg_encrypted_sign_revoked">but end-to-end key is revoked</string>
+    <string name="crypto_msg_encrypted_sign_unknown">from unknown end-to-end key</string>
+    <string name="crypto_msg_encrypted_sign_verified">from verified sender</string>
+    <string name="crypto_msg_encrypted_unsigned">but not end-to-end</string>
+    <string name="crypto_msg_incomplete_signed">must fully download message to process signature</string>
+    <string name="crypto_msg_title_encrypted_signed">Encrypted</string>
+    <string name="crypto_msg_title_encrypted_signed_e2e">End-to-End encrypted</string>
+    <string name="crypto_msg_title_encrypted_unknown">Encrypted</string>
+    <string name="crypto_msg_title_encrypted_unsigned">Encrypted</string>
+    <string name="crypto_msg_title_plaintext">Plaintext</string>
+    <string name="crypto_msg_title_unencrypted_signed">Signed plaintext</string>
+    <string name="crypto_msg_title_unencrypted_signed_e2e">End-to-End signed plaintext</string>
+    <string name="crypto_msg_unencrypted_sign_error">end-to-end signature contained an error</string>
+    <string name="crypto_msg_unencrypted_sign_expired">but end-to-end key is expired</string>
+    <string name="crypto_msg_unencrypted_sign_insecure">but end-to-end key is not considered secure</string>
+    <string name="crypto_msg_unencrypted_sign_mismatch">but end-to-end key didn\'t match sender</string>
+    <string name="crypto_msg_unencrypted_sign_revoked">but end-to-end key is revoked</string>
+    <string name="crypto_msg_unencrypted_sign_unknown">from unknown end-to-end key</string>
+    <string name="crypto_msg_unencrypted_sign_verified">from verified signer</string>
+    <string name="crypto_msg_unsupported_encrypted">Message is encrypted, but in an unsupported format.</string>
+    <string name="crypto_msg_unsupported_signed">contains unsupported end-to-end signature</string>
+    <string name="crypto_no_provider_button">Go to Settings</string>
+    <string name="crypto_no_provider_message">This email has been encrypted with OpenPGP. \nTo read it, you need to install and configure a compatible OpenPGP App.</string>
+    <string name="crypto_no_provider_title">This email is encrypted</string>
+    <string name="debug_enable_debug_logging_summary">Log extra diagnostic information</string>
+    <string name="debug_enable_debug_logging_title">Enable debug logging</string>
+    <string name="debug_enable_sensitive_logging_summary">May show passwords in logs.</string>
+    <string name="debug_enable_sensitive_logging_title">Log sensitive information</string>
     <string name="debug_enable_sync_debug_logging_summary">Log sync diagnostic information for 24 hours</string>
-    <string name="debug_sync_export_logs_title">Export Sync logs</string>
-    <string name="debug_open_secret_debug_screen">Open Secret debug screen</string>
-    <string name="archiving_not_available_for_this_account">Archiving is not available for this account.</string>
+    <string name="debug_enable_sync_debug_logging_title">Enable sync debug logging</string>
+    <string name="debug_export_logs_failure">Export failed.</string>
+    <string name="debug_export_logs_success">Export successful. Logs might contain sensitive information. Be careful who you send them to.</string>
+    <string name="debug_export_logs_title">Export logs</string>
+    <string name="debug_feature_flags">DEBUG: Feature Flags</string>
+    <string name="debug_force_auth_failure">Test: Force auth failure now</string>
+    <string name="debug_force_auth_failure_done">OAuth state cleared. Next request will fail.</string>
+    <string name="debug_force_auth_failure_unavailable">No OAuth configuration available for this account.</string>
     <string name="debug_invalidate_access_token">Test: Invalidate access token</string>
+    <string name="debug_invalidate_access_token_already_modified">Stored access token already modified.</string>
+    <string name="debug_invalidate_access_token_cannot_modify">Could not modify stored access token. Try local invalidation.</string>
     <string name="debug_invalidate_access_token_done">Access token invalidated. Next request will refresh.</string>
-    <string name="debug_invalidate_access_token_unavailable">No OAuth token available for this account.</string>
     <string name="debug_invalidate_access_token_local">Test: Invalidate access token (local)</string>
     <string name="debug_invalidate_access_token_local_done">Local invalidation requested. Next request will fetch a new token.</string>
     <string name="debug_invalidate_access_token_server">Test: Invalidate access token (server)</string>
     <string name="debug_invalidate_access_token_server_done">Stored access token corrupted. Next request will fail then refresh.</string>
-    <string name="debug_force_auth_failure">Test: Force auth failure now</string>
-    <string name="debug_force_auth_failure_done">OAuth state cleared. Next request will fail.</string>
-    <string name="debug_force_auth_failure_unavailable">No OAuth configuration available for this account.</string>
-    <string name="debug_invalidate_access_token_cannot_modify">Could not modify stored access token. Try local invalidation.</string>
-    <string name="debug_invalidate_access_token_already_modified">Stored access token already modified.</string>
-    <string name="message_view_menu_action_export_eml">Export as EML</string>
-    <string name="account_setup_auto_select_folder">Auto-select folder</string>
-    <string name="navigation_drawer_preferences">Side Menu</string>
+    <string name="debug_invalidate_access_token_unavailable">No OAuth token available for this account.</string>
+    <string name="debug_open_secret_debug_screen">Open Secret debug screen</string>
+    <string name="debug_preferences">Debugging</string>
+    <string name="debug_sync_export_logs_title">Export Sync logs</string>
+    <string name="default_identity_description">Initial identity</string>
+    <string name="delete_action">Delete</string>
+    <string name="dialog_attachment_progress_title">Downloading attachment</string>
+    <string name="dialog_autocrypt_mutual_description_1">Messages will normally be encrypted by choice, or when replying to an encrypted message.</string>
+    <string name="dialog_autocrypt_mutual_description_2">If both sender and recipients enable mutual mode, encryption will be enabled by default.</string>
+    <string name="dialog_autocrypt_mutual_learn_more">You can <a href="https://k9mail.app/2018/02/26/OpenPGP-Considerations-Part-III-Autocrypt.html">click here</a> to learn more.</string>
+    <string name="dialog_autocrypt_mutual_title">Autocrypt mutual mode</string>
+    <string name="dialog_confirm_clear_local_folder_action">Clear messages</string>
+    <string name="dialog_confirm_clear_local_folder_message">This will remove all local messages from the folder. No messages will be deleted from the server.</string>
+    <string name="dialog_confirm_clear_local_folder_title">Clear local messages?</string>
+    <string name="dialog_confirm_delete_cancel_button">No</string>
+    <string name="dialog_confirm_delete_confirm_button">Yes</string>
+    <string name="dialog_confirm_delete_message">Do you want to delete this message?</string>
+    <plurals name="dialog_confirm_delete_messages">
+        <item quantity="one">Do you really want to delete this message?</item>
+        <item quantity="other">Do you really want to delete <xliff:g id="message_count">%1$d</xliff:g> messages?</item>
+    </plurals>
+    <string name="dialog_confirm_delete_title">Confirm deletion</string>
+    <string name="dialog_confirm_empty_spam_message">Do you want to empty the spam folder?</string>
+    <string name="dialog_confirm_empty_spam_title">Confirm empty spam</string>
+    <string name="dialog_confirm_empty_trash_message">Do you want to empty the Deleted Items folder?</string>
+    <string name="dialog_confirm_empty_trash_title">Confirm empty Deleted Items folder</string>
+    <string name="dialog_confirm_mark_all_as_read_cancel_button">No</string>
+    <string name="dialog_confirm_mark_all_as_read_confirm_button">Yes</string>
+    <string name="dialog_confirm_mark_all_as_read_message">Do you want to mark all messages as read?</string>
+    <string name="dialog_confirm_mark_all_as_read_title">Confirm mark all as read</string>
+    <string name="dialog_confirm_spam_cancel_button">No</string>
+    <string name="dialog_confirm_spam_confirm_button">Yes</string>
+    <plurals name="dialog_confirm_spam_message">
+        <item quantity="one">Do you really want to move this message to the spam folder?</item>
+        <item quantity="other">Do you really want to move <xliff:g id="message_count">%1$d</xliff:g> messages to the spam folder?</item>
+    </plurals>
+    <string name="dialog_confirm_spam_title">Confirm move to spam folder</string>
+    <string name="dialog_openkeychain_info_install">Install</string>
+    <string name="dialog_openkeychain_info_text">The app OpenKeychain is required to enable support for end-to-end encryption.</string>
+    <string name="dialog_openkeychain_info_title">No OpenPGP app installed</string>
+    <string name="disable_encryption">Disable Encryption</string>
+    <string name="disable_inline_pgp">Disable PGP/INLINE</string>
+    <string name="disable_sign_only">Disable PGP Sign-Only</string>
+    <string name="discard_action">Discard</string>
+    <string name="display_preferences">Display</string>
+    <string name="done_action">Done</string>
+    <string name="drafts_folder_label">Drafts folder</string>
+    <string name="edit_as_new_message_action">Edit as new message</string>
+    <string name="edit_identity_description_hint">(Optional)</string>
+    <string name="edit_identity_description_label">Identity description</string>
+    <string name="edit_identity_email_hint">(Required)</string>
+    <string name="edit_identity_email_label">Email address</string>
+    <string name="edit_identity_name_hint">(Optional)</string>
+    <string name="edit_identity_name_label">Your name</string>
+    <string name="edit_identity_reply_to_hint">(Optional)</string>
+    <string name="edit_identity_reply_to_label">Reply-to address</string>
+    <string name="edit_identity_save">Save</string>
+    <string name="edit_identity_signature_hint">(Optional)</string>
+    <string name="edit_identity_signature_label">Signature</string>
+    <string name="edit_identity_title">Edit identity</string>
+    <string name="empty_spam_action">Empty Spam</string>
+    <!-- Displayed in the the message list widget when the app hasn't had a chance to send content to it yet -->
+    <!-- Might be displayed in the message list widget when the list is scrolled and new data can't be fetched fast enough -->
+    <!-- permissions -->
+    <!-- Name of the swipe action to select a message. Try to keep it short. -->
+    <!-- Name of the swipe action to deselect a message. Try to keep it short. -->
+    <!-- Name of the swipe action to mark a message as read. Try to keep it short. -->
+    <!-- Name of the swipe action to mark a message as unread. Try to keep it short. -->
+    <!-- Name of the swipe action to add the star to a message. Try to keep it short. -->
+    <!-- Name of the swipe action to remove the star from a message. Try to keep it short. -->
+    <!-- Name of the swipe action to archive a message. Try to keep it short. -->
+    <!-- Name of the swipe action to delete a message. Try to keep it short. -->
+    <!-- Name of the swipe action to move a message to the Spam folder. Try to keep it short. -->
+    <!-- Name of the swipe action to move a message. The ellipsis (…) indicates that there is another step (selecting a folder) before the action is performed. Try to keep it short. -->
+    <!-- Name of setting to configure whether to show a "compose" floating action button on top of the message list -->
+    <!-- Displayed in the toolbar when there was an error loading the message list, e.g. because the folder no longer exists. -->
+    <!-- Displayed instead of the message list when a folder couldn't be found, e.g. due to an outdated home screen shortcut. -->
+    <!-- Title of the toolbar that is displayed when the message details bottom sheet has been expanded -->
+    <!-- Displayed when an email is missing the 'Date' header field and no date can be displayed in the message details bottom sheet. -->
+    <!-- Title of the "From" section in the message details bottom sheet. This should probably be the same as the string 'recipient_from'. -->
+    <!-- Title of the "Sender" section in the message details bottom sheet. This refers to the 'Sender' header. Be careful with translations. -->
+    <!-- Title of the "Reply to" section in the message details bottom sheet. This should probably be the same as the string 'reply_to_label'. -->
+    <!-- Title of the "To" section in the message details bottom sheet. This should probably be the same as the string 'recipient_to'. -->
+    <!-- Title of the "Cc" section in the message details bottom sheet. This should probably be the same as the string 'recipient_cc'. -->
+    <!-- Title of the "Bcc" section in the message details bottom sheet. This should probably be the same as the string 'recipient_bcc'. -->
+    <!-- Displayed when loading the message details has failed -->
+    <!-- Name of the action to add a person to contacts. Usually displayed in a menu or in a tooltip when long-pressing the associated icon. -->
+    <!-- Name of the action to compose a new message to a particular address. Usually displayed in a menu or in a tooltip when long-pressing the associated icon. -->
+    <!-- Name of the action to copy an email address to the clipboard. Usually displayed in a menu or in a tooltip when long-pressing the associated icon. -->
+    <!-- Name of the action to copy a name and email address to the clipboard. Usually displayed in a menu or in a tooltip when long-pressing the associated icon. -->
+    <!-- A user visible label for the email address copied to the clipboard -->
+    <!-- A user visible label for the name and email address copied to the clipboard -->
+    <string name="empty_subject">Subject is empty, click again to send anyway</string>
+    <string name="empty_trash_action">Empty Bin</string>
+    <string name="enable_encryption">Enable Encryption</string>
+    <string name="enable_inline_pgp">Enable PGP/INLINE</string>
+    <string name="enable_sign_only">Enable PGP Sign-Only</string>
+    <string name="error_activity_not_found">No suitable application for this action found.</string>
+    <string name="error_contact_address_not_found">No email address could be found for this contact.</string>
+    <string name="error_crypto_inline_attach">PGP/INLINE mode does not support attachments!</string>
+    <string name="error_crypto_provider_connect">Cannot connect to crypto provider, check your settings or click crypto icon to retry!</string>
+    <string name="error_crypto_provider_incompatible">Crypto provider uses incompatible version. Please check your settings!</string>
+    <!-- === Client certificates specific ================================================================== -->
+    <!-- Note: This references message_view_download_remainder -->
+    <string name="error_crypto_provider_ui_required">Failed to initialise end-to-end encryption, please check your settings</string>
+    <string name="error_sign_only_no_encryption">Encryption unavailable in sign-only mode!</string>
+    <string name="expand_content_description">Expand</string>
     <string name="expand_folders">Expand Folders</string>
-    <string name="set_format_html_action">Use original formatting</string>
-    <string name="set_format_html_condensed_action">Show formatted</string>
-    <string name="set_format_plain_action">Show unformatted message</string>
-    <string name="set_format_plain_condensed_action">Show unformatted</string>
-    <string name="global_settings_messageview_body_content_type_title">Body Content-Type</string>
-    <string name="global_settings_messageview_body_content_type_text_html">HTML (text/html)</string>
-    <string name="global_settings_messageview_body_content_type_text_plain">Plain text (text/plain)</string>
-    <string name="debug_feature_flags">DEBUG: Feature Flags</string>
-    <string name="print_message_action">Print</string>
-    <string name="general_settings_message_list_date_time_format_title">Date/Time Format</string>
+    <string name="expunge_action">Expunge</string>
+    <string name="fetching_attachment_dialog_message">Fetching attachment…</string>
+    <string name="fetching_attachment_dialog_title_save">Saving draft</string>
+    <string name="fetching_attachment_dialog_title_send">Sending message</string>
+    <string name="filter_folders_action">Find folder</string>
+    <string name="flag_action">Add star</string>
+    <string name="folder_list_filter_hint">Folder name contains</string>
+    <string name="folder_list_show_hidden_folders">Show hidden folders</string>
+    <string name="folder_settings_clear_local_folder_action">Clear local messages</string>
+    <string name="folder_settings_in_top_group_label">Show in top group</string>
+    <string name="folder_settings_notifications_label">Notifications</string>
+    <string name="folder_settings_push_label">Enable Push</string>
+    <string name="folder_settings_sync_label">Enable sync</string>
+    <string name="folder_settings_title">Folder settings</string>
+    <string name="folder_settings_visible_label">Show folder</string>
+    <string name="folders_action">Manage folders</string>
+    <string name="font_size_default">Default</string>
+    <string name="font_size_large">Large</string>
+    <string name="font_size_larger">Larger</string>
+    <string name="font_size_medium">Medium</string>
+    <string name="font_size_message_compose">Message composition</string>
+    <string name="font_size_message_compose_input">Text input fields</string>
+    <string name="font_size_message_list">Message lists</string>
+    <string name="font_size_message_list_date">Date</string>
+    <string name="font_size_message_list_preview">Preview</string>
+    <string name="font_size_message_list_sender">Sender</string>
+    <string name="font_size_message_list_subject">Subject</string>
+    <string name="font_size_message_view">Messages</string>
+    <string name="font_size_message_view_account">Account name</string>
+    <string name="font_size_message_view_content">Message body</string>
+    <string name="font_size_message_view_date">Time and date</string>
+    <string name="font_size_message_view_recipients">Recipients</string>
+    <string name="font_size_message_view_sender">Sender</string>
+    <string name="font_size_message_view_subject">Subject</string>
+    <string name="font_size_settings_description">Configure font size</string>
+    <string name="font_size_settings_title">Font size</string>
+    <string name="font_size_small">Small</string>
+    <string name="font_size_smaller">Smaller</string>
+    <string name="font_size_tiniest">Tiniest</string>
+    <string name="font_size_tiny">Tiny</string>
+    <string name="forward_action">Forward</string>
+    <string name="forward_as_attachment_action">Forward as attachment</string>
+    <string name="from_same_sender">More from this sender</string>
+    <string name="general_no_sender">No sender</string>
+    <string name="general_no_subject">(No subject)</string>
+    <string name="general_settings_contact_name_color_label">Contact name colour</string>
+    <string name="general_settings_left_swipe_title">Left swipe</string>
     <string name="general_settings_message_list_date_time_format_contextual">Contextual</string>
     <string name="general_settings_message_list_date_time_format_full">Full</string>
-    <string name="sort_by_then_by">Then by…</string>
+    <string name="general_settings_message_list_date_time_format_iso">ISO</string>
+    <string name="general_settings_message_list_date_time_format_title">Date/Time Format</string>
+    <string name="general_settings_message_list_density_title">Density</string>
+    <string name="general_settings_post_mark_as_unread_action_return_to_list">Return to message list</string>
+    <string name="general_settings_post_mark_as_unread_action_stay">Stay on current message</string>
+    <string name="general_settings_post_mark_as_unread_action_title">After marking a message as unread</string>
+    <string name="general_settings_post_remove_action_return_to_list">Return to message list</string>
+    <string name="general_settings_post_remove_action_show_next_message">Show next message</string>
+    <string name="general_settings_post_remove_action_show_previous_message">Show previous message</string>
+    <string name="general_settings_post_remove_action_title">After deleting or moving a message</string>
+    <string name="general_settings_right_swipe_title">Right swipe</string>
+    <string name="general_settings_show_compose_button_title">Show floating compose button</string>
+    <string name="general_settings_swipe_action_archive">Archive</string>
+    <string name="general_settings_swipe_action_delete">Delete</string>
+    <string name="general_settings_swipe_action_move">Move</string>
+    <string name="general_settings_swipe_action_none">None</string>
+    <string name="general_settings_swipe_action_spam">Spam</string>
+    <string name="general_settings_swipe_action_toggle_read">Mark as read/unread</string>
+    <string name="general_settings_swipe_action_toggle_selection">Toggle selection</string>
+    <string name="general_settings_swipe_action_toggle_star">Add/remove star</string>
+    <string name="general_settings_swipe_actions_title">Swipe actions</string>
+    <string name="general_settings_title">General settings</string>
+    <string name="general_settings_ui_density_compact">Compact</string>
+    <string name="general_settings_ui_density_default">Default</string>
+    <string name="general_settings_ui_density_relaxed">Relaxed</string>
+    <string name="generic_loading_error">An error occurred while loading the data</string>
+    <string name="get_help_title">Get help</string>
+    <string name="global_preferences">Global</string>
+    <string name="global_settings_background_as_unread_indicator_label">Change colour when read</string>
+    <string name="global_settings_background_as_unread_indicator_summary">A different background will show that the message has been read</string>
+    <!-- Displayed in the font size settings screen to configure the font size of the account name in the message view. -->
+    <!-- Displayed after importing accounts when one or multiple accounts require entering a password -->
+    <!-- Displayed after importing accounts when one or multiple accounts require to use the OAuth authorization flow -->
+    <!-- Displayed after importing accounts when some accounts require entering a password and some to use the OAuth authorization flow -->
+    <!-- Content description for the icon that is displayed next to an imported account that requires sign-in -->
+    <string name="global_settings_colorize_missing_contact_pictures_label">Colourise contact pictures</string>
+    <string name="global_settings_colorize_missing_contact_pictures_summary">Colourise missing contact pictures</string>
+    <string name="global_settings_confirm_action_delete">Delete</string>
+    <string name="global_settings_confirm_action_delete_notif">Delete (from notification)</string>
+    <string name="global_settings_confirm_action_delete_starred">Delete Starred (in message view)</string>
+    <string name="global_settings_confirm_action_spam">Spam</string>
+    <string name="global_settings_confirm_actions_summary">Show a dialog whenever you perform selected actions</string>
+    <string name="global_settings_confirm_actions_title">Confirm actions</string>
+    <string name="global_settings_confirm_menu_discard">Discard message</string>
+    <string name="global_settings_confirm_menu_mark_all_read">Mark all messages as read</string>
+    <string name="global_settings_flag_label">Show stars</string>
+    <string name="global_settings_flag_summary">Stars indicate flagged messages</string>
+    <string name="global_settings_lock_screen_notification_visibility_app_name">Application name</string>
+    <string name="global_settings_lock_screen_notification_visibility_everything">Same as when screen unlocked</string>
+    <string name="global_settings_lock_screen_notification_visibility_message_count">New message count</string>
+    <string name="global_settings_lock_screen_notification_visibility_nothing">No lock screen notifications</string>
+    <string name="global_settings_lock_screen_notification_visibility_senders">Message count and senders</string>
+    <string name="global_settings_lock_screen_notification_visibility_title">Lock Screen Notifications</string>
+    <string name="global_settings_messageview_autofit_width_label">Auto-fit messages</string>
+    <string name="global_settings_messageview_autofit_width_summary">Shrink messages to fit the screen</string>
+    <string name="global_settings_messageview_body_content_type_text_html">HTML (text/html)</string>
+    <string name="global_settings_messageview_body_content_type_text_plain">Plain text (text/plain)</string>
+    <string name="global_settings_messageview_body_content_type_title">Body Content-Type</string>
+    <string name="global_settings_messageview_fixedwidth_label">Fixed-width fonts</string>
+    <string name="global_settings_messageview_fixedwidth_summary">Use a fixed-width font when showing plain text messages</string>
+    <string name="global_settings_messageview_visible_refile_actions_summary">Show selected actions in the message view menu</string>
+    <string name="global_settings_messageview_visible_refile_actions_title">Visible message actions</string>
+    <string name="global_settings_notification_quick_delete_always">Always</string>
+    <string name="global_settings_notification_quick_delete_never">Never</string>
+    <string name="global_settings_notification_quick_delete_title">Show \'Delete\' button</string>
+    <string name="global_settings_notification_quick_delete_when_single_msg">For single message notification</string>
+    <string name="global_settings_preview_lines_label">Preview lines</string>
+    <string name="global_settings_privacy_hide_timezone">Hide timezone</string>
+    <string name="global_settings_privacy_hide_timezone_detail">Use UTC instead of local timezone in mail headers and reply header</string>
+    <string name="global_settings_privacy_hide_useragent">Hide mail client</string>
+    <string name="global_settings_privacy_hide_useragent_detail">Remove User-Agent from mail headers</string>
+    <string name="global_settings_registered_name_color_changed">Colourise names in your contact list</string>
+    <!-- === App-specific strings ============================================================= -->
+    <!-- This should make it easier for forks to change the branding -->
+    <!-- Used in AndroidManifest.xml -->
+    <!-- Used in the about dialog -->
+    <!-- Displayed in a "snack bar" at the bottom of the screen when the app was updated. -->
+    <!-- Button text of the "snack bar" that is displayed when the app was updated. -->
+    <!-- Default signature -->
+    <!-- General strings that include the app name -->
+    <!-- === General strings ================================================================== -->
+    <!-- Used to confirm acceptance of dialog boxes, warnings, errors, etc. -->
+    <!-- Shown in place of the subject when a message has no subject. Showing this in parentheses is customary. -->
+    <!-- Title of an error notification that is displayed when creating a notification for a new message has failed -->
+    <!-- Body of an error notification that is displayed when creating a notification for a new message has failed -->
+    <!-- Used to display the recipient list in the message view screen. -->
+    <!-- Displayed in the message view screen in front of the number of additional recipients (the ones that are not displayed). -->
+    <!-- Displayed in the message view screen if the message was addressed to the user. Make sure this works with 'message_view_recipient_prefix'. In English it's "to me". -->
+    <!-- Text of the button that is displayed below the message header when the message body references one or more remote images -->
+    <string name="global_settings_registered_name_color_label">Colourise contacts</string>
+    <string name="global_settings_sender_above_subject_label">Correspondent above subject</string>
+    <string name="global_settings_sender_above_subject_summary">Show correspondent names above the subject line, rather than below it</string>
+    <string name="global_settings_show_contact_name_label">Show contact names</string>
+    <string name="global_settings_show_contact_name_summary">Use recipient names from Contacts when available</string>
+    <string name="global_settings_show_contact_picture_label">Show contact pictures</string>
+    <string name="global_settings_show_contact_picture_summary">Show contact pictures in the message list</string>
+    <string name="global_settings_show_correspondent_names_label">Show correspondent names</string>
+    <string name="global_settings_show_correspondent_names_summary">Show correspondent names rather than their email addresses</string>
+    <string name="global_settings_splitview_always">Always</string>
+    <string name="global_settings_splitview_mode_label">Show split-screen</string>
+    <string name="global_settings_splitview_never">Never</string>
+    <string name="global_settings_splitview_when_in_landscape">When in Landscape orientation</string>
     <string name="global_settings_splitview_when_unfolded">When device is unfolded</string>
+    <string name="global_settings_threaded_view_label">Threaded view</string>
+    <string name="global_settings_threaded_view_summary">Group messages by conversation</string>
+    <string name="identity_has_no_email">You can\'t use an identity without an email address</string>
+    <string name="idle_refresh_period_12min">Every 12 minutes</string>
+    <string name="idle_refresh_period_24min">Every 24 minutes</string>
+    <string name="idle_refresh_period_2min">Every 2 minutes</string>
+    <string name="idle_refresh_period_36min">Every 36 minutes</string>
+    <string name="idle_refresh_period_3min">Every 3 minutes</string>
+    <string name="idle_refresh_period_48min">Every 48 minutes</string>
+    <string name="idle_refresh_period_60min">Every 60 minutes</string>
+    <string name="idle_refresh_period_6min">Every 6 minutes</string>
+    <string name="idle_refresh_period_label">Refresh IDLE connection</string>
+    <string name="integrated_inbox_title">Unified Inbox</string>
+    <string name="interaction_preferences">Interaction</string>
+    <string name="license">Licence</string>
+    <string name="load_more_messages_fmt">Load up to <xliff:g id="messages_to_load">%d</xliff:g> more</string>
+    <string name="loading_attachment">Loading attachment…</string>
+    <string name="locked_attach_unencrypted">This part was not encrypted, and may be insecure.</string>
+    <string name="locked_attach_unlock">Unlock</string>
+    <string name="manage_identities_context_menu_title">Manage identity</string>
+    <string name="manage_identities_edit_action">Edit</string>
+    <string name="manage_identities_move_down_action">Move down</string>
+    <string name="manage_identities_move_top_action">Move to top / make default</string>
+    <string name="manage_identities_move_up_action">Move up</string>
+    <string name="manage_identities_remove_action">Remove</string>
+    <string name="manage_identities_title">Manage identities</string>
+    <string name="mark_all_as_read">Mark all as read</string>
+    <string name="mark_as_read_action">Mark as read</string>
+    <string name="mark_as_unread_action">Mark unread</string>
+    <string name="message_compose_attachments_forward_toast">The message cannot be forwarded because some attachments have not been downloaded.</string>
+    <string name="message_compose_attachments_skipped_toast">Some attachments cannot be forwarded because they have not been downloaded.</string>
+    <string name="message_compose_content_hint">Message text</string>
+    <string name="message_compose_description_delete_quoted_text">Remove quoted text</string>
+    <string name="message_compose_description_edit_quoted_text">Edit quoted text</string>
+    <string name="message_compose_error_no_recipients">You must add at least one recipient.</string>
+    <string name="message_compose_quote_header_cc">Cc:</string>
+    <string name="message_compose_quote_header_from">From:</string>
+    <string name="message_compose_quote_header_send_date">Sent:</string>
+    <string name="message_compose_quote_header_separator">-------- Original Message --------</string>
+    <string name="message_compose_quote_header_subject">Subject:</string>
+    <string name="message_compose_quote_header_to">To:</string>
+    <string name="message_compose_reply_header_fmt"><xliff:g id="sender">%s</xliff:g> wrote:</string>
+    <string name="message_compose_reply_header_fmt_with_date">On <xliff:g id="sent_date">%1$s</xliff:g>, <xliff:g id="sender">%2$s</xliff:g> wrote:</string>
+    <string name="message_compose_show_quoted_text_action">Include quoted message</string>
+    <string name="message_compose_signature_hint">Signature</string>
+    <string name="message_compose_subject_hint">Subject</string>
+    <string name="message_details_bcc_section_title">Bcc</string>
+    <string name="message_details_cc_section_title">Cc</string>
+    <string name="message_details_from_section_title">From</string>
+    <string name="message_details_loading_error">An error occurred while loading the message details.</string>
+    <string name="message_details_missing_date">Missing \'Date\' header</string>
+    <string name="message_details_replyto_section_title">Reply to</string>
+    <string name="message_details_sender_section_title">Sender</string>
+    <string name="message_details_to_section_title">To</string>
+    <string name="message_details_toolbar_title">Message details</string>
+    <string name="message_discarded_toast">Message discarded</string>
+    <string name="message_list_content_description_unread_prefix">unread, %s</string>
+    <string name="message_list_error_folder_not_found">Folder not found</string>
+    <string name="message_list_error_title">Error</string>
+    <string name="message_list_load_more_messages_action">Load more messages</string>
+    <string name="message_progress_text">Loading…</string>
+    <string name="message_saved_toast">Message saved as draft</string>
+    <string name="message_to_fmt">To:<xliff:g id="counterParty">%s</xliff:g></string>
+    <string name="message_to_label">To:</string>
+    <string name="message_view_additional_recipient_prefix">+</string>
     <plurals name="message_view_attachment_summary">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Attachment (<xliff:g id="size">%2$s</xliff:g>)</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> Attachments (<xliff:g id="size">%2$s</xliff:g>)</item>
     </plurals>
-    <string name="message_view_single_attachment_summary"><xliff:g id="name">%1$s</xliff:g> (<xliff:g id="size">%2$s</xliff:g>)</string>
-    <string name="message_view_attachments_view_all">View all</string>
-    <string name="message_view_attachments_view">View</string>
-    <string name="message_view_attachments_title">Attachments</string>
     <string name="message_view_attachments_save_all">Save all</string>
-    <string name="general_settings_message_list_date_time_format_iso">ISO</string>
+    <string name="message_view_attachments_title">Attachments</string>
+    <string name="message_view_attachments_view">View</string>
+    <string name="message_view_attachments_view_all">View all</string>
+    <string name="message_view_bcc_label">Bcc:</string>
+    <string name="message_view_cc_label">Cc:</string>
+    <string name="message_view_download_remainder">Download complete message</string>
+    <string name="message_view_empty">Please select a message on the left</string>
+    <string name="message_view_menu_action_export_eml">Export as EML</string>
+    <string name="message_view_no_viewer">Unable to find viewer for <xliff:g id="mimetype">%s</xliff:g>.</string>
+    <string name="message_view_recipients_format">to <xliff:g id="recipients">%s</xliff:g></string>
+    <string name="message_view_sender_label">via %1$s</string>
+    <string name="message_view_show_remote_images_action">Show remote images</string>
+    <string name="message_view_single_attachment_summary"><xliff:g id="name">%1$s</xliff:g> (<xliff:g id="size">%2$s</xliff:g>)</string>
+    <string name="message_view_status_attachment_not_saved">Unable to save attachment.</string>
+    <string name="message_view_theme_action_dark">Switch to dark theme</string>
+    <string name="message_view_theme_action_light">Switch to light theme</string>
+    <string name="message_view_to_me_text">me</string>
+    <string name="messagelist_preferences">Message lists</string>
+    <string name="messageview_crypto_error_title">Error decrypting email</string>
+    <string name="messageview_decrypt_cancelled">Decryption was cancelled.</string>
+    <string name="messageview_decrypt_incomplete">Encrypted message must be downloaded for decryption.</string>
+    <string name="messageview_decrypt_retry">Retry</string>
+    <string name="messageview_preferences">Messages</string>
+    <string name="move_action">Move</string>
+    <!-- Title of the screen to configure swipe actions -->
+    <!-- Name of the setting to configure the right swipe action -->
+    <!-- Name of the setting to configure the left swipe action -->
+    <!-- The list item users select to not use a swipe action for a particular direction -->
+    <!-- Name of the swipe action to select/deselect a message -->
+    <!-- Name of the swipe action to mark as message as read/unread -->
+    <!-- Name of the swipe action to add/remove a star -->
+    <!-- Name of the swipe action to archive a message -->
+    <!-- Name of the swipe action to delete a message -->
+    <!-- Name of the swipe action to move a message to the spam folder -->
+    <!-- Name of the swipe action to move a message to another folder -->
+    <!-- Title of the setting to specify the density of the message list -->
+    <!-- Please use the same translation for "screen lock" as is used in the 'Security' section in Android's settings app -->
+    <string name="move_copy_cannot_copy_unsynced_message">Cannot copy or move a message that is not synchronised with the server</string>
+    <string name="move_to_drafts_action">Move to Drafts</string>
+    <string name="navigation_drawer_preferences">Side Menu</string>
+    <string name="network_preferences">Network</string>
+    <string name="new_identity_action">New identity</string>
+    <string name="new_messages_title">New messages</string>
     <string name="no_network_message_will_be_sent_later_toast">Offline. Message will be sent once connection is available</string>
-    <string name="notification_actions_settings_title">Notification actions</string>
-    <string name="notification_actions_settings_summary">Choose which actions appear in email notifications</string>
-    <string name="notification_summary_delete_title">Show Delete on multi-message notifications</string>
-    <string name="notification_summary_delete_summary">Adds a Delete action to notifications that summarise multiple new messages</string>
-    <string name="notification_actions_settings_description">Reorder notification actions.</string>
+    <string name="no_removable_identity">You can\'t remove your only identity</string>
+    <string name="notification_action_archive">Archive</string>
+    <string name="notification_action_archive_all">Archive All</string>
+    <string name="notification_action_delete">Delete</string>
+    <string name="notification_action_delete_all">Delete All</string>
+    <string name="notification_action_mark_all_as_read">Mark All Read</string>
+    <string name="notification_action_mark_as_read">Mark Read</string>
+    <string name="notification_action_reply">Reply</string>
+    <string name="notification_action_spam">Spam</string>
+    <string name="notification_action_star">Star</string>
     <string name="notification_actions_cutoff_description">Shown actions cutoff</string>
     <string name="notification_actions_cutoff_state">Actions above this line are shown in the notification</string>
-    <string name="notification_actions_shown_state">Shown in the notification</string>
     <string name="notification_actions_hidden_state">Not shown in the notification</string>
-    <string name="accessibility_move_up">Move up</string>
-    <string name="accessibility_move_down">Move down</string>
-    <string name="accessibility_move_item_up">Move <xliff:g id="item">%1$s</xliff:g> up</string>
-    <string name="accessibility_move_item_down">Move <xliff:g id="item">%1$s</xliff:g> down</string>
-    <string name="accessibility_move_cutoff_up">Move shown actions cutoff up</string>
-    <string name="accessibility_move_cutoff_down">Move shown actions cutoff down</string>
-    <string name="notification_action_star">Star</string>
+    <string name="notification_actions_settings_description">Reorder notification actions.</string>
+    <string name="notification_actions_settings_summary">Choose which actions appear in email notifications</string>
+    <string name="notification_actions_settings_title">Notification actions</string>
+    <string name="notification_actions_shown_state">Shown in the notification</string>
+    <string name="notification_additional_messages">+ <xliff:g id="additional_messages">%1$d</xliff:g> more on <xliff:g id="account">%2$s</xliff:g></string>
+    <string name="notification_authentication_error_text">Authentication failed for <xliff:g id="account">%s</xliff:g>. Update your server settings.</string>
+    <string name="notification_authentication_error_title">Authentication failed</string>
+    <string name="notification_bg_send_ticker">Sending mail: <xliff:g id="account">%s</xliff:g></string>
+    <string name="notification_bg_send_title">Sending mail</string>
+    <string name="notification_bg_sync_ticker">Checking mail: <xliff:g id="account">%1$s</xliff:g>:<xliff:g id="folder">%2$s</xliff:g></string>
+    <string name="notification_bg_sync_title">Checking mail</string>
+    <string name="notification_bg_title_separator">:</string>
+    <string name="notification_certificate_error_public">Certificate error</string>
+    <string name="notification_certificate_error_text">Check your server settings</string>
+    <string name="notification_certificate_error_title">Certificate error for <xliff:g id="account">%s</xliff:g></string>
+    <string name="notification_channel_messages_description">Notifications related to messages</string>
+    <string name="notification_channel_messages_title">Messages</string>
+    <string name="notification_channel_miscellaneous_description">Miscellaneous notifications like errors etc.</string>
+    <string name="notification_channel_miscellaneous_title">Miscellaneous</string>
+    <string name="notification_channel_push_description">Displayed while waiting for new messages</string>
+    <string name="notification_channel_push_title">Synchronise (Push)</string>
+    <plurals name="notification_new_messages_title">
+        <item quantity="one"><xliff:g id="new_message_count">%d</xliff:g> new message</item>
+        <item quantity="other"><xliff:g id="new_message_count">%d</xliff:g> new messages</item>
+    </plurals>
+    <string name="notification_notify_error_text">An error has occurred while trying to create a system notification for a new message. The reason is most likely a missing notification sound. \n \nTap to open notification settings.</string>
+    <string name="notification_notify_error_title">Notification error</string>
+    <string name="notification_summary_delete_summary">Adds a Delete action to notifications that summarise multiple new messages</string>
+    <string name="notification_summary_delete_title">Show Delete on multi-message notifications</string>
+    <string name="notifications_title">Notifications</string>
+    <string name="open_camera">Open Camera</string>
+    <string name="openpgp_description_text1">Encrypting messages ensures they can be read by the recipient, and nobody else.</string>
+    <string name="openpgp_description_text2">Toggle encryption by clicking this icon.</string>
+    <string name="openpgp_description_text3">Encryption will only show up if supported by all recipients, and they must have sent you an email before.</string>
+    <string name="openpgp_dialog_sign_only_minus_attach">Signatures may be displayed as \'signature.asc\' attachments in some clients.</string>
+    <string name="openpgp_dialog_sign_only_minus_break">Signatures may break when sent to mailing lists.</string>
+    <string name="openpgp_dialog_sign_only_neutral_encsigned">Encrypted messages always include a signature.</string>
+    <string name="openpgp_dialog_sign_only_plus_verified">This does not encrypt the email, but verifies that it was sent from your key.</string>
+    <string name="openpgp_dialog_sign_only_text">In this mode, your PGP key will be used to create a cryptographic signature of an unencrypted email.</string>
+    <string name="openpgp_dialog_sign_only_title">PGP Sign-Only Mode</string>
+    <string name="openpgp_enabled_error_back">Back</string>
+    <string name="openpgp_enabled_error_disable">Disable Encryption</string>
+    <string name="openpgp_enabled_error_gotit">Got it</string>
+    <string name="openpgp_enabled_error_msg">Some of the selected recipients don\'t support this feature!</string>
+    <string name="openpgp_enabled_error_title">Encryption not possible</string>
+    <string name="openpgp_encryption">OpenPGP Encryption</string>
+    <string name="openpgp_inline_disable">Disable</string>
+    <string name="openpgp_inline_keep_enabled">Keep Enabled</string>
+    <string name="openpgp_inline_minus_attach">Attachments are not supported</string>
+    <string name="openpgp_inline_minus_transit">Signatures may break during transit</string>
+    <string name="openpgp_inline_ok">Got it!</string>
+    <string name="openpgp_inline_plus_compat">Some clients only support this format</string>
+    <string name="openpgp_inline_text">The email is sent in PGP/INLINE format. \nThis should only be used for compatibility:</string>
+    <string name="openpgp_inline_title">PGP/INLINE Mode</string>
+    <string name="openpgp_sign_only_disable">Disable</string>
+    <string name="openpgp_sign_only_keep_enabled">Keep Enabled</string>
+    <string name="openpgp_sign_only_ok">Got it!</string>
+    <string name="preference_search_no_results">No settings found</string>
+    <string name="prefs_title">Settings</string>
+    <string name="preview_encrypted">*Encrypted*</string>
+    <string name="print_message_action">Print</string>
+    <string name="privacy_preferences">Privacy</string>
+    <string name="push_info_configure_notification_action">Configure notification</string>
+    <string name="push_info_configure_notification_text">However, Android also allows you to hide the notification.</string>
+    <string name="push_info_disable_push_action">Disable Push</string>
+    <string name="push_info_disable_push_text">If you don\'t need instant notifications about new messages, you should disable Push and use Polling. Polling checks for new mail at regular intervals and does not need the notification.</string>
+    <string name="push_info_learn_more_text">Learn more</string>
+    <string name="push_info_notification_explanation_text">When using Push, <xliff:g id="app_name">%1$s</xliff:g> maintains a connection to the mail server. Android requires displaying an ongoing notification while the app is active in the background. <xliff:g id="optional_extended_explanation">%2$s</xliff:g></string>
+    <string name="push_info_title">Push Info</string>
+    <string name="push_notification_grant_alarm_permission">Tap to grant permission.</string>
+    <string name="push_notification_info">Tap to learn more.</string>
+    <string name="push_notification_state_alarm_permission_missing">Missing permission to schedule alarms</string>
+    <string name="push_notification_state_initializing">Initialising…</string>
+    <string name="push_notification_state_listening">Waiting for new emails</string>
+    <string name="push_notification_state_wait_background_sync">Sleeping until background sync is allowed</string>
+    <string name="push_notification_state_wait_network">Sleeping until network is available</string>
+    <string name="quiet_time">Quiet Time</string>
+    <string name="quiet_time_description">Disable ringing, buzzing and flashing at night</string>
+    <string name="quiet_time_ends">Quiet Time ends</string>
+    <string name="quiet_time_notification">Disable notifications</string>
+    <string name="quiet_time_notification_description">Completely disable notifications during Quiet Time</string>
+    <string name="quiet_time_starts">Quiet Time starts</string>
+    <string name="read_receipt">Read receipt</string>
+    <string name="read_receipt_disabled">Will not request read receipt</string>
+    <string name="read_receipt_enabled">Will request read receipt</string>
+    <string name="recipient_bcc">Bcc</string>
+    <string name="recipient_cc">Cc</string>
+    <string name="recipient_error_non_ascii">Special characters are currently not supported!</string>
+    <string name="recipient_error_parse_failed">Error parsing address!</string>
+    <string name="recipient_from">From</string>
+    <string name="recipient_to">To</string>
+    <string name="refile_action">Refile…</string>
+    <string name="refresh_folders_action">Refresh folder list</string>
+    <plurals name="remote_search_downloading">
+        <item quantity="one">Fetching %d result</item>
+        <item quantity="other">Fetching %d results</item>
+    </plurals>
+    <plurals name="remote_search_downloading_limited">
+        <item quantity="one">Fetching %1$d of %2$d results</item>
+        <item quantity="other">Fetching %1$d of %2$d results</item>
+    </plurals>
+    <string name="remote_search_error">Remote search failed</string>
+    <string name="remote_search_sending_query">Sending query to server</string>
+    <string name="remote_search_unavailable_no_network">A network connection is required for server search.</string>
+    <string name="remove_account_action">Remove account</string>
+    <string name="remove_attachment_action">Remove attachment</string>
+    <string name="reply_action">Reply</string>
+    <string name="reply_all_action">Reply all</string>
+    <string name="reply_to_label">Reply to</string>
+    <string name="save_attachment_action">Save attachment</string>
+    <string name="save_draft_action">Save as draft</string>
+    <string name="save_or_discard_draft_message_changes">Save or Discard changes?</string>
+    <string name="save_or_discard_draft_message_dlg_title">Save draft message?</string>
+    <string name="save_or_discard_draft_message_instructions_fmt">Save or Discard this message?</string>
+    <string name="search_action">Search</string>
+    <string name="search_everywhere_action">Search everywhere</string>
+    <string name="search_results">Search results</string>
+    <string name="send_action">Send</string>
+    <string name="send_alternate_action">Share</string>
+    <string name="send_alternate_chooser_title">Choose sender</string>
+    <string name="send_as">Send as</string>
+    <string name="send_failed_reason">Send failed: %s</string>
+    <string name="send_failure_subject">Failed to send some messages</string>
+    <string name="send_messages_action">Send messages</string>
+    <string name="sent_folder_label">Sent folder</string>
+    <string name="set_format_html_action">Use original formatting</string>
+    <string name="set_format_html_condensed_action">Show formatted</string>
+    <string name="set_format_plain_action">Show unformatted message</string>
+    <string name="set_format_plain_condensed_action">Show unformatted</string>
+    <string name="setting_language_system">System default</string>
+    <string name="setting_theme_dark">Dark</string>
+    <string name="setting_theme_follow_system">Use system default</string>
+    <string name="setting_theme_global">Use app theme</string>
+    <string name="setting_theme_light">Light</string>
+    <string name="settings_compose_theme_label">Composer theme</string>
+    <string name="settings_export_button">Export</string>
+    <string name="settings_export_failure">Failed to export settings</string>
+    <string name="settings_export_progress_text">Exporting settings…</string>
+    <string name="settings_export_share_button">Share</string>
+    <string name="settings_export_success_generic">Settings successfully exported</string>
+    <string name="settings_export_title">Export settings</string>
+    <string name="settings_language_label">Language</string>
+    <string name="settings_list_action_support">Support <xliff:g id="app_name">%s</xliff:g></string>
+    <string name="settings_list_backup_category">Backup</string>
+    <string name="settings_list_miscellaneous_category">Miscellaneous</string>
+    <string name="settings_message_theme_label">Message view theme</string>
+    <string name="settings_message_theme_selection_label">Fixed message theme</string>
+    <string name="settings_message_theme_selection_summary_off">Select the message view theme while viewing the message</string>
+    <string name="settings_message_theme_selection_summary_on">Use a fixed message view theme</string>
+    <string name="settings_theme_label">Theme</string>
+    <string name="settings_ui_data_collection">Data collection</string>
+    <string name="settings_ui_telemetry_description">Shares performance, usage, hardware and customisation data about this app with Mozilla to help us make Thunderbird better</string>
+    <string name="settings_ui_telemetry_title">Usage and technical data</string>
+    <string name="show_headers_action">Show headers</string>
+    <string name="show_starred_count_title">Show starred count</string>
+    <string name="show_unified_inbox_title">Show Unified Inbox</string>
+    <string name="size_format_bytes">%d B</string>
+    <string name="size_format_gigabytes">%.1f GB</string>
+    <string name="size_format_kilobytes">%.1f kB</string>
+    <string name="size_format_megabytes">%.1f MB</string>
+    <string name="sort_attach_first">Messages with attachments first</string>
+    <string name="sort_by">Sort by…</string>
+    <string name="sort_by_arrival">Arrival</string>
+    <string name="sort_by_attach">Attachments</string>
+    <string name="sort_by_date">Date</string>
+    <string name="sort_by_flag">Star</string>
+    <string name="sort_by_sender">Sender</string>
+    <string name="sort_by_subject">Subject</string>
+    <string name="sort_by_then_by">Then by…</string>
+    <string name="sort_by_unread">Read/unread</string>
+    <string name="sort_earliest_first">Earliest messages first</string>
+    <string name="sort_flagged_first">Starred messages first</string>
+    <string name="sort_flagged_last">Unstarred messages first</string>
+    <string name="sort_latest_first">Latest messages first</string>
+    <string name="sort_sender_alpha">Sender alphabetical</string>
+    <string name="sort_sender_re_alpha">Sender reverse alphabetical</string>
+    <string name="sort_subject_alpha">Subject alphabetical</string>
+    <string name="sort_subject_re_alpha">Subject reverse alphabetical</string>
+    <string name="sort_unattached_first">Messages without attachments first</string>
+    <string name="sort_unread_first">Unread messages first</string>
+    <string name="sort_unread_last">Read messages first</string>
+    <string name="source_code">Source code</string>
+    <string name="spam_action">Spam</string>
+    <string name="spam_folder_label">Spam folder</string>
+    <string name="status_invalid_id_error">Message not found</string>
+    <string name="status_loading_error">Message loading error</string>
+    <string name="status_loading_more">Loading messages…</string>
+    <string name="status_network_error">Connection error</string>
+    <string name="switch_off">Off</string>
+    <string name="switch_on">On</string>
+    <string name="toast_account_not_found">Internal error: Invalid account!</string>
+    <string name="toast_openpgp_provider_error">Error connecting to %s!</string>
+    <string name="trash_folder_label">Deleted Items folder</string>
+    <string name="unflag_action">Remove star</string>
+    <string name="unknown_recipient">&lt;Unknown Recipient&gt;</string>
+    <string name="unknown_sender">&lt;Unknown Sender&gt;</string>
+    <string name="unsigned_text_divider_label">Unsigned Text</string>
+    <string name="unsubscribe_action">Unsubscribe</string>
+    <string name="upgrade_database_format">Upgrading database of account \"<xliff:g id="account">%s</xliff:g>\"</string>
+    <string name="upgrade_databases_title">Upgrading databases</string>
+    <string name="upgrade_databases_unspecified">Upgrading databases…</string>
+    <string name="user_forum_title">User forum</string>
+    <string name="version">Version</string>
+    <string name="volume_navigation_summary">Navigate between messages using the volume keys in message view</string>
+    <string name="volume_navigation_title_short">Volume key navigation</string>
+    <string name="webview_contextmenu_email_clipboard_label">Email address</string>
+    <string name="webview_contextmenu_email_copy_action">Copy address to clipboard</string>
+    <string name="webview_contextmenu_email_save_action">Save to Contacts</string>
+    <string name="webview_contextmenu_email_send_action">Send mail</string>
+    <string name="webview_contextmenu_image_clipboard_label">Image URL</string>
+    <string name="webview_contextmenu_image_copy_action">Copy image URL to clipboard</string>
+    <string name="webview_contextmenu_image_download_action">Download image</string>
+    <string name="webview_contextmenu_image_save_action">Save image</string>
+    <string name="webview_contextmenu_image_title">Image</string>
+    <string name="webview_contextmenu_image_view_action">View image</string>
+    <string name="webview_contextmenu_link_clipboard_label">Link</string>
+    <string name="webview_contextmenu_link_copy_action">Copy link to clipboard</string>
+    <string name="webview_contextmenu_link_share_action">Share link</string>
+    <string name="webview_contextmenu_link_text_clipboard_label">Link text</string>
+    <string name="webview_contextmenu_link_text_copy_action">Copy link text to clipboard</string>
+    <string name="webview_contextmenu_link_view_action">Open link</string>
+    <string name="webview_contextmenu_phone_call_action">Call number</string>
+    <string name="webview_contextmenu_phone_clipboard_label">Phone number</string>
+    <string name="webview_contextmenu_phone_copy_action">Copy number to clipboard</string>
+    <string name="webview_contextmenu_phone_save_action">Save to Contacts</string>
+    <string name="webview_empty_message">No text</string>
 </resources>

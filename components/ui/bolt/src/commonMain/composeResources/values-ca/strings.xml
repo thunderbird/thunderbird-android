@@ -5,5 +5,4 @@
     <string name="bolt_molecule_email_address_input_label">Adreça electrònica</string>
     <string name="bolt_molecule_error_view_button_retry">Reintenta</string>
     <string name="bolt_molecule_password_input_label">Contrasenya</string>
-    <string name="bolt_organism_thundermail_button_panel_sign_in_or">o</string>
 </resources>
