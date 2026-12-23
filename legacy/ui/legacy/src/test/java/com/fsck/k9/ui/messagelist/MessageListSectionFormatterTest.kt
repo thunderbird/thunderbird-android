@@ -4,6 +4,7 @@ import android.os.Build
 import assertk.assertThat
 import assertk.assertions.isEqualTo
 import assertk.assertions.isNotEqualTo
+import assertk.assertions.isSameInstanceAs
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.util.TimeZone
@@ -40,7 +41,7 @@ class MessageListSectionFormatterTest : RobolectricTest() {
     }
 
     @Test
-    fun `getSection() should use days for the last week and months for older messages`() {
+    fun `section provider should use days for the last week and months for older messages`() {
         val timestamps = listOf(
             "2020-05-20T00:01",
             "2020-05-19T23:59",
@@ -51,7 +52,9 @@ class MessageListSectionFormatterTest : RobolectricTest() {
             "2019-05-20T12:00",
         )
 
-        val titles = timestamps.map { testSubject.getSection(it.toEpochMillis()).title }
+        val getSection = testSubject.createSectionProvider()
+
+        val titles = timestamps.map { getSection(it.toEpochMillis()).title }
 
         assertThat(titles).isEqualTo(
             listOf("Today", "Yesterday", "Monday", "Thursday", "May", "April", "May 2019"),
@@ -59,27 +62,43 @@ class MessageListSectionFormatterTest : RobolectricTest() {
     }
 
     @Test
-    fun `getSection() should return same section for messages of the same day`() {
-        val first = testSubject.getSection("2020-05-19T00:00".toEpochMillis())
-        val second = testSubject.getSection("2020-05-19T23:59".toEpochMillis())
+    fun `section provider should return same section for messages of the same day`() {
+        val getSection = testSubject.createSectionProvider()
+
+        val first = getSection("2020-05-19T00:00".toEpochMillis())
+        val second = getSection("2020-05-19T23:59".toEpochMillis())
 
         assertThat(first).isEqualTo(second)
     }
 
     @Test
-    fun `getSection() should return same section for messages of the same month`() {
-        val first = testSubject.getSection("2020-03-01T00:00".toEpochMillis())
-        val second = testSubject.getSection("2020-03-31T23:59".toEpochMillis())
+    fun `section provider should return same section for messages of the same month`() {
+        val getSection = testSubject.createSectionProvider()
+
+        val first = getSection("2020-03-01T00:00".toEpochMillis())
+        val second = getSection("2020-03-31T23:59".toEpochMillis())
 
         assertThat(first).isEqualTo(second)
     }
 
     @Test
-    fun `getSection() should use different keys for the first day of a month and the month`() {
+    fun `section provider should format title only once per section`() {
+        val getSection = testSubject.createSectionProvider()
+
+        val first = getSection("2020-03-01T00:00".toEpochMillis())
+        val second = getSection("2020-03-31T23:59".toEpochMillis())
+
+        assertThat(second.title).isSameInstanceAs(first.title)
+    }
+
+    @Test
+    fun `section provider should use different keys for the first day of a month and the month`() {
         clock.changeTimeTo(Instant.fromEpochMilliseconds("2020-05-02T12:00".toEpochMillis()))
 
-        val day = testSubject.getSection("2020-05-01T12:00".toEpochMillis())
-        val month = testSubject.getSection("2020-05-30T12:00".toEpochMillis())
+        val getSection = testSubject.createSectionProvider()
+
+        val day = getSection("2020-05-01T12:00".toEpochMillis())
+        val month = getSection("2020-05-30T12:00".toEpochMillis())
 
         assertThat(day.key).isNotEqualTo(month.key)
     }

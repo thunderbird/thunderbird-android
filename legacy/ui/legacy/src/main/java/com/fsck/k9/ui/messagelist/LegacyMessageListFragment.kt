@@ -2121,12 +2121,13 @@ class LegacyMessageListFragment :
 
     private fun buildSectionedViewItems(messageListItems: List<MessageListItem>): List<MessageListViewItem> {
         sectionsCreatedOn = messageListSectionFormatter.today()
+        val getSection = messageListSectionFormatter.createSectionProvider()
 
         return buildMessageListViewItems(messageListItems) { item ->
             if (isThreadDisplay) {
                 null
             } else {
-                sortType.sectionTimestamp(item)?.let(messageListSectionFormatter::getSection)
+                sortType.sectionTimestamp(item)?.let(getSection)
             }
         }
     }

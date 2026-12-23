@@ -26,20 +26,40 @@ internal class MessageListSectionFormatter(
 ) {
     fun today(): LocalDate = clock.now().toLocalDateTime(TimeZone.currentSystemDefault()).date
 
-    fun getSection(timestamp: Long): MessageListSection {
-        val date = Instant.fromEpochMilliseconds(timestamp).toLocalDateTime(TimeZone.currentSystemDefault()).date
-        val today = today()
+    /**
+     * Creates a function that returns the section for a timestamp.
+     *
+     * Create a new one each time the message list is built. Formatting a date is slow and a list can contain thousands
+     * of messages, so the title of each section is only formatted once per function.
+     */
+    fun createSectionProvider(): (timestamp: Long) -> MessageListSection {
+        val timeZone = TimeZone.currentSystemDefault()
+        val today = clock.now().toLocalDateTime(timeZone).date
+        val sections = mutableMapOf<LocalDate, MessageListSection>()
 
+        return { timestamp ->
+            val date = Instant.fromEpochMilliseconds(timestamp).toLocalDateTime(timeZone).date
+            val key = getKey(date, today)
+            sections.getOrPut(key) { MessageListSection(key, title = formatTitle(timestamp, date, today)) }
+        }
+    }
+
+    private fun getKey(date: LocalDate, today: LocalDate): LocalDate {
+        return if (date.daysUntil(today) in 0 until DAYS_PER_WEEK) {
+            date
+        } else {
+            // Day 1 of the month could also be a section of its own, so months use a year that no message has
+            LocalDate(year = date.year + MONTH_KEY_YEAR_OFFSET, month = date.month, day = 1)
+        }
+    }
+
+    private fun formatTitle(timestamp: Long, date: LocalDate, today: LocalDate): String {
         return when (date.daysUntil(today)) {
-            in 0..1 -> MessageListSection(key = date, title = formatRelativeDay(timestamp))
-            in 2 until DAYS_PER_WEEK -> MessageListSection(key = date, title = format(timestamp, FORMAT_SHOW_WEEKDAY))
+            in 0..1 -> formatRelativeDay(timestamp)
+            in 2 until DAYS_PER_WEEK -> format(timestamp, FORMAT_SHOW_WEEKDAY)
             else -> {
                 val yearFlag = if (date.year == today.year) FORMAT_NO_YEAR else FORMAT_SHOW_YEAR
-                MessageListSection(
-                    // Day 1 of the month could also be a section of its own, so months use a year that no message has
-                    key = LocalDate(year = date.year + MONTH_KEY_YEAR_OFFSET, month = date.month, day = 1),
-                    title = format(timestamp, FORMAT_SHOW_DATE or FORMAT_NO_MONTH_DAY or yearFlag),
-                )
+                format(timestamp, FORMAT_SHOW_DATE or FORMAT_NO_MONTH_DAY or yearFlag)
             }
         }
     }
