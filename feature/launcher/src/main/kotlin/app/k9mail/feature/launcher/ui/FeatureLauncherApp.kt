@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.navigation.compose.rememberNavController
 import app.k9mail.feature.launcher.navigation.FeatureLauncherNavHost
 import net.thunderbird.components.ui.bolt.atom.Surface
+import net.thunderbird.components.ui.bolt.theme.BoltTheme
 import net.thunderbird.core.ui.theme.api.FeatureThemeProvider
 import org.koin.compose.koinInject
 
@@ -23,6 +24,7 @@ fun FeatureLauncherApp(
             modifier = Modifier
                 .fillMaxSize()
                 .then(modifier),
+            color = BoltTheme.colors.background,
         ) {
             val activity = LocalActivity.current as ComponentActivity
 

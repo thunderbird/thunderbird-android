@@ -97,7 +97,10 @@ private fun NotificationActionsContent(
     reorderController: NotificationActionsReorderController,
     modifier: Modifier = Modifier,
 ) {
-    Surface(modifier = modifier.fillMaxSize()) {
+    Surface(
+        modifier = modifier.fillMaxSize(),
+        color = BoltTheme.colors.background,
+    ) {
         Column(modifier = Modifier.fillMaxSize()) {
             TextBodyMedium(
                 text = description,

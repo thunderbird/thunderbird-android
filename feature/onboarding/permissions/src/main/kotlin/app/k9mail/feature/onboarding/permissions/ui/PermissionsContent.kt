@@ -163,6 +163,7 @@ private fun BottomBar(
     )
 
     Surface(
+        color = if (scrollState.canScrollForward) BoltTheme.colors.surface else BoltTheme.colors.background,
         tonalElevation = elevation,
     ) {
         ResponsiveWidthContainer(

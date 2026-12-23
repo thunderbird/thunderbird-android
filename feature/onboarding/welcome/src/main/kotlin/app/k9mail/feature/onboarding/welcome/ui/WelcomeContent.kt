@@ -48,6 +48,7 @@ internal fun WelcomeContent(
 ) {
     Surface(
         modifier = modifier,
+        color = BoltTheme.colors.background,
     ) {
         ResponsiveContent { contentPadding ->
             LazyColumnWithHeaderFooter(

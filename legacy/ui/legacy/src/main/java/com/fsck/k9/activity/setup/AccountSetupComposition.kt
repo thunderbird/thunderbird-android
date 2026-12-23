@@ -102,6 +102,7 @@ fun AccountSetupCompositionScreen(
                 .fillMaxSize()
                 .padding(innerPadding)
                 .consumeWindowInsets(innerPadding),
+            color = BoltTheme.colors.background,
         ) {
             Column(
                 modifier = Modifier
