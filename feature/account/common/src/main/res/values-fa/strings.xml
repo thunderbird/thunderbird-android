@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="account_common_button_next">بعدی</string>
     <string name="account_common_button_back">بازگشت</string>
+    <string name="account_common_button_next">بعدی</string>
     <string name="account_common_error_server_message">سرور، پیام زیر را برگردانده است: \n%s</string>
 </resources>
