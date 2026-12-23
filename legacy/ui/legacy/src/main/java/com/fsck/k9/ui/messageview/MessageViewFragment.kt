@@ -299,6 +299,7 @@ class MessageViewFragment :
         }
 
         messageTopView.setMessageHeaderClickListener(messageHeaderClickListener)
+        messageTopView.setHiddenRemoteImagesListener(::invalidateMenu)
 
         messageTopView.setOnDownloadButtonClickListener {
             onDownloadButtonClicked()
@@ -383,6 +384,8 @@ class MessageViewFragment :
 
     @Suppress("LongMethod")
     private fun prepareMenu(menu: Menu) {
+        menu.findItem(R.id.show_remote_images).isVisible = messageTopView.hasHiddenRemoteImages
+
         menu.findItem(R.id.delete).apply {
             isVisible = generalSettingsManager.getConfig()
                 .display.visualSettings.isMessageViewDeleteActionVisible
@@ -483,6 +486,7 @@ class MessageViewFragment :
 
         when (item.itemId) {
             R.id.toggle_message_view_theme -> onToggleTheme()
+            R.id.show_remote_images -> messageTopView.showRemoteImages()
             R.id.delete -> onDelete()
             R.id.forward_as_attachment -> onForwardAsAttachment()
             R.id.edit_as_new_message -> onEditAsNewMessage()
