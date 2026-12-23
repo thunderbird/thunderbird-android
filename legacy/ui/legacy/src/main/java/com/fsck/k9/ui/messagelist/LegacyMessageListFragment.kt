@@ -14,7 +14,6 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
 import androidx.annotation.Discouraged
-import androidx.annotation.GuardedBy
 import androidx.annotation.StringRes
 import androidx.appcompat.view.ActionMode
 import androidx.appcompat.widget.SearchView
@@ -69,7 +68,6 @@ import com.fsck.k9.ui.choosefolder.ChooseFolderActivity
 import com.fsck.k9.ui.choosefolder.ChooseFolderResultContract
 import com.fsck.k9.ui.helper.RelativeDateTimeFormatter
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListFragmentListener
-import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListFragmentListener.Companion.MAX_PROGRESS
 import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
 import com.fsck.k9.ui.messagelist.item.MessageViewHolder
 import com.fsck.k9.ui.messageview.LastSelectedFolderStore
@@ -219,8 +217,6 @@ class LegacyMessageListFragment :
     private var recyclerView: RecyclerView? = null
     private var itemTouchHelper: ItemTouchHelper? = null
     private var swipeRefreshLayout: SwipeRefreshLayout? = null
-    private val isPullToRefreshIndicatorVisible: Boolean
-        get() = swipeRefreshLayout?.isRefreshing == true
     private var floatingActionButton: View? = null
     private var emptyView: View? = null
     private var isShowingUnsyncedFolders = false
@@ -524,9 +520,9 @@ class LegacyMessageListFragment :
         val swipeRefreshLayout = view.findViewById<SwipeRefreshLayout>(R.id.swiperefresh)
 
         if (isRemoteSearchAllowed) {
-            swipeRefreshLayout.setOnRefreshListener { onRemoteSearchRequested() }
+            swipeRefreshLayout.setOnRefreshListener { onPulledToRefresh { onRemoteSearchRequested() } }
         } else if (isCheckMailSupported) {
-            swipeRefreshLayout.setOnRefreshListener { checkMail() }
+            swipeRefreshLayout.setOnRefreshListener { onPulledToRefresh { checkMail() } }
         }
 
         swipeRefreshLayout.useLoadingIndicator()
@@ -535,6 +531,12 @@ class LegacyMessageListFragment :
         swipeRefreshLayout.isEnabled = false
 
         this.swipeRefreshLayout = swipeRefreshLayout
+    }
+
+    private fun onPulledToRefresh(refresh: () -> Unit) {
+        // The loading indicator in the toolbar takes over
+        swipeRefreshLayout?.isRefreshing = false
+        refresh()
     }
 
     private fun initializeFloatingActionButton(view: View) {
@@ -782,28 +784,6 @@ class LegacyMessageListFragment :
         }
 
         setWindowTitle()
-
-        if (!localSearch.isManualSearch) {
-            setWindowProgress()
-        }
-    }
-
-    private fun setWindowProgress() {
-        var level = 0
-        if (currentFolder?.loading == true) {
-            val folderTotal = activityListener.getFolderTotal()
-            if (folderTotal > 0) {
-                level = (MAX_PROGRESS * activityListener.getFolderCompleted() / folderTotal).coerceAtMost(MAX_PROGRESS)
-            }
-        }
-
-        if (level > 0 && isPullToRefreshIndicatorVisible) {
-            // Now that there's something to download the progress bar is more useful than the pull-to-refresh indicator
-            swipeRefreshLayout?.isRefreshing = false
-            fragmentListener.setMessageListProgressEnabled(true)
-        }
-
-        fragmentListener.setMessageListProgress(level)
     }
 
     private fun setWindowTitle() {
@@ -828,17 +808,12 @@ class LegacyMessageListFragment :
     }
 
     override fun progress(progress: Boolean) {
-        if (!progress) {
-            swipeRefreshLayout?.isRefreshing = false
-
-            // A sync that finds no messages doesn't change the message list, so reload it to update the empty state.
-            if (isShowingUnsyncedFolders) {
-                loadMessageList(forceUpdate = true)
-            }
+        // A sync that finds no messages doesn't change the message list, so reload it to update the empty state.
+        if (!progress && isShowingUnsyncedFolders) {
+            loadMessageList(forceUpdate = true)
         }
 
-        // Don't show two indicators at the same time
-        fragmentListener.setMessageListProgressEnabled(progress && !isPullToRefreshIndicatorVisible)
+        fragmentListener.setMessageListProgressEnabled(progress)
     }
 
     override fun onFooterClicked() {
@@ -896,6 +871,9 @@ class LegacyMessageListFragment :
     }
 
     override fun onDestroyView() {
+        // This fragment won't be told when a sync that's still running has finished
+        fragmentListener.setMessageListProgressEnabled(false)
+
         coordinatorLayout = null
         recyclerView = null
         messageListSwipeCallback = null
@@ -2089,7 +2067,6 @@ class LegacyMessageListFragment :
 
         hasRemoteFolders = messageListInfo.hasRemoteFolders
         swipeRefreshLayout?.let { swipeRefreshLayout ->
-            swipeRefreshLayout.isRefreshing = false
             swipeRefreshLayout.isEnabled = isPullToRefreshAllowed
         }
 
@@ -2468,14 +2445,6 @@ class LegacyMessageListFragment :
     }
 
     internal inner class MessageListActivityListener : SimpleMessagingListener() {
-        private val lock = Any()
-
-        @GuardedBy("lock")
-        private var folderCompleted = 0
-
-        @GuardedBy("lock")
-        private var folderTotal = 0
-
         override fun remoteSearchFailed(folderServerId: String?, err: String?) {
             handler.post {
                 activity?.let { activity ->
@@ -2537,50 +2506,8 @@ class LegacyMessageListFragment :
                 handler.progress(true)
                 handler.folderLoading(folderId, true)
 
-                synchronized(lock) {
-                    folderCompleted = 0
-                    folderTotal = 0
-                }
-
                 informUserOfStatus()
             }
-        }
-
-        override fun synchronizeMailboxHeadersProgress(
-            accountId: AccountId,
-            folderServerId: String,
-            completed: Int,
-            total: Int,
-        ) {
-            synchronized(lock) {
-                folderCompleted = completed
-                folderTotal = total
-            }
-
-            informUserOfStatus()
-        }
-
-        override fun synchronizeMailboxHeadersFinished(
-            accountId: AccountId,
-            folderServerId: String,
-            total: Int,
-            completed: Int,
-        ) {
-            synchronized(lock) {
-                folderCompleted = 0
-                folderTotal = 0
-            }
-
-            informUserOfStatus()
-        }
-
-        override fun synchronizeMailboxProgress(accountId: AccountId, folderId: FolderId, completed: Int, total: Int) {
-            synchronized(lock) {
-                folderCompleted = completed
-                folderTotal = total
-            }
-
-            informUserOfStatus()
         }
 
         override fun synchronizeMailboxFinished(accountId: AccountId, folderId: FolderId) {
@@ -2606,18 +2533,6 @@ class LegacyMessageListFragment :
 
             val folderIds = localSearch.folderIds
             return folderIds.isEmpty() || folderId in folderIds
-        }
-
-        fun getFolderCompleted(): Int {
-            synchronized(lock) {
-                return folderCompleted
-            }
-        }
-
-        fun getFolderTotal(): Int {
-            synchronized(lock) {
-                return folderTotal
-            }
         }
     }
 

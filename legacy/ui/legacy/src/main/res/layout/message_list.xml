@@ -63,29 +63,12 @@
                 android:layout_height="match_parent"
                 >
 
-                <FrameLayout
+                <androidx.fragment.app.FragmentContainerView
+                    android:id="@+id/message_list_container"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
-                    >
-
-                    <androidx.fragment.app.FragmentContainerView
-                        android:id="@+id/message_list_container"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent"
-                        tools:layout="@layout/message_list_fragment"
-                        />
-
-                    <com.google.android.material.progressindicator.LinearProgressIndicator
-                        android:id="@+id/message_list_progress"
-                        style="@style/WavyProgressIndicator"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginHorizontal="16dp"
-                        android:max="10000"
-                        android:visibility="invisible"
-                        />
-
-                </FrameLayout>
+                    tools:layout="@layout/message_list_fragment"
+                    />
 
                 <androidx.fragment.app.FragmentContainerView
                     android:id="@+id/message_view_container"

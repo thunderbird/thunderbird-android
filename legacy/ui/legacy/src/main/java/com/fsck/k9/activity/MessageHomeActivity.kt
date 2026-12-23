@@ -50,9 +50,9 @@ import com.fsck.k9.ui.messageview.MessageViewContainerFragment.MessageViewContai
 import com.fsck.k9.ui.messageview.MessageViewFragment.MessageViewFragmentListener
 import com.fsck.k9.ui.messageview.PlaceholderFragment
 import com.fsck.k9.ui.settings.SettingsActivity
+import com.fsck.k9.view.ToolbarLoadingIndicator
 import com.fsck.k9.view.ViewSwitcher
 import com.fsck.k9.view.ViewSwitcher.OnSwitchCompleteListener
-import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.google.android.material.textview.MaterialTextView
 import kotlinx.coroutines.launch
 import net.thunderbird.components.core.logging.Logger
@@ -139,7 +139,8 @@ open class MessageHomeActivity :
 
     private var navigationDrawer: NavigationDrawer? = null
     private var openFolderTransaction: FragmentTransaction? = null
-    private var progressBar: LinearProgressIndicator? = null
+    private lateinit var loadingIndicator: ToolbarLoadingIndicator
+    private var isMessageListLoading = false
     private var messageViewPlaceHolder: PlaceholderFragment? = null
     private val messageListFragmentFactory: MessageListFragmentBridgeContract.Factory by inject()
     private var messageListFragment: MessageListFragmentBridgeContract? = null
@@ -416,7 +417,7 @@ open class MessageHomeActivity :
     }
 
     private fun initializeLayout() {
-        progressBar = findViewById(R.id.message_list_progress)
+        loadingIndicator = ToolbarLoadingIndicator(findViewById(R.id.toolbarLoadingIndicator))
         messageViewPlaceHolder = PlaceholderFragment()
     }
 
@@ -1117,21 +1118,16 @@ open class MessageHomeActivity :
     }
 
     override fun setMessageListProgressEnabled(enable: Boolean) {
-        val progressBar = progressBar!!
-        if (enable) {
-            if (!progressBar.isVisible) {
-                progressBar.isIndeterminate = true
-            }
-            progressBar.show()
-        } else {
-            progressBar.hide()
-        }
+        isMessageListLoading = enable
+        updateLoadingIndicator()
     }
 
-    override fun setMessageListProgress(level: Int) {
-        // The number of messages to synchronize is unknown at first
-        if (level > 0) {
-            progressBar!!.setProgressCompat(level, true)
+    private fun updateLoadingIndicator() {
+        when {
+            // The toolbar belongs to the opened message, not to the message list
+            displayMode == DisplayMode.MESSAGE_VIEW -> loadingIndicator.hideImmediately()
+            isMessageListLoading -> loadingIndicator.show()
+            else -> loadingIndicator.hide()
         }
     }
 
@@ -1432,10 +1428,12 @@ open class MessageHomeActivity :
         if (messageListFragment != null) {
             messageListFragment!!.updateTitle()
         }
+        updateLoadingIndicator()
     }
 
     private fun showMessageTitleView() {
         setActionBarTitle("")
+        updateLoadingIndicator()
     }
 
     override fun onSwitchComplete(displayedChild: Int) {

@@ -17,7 +17,6 @@ import android.widget.FrameLayout
 import android.widget.PopupWindow
 import android.widget.Toast
 import androidx.activity.result.ActivityResultLauncher
-import androidx.annotation.GuardedBy
 import androidx.annotation.StringRes
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.appcompat.view.ActionMode
@@ -103,7 +102,6 @@ import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.Companion.ST
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.Companion.STATE_SEARCH_VIEW_QUERY
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.Companion.STATE_SELECTED_MESSAGES
 import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListFragmentListener
-import com.fsck.k9.ui.messagelist.MessageListFragmentBridgeContract.MessageListFragmentListener.Companion.MAX_PROGRESS
 import com.fsck.k9.ui.messagelist.debug.AuthDebugActions
 import com.fsck.k9.ui.messagelist.item.toMessageItemUi
 import com.fsck.k9.ui.messageview.LastSelectedFolderStore
@@ -663,22 +661,6 @@ class MessageListFragment :
         }
 
         setWindowTitle()
-
-        if (!localSearch.isManualSearch) {
-            setWindowProgress()
-        }
-    }
-
-    private fun setWindowProgress() {
-        var level = 0
-        if (currentFolder?.loading == true) {
-            val folderTotal = activityListener.getFolderTotal()
-            if (folderTotal > 0) {
-                level = (MAX_PROGRESS * activityListener.getFolderCompleted() / folderTotal).coerceAtMost(MAX_PROGRESS)
-            }
-        }
-
-        fragmentListener.setMessageListProgress(level)
     }
 
     private fun setWindowTitle() {
@@ -763,6 +745,9 @@ class MessageListFragment :
     private fun Int?.orZero(): Int = this ?: 0
 
     override fun onDestroyView() {
+        // This fragment won't be told when a sync that's still running has finished
+        fragmentListener.setMessageListProgressEnabled(false)
+
         coordinatorLayout = null
         messageListSwipeCallback = null
         floatingActionButton = null
@@ -1992,14 +1977,6 @@ class MessageListFragment :
     }
 
     internal inner class MessageListActivityListener : SimpleMessagingListener() {
-        private val lock = Any()
-
-        @GuardedBy("lock")
-        private var folderCompleted = 0
-
-        @GuardedBy("lock")
-        private var folderTotal = 0
-
         override fun remoteSearchFailed(folderServerId: String?, err: String?) {
             handler.post {
                 activity?.let { activity ->
@@ -2061,50 +2038,8 @@ class MessageListFragment :
                 handler.progress(true)
                 handler.folderLoading(folderId, true)
 
-                synchronized(lock) {
-                    folderCompleted = 0
-                    folderTotal = 0
-                }
-
                 informUserOfStatus()
             }
-        }
-
-        override fun synchronizeMailboxHeadersProgress(
-            accountId: AccountId,
-            folderServerId: String,
-            completed: Int,
-            total: Int,
-        ) {
-            synchronized(lock) {
-                folderCompleted = completed
-                folderTotal = total
-            }
-
-            informUserOfStatus()
-        }
-
-        override fun synchronizeMailboxHeadersFinished(
-            accountId: AccountId,
-            folderServerId: String,
-            totalMessagesInMailbox: Int,
-            numNewMessages: Int,
-        ) {
-            synchronized(lock) {
-                folderCompleted = 0
-                folderTotal = 0
-            }
-
-            informUserOfStatus()
-        }
-
-        override fun synchronizeMailboxProgress(accountId: AccountId, folderId: FolderId, completed: Int, total: Int) {
-            synchronized(lock) {
-                folderCompleted = completed
-                folderTotal = total
-            }
-
-            informUserOfStatus()
         }
 
         override fun synchronizeMailboxFinished(accountId: AccountId, folderId: FolderId) {
@@ -2130,18 +2065,6 @@ class MessageListFragment :
 
             val folderIds = localSearch.folderIds
             return folderIds.isEmpty() || folderId in folderIds
-        }
-
-        fun getFolderCompleted(): Int {
-            synchronized(lock) {
-                return folderCompleted
-            }
-        }
-
-        fun getFolderTotal(): Int {
-            synchronized(lock) {
-                return folderTotal
-            }
         }
     }
 
