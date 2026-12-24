@@ -40,6 +40,16 @@ class LocalDeleteOperationDeciderTest {
 
         val result = localDeleteOperationDecider.isDeleteImmediately(accountId, SPAM_FOLDER_ID)
 
+        assertThat(result).isFalse()
+    }
+
+    @Test
+    fun `delete message from spam folder without trash folder configured`() {
+        val account = createAccount(trashFolderId = null, spamFolderId = SPAM_FOLDER_ID)
+        accountManager.replace(account)
+
+        val result = localDeleteOperationDecider.isDeleteImmediately(accountId, SPAM_FOLDER_ID)
+
         assertThat(result).isTrue()
     }
 

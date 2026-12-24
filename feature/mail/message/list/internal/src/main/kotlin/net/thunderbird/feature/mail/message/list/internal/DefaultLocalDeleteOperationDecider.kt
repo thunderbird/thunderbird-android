@@ -20,11 +20,8 @@ internal class DefaultLocalDeleteOperationDecider(
         }
 
         // Deleting messages from the trash folder will delete them immediately.
-        val isTrashFolder = folderId == account.trashFolderId
-
-        // Messages deleted from the spam folder are deleted immediately.
-        val isSpamFolder = folderId == account.spamFolderId
-
-        return isTrashFolder || isSpamFolder
+        // Messages deleted from the spam folder are moved to the trash folder,
+        // like messages deleted from any other folder.
+        return folderId == account.trashFolderId
     }
 }
