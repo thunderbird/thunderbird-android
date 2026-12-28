@@ -1817,10 +1817,10 @@ public class MessageCompose extends BaseActivity implements OnClickListener,
         @Override
         protected Void doInBackground(Void... params) {
             try {
-                contacts.markAsContacted(message.getRecipients(RecipientType.TO));
-                contacts.markAsContacted(message.getRecipients(RecipientType.CC));
-                contacts.markAsContacted(message.getRecipients(RecipientType.BCC));
                 addFlagToReferencedMessage();
+                contacts.markAsContacted(account, message.getRecipients(RecipientType.TO));
+                contacts.markAsContacted(account, message.getRecipients(RecipientType.CC));
+                contacts.markAsContacted(account, message.getRecipients(RecipientType.BCC));
             } catch (Exception e) {
                 logger.error(TAG, e, () -> "Failed to mark contact as contacted.");
             }

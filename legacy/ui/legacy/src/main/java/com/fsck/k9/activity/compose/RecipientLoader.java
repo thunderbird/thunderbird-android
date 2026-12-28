@@ -7,6 +7,7 @@ import java.util.Comparator;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import android.Manifest;
 import android.content.ContentResolver;
@@ -130,6 +131,7 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
     private final String cryptoProvider;
     private final ContentResolver contentResolver;
     private final Logger logger;
+    private final com.fsck.k9.helper.Contacts contactedRecipients;
 
     private List<Recipient> cachedRecipients;
     private ForceLoadContentObserver observerContact, observerKey;
@@ -137,6 +139,7 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
     private RecipientLoader(Context context, Logger logger) {
         super(context);
         this.logger = logger;
+        this.contactedRecipients = null;
         this.query = null;
         this.lookupKeyUri = null;
         this.addresses = null;
@@ -146,9 +149,11 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
         this.contentResolver = context.getContentResolver();
     }
 
-    public RecipientLoader(Context context, Logger logger, String cryptoProvider, String query) {
+    public RecipientLoader(Context context, Logger logger, com.fsck.k9.helper.Contacts contactedRecipients,
+            String cryptoProvider, String query) {
         super(context);
         this.logger = logger;
+        this.contactedRecipients = contactedRecipients;
         this.query = query;
         this.lookupKeyUri = null;
         this.addresses = null;
@@ -161,6 +166,7 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
     public RecipientLoader(Context context, Logger logger, String cryptoProvider, Address... addresses) {
         super(context);
         this.logger = logger;
+        this.contactedRecipients = null;
         this.query = null;
         this.addresses = addresses;
         this.contactUri = null;
@@ -179,6 +185,7 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
     ) {
         super(context);
         this.logger = logger;
+        this.contactedRecipients = null;
         this.query = null;
         this.addresses = null;
         this.contactUri = isLookupKey ? null : contactUri;
@@ -211,7 +218,9 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
         } else if (contactUri != null) {
             fillContactDataFromEmailContentUri(contactUri, recipients, recipientMap);
         } else if (query != null) {
+            recipientMap = new TreeMap<>(CASE_INSENSITIVE_ORDER);
             fillContactDataFromQuery(query, recipients, recipientMap);
+            fillContactDataFromContactedRecipients(query, recipients, recipientMap);
 
             if (cryptoProvider != null) {
                 fillContactDataFromCryptoProvider(query, recipients, recipientMap);
@@ -238,6 +247,19 @@ public class RecipientLoader extends AsyncTaskLoader<List<Recipient>> {
         return recipients;
     }
 
+
+    private void fillContactDataFromContactedRecipients(String query, List<Recipient> recipients,
+            Map<String, Recipient> recipientMap) {
+        for (Address address : contactedRecipients.findContacted(query)) {
+            String emailAddress = address.getAddress();
+            if (isSupportedEmailAddress(emailAddress) && !recipientMap.containsKey(emailAddress)) {
+                Recipient recipient = new Recipient(address);
+                recipient.isContactedRecipient = true;
+                recipients.add(recipient);
+                recipientMap.put(emailAddress, recipient);
+            }
+        }
+    }
 
     private void fillContactDataFromCryptoProvider(String query, List<Recipient> recipients,
             Map<String, Recipient> recipientMap) {

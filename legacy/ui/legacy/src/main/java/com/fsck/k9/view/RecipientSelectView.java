@@ -15,6 +15,7 @@ import android.graphics.Canvas;
 import android.graphics.Paint;
 import android.graphics.Rect;
 import android.net.Uri;
+import android.os.AsyncTask;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
@@ -130,7 +131,7 @@ public class RecipientSelectView extends TokenCompleteTextView<Recipient> implem
         // Note that we override performCompletion, so this doesn't actually do anything
         performBestGuess(true);
 
-        adapter = new RecipientAdapter(context);
+        adapter = new RecipientAdapter(context, this::removeContactedRecipient);
         setAdapter(adapter);
 
         setLongClickable(true);
@@ -420,7 +421,8 @@ public class RecipientSelectView extends TokenCompleteTextView<Recipient> implem
             case LOADER_ID_FILTERING: {
                 String query = args != null && args.containsKey(ARG_QUERY) ? args.getString(ARG_QUERY) : "";
                 adapter.setHighlight(query);
-                return new RecipientLoader(getContext(), logger, cryptoProvider, query);
+                return new RecipientLoader(getContext(), logger, DI.get(com.fsck.k9.helper.Contacts.class),
+                        cryptoProvider, query);
             }
             case LOADER_ID_ALTERNATES: {
                 Uri contactLookupUri = alternatesPopupRecipient.getContactLookupUri();
@@ -486,6 +488,20 @@ public class RecipientSelectView extends TokenCompleteTextView<Recipient> implem
     static private boolean isPlaceholderText(String currentCompletionText) {
         // TODO string matching here is sort of a hack, but it's somewhat reliable and the info isn't easily available
         return currentCompletionText.startsWith("+") && currentCompletionText.substring(1).matches("[0-9]+");
+    }
+
+    private void removeContactedRecipient(Recipient recipient) {
+        AsyncTask.execute(() -> {
+            DI.get(com.fsck.k9.helper.Contacts.class).removeContacted(recipient.address);
+            post(this::reloadSuggestions);
+        });
+    }
+
+    private void reloadSuggestions() {
+        Loader<?> loader = loaderManager != null ? loaderManager.getLoader(LOADER_ID_FILTERING) : null;
+        if (loader != null) {
+            loader.onContentChanged();
+        }
     }
 
     @Override
@@ -668,6 +684,7 @@ public class RecipientSelectView extends TokenCompleteTextView<Recipient> implem
         public Address address;
 
         public String addressLabel;
+        public boolean isContactedRecipient;
         public final int timesContacted;
         public final String sortKey;
         public final boolean starred;
@@ -712,15 +729,6 @@ public class RecipientSelectView extends TokenCompleteTextView<Recipient> implem
 
         public boolean isValidEmailAddress() {
             return (address.getAddress() != null);
-        }
-
-        public String getDisplayNameOrUnknown(Context context) {
-            String displayName = getDisplayName();
-            if (displayName != null) {
-                return displayName;
-            }
-
-            return context.getString(R.string.unknown_recipient);
         }
 
         public String getNameOrUnknown(Context context) {
