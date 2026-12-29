@@ -105,9 +105,9 @@ androidx.dynamicanimation:dynamicanimation:1.1.0
 androidx.emoji2:emoji2-views-helper:1.4.0
 androidx.emoji2:emoji2:1.4.0
 androidx.exifinterface:exifinterface:1.4.2
-androidx.fragment:fragment-compose:1.9.1
-androidx.fragment:fragment-ktx:1.9.1
-androidx.fragment:fragment:1.9.1
+androidx.fragment:fragment-compose:1.9.2
+androidx.fragment:fragment-ktx:1.9.2
+androidx.fragment:fragment:1.9.2
 androidx.glance:glance-appwidget-external-protobuf:1.1.1
 androidx.glance:glance-appwidget-proto:1.1.1
 androidx.glance:glance-appwidget:1.1.1
