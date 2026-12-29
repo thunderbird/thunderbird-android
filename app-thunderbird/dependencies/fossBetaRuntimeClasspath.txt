@@ -227,7 +227,7 @@ com.google.guava:failureaccess:1.0.2
 com.google.guava:guava:33.3.1-android
 com.google.guava:listenablefuture:9999.0-empty-to-avoid-conflict-with-guava
 com.google.j2objc:j2objc-annotations:3.0.0
-com.google.zxing:core:3.5.4
+com.google.zxing:core:3.6.0
 com.jcraft:jzlib:1.0.7
 com.mikepenz:fastadapter-extensions-drag:5.7.0
 com.mikepenz:fastadapter-extensions-expandable:5.7.0
