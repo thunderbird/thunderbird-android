@@ -66,4 +66,17 @@
         tools:visibility="visible"
         />
 
+    <ImageView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_margin="6dp"
+        android:padding="8dp"
+        android:id="@+id/contact_remove"
+        android:background="?android:selectableItemBackground"
+        android:contentDescription="@string/delete_action"
+        app:srcCompat="@drawable/ic_close"
+        android:visibility="gone"
+        tools:visibility="visible"
+        />
+
 </LinearLayout>

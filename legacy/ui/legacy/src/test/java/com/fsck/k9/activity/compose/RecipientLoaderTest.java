@@ -2,6 +2,7 @@ package com.fsck.k9.activity.compose;
 
 
 import java.util.List;
+import java.util.Locale;
 
 import android.Manifest;
 import android.app.Application;
@@ -11,6 +12,7 @@ import android.database.MatrixCursor;
 import android.net.Uri;
 import android.provider.ContactsContract;
 import android.provider.ContactsContract.CommonDataKinds.Email;
+import com.fsck.k9.helper.Contacts;
 import com.fsck.k9.mail.Address;
 import com.fsck.k9.view.RecipientSelectView.Recipient;
 import net.thunderbird.components.core.logging.testing.TestLogger;
@@ -24,6 +26,8 @@ import org.robolectric.shadows.ShadowApplication;
 
 import static android.provider.ContactsContract.CommonDataKinds.Email.TYPE_HOME;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.AdditionalMatchers.aryEq;
 import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.ArgumentMatchers.eq;
@@ -74,6 +78,7 @@ public class RecipientLoaderTest extends RobolectricTest {
     ShadowApplication shadowApp;
     Context context;
     ContentResolver contentResolver;
+    Contacts contacts;
 
 
     @Before
@@ -85,6 +90,7 @@ public class RecipientLoaderTest extends RobolectricTest {
 
         context = mock(Context.class);
         contentResolver = mock(ContentResolver.class);
+        contacts = mock(Contacts.class);
 
         when(context.getApplicationContext()).thenReturn(application);
         when(context.getContentResolver()).thenReturn(contentResolver);
@@ -92,7 +98,7 @@ public class RecipientLoaderTest extends RobolectricTest {
 
     @Test
     public void queryCryptoProvider() throws Exception {
-        RecipientLoader recipientLoader = new RecipientLoader(context, logger, CRYPTO_PROVIDER, QUERYSTRING);
+        RecipientLoader recipientLoader = new RecipientLoader(context, logger, contacts, CRYPTO_PROVIDER, QUERYSTRING);
 
         setupQueryCryptoProvider("%" + QUERYSTRING + "%", CONTACT_ADDRESS_1, CONTACT_ADDRESS_2);
 
@@ -226,7 +232,7 @@ public class RecipientLoaderTest extends RobolectricTest {
 
     @Test
     public void queryContactProvider() throws Exception {
-        RecipientLoader recipientLoader = new RecipientLoader(context, logger, CRYPTO_PROVIDER, QUERYSTRING);
+        RecipientLoader recipientLoader = new RecipientLoader(context, logger, contacts, CRYPTO_PROVIDER, QUERYSTRING);
         setupContactProvider("%" + QUERYSTRING + "%", CONTACT_1);
 
         List<Recipient> recipients = recipientLoader.loadInBackground();
@@ -242,7 +248,7 @@ public class RecipientLoaderTest extends RobolectricTest {
         shadowApp.denyPermissions(Manifest.permission.READ_CONTACTS);
         shadowApp.denyPermissions(Manifest.permission.WRITE_CONTACTS);
 
-        RecipientLoader recipientLoader = new RecipientLoader(context, logger, CRYPTO_PROVIDER, QUERYSTRING);
+        RecipientLoader recipientLoader = new RecipientLoader(context, logger, contacts, CRYPTO_PROVIDER, QUERYSTRING);
         setupContactProvider("%" + QUERYSTRING + "%", CONTACT_1);
 
         List<Recipient> recipients = recipientLoader.loadInBackground();
@@ -252,7 +258,7 @@ public class RecipientLoaderTest extends RobolectricTest {
 
     @Test
     public void queryContactProvider_ignoresRecipientWithNoEmail() throws Exception {
-        RecipientLoader recipientLoader = new RecipientLoader(context, logger, CRYPTO_PROVIDER, QUERYSTRING);
+        RecipientLoader recipientLoader = new RecipientLoader(context, logger, contacts, CRYPTO_PROVIDER, QUERYSTRING);
         setupContactProvider("%" + QUERYSTRING + "%", CONTACT_NO_EMAIL);
 
         List<Recipient> recipients = recipientLoader.loadInBackground();
@@ -262,7 +268,7 @@ public class RecipientLoaderTest extends RobolectricTest {
 
     @Test
     public void queryContactProvider_sortByTimesContactedForNickname() throws Exception {
-        RecipientLoader recipientLoader = new RecipientLoader(context, logger, null, QUERYSTRING);
+        RecipientLoader recipientLoader = new RecipientLoader(context, logger, contacts, null, QUERYSTRING);
         setupContactProvider("%" + QUERYSTRING + "%", CONTACT_1);
         setupNicknameContactProvider(NICKNAME_NOT_CONTACTED);
         setupContactProviderForId(NICKNAME_NOT_CONTACTED[0], CONTACT_WITH_NICKNAME_NOT_CONTACTED);
@@ -272,6 +278,47 @@ public class RecipientLoaderTest extends RobolectricTest {
         assertEquals(2, recipients.size());
         assertEquals("bob@host.com", recipients.get(0).address.getAddress());
         assertEquals("eve_notContacted@host.com", recipients.get(1).address.getAddress());
+    }
+
+    @Test
+    public void queryContactedRecipients_addedAfterContacts() throws Exception {
+        RecipientLoader recipientLoader = new RecipientLoader(context, logger, contacts, null, QUERYSTRING);
+        setupContactProvider("%" + QUERYSTRING + "%", CONTACT_1);
+        when(contacts.findContacted(QUERYSTRING)).thenReturn(List.of(new Address("Bob@host.com"), CONTACT_ADDRESS_1));
+
+        List<Recipient> recipients = recipientLoader.loadInBackground();
+
+        assertEquals(2, recipients.size());
+        assertEquals("bob@host.com", recipients.get(0).address.getAddress());
+        assertFalse(recipients.get(0).isContactedRecipient);
+        assertEquals(CONTACT_ADDRESS_1, recipients.get(1).address);
+        assertTrue(recipients.get(1).isContactedRecipient);
+    }
+
+    @Test
+    public void queryContactedRecipients_notRepeatedByCryptoProvider() throws Exception {
+        RecipientLoader recipientLoader = new RecipientLoader(context, logger, contacts, CRYPTO_PROVIDER, QUERYSTRING);
+        String address = CONTACT_ADDRESS_1.getAddress().toUpperCase(Locale.ROOT);
+        when(contacts.findContacted(QUERYSTRING)).thenReturn(List.of(new Address(address)));
+        setupQueryCryptoProvider("%" + QUERYSTRING + "%", CONTACT_ADDRESS_1, CONTACT_ADDRESS_2);
+
+        List<Recipient> recipients = recipientLoader.loadInBackground();
+
+        assertEquals(2, recipients.size());
+        assertEquals(address, recipients.get(0).address.getAddress());
+        assertEquals(CONTACT_ADDRESS_2, recipients.get(1).address);
+    }
+
+    @Test
+    public void queryContactedRecipients_withoutContactsPermission() throws Exception {
+        shadowApp.denyPermissions(Manifest.permission.READ_CONTACTS);
+        RecipientLoader recipientLoader = new RecipientLoader(context, logger, contacts, null, QUERYSTRING);
+        when(contacts.findContacted(QUERYSTRING)).thenReturn(List.of(CONTACT_ADDRESS_1));
+
+        List<Recipient> recipients = recipientLoader.loadInBackground();
+
+        assertEquals(1, recipients.size());
+        assertEquals(CONTACT_ADDRESS_1, recipients.get(0).address);
     }
 
     @Test

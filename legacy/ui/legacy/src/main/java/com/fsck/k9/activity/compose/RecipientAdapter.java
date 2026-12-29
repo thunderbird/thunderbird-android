@@ -2,6 +2,7 @@ package com.fsck.k9.activity.compose;
 
 
 import java.util.List;
+import java.util.function.Consumer;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -25,13 +26,15 @@ import com.google.android.material.textview.MaterialTextView;
 
 public class RecipientAdapter extends BaseAdapter implements Filterable {
     private final Context context;
+    private final Consumer<Recipient> removeListener;
     private List<Recipient> recipients;
     private String highlight;
 
 
-    public RecipientAdapter(Context context) {
+    public RecipientAdapter(Context context, Consumer<Recipient> removeListener) {
         super();
         this.context = context;
+        this.removeListener = removeListener;
     }
 
     public void setRecipients(List<Recipient> recipients) {
@@ -82,14 +85,18 @@ public class RecipientAdapter extends BaseAdapter implements Filterable {
     private void bindView(View view, Recipient recipient) {
         RecipientTokenHolder holder = (RecipientTokenHolder) view.getTag();
 
-        holder.name.setText(highlightText(recipient.getDisplayNameOrUnknown(context)));
-
         String address = recipient.address.getAddress();
+        String name = recipient.getDisplayNameOrAddress(true);
+        holder.name.setText(highlightText(name));
         holder.email.setText(highlightText(address));
+        holder.email.setVisibility(name.equals(address) ? View.GONE : View.VISIBLE);
 
         setContactPhotoOrPlaceholder(context, holder.photo, recipient);
 
         bindCryptoStatus(recipient, holder);
+
+        holder.remove.setVisibility(recipient.isContactedRecipient ? View.VISIBLE : View.GONE);
+        holder.remove.setOnClickListener(v -> removeListener.accept(recipient));
     }
 
     private void bindCryptoStatus(Recipient recipient, RecipientTokenHolder holder) {
@@ -140,6 +147,7 @@ public class RecipientAdapter extends BaseAdapter implements Filterable {
         public final MaterialTextView email;
         final ImageView photo;
         final ImageView cryptoStatus;
+        final View remove;
 
 
         RecipientTokenHolder(View view) {
@@ -147,6 +155,7 @@ public class RecipientAdapter extends BaseAdapter implements Filterable {
             email = view.findViewById(R.id.text2);
             photo = view.findViewById(R.id.contact_photo);
             cryptoStatus = view.findViewById(R.id.contact_crypto_status_icon);
+            remove = view.findViewById(R.id.contact_remove);
         }
     }
 
