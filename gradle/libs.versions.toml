@@ -28,7 +28,7 @@ androidxCamera = "1.7.0"
 # https://developer.android.com/jetpack/compose/bom/bom-mapping
 androidxComposeBom = "2026.09.00"
 androidxConstraintLayout = "2.2.2"
-androidxCoordinatorLayout = "1.3.0"
+androidxCoordinatorLayout = "1.4.0"
 androidxCore = "1.19.1"
 androidxCoreSplashscreen = "1.2.0"
 androidxDatastore = "1.3.0"

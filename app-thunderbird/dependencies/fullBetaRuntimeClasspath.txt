@@ -77,7 +77,7 @@ androidx.concurrent:concurrent-futures-ktx:1.1.0
 androidx.concurrent:concurrent-futures:1.1.0
 androidx.constraintlayout:constraintlayout-core:1.1.2
 androidx.constraintlayout:constraintlayout:2.2.2
-androidx.coordinatorlayout:coordinatorlayout:1.3.0
+androidx.coordinatorlayout:coordinatorlayout:1.4.0
 androidx.core:core-backported-fixes:1.0.0
 androidx.core:core-ktx:1.19.1
 androidx.core:core-remoteviews:1.1.0
