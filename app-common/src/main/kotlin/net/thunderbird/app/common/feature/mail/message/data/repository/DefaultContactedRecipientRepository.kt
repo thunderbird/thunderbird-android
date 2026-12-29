@@ -44,7 +44,9 @@ class DefaultContactedRecipientRepository(
         criteria: ContactedRecipientCriteria,
     ): Outcome<List<MessageAddress>, ContactedRecipientError> = accessStorage {
         accountManager.findAll()
-            .flatMap { read(it.id) }
+            .flatMap { read(it.id).withIndex() }
+            .sortedBy { it.index }
+            .map { it.value }
             .mergeDuplicates()
             .filter {
                 it.value.contains(criteria.query, ignoreCase = true) ||

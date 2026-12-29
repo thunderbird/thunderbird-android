@@ -18,7 +18,7 @@ interface ContactedRecipientRepository {
     ): Outcome<Unit, ContactedRecipientError>
 
     /**
-     * Find recipients in all accounts, for each account the most recently contacted first.
+     * Find recipients in all accounts. The most recently contacted ones of each account come first.
      */
     suspend fun findAllByCriteria(
         criteria: ContactedRecipientCriteria,

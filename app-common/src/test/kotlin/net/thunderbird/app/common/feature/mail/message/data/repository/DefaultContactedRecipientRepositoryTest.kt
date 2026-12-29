@@ -49,6 +49,15 @@ class DefaultContactedRecipientRepositoryTest {
     }
 
     @Test
+    fun `find recent recipients of all accounts before older ones`() = runTest {
+        testSubject.create(account1.id, listOf(ALICE))
+        testSubject.create(account1.id, listOf(CAROL))
+        testSubject.create(account2.id, listOf(BOB))
+
+        assertThat(find("domain")).isEqualTo(Outcome.success(listOf(CAROL, BOB, ALICE)))
+    }
+
+    @Test
     fun `merge duplicates of all accounts and keep the name`() = runTest {
         testSubject.create(account1.id, listOf(createRecipient("Carol@domain.example")))
         testSubject.create(account2.id, listOf(CAROL))
