@@ -695,7 +695,6 @@
     <string name="unsigned_text_divider_label">Unsigned Text</string>
     <string name="global_settings_splitview_when_in_landscape">When in Landscape orientation</string>
     <string name="webview_contextmenu_email_save_action">Save to Contacts</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Show selected actions in the message view menu</string>
     <string name="recipient_error_non_ascii">Special characters are currently not supported!</string>
     <string name="message_details_cc_section_title">Cc</string>
     <string name="clipboard_label_name_and_email_address">Name and email address</string>
@@ -793,7 +792,7 @@
     <string name="action_add_to_contacts">Add to contacts</string>
     <string name="switch_on">On</string>
     <string name="crypto_msg_unencrypted_sign_verified">from verified signer</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Visible message actions</string>
+    <string name="global_settings_messageview_visible_actions_title">Visible message actions</string>
     <string name="openpgp_dialog_sign_only_minus_attach">Signatures may be displayed as \'signature.asc\' attachments in some clients.</string>
     <string name="mark_all_as_read">Mark all as read</string>
     <string name="ac_transfer_title">Autocrypt Setup Message</string>

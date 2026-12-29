@@ -647,8 +647,7 @@
     <string name="mark_all_as_read">Összes megjelölése olvasottként</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Partnerek képeinek színezése</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Hiányzó partnerek képeinek színezése</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Látható üzenetműveletek</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">A kiválasztott műveletek megjelenítése az üzenetnézet menüben</string>
+    <string name="global_settings_messageview_visible_actions_title">Látható üzenetműveletek</string>
     <string name="loading_attachment">Melléklet betöltése…</string>
     <string name="fetching_attachment_dialog_title_send">Üzenet küldése</string>
     <string name="fetching_attachment_dialog_title_save">Piszkozat mentése</string>

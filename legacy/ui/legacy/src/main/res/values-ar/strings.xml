@@ -639,8 +639,7 @@
     <string name="mark_all_as_read">علم الكل كمقروئين</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">تلوين صور جهات الاتصال</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">تلوين صور الناقصة لجهات الاتصال</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">إجراءات الرسائل المرئية</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">إظهار الإجراءات المحددة في قائمة عرض الرسالة</string>
+    <string name="global_settings_messageview_visible_actions_title">إجراءات الرسائل المرئية</string>
     <string name="loading_attachment">يتم تحميل المُرفَقات…</string>
     <string name="fetching_attachment_dialog_title_send">يُرسل رسالة</string>
     <string name="fetching_attachment_dialog_title_save">جارٍ حفظ المسودّة</string>

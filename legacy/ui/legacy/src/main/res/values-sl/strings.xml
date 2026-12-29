@@ -655,8 +655,7 @@
     <string name="mark_all_as_read">Označi vse kot prebrano</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Obarvaj slike stikov</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Uporabi barvo na mestu manjkajočih slik stikov</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Pokaži možna dejanja za sporočila</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Pokazane so možnosti dejanj v meniju pogleda sporočil</string>
+    <string name="global_settings_messageview_visible_actions_title">Pokaži možna dejanja za sporočila</string>
     <string name="loading_attachment">Nalaganje priloge …</string>
     <string name="fetching_attachment_dialog_title_send">Pošiljanje sporočila</string>
     <string name="fetching_attachment_dialog_title_save">Shranjevanje osnutka</string>

@@ -647,8 +647,7 @@
     <string name="mark_all_as_read">Markera alla som lästa</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Färglägg kontaktbilder</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Färglägg kontaktbilder som saknas</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Synliga meddelandeåtgärder</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Visa valda åtgärder i meddelandelistans meny</string>
+    <string name="global_settings_messageview_visible_actions_title">Synliga meddelandeåtgärder</string>
     <string name="loading_attachment">Läser in bilaga…</string>
     <string name="fetching_attachment_dialog_title_send">Skickar meddelande</string>
     <string name="fetching_attachment_dialog_title_save">Sparar utkast</string>

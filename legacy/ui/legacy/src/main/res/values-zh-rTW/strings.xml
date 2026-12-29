@@ -641,8 +641,7 @@
     <string name="mark_all_as_read">全部標記為已讀</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">使用顏色標示聯絡人圖片</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">使用顏色標示缺少的聯絡人圖片</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">可見的訊息動作</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">在訊息檢視選單顥示已選定的動作</string>
+    <string name="global_settings_messageview_visible_actions_title">可見的訊息動作</string>
     <string name="loading_attachment">正在載入附件…</string>
     <string name="fetching_attachment_dialog_title_send">正在奇送訊息</string>
     <string name="fetching_attachment_dialog_title_save">正在儲存草稿</string>

@@ -647,8 +647,7 @@
     <string name="mark_all_as_read">Merkja allt sem lesið</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Lita myndir tengiliða</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Lita myndir tengiliða sem vantar</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Aðgerðir á sýnileg skilaboð</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Birta valdar aðgerðir í valmynd skilaboðasýnar</string>
+    <string name="global_settings_messageview_visible_actions_title">Aðgerðir á sýnileg skilaboð</string>
     <string name="loading_attachment">Hleð inn viðhengi…</string>
     <string name="fetching_attachment_dialog_title_send">Sendi skilaboð</string>
     <string name="fetching_attachment_dialog_title_save">Vista drög</string>

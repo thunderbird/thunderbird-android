@@ -653,7 +653,7 @@
     <string name="upgrade_databases_title">משדרג מסדי נתונים</string>
     <string name="global_settings_background_as_unread_indicator_summary">רקע אחר יצביע על כך שההודעה נקראה</string>
     <string name="global_settings_threaded_view_summary">קבץ הודעות לפי שיחה</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">פעולות להודעות גלויות</string>
+    <string name="global_settings_messageview_visible_actions_title">פעולות להודעות גלויות</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">לצבוע תמונות חסרות של אנשי קשר</string>
     <string name="loading_attachment">טוען צרופ…</string>
     <string name="openpgp_inline_plus_compat">לקוחות (clients) מסויימים תומכים רק בפורמט זה</string>
@@ -689,7 +689,6 @@
     <string name="account_settings_remote_search_num_results_entries_25">25</string>
     <string name="action_remote_search">חפש הודעות בשרת</string>
     <string name="remote_search_unavailable_no_network">נחוץ חיבור לרשת עבור חיפוש בשרת.</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">הצג פעולות נבחרות בתפריט תצוגת ההודעה</string>
     <string name="fetching_attachment_dialog_title_save">שומר טיוטה</string>
     <string name="fetching_attachment_dialog_message">מיבא קבצים מצורפים…</string>
     <string name="add_from_contacts">הוסף מאנשי קשר</string>

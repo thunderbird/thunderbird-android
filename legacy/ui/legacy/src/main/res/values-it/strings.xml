@@ -653,8 +653,7 @@
     <string name="mark_all_as_read">Segna tutti come letti</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Colora le foto dei contatti</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Colora le foto mancanti dei contatti</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Azioni messaggio visibile</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Mostra le azioni selezionate nel menù in visualizzazione messaggio</string>
+    <string name="global_settings_messageview_visible_actions_title">Azioni messaggio visibile</string>
     <string name="loading_attachment">Caricamento allegati…</string>
     <string name="fetching_attachment_dialog_title_send">Invio messaggio</string>
     <string name="fetching_attachment_dialog_title_save">Salvataggio bozza</string>

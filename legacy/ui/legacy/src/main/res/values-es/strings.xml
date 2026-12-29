@@ -653,8 +653,7 @@
     <string name="mark_all_as_read">Marcar todo como leído</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Colorear las imágenes de contactos</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Colorear imágenes de contactos no existentes</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Acciones visibles al leer</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Muestra las acciones seleccionadas en el menú del visor de correos</string>
+    <string name="global_settings_messageview_visible_actions_title">Acciones visibles al leer</string>
     <string name="loading_attachment">Cargando adjunto…</string>
     <string name="fetching_attachment_dialog_title_send">Enviando correo</string>
     <string name="fetching_attachment_dialog_title_save">Guardando borrador</string>

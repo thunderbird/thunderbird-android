@@ -647,8 +647,7 @@
     <string name="mark_all_as_read">Markatu guztia irakurritako gisa</string>
     <string name="global_settings_colorize_missing_contact_pictures_label">Koloreztatu kontaktuen irudiak</string>
     <string name="global_settings_colorize_missing_contact_pictures_summary">Koloreztatu existitzen ez diren kontaktuen irudiak</string>
-    <string name="global_settings_messageview_visible_refile_actions_title">Mezu-ekintza ikusgaiak</string>
-    <string name="global_settings_messageview_visible_refile_actions_summary">Erakutsi hautatutako ekintzak mezua ikusteko menuan</string>
+    <string name="global_settings_messageview_visible_actions_title">Mezu-ekintza ikusgaiak</string>
     <string name="loading_attachment">Eranskina kargatzen…</string>
     <string name="fetching_attachment_dialog_title_send">Mezua bidaltzen</string>
     <string name="fetching_attachment_dialog_title_save">Zirriborroa gordetzen</string>
