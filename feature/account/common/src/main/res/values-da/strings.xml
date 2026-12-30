@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="account_common_button_next">Næste</string>
     <string name="account_common_button_back">Tilbage</string>
+    <string name="account_common_button_next">Næste</string>
 </resources>

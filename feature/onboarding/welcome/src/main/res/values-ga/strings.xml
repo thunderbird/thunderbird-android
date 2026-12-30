@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="onboarding_welcome_start_button">Cuir tús leis</string>
-    <string name="onboarding_welcome_import_button">Iompórtáil socruithe K-9</string>
-    <string name="onboarding_welcome_text">Aip ríomhphoist foinse oscailte, atá dírithe ar phríobháideachas agus saor ó fhógraí do Android.</string>
+<resources>
     <string name="onboarding_welcome_developed_by">Forbartha ag foireann thiomanta ag Thunderbird Technologies Corporation agus ag pobal domhanda deonaitheoirí. Cuid de theaghlach Mozilla go bródúil.</string>
+    <string name="onboarding_welcome_import_button">Iompórtáil socruithe K-9</string>
+    <string name="onboarding_welcome_start_button">Cuir tús leis</string>
+    <string name="onboarding_welcome_text">Aip ríomhphoist foinse oscailte, atá dírithe ar phríobháideachas agus saor ó fhógraí do Android.</string>
 </resources>

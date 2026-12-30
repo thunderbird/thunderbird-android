@@ -1,31 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <string name="swipe_action_select">انتخاب</string>
-    <string name="swipe_action_deselect">بی‌انتخاب</string>
-    <string name="swipe_action_mark_as_read">علامت‌گذاری به‌عنوان خوانده شده</string>
-    <string name="swipe_action_mark_as_unread">خوانده نشد</string>
+    <string name="actionbar_selected"><xliff:g id="selection_count">%d</xliff:g> انتخاب</string>
+    <string name="sort_by">به ترتیبِ…</string>
+    <string name="sort_by_arrival_asc">رسیدن (ابتدا قدیمی‌ترین)</string>
+    <string name="sort_by_arrival_desc">رسیدن (ابتدا جدیدترین)</string>
+    <string name="sort_by_attach_asc">ابتدا دارای پیوست‌ها</string>
+    <string name="sort_by_attach_desc">ابتدا بدون پیوست‌ها</string>
+    <string name="sort_by_date_asc">تاریخ (ابتدا قدیمی‌ترین)</string>
+    <string name="sort_by_date_desc">تاریخ (ابتدا جدیدترین)</string>
+    <string name="sort_by_flag_asc">ابتدا ستاره‌دارها</string>
+    <string name="sort_by_flag_desc">ابتدا بدون ستاره‌ها</string>
+    <string name="sort_by_sender_asc">فرستنده (به‌ترتیب الفبا)</string>
+    <string name="sort_by_sender_desc">فرستنده (به‌ترتیب الفبای معکوس)</string>
+    <string name="sort_by_subject_asc">موضوع (به‌ترتیب الفبا)</string>
+    <string name="sort_by_subject_desc">موضوع (به‌ترتیب الفبای معکوس)</string>
+    <string name="sort_by_unread_asc">ابتدا خوانده‌نشده‌ها</string>
+    <string name="sort_by_unread_desc">ابتدا خوانده‌شده‌ها</string>
     <string name="swipe_action_add_star">افزودن ستاره</string>
-    <string name="swipe_action_remove_star">حذف ستاره</string>
     <string name="swipe_action_archive">بایگانی</string>
     <string name="swipe_action_archive_folder_not_set">راه‌اندازی پوشه بایگانی</string>
     <string name="swipe_action_change_swipe_gestures">تغییر \nژست‌های کشیدن</string>
     <string name="swipe_action_delete">حذف</string>
-    <string name="swipe_action_spam">هرزنامه</string>
+    <string name="swipe_action_deselect">بی‌انتخاب</string>
+    <string name="swipe_action_mark_as_read">علامت‌گذاری به‌عنوان خوانده شده</string>
+    <string name="swipe_action_mark_as_unread">خوانده نشد</string>
     <string name="swipe_action_move">انتقال…</string>
-    <string name="actionbar_selected"><xliff:g id="selection_count">%d</xliff:g> انتخاب</string>
-    <string name="sort_by">به ترتیبِ…</string>
-    <string name="sort_by_date_asc">تاریخ (ابتدا قدیمی‌ترین)</string>
-    <string name="sort_by_date_desc">تاریخ (ابتدا جدیدترین)</string>
-    <string name="sort_by_arrival_asc">رسیدن (ابتدا قدیمی‌ترین)</string>
-    <string name="sort_by_arrival_desc">رسیدن (ابتدا جدیدترین)</string>
-    <string name="sort_by_subject_asc">موضوع (به‌ترتیب الفبا)</string>
-    <string name="sort_by_subject_desc">موضوع (به‌ترتیب الفبای معکوس)</string>
-    <string name="sort_by_sender_asc">فرستنده (به‌ترتیب الفبا)</string>
-    <string name="sort_by_sender_desc">فرستنده (به‌ترتیب الفبای معکوس)</string>
-    <string name="sort_by_flag_asc">ابتدا ستاره‌دارها</string>
-    <string name="sort_by_flag_desc">ابتدا بدون ستاره‌ها</string>
-    <string name="sort_by_unread_asc">ابتدا خوانده‌نشده‌ها</string>
-    <string name="sort_by_unread_desc">ابتدا خوانده‌شده‌ها</string>
-    <string name="sort_by_attach_asc">ابتدا دارای پیوست‌ها</string>
-    <string name="sort_by_attach_desc">ابتدا بدون پیوست‌ها</string>
+    <string name="swipe_action_remove_star">حذف ستاره</string>
+    <string name="swipe_action_select">انتخاب</string>
+    <string name="swipe_action_spam">هرزنامه</string>
 </resources>
