@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="migration_qrcode_scanning_instructions">Ευθυγραμμίστε τον κωδικό QR που παρέχεται από το Thunderbird για υπολογιστές</string>
-    <string name="migration_qrcode_permission_denied_title">Απαιτείται πρόσβαση στην κάμερα</string>
-    <string name="migration_qrcode_permission_denied_message">Μεταβείτε στις ρυθμίσεις του Android, επιλέξτε «Δικαιώματα» και επιτρέψτε την πρόσβαση στην κάμερα.</string>
-    <string name="migration_qrcode_go_to_settings_button_text">Μετάβαση στις ρυθμίσεις</string>
-    <string name="migration_qrcode_scanning_progress">Σαρώθηκαν %1$s από %2$s</string>
     <string name="migration_qrcode_done_button_text">Τέλος</string>
+    <string name="migration_qrcode_go_to_settings_button_text">Μετάβαση στις ρυθμίσεις</string>
+    <string name="migration_qrcode_permission_denied_message">Μεταβείτε στις ρυθμίσεις του Android, επιλέξτε «Δικαιώματα» και επιτρέψτε την πρόσβαση στην κάμερα.</string>
+    <string name="migration_qrcode_permission_denied_title">Απαιτείται πρόσβαση στην κάμερα</string>
+    <string name="migration_qrcode_scanning_instructions">Ευθυγραμμίστε τον κωδικό QR που παρέχεται από το Thunderbird για υπολογιστές</string>
+    <string name="migration_qrcode_scanning_progress">Σαρώθηκαν %1$s από %2$s</string>
     <string name="migration_qrcode_unsupported_code">Ο κωδικός QR εντοπίστηκε, αλλά περιέχει δεδομένα που δεν είναι έγκυρα ή δεν υποστηρίζονται.</string>
 </resources>
